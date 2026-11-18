@@ -39,6 +39,8 @@ import urllib.parse
 
 import mwparserfromhell
 from bs4 import BeautifulSoup, NavigableString, Comment, Tag
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "style"))
+from american import americanize_page  # noqa: E402
 
 WIKI_URL = "https://wiki.secondlife.com/wiki/"
 GENERATED = datetime.date.today().isoformat()
@@ -2911,6 +2913,7 @@ class Converter:
         js = json.dumps(meta, indent=2, ensure_ascii=False).replace("--", "\\u002d\\u002d")
         body = mask_literal_markup(body)
         txt = "<!--sldocs\n" + js + "\n-->\n" + body.strip() + "\n"
+        txt = americanize_page(txt)  # house style: American spelling (tools/style/american.py)
         with open(os.path.join(self.out, it["file"]), "w", encoding="utf-8", newline="\n") as f:
             f.write(txt)
 

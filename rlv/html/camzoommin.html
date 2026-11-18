@@ -2,27 +2,93 @@
 {
   "project": "rlv",
   "name": "camzoommin",
-  "kind": "behaviour",
+  "kind": "behavior",
   "title": "@camzoommin",
   "summary": "Prevents the user from zooming the camera out (widening the field of view) beyond a minimum zoom multiplier.",
   "aliases": [],
-  "categories": ["Camera and view"],
-  "related": ["camzoommax", "setcam_fovmax", "setcam_fovmin", "getcam_zoommin", "getcam_fovmax", "getcam_zoom", "getcam_fov"],
+  "categories": [
+    "Camera and view"
+  ],
+  "related": [
+    "camzoommax",
+    "setcam_fovmax",
+    "setcam_fovmin",
+    "getcam_zoommin",
+    "getcam_fovmax",
+    "getcam_zoom",
+    "getcam_fov"
+  ],
   "status": [],
-  "forms": ["=n/y"],
-  "options": [{"name": "min_multiplier", "type": "float", "optional": true, "desc": "Minimum zoom multiplier (1.0 = default 60 degree view). Omitted means 1.5."}],
-  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "forms": [
+    "=n/y"
+  ],
+  "options": [
+    {
+      "name": "min_multiplier",
+      "type": "float",
+      "optional": true,
+      "desc": "Minimum zoom multiplier (1.0 = default 60 degree view). Omitted means 1.5."
+    }
+  ],
+  "supported_by": [
+    "marine-2.09.35.00",
+    "coolvl-2.09.29.30"
+  ],
   "confidence": "high",
   "sources": [
-    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "260-263"},
-    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "940-972"},
-    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1307-1314"},
-    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6338-6420"},
-    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewercamera.cpp", "lines": "816-835"},
-    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "996-1033"},
-    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1455-1466"},
-    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7484-7585"},
-    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llviewercamera.cpp", "lines": "795-812"}
+    {
+      "type": "spec",
+      "ref": "rlv/RestrainedLoveAPI.txt",
+      "lines": "260-263"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "940-972"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "1307-1314"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "6338-6420"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llviewercamera.cpp",
+      "lines": "816-835"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl",
+      "ref": "indra/newview/mkrlinterface.cpp",
+      "lines": "996-1033"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl",
+      "ref": "indra/newview/mkrlinterface.cpp",
+      "lines": "1455-1466"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl",
+      "ref": "indra/newview/mkrlinterface.cpp",
+      "lines": "7484-7585"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl",
+      "ref": "indra/newview/llviewercamera.cpp",
+      "lines": "795-812"
+    }
   ],
   "generated": "2026-11-18"
 }
@@ -67,7 +133,7 @@ llOwnerSay("@camzoommin:2=y");</code></pre>
 <ul>
 <li><code>RRInterface::updateCameraLimits()</code> (RRInterface.cpp 6338-6420) sets <code>mCamZoomMin = getMax("camzoommin", -EXTREMUM)</code> and treats 0 as unset (6350-6351). It then folds in <code>setcam_fovmax</code> (6366-6374) and clamps min to max (6407-6409).</li>
 <li><code>getMax()</code> (940-972) parses each stored restriction with <code>atof()</code> and uses 1.5 when the option is empty.</li>
-<li><code>RRInterface::add()</code> (1307-1314) calls <code>updateCameraLimits()</code> for any behaviour starting with <code>cam</code> or <code>setcam</code>, then <code>setDefaultFOV(CameraAngle)</code> for <code>camzoommax</code>, <code>camzoommin</code>, <code>setcam_fovmin</code> and <code>setcam_fovmax</code>.</li>
+<li><code>RRInterface::add()</code> (1307-1314) calls <code>updateCameraLimits()</code> for any behavior starting with <code>cam</code> or <code>setcam</code>, then <code>setDefaultFOV(CameraAngle)</code> for <code>camzoommax</code>, <code>camzoommin</code>, <code>setcam_fovmin</code> and <code>setcam_fovmax</code>.</li>
 <li>Enforcement is in <code>LLViewerCamera::setDefaultFOV()</code> (llviewercamera.cpp 816-835): if <code>60°/fov &lt; mCamZoomMin</code>, the FOV is set to <code>60°/mCamZoomMin</code>.</li>
 </ul>
 

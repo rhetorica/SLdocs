@@ -2,7 +2,7 @@
 {
   "project": "rlva",
   "name": "fartouch",
-  "kind": "behaviour",
+  "kind": "behavior",
   "title": "@fartouch",
   "summary": "Limits touching, sitting on, selecting and otherwise interacting with objects to those within a set distance (default 1.5 m).",
   "aliases": [
@@ -108,13 +108,13 @@
 <h2>Parameters</h2>
 <dl>
 <dt><var>distance</var></dt>
-<dd>Optional float, in metres (parsed with <code>std::stof</code>, so leading numeric text is accepted). To remove a restriction added with a distance, repeat the same option with <code>=y</code>.</dd>
+<dd>Optional float, in meters (parsed with <code>std::stof</code>, so leading numeric text is accepted). To remove a restriction added with a distance, repeat the same option with <code>=y</code>.</dd>
 </dl>
 
 <h2>Caveats</h2>
 <ul>
 <li>The option type is <code>RLV_OPTION_NONE_OR_MODIFIER</code>. Both forms are reference-counted restrictions. The plain form adds the default 1.5 m value to the modifier; the option form adds its own value. The modifier uses a "minimum" comparator, so <strong>the smallest distance requested by any object wins</strong>: an object asking for <code>@fartouch:10=n</code> gets 1.5 m if another object holds plain <code>@fartouch=n</code>.</li>
-<li>Distance is measured from the avatar's position to the object's centre plus the pick offset (the point clicked), not to the linkset root. For selection, distance is measured to the object position.</li>
+<li>Distance is measured from the avatar's position to the object's center plus the pick offset (the point clicked), not to the linkset root. For selection, distance is measured to the object position.</li>
 <li>HUD attachments are always exempt. The user's own attachments are exempt from the selection check (<code>lltoolselect.cpp</code>) but not from the touch check (<code>canTouch</code> applies the distance to rezzed objects and to other avatars' attachments only; own non-HUD attachments are not distance-checked there).</li>
 <li>Comparisons differ slightly: touch/interact use <code>&lt;=</code>, sitting uses strict <code>&lt;</code>.</li>
 <li>Affected actions (from call sites): touching (<code>canTouch</code>), left-click actions, hover cursor and tooltips (<code>canInteract</code>), sitting by click (<code>canSit</code>, but not <code>@sit:&lt;uuid&gt;=force</code>), selecting/editing in-world objects, drag-rezzing onto a far surface (<code>lltoolplacer.cpp</code>), auto-deselect when moving out of range while in edit mode (<code>llselectmgr.cpp</code>), the context menu on an empty selection, pathfinding floaters, and the selection pick's far clip plane (<code>llviewercamera.cpp</code>).</li>
@@ -129,7 +129,7 @@ llOwnerSay("@fartouch:3=y");    // remove the 3 m request</code></pre>
 <h2>Notes</h2>
 <ul>
 <li><code>@touchfar</code> is registered as a <code>BHVR_SYNONYM</code> of <code>@fartouch</code> with the same option type; both map to <code>RLV_BHVR_FARTOUCH</code>. <a href="getstatus.html">@getstatus</a> reports the name as the object typed it.</li>
-<li>A <code>@fartouch:&lt;distance&gt;=force</code> form does not exist: <code>=force</code> on a <code>NONE_OR_MODIFIER</code> behaviour is only for local modifiers, and fartouch has none.</li>
+<li>A <code>@fartouch:&lt;distance&gt;=force</code> form does not exist: <code>=force</code> on a <code>NONE_OR_MODIFIER</code> behavior is only for local modifiers, and fartouch has none.</li>
 </ul>
 
 <h2>Implementation notes</h2>

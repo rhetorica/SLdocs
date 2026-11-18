@@ -26,6 +26,8 @@ import sys
 from urllib.parse import urljoin, urlparse
 
 from bs4 import BeautifulSoup, Comment, NavigableString, Tag
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "style"))
+from american import americanize_page  # noqa: E402
 
 BASE = "https://grimore.org"
 ROOT_PATH = "/secondlife/scripted_agents/corrade"
@@ -723,8 +725,8 @@ def main():
             log["no_command_table"].append(slug)
         out = os.path.join(OUT, fname(name))
         with open(out, "w", encoding="utf-8", newline="\n") as f:
-            f.write(meta_comment(meta))
-            f.write(body)
+            # house style: American spelling (tools/style/american.py)
+            f.write(americanize_page(meta_comment(meta) + body))
         written.append(name)
 
     not_converted = sorted(r["url"] for r in manifest.values()

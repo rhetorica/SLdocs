@@ -30,7 +30,7 @@ python3 tools/validate_html.py corrade  # project-wide validator
   `manifest.tsv` records the URL, local path, HTTP status, fetch time, the
   schema.org `dateModified` and the sitemap `lastmod`. All 548 fetches returned 200.
 - The rendered HTML was used throughout. The raw export (`?do=export_raw`) needs a login.
-- Politeness: robots.txt was honoured (`Crawl-delay: 1`; 1.5 s was used),
+- Politeness: robots.txt was honored (`Crawl-delay: 1`; 1.5 s was used),
   fetches were serial, the User-Agent was `SLdocs-docs-mirror/1.0`, and the
   fetcher backs off on 429/5xx. robots.txt also declares
   `Content-Signal: search=yes, ai-train=no, use=reference`. Don't use this

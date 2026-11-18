@@ -2,7 +2,7 @@
 {
   "project": "rlva",
   "name": "sendchannel_except",
-  "kind": "behaviour",
+  "kind": "behavior",
   "title": "@sendchannel_except",
   "summary": "Blocks chatting on specific listed channels while leaving other channels open (experimental).",
   "aliases": [
@@ -67,14 +67,14 @@
 @sendchannel_except:&lt;channel&gt;=&lt;add|rem|n|y&gt;</code></pre>
 
 <h2>Specification</h2>
-<p>A channel is blocked when the behaviour is held <em>and</em> the channel is in its list:</p>
+<p>A channel is blocked when the behavior is held <em>and</em> the channel is in its list:</p>
 <pre><code class="language-cpp">(!hasBehaviour(SENDCHANNELEXCEPT)) || (!isException(SENDCHANNELEXCEPT, nChannel))</code></pre>
 <ul>
-<li>Exactly as with <code>@sendchannel</code>, the form with a channel only records the channel and is <strong>not</strong> reference-counted. "Holding" the behaviour requires the option-less <code>@sendchannel_except=n</code>. <span class="unverified">So <code>@sendchannel_except:5=n</code> on its own blocks nothing; you need both <code>@sendchannel_except=n</code> and <code>@sendchannel_except:5=add</code>.</span></li>
+<li>Exactly as with <code>@sendchannel</code>, the form with a channel only records the channel and is <strong>not</strong> reference-counted. "Holding" the behavior requires the option-less <code>@sendchannel_except=n</code>. <span class="unverified">So <code>@sendchannel_except:5=n</code> on its own blocks nothing; you need both <code>@sendchannel_except=n</code> and <code>@sendchannel_except:5=add</code>.</span></li>
 <li>Channels must be positive integers (same parsing as <code>@sendchannel</code>).</li>
 <li>Both checks (<code>@sendchannel</code> and <code>@sendchannel_except</code>) must pass for a channel to be usable.</li>
 </ul>
-<p><strong>Strict (<code>_sec</code>) form.</strong> When a restriction is added with the <code>_sec</code> suffix, RLVa records a strict marker for that behaviour. While any strict marker exists (or <a href="permissive.html">@permissive</a> is in force), exceptions are checked strictly: an exception only counts if <em>every</em> object holding the restriction strictly (every holder at all, when <code>@permissive=n</code> is set) has also added that same exception. In practice this means exceptions from other objects are ignored. Exceptions are added with the plain name (<code>@sendchannel_except:&lt;x&gt;=add</code>); <code>_sec</code> only makes sense on the option-less form.</p>
+<p><strong>Strict (<code>_sec</code>) form.</strong> When a restriction is added with the <code>_sec</code> suffix, RLVa records a strict marker for that behavior. While any strict marker exists (or <a href="permissive.html">@permissive</a> is in force), exceptions are checked strictly: an exception only counts if <em>every</em> object holding the restriction strictly (every holder at all, when <code>@permissive=n</code> is set) has also added that same exception. In practice this means exceptions from other objects are ignored. Exceptions are added with the plain name (<code>@sendchannel_except:&lt;x&gt;=add</code>); <code>_sec</code> only makes sense on the option-less form.</p>
 <p><span class="unverified">Because the list is a block list, strict checking has an odd effect here: with <code>_sec</code> in force a channel is only treated as listed (blocked) when every strict holder lists it.</span></p>
 
 <h2>Examples</h2>
@@ -88,5 +88,5 @@ llOwnerSay("@sendchannel_except=n,sendchannel_except:1=add,sendchannel_except:2=
 <ul>
 <li>Dictionary: <code>RlvBehaviourProcessor&lt;RLV_BHVR_SENDCHANNELEXCEPT, RlvBehaviourSendChannelHandler&gt;("sendchannel_except", BHVR_STRICT | BHVR_EXPERIMENTAL)</code>, <code>rlvhelper.cpp:137</code>; experimental filtering in <code>RlvBehaviourDictionary::addEntry</code>, <code>rlvhelper.cpp:376-394</code>.</li>
 <li>Handler: <code>rlvhandler.cpp:2201-2222</code> (sets <code>fRefCount</code> only without an option). Check: <code>rlvactions.cpp:188-193</code>.</li>
-<li>Name parsing: <code>sendchannel_except_sec</code> is recognised because the last <code>_</code>-separated part is <code>sec</code> (<code>rlvhelper.cpp:436-458</code>).</li>
+<li>Name parsing: <code>sendchannel_except_sec</code> is recognized because the last <code>_</code>-separated part is <code>sec</code> (<code>rlvhelper.cpp:436-458</code>).</li>
 </ul>

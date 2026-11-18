@@ -2,9 +2,9 @@
 {
   "project": "rlv",
   "name": "camdrawcolor",
-  "kind": "behaviour",
+  "kind": "behavior",
   "title": "@camdrawcolor",
-  "summary": "Sets the colour of the camdraw vision spheres; colours from several objects are multiplied.",
+  "summary": "Sets the color of the camdraw vision spheres; colors from several objects are multiplied.",
   "aliases": [],
   "categories": [
     "Camera and vision"
@@ -58,7 +58,7 @@
   "generated": "2026-11-18"
 }
 -->
-<p><code>@camdrawcolor</code> sets the colour of the vision spheres drawn by <a href="camdrawmin.html">@camdrawmin</a>/<a href="camdrawmax.html">@camdrawmax</a>
+<p><code>@camdrawcolor</code> sets the color of the vision spheres drawn by <a href="camdrawmin.html">@camdrawmin</a>/<a href="camdrawmax.html">@camdrawmax</a>
 (default black). It has no visible effect unless one of those is also in force.</p>
 <h2>Syntax</h2>
 <pre><code class="language-text">@camdrawcolor:&lt;red&gt;;&lt;green&gt;;&lt;blue&gt;=&lt;y/n&gt;</code></pre>
@@ -66,16 +66,16 @@
 <dl><dt><var>red</var>, <var>green</var>, <var>blue</var></dt><dd>Components from 0.0 to 1.0, separated by semicolons. Missing components count as 0
 (empty components are dropped before padding, so <code>1;;1</code> reads as 1, 1, 0). Values are not clamped.</dd></dl>
 <h2>Specification</h2>
-<ul><li>When several objects set a colour, the viewer <em>multiplies</em> them component by component (starting from white). Two different
-saturated colours therefore tend towards black: red × green = black.</li></ul>
+<ul><li>When several objects set a color, the viewer <em>multiplies</em> them component by component (starting from white). Two different
+saturated colors therefore tend towards black: red × green = black.</li></ul>
 <h2>Examples</h2>
 <pre><code class="language-lsl">// Reddish fog
 llOwnerSay("@camdrawmin:1=n,camdrawmax:3=n,camdrawcolor:0.4;0;0=n");</code></pre>
 <h2>Notes</h2><h3>Spec discrepancies</h3>
-<ul><li>The spec says colours from several objects are “mixed”; the code multiplies them.</li></ul>
+<ul><li>The spec says colors from several objects are “mixed”; the code multiplies them.</li></ul>
 <h2>See also</h2><ul><li><a href="camdrawmin.html">@camdrawmin</a></li><li><a href="camdrawmax.html">@camdrawmax</a></li><li><a href="camdrawalphamax.html">@camdrawalphamax</a></li></ul>
 <h2>Implementation notes</h2>
-<ul><li>Stored by the generic <code>add()</code>/<code>remove()</code>; any behaviour starting with <code>cam</code> or <code>setcam</code> triggers <code>updateCameraLimits()</code> (<code>RRInterface.cpp:1306-1314</code>, <code>:1418-1420</code>), which recomputes every limit from scratch (<code>:6338-6500</code>) and then calls <code>checkCameraLimits(true)</code> (<code>:6312-6336</code>).</li><li>Values are aggregated with <code>getMin()</code>/<code>getMax()</code> (<code>:940-1006</code>).</li><li><code>getMixedColors()</code> <code>RRInterface.cpp:1008-1051</code>; <code>parse(option, ";", 3)</code> <code>:1617-1646</code>
+<ul><li>Stored by the generic <code>add()</code>/<code>remove()</code>; any behavior starting with <code>cam</code> or <code>setcam</code> triggers <code>updateCameraLimits()</code> (<code>RRInterface.cpp:1306-1314</code>, <code>:1418-1420</code>), which recomputes every limit from scratch (<code>:6338-6500</code>) and then calls <code>checkCameraLimits(true)</code> (<code>:6312-6336</code>).</li><li>Values are aggregated with <code>getMin()</code>/<code>getMax()</code> (<code>:940-1006</code>).</li><li><code>getMixedColors()</code> <code>RRInterface.cpp:1008-1051</code>; <code>parse(option, ";", 3)</code> <code>:1617-1646</code>
 drops empty tokens and pads to three.</li></ul>
 <h2>Client differences</h2>
-<p>CoolVL uses the same multiplication (<code>mkrlinterface.cpp:1074-1106</code>), but its <code>parse()</code> (<code>:1675-1700</code>) does not pad to three tokens, so an option with fewer than three non-empty components indexes past the end of the token list. <span class="unverified">This is undefined behaviour (garbage values or a crash); always send all three components.</span></p>
+<p>CoolVL uses the same multiplication (<code>mkrlinterface.cpp:1074-1106</code>), but its <code>parse()</code> (<code>:1675-1700</code>) does not pad to three tokens, so an option with fewer than three non-empty components indexes past the end of the token list. <span class="unverified">This is undefined behavior (garbage values or a crash); always send all three components.</span></p>

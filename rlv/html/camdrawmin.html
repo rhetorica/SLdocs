@@ -2,7 +2,7 @@
 {
   "project": "rlv",
   "name": "camdrawmin",
-  "kind": "behaviour",
+  "kind": "behavior",
   "title": "@camdrawmin",
   "summary": "Sets the inner radius of the vision-restricting fog spheres around the avatar.",
   "aliases": [],
@@ -85,12 +85,12 @@ sets the inner radius of the vision-restricting fog spheres around the avatar.</
 <h2>Syntax</h2>
 <pre><code class="language-text">@camdrawmin:&lt;distance_m&gt;=&lt;y/n&gt;</code></pre>
 <h2>Parameters</h2>
-<dl><dt><var>distance_m</var></dt><dd>distance in metres. Aggregation across objects: 0.4 m minimum; lowest value wins.
+<dl><dt><var>distance_m</var></dt><dd>distance in meters. Aggregation across objects: 0.4 m minimum; lowest value wins.
 An omitted option counts as 1.5 m.</dd></dl>
 
 <h2>How the vision spheres work</h2>
 <p>The four <code>camdraw…</code> restrictions plus <a href="camdrawcolor.html">@camdrawcolor</a> together describe a set of concentric,
-inside-facing spheres drawn around the avatar (centred on the reference joint: the head in Mouselook).</p>
+inside-facing spheres drawn around the avatar (centered on the reference joint: the head in Mouselook).</p>
 <ul>
 <li><strong>Distances.</strong> Both <code>@camdrawmin</code> and <code>@camdrawmax</code> keep the <em>lowest</em> value issued by any object
 (both are aggregated with <code>getMin()</code>). <code>@camdrawmin</code> is raised to at least 0.4 m. If only one of them is set, the other takes
@@ -117,5 +117,5 @@ rendered at all (impostors are forced on).</li>
 <h2>See also</h2>
 <ul><li><a href="camdrawmax.html">@camdrawmax</a></li><li><a href="camdrawalphamin.html">@camdrawalphamin</a></li><li><a href="camdrawalphamax.html">@camdrawalphamax</a></li><li><a href="camdrawcolor.html">@camdrawcolor</a></li><li><a href="camdistmax.html">@camdistmax</a></li><li><a href="setsphere.html">@setsphere</a></li></ul>
 <h2>Implementation notes</h2>
-<ul><li>Stored by the generic <code>add()</code>/<code>remove()</code>; any behaviour starting with <code>cam</code> or <code>setcam</code> triggers <code>updateCameraLimits()</code> (<code>RRInterface.cpp:1306-1314</code>, <code>:1418-1420</code>), which recomputes every limit from scratch (<code>:6338-6500</code>) and then calls <code>checkCameraLimits(true)</code> (<code>:6312-6336</code>).</li><li>Values are aggregated with <code>getMin()</code>/<code>getMax()</code> (<code>:940-1006</code>).</li><li>Limits and sorting: <code>RRInterface.cpp:6377-6402</code>; gradient count <code>:6473-6479</code>; <code>mVisionRestricted</code> <code>:6481</code>. Drawing: <code>drawRenderLimit()</code> <code>:6537-6610</code>, alpha per step <code>calculateDesiredAlphaPerStep()</code> <code>:6510-6520</code>, <code>drawSphere()</code> <code>:6612-6646</code>.</li><li>Side effects: <code>llhudtext.cpp:135-145</code> (hover-text fade), <code>llvoavatar.cpp:3463-3475</code> (name tags), <code>llvoavatar.cpp:8886-8902</code> and <code>:11360-11373</code> (far avatars / impostors), <code>llviewerpartsim.cpp:738-755</code> (particles), <code>llfloatersnapshot.cpp:147-152</code> (no depth snapshots), <code>RRInterface.cpp:1338-1345</code> (wireframe).</li><li><code>mVisionRestricted</code> is also set by the RLVa-derived <code>@setsphere</code> implementation shipped in this tree (<code>rlveffects.cpp</code>); several of the side-effect sites test both. That code is not part of the original camdraw design.</li></ul>
-<h2>Client differences</h2><ul><li>CoolVL uses 10 spheres per metre of difference, clamped to 2–40 (<code>mkrlinterface.cpp:7620-7624</code>), so the single-sphere opacity quirk does not occur; Marine uses 40 per metre with no lower bound.</li><li>CoolVL decides avatar visibility in <code>avatarVisibility()</code> (<code>mkrlinterface.cpp:7766-7807</code>): beyond camdrawmax an avatar is hidden if alphamax ≥ 0.999, otherwise drawn normally with deferred rendering or as a silhouette without.</li><li>CoolVL has no <code>@setsphere</code>, so its vision-restriction flag comes from the camdraw limits only.</li></ul>
+<ul><li>Stored by the generic <code>add()</code>/<code>remove()</code>; any behavior starting with <code>cam</code> or <code>setcam</code> triggers <code>updateCameraLimits()</code> (<code>RRInterface.cpp:1306-1314</code>, <code>:1418-1420</code>), which recomputes every limit from scratch (<code>:6338-6500</code>) and then calls <code>checkCameraLimits(true)</code> (<code>:6312-6336</code>).</li><li>Values are aggregated with <code>getMin()</code>/<code>getMax()</code> (<code>:940-1006</code>).</li><li>Limits and sorting: <code>RRInterface.cpp:6377-6402</code>; gradient count <code>:6473-6479</code>; <code>mVisionRestricted</code> <code>:6481</code>. Drawing: <code>drawRenderLimit()</code> <code>:6537-6610</code>, alpha per step <code>calculateDesiredAlphaPerStep()</code> <code>:6510-6520</code>, <code>drawSphere()</code> <code>:6612-6646</code>.</li><li>Side effects: <code>llhudtext.cpp:135-145</code> (hover-text fade), <code>llvoavatar.cpp:3463-3475</code> (name tags), <code>llvoavatar.cpp:8886-8902</code> and <code>:11360-11373</code> (far avatars / impostors), <code>llviewerpartsim.cpp:738-755</code> (particles), <code>llfloatersnapshot.cpp:147-152</code> (no depth snapshots), <code>RRInterface.cpp:1338-1345</code> (wireframe).</li><li><code>mVisionRestricted</code> is also set by the RLVa-derived <code>@setsphere</code> implementation shipped in this tree (<code>rlveffects.cpp</code>); several of the side-effect sites test both. That code is not part of the original camdraw design.</li></ul>
+<h2>Client differences</h2><ul><li>CoolVL uses 10 spheres per meter of difference, clamped to 2–40 (<code>mkrlinterface.cpp:7620-7624</code>), so the single-sphere opacity quirk does not occur; Marine uses 40 per meter with no lower bound.</li><li>CoolVL decides avatar visibility in <code>avatarVisibility()</code> (<code>mkrlinterface.cpp:7766-7807</code>): beyond camdrawmax an avatar is hidden if alphamax ≥ 0.999, otherwise drawn normally with deferred rendering or as a silhouette without.</li><li>CoolVL has no <code>@setsphere</code>, so its vision-restriction flag comes from the camdraw limits only.</li></ul>
