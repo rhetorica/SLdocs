@@ -1,0 +1,54 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "touchattachself",
+  "kind": "behaviour",
+  "title": "@touchattachself",
+  "summary": "Prevents touching the user's own body attachments (not HUDs); exceptions are given through @touchattach.",
+  "aliases": [],
+  "categories": ["Touch", "Attachments"],
+  "related": ["touchattach", "touchattachother", "touchhud", "touchme"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "176"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "599-610, 639-645"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@touchattachself=n</code> stops the user from touching the attachments on their own body. HUD attachments and other avatars' attachments are not affected.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@touchattachself=&lt;n|add&gt;
+@touchattachself=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>). <code>@touchattachself:&lt;uuid&gt;</code> is rejected.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>To exempt one of the user's own attachments, use <a href="touchattach.html">@touchattach:&lt;uuid&gt;=n</a> with the attachment's root prim key. The self check looks up <code>@touchattach</code> exceptions; the source comment says so explicitly ("@touchattachself exceptions are only checked under the general @touchattach exceptions").</li>
+<li><a href="fartouch.html">@fartouch</a> doesn't apply to the user's own attachments.</li>
+<li>See <a href="touchall.html">@touchall</a> for the general rules.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Can't touch own attachments, except this one
+llOwnerSay("@touchattachself=n");
+llOwnerSay("@touchattach:" + (string)llGetLinkKey(LINK_ROOT) + "=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="touchattach.html">@touchattach</a>, <a href="touchattachother.html">@touchattachother</a>, <a href="touchme.html">@touchme</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 176 – <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE&gt;</code>.</li>
+<li>Check: <code>rlvactions.cpp</code> 644 – <code>(!hasBehaviour(RLV_BHVR_TOUCHATTACHSELF)) || isException(RLV_BHVR_TOUCHATTACH, idRoot, Permissive)</code>.</li>
+</ul>

@@ -1,0 +1,98 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llModifyLand",
+  "kind": "function",
+  "title": "llModifyLand",
+  "summary": "Modify land with action on brush",
+  "aliases": [],
+  "categories": [
+    "Parcel",
+    "Ground"
+  ],
+  "related": [
+    "integer",
+    "LAND_LEVEL",
+    "LAND_RAISE",
+    "LAND_LOWER",
+    "LAND_SMOOTH",
+    "LAND_NOISE",
+    "LAND_REVERT"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlModifyLand",
+      "revision": "2023-12-16T18:26:39Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llModifyLand( integer action, integer brush );",
+  "params": [
+    {
+      "name": "action",
+      "type": "integer",
+      "desc": "LAND_* flag"
+    },
+    {
+      "name": "brush",
+      "type": "integer",
+      "desc": "LAND_*_BRUSH flag"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 159,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Modify land with <var>action</var> on <var>brush</var></p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llModifyLand( integer action, integer brush );
+integer LAND_SMALL_BRUSH = 1UNIQ-inline-907//Should do 2m x 2m but does 4m x 4m
+integer LAND_MEDIUM_BRUSH = 2UNIQ-inline-907//Should do 4m x 4m but does 8m x 8m
+integer LAND_LARGE_BRUSH = 3UNIQ-inline-907//8m x 8m</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>action</var></dt>
+<dd>LAND_* flag</dd>
+<dt><a href="integer.html">integer</a> <var>brush</var></dt>
+<dd>LAND_*_BRUSH flag</dd>
+</dl>
+<p>The position of the prim is used to determine the input for various flags.</p>
+<h2>Constants</h2>
+<table>
+<tr>
+<th>Action</th><th></th><th>Description</th></tr><tr>
+<td><a href="LAND_LEVEL.html">LAND_LEVEL</a></td><td>0</td><td>Levels on prim center</td></tr><tr>
+<td><a href="LAND_RAISE.html">LAND_RAISE</a></td><td>1</td><td>Raises the land</td></tr><tr>
+<td><a href="LAND_LOWER.html">LAND_LOWER</a></td><td>2</td><td>Lowers the land</td></tr><tr>
+<td><a href="LAND_SMOOTH.html">LAND_SMOOTH</a></td><td>3</td><td>Smooths the land</td></tr><tr>
+<td><a href="LAND_NOISE.html">LAND_NOISE</a></td><td>4</td><td>Makes the land rough</td></tr><tr>
+<td><a href="LAND_REVERT.html">LAND_REVERT</a></td><td>5</td><td>Restores to baked value</td></tr></table>
+<table>
+<tr>
+<th>Brush</th><th>Value</th><th>Size</th></tr><tr>
+<td>LAND_SMALL_BRUSH</td><td>0</td><td>2m x 2m</td></tr><tr>
+<td>LAND_MEDIUM_BRUSH</td><td>1</td><td>4m x 4m</td></tr><tr>
+<td>LAND_LARGE_BRUSH</td><td>2</td><td>8m x 8m</td></tr><tr>
+<td colspan="3">The constant values in the compiler are wrong.<br/>Use these values instead.</td><td></td><td></td></tr></table>
+<h2>Caveats</h2>
+<ul><li>This function has no effect if the script's owner is offline or not in the same sim as the scripted object.</li><li>Uncontrolled use of llModifyLand in scripted objects may force the region's navmesh to rebake continually and cause Memory Allocated for the region to exceed its limit, making it impossible to rez objects. (<a href="https://jira.secondlife.com/browse/BUG-9047">BUG-9047</a>)</li><li>This function has no effect if the scripted object is deeded to a group.</li><li>Playing with this command, I have found that the LAND_SMALL_BRUSH edits a 4m x 4m area. The LAND_MEDIUM_BRUSH and the LAND_LARGE_BRUSH, both edit an 8m x 8m area. However using 0 instead of LAND_SMALL_BRUSH will edit a 2m x 2m area. I have bug reported this, but until it gets fixed, it should be noted. correct values for the brushes are 0, 1 and 2, not 1, 2, and 3. - <a href="https://wiki.secondlife.com/wiki/User:Beverly_Larkin">Bev</a></li><li>If the script is in a prim that is attached to an avatar or is in the child prim of a linkset, then the local position relative to it's attachment point or root prim is used rather than the position within the region. (<a href="https://jira.secondlife.com/browse/BUG-4929">BUG-4929</a>)</li><li>If land is not owned by script owner or the owner doesn't have terraform permissions, the script will silently fail.</li><li>You cannot change altitude beyond land terraform limits for the specified parcel..</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        llSetTimerEvent(0.1);
+    }
+    
+    timer()
+    {
+        llModifyLand(LAND_LEVEL, 0);
+    }
+}</code></pre>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-3272">SVC-3272</a></li><li><a href="https://jira.secondlife.com/browse/STORM-2006">STORM-2006</a></li></ul>

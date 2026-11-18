@@ -1,0 +1,64 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "startim",
+  "kind": "behaviour",
+  "title": "@startim",
+  "summary": "Stops the user opening new IM sessions, except with avatars added as exceptions; sessions already open are unaffected.",
+  "aliases": [],
+  "categories": ["Instant messages"],
+  "related": ["startimto", "sendim", "sendimto", "recvim", "permissive"],
+  "status": [],
+  "forms": ["=n/y", ":<uuid>=add/rem"],
+  "options": ["<uuid> (exception: avatar the user may still start an IM with)"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimview.cpp", "lines": "3526-3543"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llnotificationhandlerutil.cpp", "lines": "224-240"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "646-680"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1053-1091"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llstartup.cpp", "lines": "1905-1920"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7239-7244"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llimmgr.cpp", "lines": "1055-1075"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llimmgr.cpp", "lines": "1795-1830"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "541-550"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@startim=n</code> is in force, the user can't open a new IM session with anyone. Existing sessions keep working. <code>@startim:&lt;uuid&gt;=add</code> adds an exception, so the user can still start an IM with that avatar. There is no limit on the number of exceptions.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@startim=&lt;n|y&gt;
+@startim:&lt;uuid&gt;=&lt;add|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>uuid</var></dt><dd>The avatar for which the restriction doesn't apply.</dd></dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>The check is in the viewer function that creates a new person-to-person IM session from the UI. If the session already exists (its window was opened before), the restriction doesn't apply. <span class="unverified">IMs that other people send to the user still open a session, because incoming IMs don't go through that function.</span> To block those, use <a href="recvim.html">@recvim</a>.</li>
+<li>In Marine's viewer, sessions opened automatically to log notifications (such as offer replies) bypass the restriction.</li>
+<li>Exceptions follow the usual rule for non-secure restrictions. An exception from any object lifts the restriction, unless <a href="permissive.html">@permissive</a> is in force, in which case only exceptions from the same object count. There is no <code>startim_sec</code> in either client.</li>
+<li>The other party can send the IM text <code>@stopim</code>. If the user is under <code>@startim</code> (or <a href="startimto.html">@startimto</a>) for that sender, the viewer closes the session and replies "*** Session has been ended for the other party."; otherwise it replies "*** The other party is not under a @startim restriction." This IM command isn't in the spec.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@startim=n,startim:" + (string)llGetOwner() + "=add");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: <code>LLIMMgr::addSession(name, dialog, other_participant_id, voice)</code> returns a null session when <code>containsWithoutException("startim", id)</code> or <code>contains("startimto:"+id)</code> (llimview.cpp:3526-3543). <code>mIgnoreStartIm</code> is set around <code>LLHandlerUtil::spawnIMSession</code> (llnotificationhandlerutil.cpp:224-240).</li>
+<li><code>@stopim</code> IM handling: llimprocessing.cpp:646-680.</li>
+<li>Marine includes <code>startim=n</code> in its login-blinding set (llstartup.cpp:1905-1920).</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL checks <code>canStartIM()</code> (mkrlinterface.cpp:7239-7244) in <code>LLIMMgr::addSession</code>, but only when no floater exists yet for that session (llimmgr.cpp:1055-1075). There is no special bypass for notification sessions.</li>
+<li>CoolVL handles <code>@stopim</code> the same way, alongside its extra <code>@list</code> IM command (llimmgr.cpp:1795-1830). Its "not under restriction" reply text differs slightly ("not under @startim restriction").</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="startimto.html">@startimto</a>, <a href="sendim.html">@sendim</a>, <a href="recvim.html">@recvim</a>, <a href="permissive.html">@permissive</a></li></ul>

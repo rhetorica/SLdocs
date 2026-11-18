@@ -1,0 +1,103 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llChildPrims2List",
+  "kind": "function",
+  "title": "llChildPrims2List",
+  "summary": "start & end support negative indexes.",
+  "aliases": [],
+  "categories": [],
+  "related": [
+    "integer",
+    "list"
+  ],
+  "status": [
+    "unimplemented"
+  ],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlChildPrims2List",
+      "revision": "2016-05-02T00:47:27Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "list llChildPrims2List( integer start, integer end );",
+  "params": [
+    {
+      "name": "start",
+      "type": "integer",
+      "desc": "start index"
+    },
+    {
+      "name": "end",
+      "type": "integer",
+      "desc": "end index"
+    }
+  ],
+  "return_type": "list",
+  "func_id": null,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p><strong>LSL feature request.</strong> The described function does not exist. This article is a feature request.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">list llChildPrims2List( integer start, integer end );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>start</var></dt>
+<dd>start index</dd>
+<dt><a href="integer.html">integer</a> <var>end</var></dt>
+<dd>end index</dd>
+</dl>
+<p><var>start</var> &amp; <var>end</var> support <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">negative indexes</a>.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="list.html">list</a> of child prim keys.</p>
+<h2>Caveats</h2>
+<ul><li>If either <var>start</var> or <var>end</var> are out of bounds  the script continues to execute without an error message.</li><li><var>start</var> &amp; <var>end</var> will form an exclusion range when <var>start</var> is past <var>end</var> (Approximately: <var>start</var> &gt; <var>end</var>).</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">list llChildPrims2List(integer start, integer end){//this probably doesn't work
+    integer prims = (llGetNumberOfPrims() * !!llGetAttached()) + llGetObjectPrimCount(llGetKey());
+    integer first = (prims != 1);
+    integer last = prims - !first;
+    if(start &lt; 0)
+        start += first + prims;
+    if(end &lt; 0)
+        end += first + prims;
+    
+    list out;
+    if(start &gt; end) {
+        if(end &gt;= last) {
+            do {
+                out += llGetLinkKey(first);
+            } while(last &gt;= ++first);
+        } else {
+            while(first &lt;= end){
+                out += llGetLinkKey(first++);
+            }
+            while(start &lt;= last){
+                out += llGetLinkKey(start++);
+            }
+        }
+    } else if(end &gt;= first &amp;&amp; start &lt;= last) {
+        if(start &lt; first)
+            start = first;
+        if(end &gt; last)
+            end = last;
+        do {
+            out += llGetLinkKey(start);
+        } while(end &gt;= ++start);
+    }
+    return out;
+}</code></pre>
+<h2>Notes</h2>
+<h4>Ranges &amp; Indexes</h4>
+<p>The easiest way to explain how ranges work is to make all indexes positive. Negative indexes are just a way of counting from the tail end instead of the beginning, all negative indexes have a corresponding equivalent positive index (assuming they are in range). Positive indexes past length (after the last index), or negative indexes past the beginning (before the first index) are valid and the effects are predictable and reliable: the entries are treated as if they were there but were removed just before output.</p>
+<ul><li>If <var>start</var> &lt;= <var>end</var> then the range operated on starts at <var>start</var> and ends at <var>end</var>. [<var>start</var>, <var>end</var>]</li><li>Exclusion range: If <var>start</var> &gt; <var>end</var> then the range operated on starts at <var>0</var> and goes to <var>end</var> and then starts again at <var>start</var> and goes to <var>-1</var>. [<var>0</var>, <var>end</var>] + [<var>start</var>, <var>-1</var>]
+<ul><li>If <var>end</var> is a negative index past the beginning, then the operating range would be [<var>start</var>, <var>-1</var>].</li><li>If <var>end</var> is a positive index past the end, then the operating range would be [<var>0</var>, <var>end</var>].</li><li>If both <var>start</var> and <var>end</var> are out of bounds then the function would have no operating range (effectively inverting what the function is supposed to do).</li></ul></li></ul>
+<p>See <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index#Range_Functions">negative indexes</a> for more information.</p>
+<p>Should make it easier for scripters to get all child prim keys. Can be done using <a href="https://wiki.secondlife.com/wiki/LlGetLinkKey">llGetLinkKey</a> example is already provided.</p>
+<h2>See also</h2>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">Negative Index</a></li></ul>

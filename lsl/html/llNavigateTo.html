@@ -1,0 +1,118 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llNavigateTo",
+  "kind": "function",
+  "title": "llNavigateTo",
+  "summary": "Directs an object to travel to a defined position in the region or adjacent regions.",
+  "aliases": [],
+  "categories": [
+    "Pathfinding"
+  ],
+  "related": [
+    "vector",
+    "list",
+    "FORCE_DIRECT_PATH",
+    "integer",
+    "FALSE",
+    "TRUE",
+    "llPursue",
+    "path_update",
+    "llCreateCharacter",
+    "llDeleteCharacter",
+    "llEvade",
+    "llExecCharacterCmd",
+    "llGetClosestNavPoint",
+    "llFleeFrom",
+    "llPatrolPoints",
+    "llUpdateCharacter",
+    "llWanderWithin"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlNavigateTo",
+      "revision": "2015-01-22T21:00:46Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llNavigateTo( vector pos, list options );",
+  "params": [
+    {
+      "name": "pos",
+      "type": "vector",
+      "desc": "position in region coordinates for the character to navigate to."
+    },
+    {
+      "name": "options",
+      "type": "list",
+      "desc": "List of parameters to control the type of pathfinding used.",
+      "subtype": "instructions"
+    }
+  ],
+  "return_type": "void",
+  "func_id": null,
+  "sleep": null,
+  "energy": null
+}
+-->
+<p>Directs an object to travel to a defined position in the region or adjacent regions.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llNavigateTo( vector pos, list options );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="vector.html">vector</a> <var>pos</var></dt>
+<dd>position in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region coordinates</a> for the character to navigate to.</dd>
+<dt><a href="list.html">list</a> <var>options</var> (instructions)</dt>
+<dd>List of parameters to control the type of pathfinding used.</dd>
+</dl>
+<p>Adjacent regions can be reached by extending the position vector into the nearby region.</p>
+<h2>Constants</h2>
+<table>
+<tr>
+<th>Option</th><th>Value</th><th>Parameters</th><th>Default</th><th>Description</th></tr><tr>
+<td><a href="FORCE_DIRECT_PATH.html">FORCE_DIRECT_PATH</a></td><td>1</td><td>[ <a href="integer.html">integer</a> <var>boolean</var> ]</td><td>[ <a href="FALSE.html">FALSE</a> ]</td><td>Makes character navigate in a straight line toward <var>pos</var>.  May be set to <a href="TRUE.html">TRUE</a> or <a href="FALSE.html">FALSE</a>.</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>Must use llCreateCharacter first or the function will fail with a viewer error.</li><li>Vertical positions specified for any vectors should be chosen to be as close as possible to the actual height of the surface requested. Large difference between the provided vertical position and the actual terrain/object will result in failure of the behavior.</li><li>If you want to chase an agent or object as per the example below, it's much more elegant and less sim resource intensive to use <a href="llPursue.html">llPursue</a> instead.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">vector last_touched_pos;
+key last_touched_key;
+
+default
+{
+    state_entry()
+    {
+        llCreateCharacter([CHARACTER_DESIRED_SPEED, 50.0]);
+    }
+
+    touch_start(integer total_number)
+    {
+        last_touched_key = llDetectedKey(0);
+        last_touched_pos = llList2Vector(llGetObjectDetails(last_touched_key, [OBJECT_POS]), 0);
+        llNavigateTo(last_touched_pos, []);
+        llSetTimerEvent(0.2);
+    }
+
+    timer()
+    {
+        vector last_touched_pos_now = llList2Vector(llGetObjectDetails(last_touched_key, [OBJECT_POS]), 0);
+        if ( llVecDist(last_touched_pos_now, last_touched_pos) &gt; 1 )
+        {
+            last_touched_pos = last_touched_pos_now;
+            llNavigateTo(last_touched_pos, []);
+        }
+    }
+}</code></pre>
+<h2>Notes</h2>
+<ul><li>FORCE_DIRECT_PATH can be used to rescue characters that have somehow fallen off the navigable zone as it doesn't use the navmesh.</li></ul>
+<p>(Needs verification.)</p>
+<ul><li>The position vector can be set outside the current region by using extended range region coordinates: e.g., to go to the SE corner of the region to the East of the current one, you could llNavigateTo(&lt;0.0, 512.0, 0.0&gt;, []);</li></ul>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="path_update.html">path_update</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llCreateCharacter.html">llCreateCharacter</a></li><li><a href="llDeleteCharacter.html">llDeleteCharacter</a></li><li><a href="llEvade.html">llEvade</a></li><li><a href="llExecCharacterCmd.html">llExecCharacterCmd</a></li><li><a href="llGetClosestNavPoint.html">llGetClosestNavPoint</a></li><li><a href="llFleeFrom.html">llFleeFrom</a></li><li><a href="llNavigateTo.html">llNavigateTo</a></li><li><a href="llPatrolPoints.html">llPatrolPoints</a></li><li><a href="llPursue.html">llPursue</a></li><li><a href="llUpdateCharacter.html">llUpdateCharacter</a></li><li><a href="llWanderWithin.html">llWanderWithin</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<p>Date of Release  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/12#12.07.31.262785"> 31/07/2012 </a></p>

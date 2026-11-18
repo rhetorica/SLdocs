@@ -1,0 +1,67 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "setcam_textures",
+  "kind": "behaviour",
+  "title": "@setcam_textures",
+  "summary": "Replaces every in-world texture (except on attachments) with a blank or chosen texture; a synonym of @camtextures.",
+  "aliases": [],
+  "categories": ["Camera", "Vision"],
+  "related": ["camtextures", "getcam_textures", "camdrawmin"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["[<texture_uuid>]"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "473"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "621-649"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llvovolume.cpp", "lines": "5432-5470"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llface.cpp", "lines": "1405-1410"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lldrawpoolterrain.cpp", "lines": "205-210"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lldrawpoolterrain.cpp", "lines": "658-670"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lldrawpoolwater.cpp", "lines": "114-142"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "700-720"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "351-360"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@setcam_textures[:&lt;uuid&gt;]=n</code> makes the viewer ignore in-world textures: every surface that isn't worn by an avatar is drawn with the default grey texture, or with the given texture. Avatars' skins, clothes and attachments look normal. It is a synonym of <a href="camtextures.html">@camtextures</a>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@setcam_textures[:&lt;texture_uuid&gt;]=&lt;y|n&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>texture_uuid</var></dt><dd>Optional texture to paint everywhere instead of the default grey.</dd></dl>
+
+<h2>Specification</h2>
+<ul>
+<li>The effect is on while any restriction whose name <em>starts with</em> <code>camtextures</code> or <code>setcam_textures</code> exists.</li>
+<li>Prims that aren't attachments are drawn with the replacement texture and their face colour forced to white. GLTF materials are ignored on them. Terrain and water are drawn with the replacement texture too.</li>
+<li>The replacement texture is <em>whichever <code>camtextures</code>/<code>setcam_textures</code> restriction was added or removed last</em>: one with a UUID sets that texture, one without resets it to the default grey.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li>Because the texture is updated on removal as well, removing <code>@setcam_textures:&lt;A&gt;</code> while <code>@setcam_textures:&lt;B&gt;</code> remains leaves texture <em>A</em> showing. <span class="unverified">This follows from <code>refreshCachedVariable</code> running for both add and remove.</span></li>
+<li>Materials (normal/specular maps) on legacy prims are left alone, so the world can still be "felt".</li>
+<li>Marine's viewer applies <code>@camtextures=n</code> from the "Viewer Startup" pseudo-object during login, so the world stays blank until the garbage collector runs.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setcam_textures=n");
+llOwnerSay("@setcam_textures:" + (string)blindfoldTex + "=n");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="camtextures.html">@camtextures</a>, <a href="getcam_textures.html">@getcam_textures</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Flag: RRInterface.cpp:473, <code>containsSubstr("camtextures") || containsSubstr("setcam_textures")</code> (prefix match since KKA-829).</li>
+<li>Texture selection and a forced refresh of every object's selection state: 621-649.</li>
+<li>Rendering hooks: llvovolume.cpp:5438-5468, llface.cpp:1407, lldrawpoolterrain.cpp:207 and 660-669, lldrawpoolwater.cpp:116-141, lldrawpoolalpha.cpp:715.</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>CoolVL computes the flag the same way (mkrlinterface.cpp:702-705). <span class="unverified">Its rendering hooks differ with its own renderer, and GLTF material handling may differ.</span></p>

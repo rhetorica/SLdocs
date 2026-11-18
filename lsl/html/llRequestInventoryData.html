@@ -1,0 +1,176 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRequestInventoryData",
+  "kind": "function",
+  "title": "llRequestInventoryData",
+  "summary": "Requests data about the item name in the prim's inventory.",
+  "aliases": [],
+  "categories": [
+    "Inventory",
+    "Dataserver",
+    "Landmark"
+  ],
+  "related": [
+    "dataserver",
+    "string",
+    "key",
+    "vector",
+    "llGetRegionCorner",
+    "DEBUG_CHANNEL",
+    "llMapDestination"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRequestInventoryData",
+      "revision": "2024-02-24T01:04:38Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "key llRequestInventoryData( string name );",
+  "params": [
+    {
+      "name": "name",
+      "type": "string",
+      "desc": "an item in the inventory of the prim this script is in"
+    }
+  ],
+  "return_type": "key",
+  "return_subtype": "handle",
+  "func_id": 156,
+  "sleep": 1.0,
+  "energy": 10.0
+}
+-->
+<p>Requests data about the item <var>name</var> in the prim's inventory. When data is available the <a href="dataserver.html">dataserver</a> event will be raised.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">key llRequestInventoryData( string name );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>name</var></dt>
+<dd>an item in the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Inventory">inventory</a> of the prim this script is in</dd>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Key/handle">handle</a> (a <a href="key.html">key</a>) that is used to identify the <a href="dataserver.html">dataserver</a> event when it is raised.</p>
+<h2>Constants</h2>
+<table>
+<tr>
+<th colspan="2"><var>name</var>'s Inventory Type</th><th><a href="dataserver.html">dataserver</a></th><th>Description</th></tr><tr>
+<td colspan="2">Landmark</td><td>(<a href="vector.html">vector</a>)</td><td colspan="4">The vector <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">data</a> received by <a href="dataserver.html">dataserver</a> is a global position <i>as an offset</i> from the current region's origin (&lt;0,0,0&gt;). To obtain the absolute <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Global">global</a> position of a landmark, add <a href="llGetRegionCorner.html">llGetRegionCorner</a>() to the vector.</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 1.0 seconds.</li><li>If <var>name</var> is missing from the prim's inventory    then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>This function only returns data for landmark items in inventory.  Other item types are not supported.</li><li>The vector returned from landmarks is the distance in meters of the landmark's location relative to &lt;0,0,0&gt; in the region in which the script is running.
+<ul><li>For a landmark pointing to a location in the current region, that's the same as a region coordinate; however, when used with a landmark pointing to a different region the vector's x and y values can be quite large (and/or negative).</li><li>The vector is suitable for use in calculating a global coordinate (as above) or a landmark's distance from the object containing the script in the current region or across the entire Second Life grid.</li></ul></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//-- Open map for owner to 1st landmark in object inventory on touch
+//-- *MUST* be in an attached object (llMapDestination Requirement for non-touch use)
+key vgKeyOwner;
+
+default
+{
+  touch_start( integer vIntNull )
+  {
+    if (llDetectedKey( 0 ) == vgKeyOwner)
+    {
+      integer vIntLMcount = llGetInventoryNumber( INVENTORY_LANDMARK );
+       //-- make sure we have a landmark in invetory
+      if (vIntLMcount)
+      {
+        llRequestInventoryData( llGetInventoryName( INVENTORY_LANDMARK, 0 ) );
+      }
+    }
+  }
+
+  dataserver( key vKeyNull, string vStrData )
+  {
+     //-- because we don't know who touched us in this event, this
+     //-- only works for the owner when called from the dataserver
+    llMapDestination( llGetRegionName(), (vector)vStrData, ZERO_VECTOR );
+  }
+
+  on_rez( integer vIntNull )
+  {
+    llResetScript();
+  }
+
+  state_entry()
+  {
+    vgKeyOwner = llGetOwner();
+  }
+}</code></pre>
+<pre><code class="language-lsl">//An easily-configurable teleporter that sets its destination by getting it from a landmark in the prim's inventory
+//Note: this teleporter is subject to the 300m distance limit for llSitTarget
+//by Ilse Mannonen
+
+//on state entry, request inventory data and set text for first landmark found in inventory.  
+//If none, complain
+//on getting data, set sit target
+//on change in inventory, reset script
+//on sit, TP the person and unsit
+
+//Thanks to Pol Tabla, who wrote the simple sit-teleport script I have adapted here
+
+key requestid;
+
+default
+{
+    state_entry()
+    {
+        //complain if there are no landmarks
+        if (llGetInventoryNumber(INVENTORY_LANDMARK) == 0)
+        {
+            llSay(0, "There are no landmarks in me.  You need to put a landmark in me for me to work.");
+        }
+        else
+        {
+            //set floating text according to the LM name
+            llSetText("Teleport to " + llGetInventoryName(INVENTORY_LANDMARK, 0), &lt;1.0, 1.0, 1.0&gt;, 1.0);
+            //request the LM data
+            requestid = llRequestInventoryData(llGetInventoryName(INVENTORY_LANDMARK, 0));
+        }
+    }
+    
+    dataserver(key id, string data)
+    {
+        if (id == requestid)
+        {
+            //data will be in vector format
+            rotation rot = ZERO_ROTATION / llGetRot();
+            vector dest = (vector)data;
+            vector offset = (dest - llGetPos()) * rot;
+            llSitTarget(offset, rot);
+        }
+    }
+    
+    changed(integer change)
+    {
+        if (change &amp; CHANGED_LINK) 
+        { // and it was a link change
+            llSleep(0.5); // llUnSit works better with this delay
+            key user = llAvatarOnSitTarget();
+            if (user) { // somebody is sitting on me
+                llUnSit(user); // unsit him
+            }
+        }
+        //when doing "ifs" on bitwise things, it's best to do them separate instead of using else..if,
+        //in case you hit the one in a billion chance when the inventory and link changes are reported in the same event.
+        if (change &amp; CHANGED_INVENTORY)
+        {
+            //reset on inventory change, so people don't have to manually reset when they add a new LM
+            llResetScript();
+        }
+    }
+    
+    on_rez(integer param)
+    {
+        llResetScript();
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="dataserver.html">dataserver</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llMapDestination.html">llMapDestination</a></li><li><a href="https://wiki.secondlife.com/wiki/Linden_Lab_Official:Map_API_Reference#Region_name_from_global_coordinates">Linden_Lab_Official:Map_API_Reference#Region_name_from_global_coordinates</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Landmark2slurl">landmark2slurl</a></li></ul>

@@ -1,0 +1,49 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "touchfar",
+  "kind": "behaviour",
+  "title": "@touchfar",
+  "summary": "Synonym of @fartouch: limits touching and interacting with objects to a set distance.",
+  "aliases": [],
+  "categories": ["Touch", "World interaction"],
+  "related": ["fartouch", "touchall", "sittp"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["none", "float: distance in metres (modifier)"],
+  "flags": ["synonym"],
+  "synonym_of": "fartouch",
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "115-116, 177, 344-356"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.h", "lines": "728-741"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@touchfar</code> is a synonym of <a href="fartouch.html">@fartouch</a>. It maps to the same internal behaviour (<code>RLV_BHVR_FARTOUCH</code>) with the same option type (<code>RLV_OPTION_NONE_OR_MODIFIER</code>), so <code>@touchfar=n</code>, <code>@touchfar:3=n</code> and so on act exactly like the <code>@fartouch</code> forms. See <a href="fartouch.html">@fartouch</a> for the full description.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@touchfar[:&lt;distance&gt;]=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>The two names are not interchangeable for removal.</strong> An object's commands are compared by the behaviour string as typed (<code>RlvCommand::operator==</code> compares <code>getBehaviour()</code>, the original text). So <code>@fartouch=y</code> does not remove <code>@touchfar=n</code>; each must be removed under the name it was set with (or by <code>@clear</code>). Both add to the same reference count, so the restriction stays active until both are gone.</li>
+<li><code>@getstatus</code> reports the command under the name it was issued with (<code>touchfar</code>), because <code>RlvCommand::asString()</code> uses the original behaviour string.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@touchfar:2=n");   // same as @fartouch:2=n</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="fartouch.html">@fartouch</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 177 – <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE_OR_MODIFIER&gt;("touchfar", RLV_BHVR_FARTOUCH, BHVR_SYNONYM)</code>; the primary entry is at 115-116.</li>
+<li>Synonyms are skipped when <code>m_Bhvr2InfoMap</code> is built (344-356).</li>
+<li>Command identity: <code>RlvCommand::asString</code> and <code>operator==</code>, <code>rlvhelper.h</code> 728-741.</li>
+</ul>

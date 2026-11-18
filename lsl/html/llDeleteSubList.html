@@ -1,0 +1,115 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llDeleteSubList",
+  "kind": "function",
+  "title": "llDeleteSubList",
+  "summary": "start & end support negative indexes.",
+  "aliases": [],
+  "categories": [
+    "List"
+  ],
+  "related": [
+    "list",
+    "integer",
+    "llListInsertList",
+    "llListReplaceList",
+    "llList2List"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlDeleteSubList",
+      "revision": "2015-01-22T07:43:45Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "list llDeleteSubList( list src, integer start, integer end );",
+  "params": [
+    {
+      "name": "src",
+      "type": "list",
+      "desc": "source"
+    },
+    {
+      "name": "start",
+      "type": "integer",
+      "desc": "start index"
+    },
+    {
+      "name": "end",
+      "type": "integer",
+      "desc": "end index"
+    }
+  ],
+  "return_type": "list",
+  "func_id": 193,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">list llDeleteSubList( list src, integer start, integer end );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="list.html">list</a> <var>src</var></dt>
+<dd>source</dd>
+<dt><a href="integer.html">integer</a> <var>start</var></dt>
+<dd>start index</dd>
+<dt><a href="integer.html">integer</a> <var>end</var></dt>
+<dd>end index</dd>
+</dl>
+<p><var>start</var> &amp; <var>end</var> support <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">negative indexes</a>.</p>
+<p>While the function result is different than <var>src</var>, <var>src</var> is not modified, remember to use or store the result of this function.<br/>
+The opposite function would be <a href="llListInsertList.html">llListInsertList</a>.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="list.html">list</a> that is a copy of <var>src</var> but with the slice from <var>start</var> to <var>end</var> removed.</p>
+<h2>Specification</h2>
+<table>
+<tr>
+<th>Index</th><th>Positive</th><th>Negative</th></tr><tr>
+<td>First</td><td><code>0</code></td><td><code>-length</code></td></tr><tr>
+<td>Last</td><td><code>length - 1</code></td><td><code>-1</code></td></tr></table>
+<h4>Indexes</h4>
+<ul><li>Positive indexes count from the beginning, the first item being indexed as <code>0</code>, the last as <code>(length - 1)</code>.</li></ul>
+<ul><li>Negative indexes count from the far end, the first item being indexed as <code>-length</code>, the last as <code>-1</code>.</li></ul>
+<h2>Caveats</h2>
+<ul><li>If either <var>start</var> or <var>end</var> are out of bounds  the script continues to execute without an error message.</li><li><var>start</var> &amp; <var>end</var> will form an exclusion range when <var>start</var> is past <var>end</var> (Approximately: <var>start</var> &gt; <var>end</var>).</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">src = llDeleteSubList( src, start, end )</code></pre>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        // Create a list of names
+        list names = ["Anthony", "Bob", "Charlie", "Diane", "Edgar", "Gabriela"];
+        
+        // Now let's remove values at position 1 through 2.
+        names = llDeleteSubList(names, 1, 2);
+
+        // Result:
+        // list names = ["Anthony", "Diane", "Edgar", "Gabriela"];
+        
+        // Now let's use an start number higher then our end number
+        names = llDeleteSubList(names, 3, 1);
+        
+        // Result:
+        // list names = ["Edgar"];
+        // If start number higher then our end number, then we should imagine that the start and the end are missing before start and end.
+        // Imagine it should be FROM_THE_LISTSTART_CUT: start, AND_FROM_THE_LISTEND_CUT: end ... more or less :))
+        // names = llDeleteSubList(names, 3 -&gt; , &lt;- 1);
+
+    }
+}</code></pre>
+<h2>Notes</h2>
+<h4>Ranges &amp; Indexes</h4>
+<p>The easiest way to explain how ranges work is to make all indexes positive. Negative indexes are just a way of counting from the tail end instead of the beginning, all negative indexes have a corresponding equivalent positive index (assuming they are in range). Positive indexes past length (after the last index), or negative indexes past the beginning (before the first index) are valid and the effects are predictable and reliable: the entries are treated as if they were there but were removed just before output.</p>
+<ul><li>If <var>start</var> &lt;= <var>end</var> then the range operated on starts at <var>start</var> and ends at <var>end</var>. [<var>start</var>, <var>end</var>]</li><li>Exclusion range: If <var>start</var> &gt; <var>end</var> then the range operated on starts at <var>0</var> and goes to <var>end</var> and then starts again at <var>start</var> and goes to <var>-1</var>. [<var>0</var>, <var>end</var>] + [<var>start</var>, <var>-1</var>]
+<ul><li>If <var>end</var> is a negative index past the beginning, then the operating range would be [<var>start</var>, <var>-1</var>].</li><li>If <var>end</var> is a positive index past the end, then the operating range would be [<var>0</var>, <var>end</var>].</li><li>If both <var>start</var> and <var>end</var> are out of bounds then the function would have no operating range (effectively inverting what the function is supposed to do).</li></ul></li></ul>
+<p>See <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index#Range_Functions">negative indexes</a> for more information.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llListInsertList.html">llListInsertList</a></li><li><a href="llListReplaceList.html">llListReplaceList</a></li><li><a href="llList2List.html">llList2List</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">Negative Index</a></li></ul>

@@ -1,0 +1,103 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llList2String",
+  "kind": "function",
+  "title": "llList2String",
+  "summary": "index supports negative indexes.",
+  "aliases": [],
+  "categories": [
+    "List"
+  ],
+  "related": [
+    "list",
+    "integer",
+    "string",
+    "llList2List",
+    "llList2Integer",
+    "llDumpList2String",
+    "llGetListEntryType",
+    "llList2Float",
+    "llList2Key"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlList2String",
+      "revision": "2015-01-22T18:47:24Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "string llList2String( list src, integer index );",
+  "params": [
+    {
+      "name": "src",
+      "type": "list",
+      "desc": "List containing the element of interest."
+    },
+    {
+      "name": "index",
+      "type": "integer",
+      "desc": "Index of the element of interest."
+    }
+  ],
+  "return_type": "string",
+  "func_id": 188,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">string llList2String( list src, integer index );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="list.html">list</a> <var>src</var></dt>
+<dd>List containing the element of interest.</dd>
+<dt><a href="integer.html">integer</a> <var>index</var></dt>
+<dd>Index of the element of interest.</dd>
+</dl>
+<p><var>index</var> supports <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">negative indexes</a>.<br/>
+If <var>index</var> describes a location not in <var>src</var> then null string is returned.<br/>
+If the type of the element at <var>index</var> in <var>src</var> is not a <a href="string.html">string</a> it is <a href="https://wiki.secondlife.com/wiki/Typecast">typecast</a> to a <a href="string.html">string</a>.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="string.html">string</a> that is at <var>index</var> in <var>src</var>.</p>
+<h2>Specification</h2>
+<table>
+<tr>
+<th>Index</th><th>Positive</th><th>Negative</th></tr><tr>
+<td>First</td><td><code>0</code></td><td><code>-length</code></td></tr><tr>
+<td>Last</td><td><code>length - 1</code></td><td><code>-1</code></td></tr></table>
+<h4>Indexes</h4>
+<ul><li>Positive indexes count from the beginning, the first item being indexed as <code>0</code>, the last as <code>(length - 1)</code>.</li></ul>
+<ul><li>Negative indexes count from the far end, the first item being indexed as <code>-length</code>, the last as <code>-1</code>.</li></ul>
+<h2>Caveats</h2>
+<ul><li>If <var>index</var> is out of bounds  the script continues to execute without an error message.</li><li>When using this function to typecast a list element to a string it will truncated float based types to 6 decimal places.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//This code demonstrates the differences in typecasting in LSL (and demonstrates how to use the llList2* functions).
+// Best viewed in Chat History (ctrl-h)
+default
+{
+    state_entry()
+    {
+        list my_list = ["a", "0xFF", "0xFF.FF", "1.0e3", 1, 2.0, &lt;1,2,3&gt;, &lt;1,2,3,4&gt;, llGetOwner()];
+        integer i = 0;
+        integer end = llGetListLength(my_list);
+        for (; i&lt;end; ++i)
+        {
+            llOwnerSay("string=" + llList2String(my_list,i)
+                        + "\n   integer=" + (string)llList2Integer(my_list,i) + " OR " +(string)((integer)llList2String(my_list,i))
+                        + "\n   float=" + (string)llList2Float(my_list,i) + " OR " +(string)((float)llList2String(my_list,i))
+                        + "\n   vector=" + (string)llList2Vector(my_list,i) + " OR " +(string)((vector)llList2String(my_list,i))
+                        + "\n   rot=" + (string)llList2Rot(my_list,i) + " OR " +(string)((rotation)llList2String(my_list,i))
+                        + "\n   key=" + (string)llList2Key(my_list,i) + " OR " +(string)((key)llList2String(my_list,i)) );
+        }
+    }
+}</code></pre>
+<h2>Notes</h2>
+<ul><li>If you wish to extract a string from a list that you know will contain only a single item (for example if you extract a single entry from a list using <a href="llList2List.html">llList2List()</a>), then instead of using <code>llList2String(myList, 0)</code> you may wish to considering using the more efficient <code>(string)myList</code> as it will produce the same result for single-entry lists with less memory usage due to eliminating a function-call.</li><li>To convert a string of hexadecimal notation to integer, call <a href="llList2Integer.html">llList2Integer</a> and it will automatically cast the value as decimal integer. To convert that integer back to a string of hexadecimal notation, use a user function like <a href="https://wiki.secondlife.com/wiki/Hex">hex</a>.</li></ul>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llDumpList2String.html">llDumpList2String</a></li><li><a href="llGetListEntryType.html">llGetListEntryType</a></li><li><a href="llList2Float.html">llList2Float</a></li><li><a href="llList2Integer.html">llList2Integer</a></li><li><a href="llList2Key.html">llList2Key</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">Negative Index</a></li></ul>

@@ -1,0 +1,210 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetStaticPath",
+  "kind": "function",
+  "title": "llGetStaticPath",
+  "summary": "The list also always contains an integer in the last element, which is a status code indicating the outcome of the path query:",
+  "aliases": [],
+  "categories": [
+    "Pathfinding"
+  ],
+  "related": [
+    "vector",
+    "float",
+    "list",
+    "CHARACTER_TYPE",
+    "llCreateCharacter",
+    "CHARACTER_TYPE_NONE",
+    "path_update",
+    "CHARACTER_DESIRED_SPEED",
+    "CHARACTER_RADIUS",
+    "CHARACTER_LENGTH",
+    "CHARACTER_ORIENTATION",
+    "VERTICAL",
+    "HORIZONTAL",
+    "TRAVERSAL_TYPE",
+    "CHARACTER_TYPE_A",
+    "CHARACTER_TYPE_B",
+    "CHARACTER_TYPE_C",
+    "CHARACTER_TYPE_D",
+    "CHARACTER_AVOIDANCE_MODE",
+    "CHARACTER_MAX_ACCEL",
+    "CHARACTER_MAX_DECEL",
+    "CHARACTER_DESIRED_TURN_SPEED",
+    "CHARACTER_MAX_TURN_RADIUS",
+    "CHARACTER_MAX_SPEED",
+    "CHARACTER_ACCOUNT_FOR_SKIPPED_FRAMES",
+    "TRUE",
+    "FALSE",
+    "CHARACTER_STAY_WITHIN_PARCEL"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetStaticPath",
+      "revision": "2023-10-28T23:40:15Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "list llGetStaticPath( vector start, vector end, float radius, list params );",
+  "params": [
+    {
+      "name": "start",
+      "type": "vector",
+      "desc": "Starting position"
+    },
+    {
+      "name": "end",
+      "type": "vector",
+      "desc": "End position"
+    },
+    {
+      "name": "radius",
+      "type": "float",
+      "desc": "Radius of the character that we're creating a path for, between 0.125m and 5.0m"
+    },
+    {
+      "name": "params",
+      "type": "list",
+      "desc": "Only takes the parameter CHARACTER_TYPE; the options are identical to those used for llCreateCharacter. The default value is CHARACTER_TYPE_NONE"
+    }
+  ],
+  "return_type": "list",
+  "func_id": null,
+  "sleep": null,
+  "energy": null
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">list llGetStaticPath( vector start, vector end, float radius, list params );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="vector.html">vector</a> <var>start</var></dt>
+<dd>Starting position</dd>
+<dt><a href="vector.html">vector</a> <var>end</var></dt>
+<dd>End position</dd>
+<dt><a href="float.html">float</a> <var>radius</var></dt>
+<dd>Radius of the character that we're creating a path for, between 0.125m and 5.0m</dd>
+<dt><a href="list.html">list</a> <var>params</var></dt>
+<dd>Only takes the parameter <a href="CHARACTER_TYPE.html">CHARACTER_TYPE</a>; the options are identical to those used for <a href="llCreateCharacter.html">llCreateCharacter</a>. The default value is <a href="CHARACTER_TYPE_NONE.html">CHARACTER_TYPE_NONE</a></dd>
+</dl>
+<p>The list also always contains an integer in the last element, which is a status code indicating the outcome of the path query:</p>
+<ul><li>If llGetStaticPath() finds a path, it will return waypoint vectors and will return a status code of 0, for success</li><li>If llGetStaticPath() cannot find a path for some reason, it only returns the status code, indicating the sort of error. The error codes correspond to the constants in <a href="path_update.html">path_update</a> (e.g. PU_FAILURE_INVALID_START is returned if the start vector is not near the nav mesh)</li></ul>
+<h2>Return value</h2>
+<p>Returns a <a href="list.html">list</a> of position vectors indicating pathfinding waypoints between positions at <var>start</var> and <var>end</var>, for a character of a given <var>radius</var>. The waypoints this function returns are for the 'static' nav mesh, meaning that objects set to "movable obstacle" or "movable phantom" are ignored.</p>
+<p>This function <b>can</b> be used from attachments and other non-character objects. It can also be used in any region, even if dynamic pathfinding is disabled.</p>
+<h2>Constants</h2>
+<h4>Return constants</h4>
+<table>
+<tr>
+<th>Constants</th><th>Value</th><th>Description</th></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_SLOWDOWN_DISTANCE_REACHED">PU_SLOWDOWN_DISTANCE_REACHED</a></td><td>0x00</td><td>Character is near current goal.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_GOAL_REACHED">PU_GOAL_REACHED</a></td><td>0x01</td><td>Character has reached the goal and will stop or choose a new goal (if wandering).</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_INVALID_START">PU_FAILURE_INVALID_START</a></td><td>0x02</td><td>Character cannot navigate from the current location - e.g., the character is off the navmesh or too high above it.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_INVALID_GOAL">PU_FAILURE_INVALID_GOAL</a></td><td>0x03</td><td>Goal is not on the navmesh and cannot be reached.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_UNREACHABLE">PU_FAILURE_UNREACHABLE</a></td><td>0x04</td><td>Goal is no longer reachable for some reason - e.g., an obstacle blocks the path.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_TARGET_GONE">PU_FAILURE_TARGET_GONE</a></td><td>0x05</td><td>Target (for llPursue or llEvade) can no longer be tracked - e.g., it left the region or is an avatar that is now more than about 30m outside the region.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_NO_VALID_DESTINATION">PU_FAILURE_NO_VALID_DESTINATION</a></td><td>0x06</td><td>There's no good place for the character to go - e.g., it is patrolling and all the patrol points are now unreachable.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_EVADE_HIDDEN">PU_EVADE_HIDDEN</a></td><td>0x07</td><td>Triggered when an llEvade character thinks it has hidden from its pursuer.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_EVADE_SPOTTED">PU_EVADE_SPOTTED</a></td><td>0x08</td><td>Triggered when an llEvade character switches from hiding to running</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_NO_NAVMESH">PU_FAILURE_NO_NAVMESH</a></td><td>0x09</td><td>This is a fatal error reported to a character when there is no navmesh for the region. This usually indicates a server failure and users should file a bug report and include the time and region in which they received this message.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_DYNAMIC_PATHFINDING_DISABLED">PU_FAILURE_DYNAMIC_PATHFINDING_DISABLED</a></td><td>0x0A</td><td>Triggered when a character enters a region with dynamic pathfinding disabled.  Dynamic pathfinding can be toggled by estate managers via the 'dynamic_pathfinding' option in the Region Debug Console.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_PARCEL_UNREACHABLE">PU_FAILURE_PARCEL_UNREACHABLE</a></td><td>0x0B</td><td>Triggered when a character failed to enter a parcel because it is not allowed to enter, e.g. because the parcel is already full or because object entry was disabled after the navmesh was baked.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_OTHER">PU_FAILURE_OTHER</a></td><td>0xF4240</td><td>Other failure.</td></tr></table>
+<h4>Character type options</h4>
+<table>
+<tr>
+<th>Option</th><th></th><th>Default</th><th>Range / Values</th><th>Description</th></tr><tr>
+<td><a href="CHARACTER_DESIRED_SPEED.html">CHARACTER_DESIRED_SPEED</a></td><td>1</td><td>6</td><td>speed (≥ 0.2, ≤ 40.0)</td><td>Speed of pursuit in meters per second.</td></tr><tr>
+<td><a href="CHARACTER_RADIUS.html">CHARACTER_RADIUS</a></td><td>2</td><td></td><td>radius (≥ 0.125, ≤ 5.0)</td><td>Set collision capsule radius.</td></tr><tr>
+<td><a href="CHARACTER_LENGTH.html">CHARACTER_LENGTH</a></td><td>3</td><td></td><td>length (&gt; 0.0, ≤ 10.0)</td><td>Set collision capsule length
+<p>If the value is less than twice the <b>radius</b> plus 0.1m, it will be set to twice the radius plus 0.1m.</p></td></tr><tr>
+<td><a href="CHARACTER_ORIENTATION.html">CHARACTER_ORIENTATION</a></td><td>4</td><td><a href="VERTICAL.html">VERTICAL</a></td><td><a href="VERTICAL.html">VERTICAL</a>, <a href="HORIZONTAL.html">HORIZONTAL</a></td><td>Set the character orientation.</td></tr><tr>
+<td><a href="TRAVERSAL_TYPE.html">TRAVERSAL_TYPE</a></td><td>7</td><td><a href="https://wiki.secondlife.com/wiki/TRAVERSAL_TYPE_SLOW">TRAVERSAL_TYPE_SLOW</a></td><td><a href="https://wiki.secondlife.com/wiki/TRAVERSAL_TYPE_FAST">TRAVERSAL_TYPE_FAST</a>, <a href="https://wiki.secondlife.com/wiki/TRAVERSAL_TYPE_SLOW">TRAVERSAL_TYPE_SLOW</a>, <a href="https://wiki.secondlife.com/wiki/TRAVERSAL_TYPE_NONE">TRAVERSAL_TYPE_NONE</a></td><td>Controls the speed at which characters moves on terrain that is less than 100% walkable will move faster (e.g., a cat crossing a street) or slower (e.g., a car driving in a swamp).
+<p>To use <a href="https://wiki.secondlife.com/wiki/TRAVERSAL_TYPE_FAST">_FAST</a> or <a href="https://wiki.secondlife.com/wiki/TRAVERSAL_TYPE_SLOW">_SLOW</a>, you must specify a <a href="CHARACTER_TYPE.html">CHARACTER_TYPE</a>.</p></td></tr><tr>
+<td><a href="CHARACTER_TYPE.html">CHARACTER_TYPE</a></td><td>6</td><td><a href="CHARACTER_TYPE_NONE.html">CHARACTER_TYPE_NONE</a></td><td><a href="CHARACTER_TYPE_A.html">CHARACTER_TYPE_A</a>, <a href="CHARACTER_TYPE_B.html">CHARACTER_TYPE_B</a>, <a href="CHARACTER_TYPE_C.html">CHARACTER_TYPE_C</a>, <a href="CHARACTER_TYPE_D.html">CHARACTER_TYPE_D</a>, <a href="CHARACTER_TYPE_NONE.html">CHARACTER_TYPE_NONE</a></td><td>Specifies which walkability coefficient will be used by this character.</td></tr><tr>
+<td><a href="CHARACTER_AVOIDANCE_MODE.html">CHARACTER_AVOIDANCE_MODE</a></td><td>5</td><td><a href="https://wiki.secondlife.com/wiki/AVOID_CHARACTERS">AVOID_CHARACTERS</a> | <a href="https://wiki.secondlife.com/wiki/AVOID_DYNAMIC_OBSTACLES">AVOID_DYNAMIC_OBSTACLES</a></td><td>Combinable Flags:
+<pre><code class="language-text">
+<a href="https://wiki.secondlife.com/wiki/AVOID_CHARACTERS">AVOID_CHARACTERS</a>, <a href="https://wiki.secondlife.com/wiki/AVOID_DYNAMIC_OBSTACLES">AVOID_DYNAMIC_OBSTACLES</a>, <a href="https://wiki.secondlife.com/wiki/AVOID_NONE">AVOID_NONE</a>
+</code></pre></td><td>Allows you to specify that a character should not try to avoid other characters, should not try to avoid dynamic obstacles (relatively fast moving objects and avatars), or both. This is framed in the positive sense (<code>[<a href="CHARACTER_AVOIDANCE_MODE.html">CHARACTER_AVOIDANCE_MODE</a>, <a href="https://wiki.secondlife.com/wiki/AVOID_CHARACTERS">AVOID_CHARACTERS</a>]</code> would create a character that avoided other characters but not agents or moving vehicles).  Setting this parameter to <a href="https://wiki.secondlife.com/wiki/AVOID_NONE">AVOID_NONE</a> causes the character to not avoid either category.</td></tr><tr>
+<td><a href="CHARACTER_MAX_ACCEL.html">CHARACTER_MAX_ACCEL</a></td><td>8</td><td>20</td><td>acceleration (≥ 0.5, ≤ 40.0)</td><td>The character's maximum acceleration rate.</td></tr><tr>
+<td><a href="CHARACTER_MAX_DECEL.html">CHARACTER_MAX_DECEL</a></td><td>9</td><td>30</td><td>deceleration (≥ 0.5, ≤ 60.0)</td><td>The character's maximum deceleration rate.</td></tr><tr>
+<td><a href="CHARACTER_DESIRED_TURN_SPEED.html">CHARACTER_DESIRED_TURN_SPEED</a></td><td>12</td><td>6</td><td>speed (≥ 0.02, ≤ 40.0)</td><td>The character's maximum speed while turning--note that this is only loosely enforced (i.e., a character may turn at higher speeds under certain conditions)</td></tr><tr>
+<td><a href="CHARACTER_MAX_TURN_RADIUS.html">CHARACTER_MAX_TURN_RADIUS</a></td><td>10</td><td>1.25</td><td>radius (≥ 0.1, ≤ 10.0)</td><td>The character's turn radius when traveling at <a href="CHARACTER_DESIRED_TURN_SPEED.html">CHARACTER_DESIRED_TURN_SPEED</a></td></tr><tr>
+<td><a href="CHARACTER_MAX_SPEED.html">CHARACTER_MAX_SPEED</a></td><td>13</td><td>20</td><td>max_speed (≥ 1, ≤ 40.0)</td><td>The character's maximum speed.  Affects speed when avoiding dynamic obstacles and when traversing low-walkability objects in <a href="https://wiki.secondlife.com/wiki/TRAVERSAL_TYPE_FAST">TRAVERSAL_TYPE_FAST</a> mode.</td></tr><tr>
+<td><a href="CHARACTER_ACCOUNT_FOR_SKIPPED_FRAMES.html">CHARACTER_ACCOUNT_FOR_SKIPPED_FRAMES</a></td><td>14</td><td><a href="TRUE.html">TRUE</a></td><td><a href="TRUE.html">TRUE</a> or <a href="FALSE.html">FALSE</a></td><td><a href="TRUE.html">TRUE</a> matches pre-existing behavior. If set to <a href="FALSE.html">FALSE</a>, character will not attempt to catch up on lost time when pathfinding performance is low, potentially providing more reliable movement (albeit while potentially appearing to be more stuttery).</td></tr><tr>
+<td><a href="CHARACTER_STAY_WITHIN_PARCEL.html">CHARACTER_STAY_WITHIN_PARCEL</a></td><td>15</td><td>Depends<a href="llCreateCharacter.html#ct-caveat">*</a></td><td><a href="TRUE.html">TRUE</a> or <a href="FALSE.html">FALSE</a></td><td><a href="FALSE.html">FALSE</a> matches traditional behavior. If set to <a href="TRUE.html">TRUE</a>, treat the parcel boundaries as one-way obstacles (will re-enter but can't leave on it's own).</td></tr></table>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// llGetStaticPath() test script
+// Reports the static path from the object's current position to the object owner's position
+
+// Radius of character to test for
+float character_radius = 1.0;
+
+// All defined path_update codes; note that llGetStaticPath() can only return a few of these.
+list path_update_codes = [
+    "PU_SLOWDOWN_DISTANCE_REACHED ",
+    "PU_GOAL_REACHED",
+    "PU_FAILURE_INVALID_START",
+    "PU_FAILURE_INVALID_GOAL",
+    "PU_FAILURE_UNREACHABLE",
+    "PU_FAILURE_TARGET_GONE",
+    "PU_FAILURE_NO_VALID_DESTINATION",
+    "PU_EVADE_HIDDEN",
+    "PU_EVADE_SPOTTED",
+    "PU_FAILURE_NO_NAVMESH",
+    "PU_FAILURE_DYNAMIC_PATHFINDING_DISABLED",
+    "PU_FAILURE_PARCEL_UNREACHABLE",
+    "PU_FAILURE_OTHER"
+];
+
+default
+{
+    touch_start(integer detected)
+    {
+        vector agent_pos = llList2Vector(llGetObjectDetails(llGetOwner(), [OBJECT_POS]), 0);
+        vector end_pos = llList2Vector(llGetClosestNavPoint(agent_pos, [GCNP_STATIC, TRUE]), 0);
+        vector start_pos = llList2Vector(llGetClosestNavPoint(llGetPos(), [GCNP_STATIC, TRUE]), 0);
+        if(end_pos == ZERO_VECTOR)
+        {
+            llOwnerSay("Error: end position undefined - the object owner is either offline or far away from the nav mesh."
+                + "\nagent pos is " + (string)agent_pos);
+        }
+        else if(start_pos == ZERO_VECTOR)
+        {
+            llOwnerSay("Error: start position undefined - this object is far away from the nav mesh."
+                + "\nobject pos is " + (string)llGetPos());
+        }
+        else
+        {
+            llOwnerSay("Finding path from " + (string)start_pos 
+                + " to " + (string)end_pos 
+                + " for a character of radius " + (string)character_radius);
+            list result = llGetStaticPath(start_pos, end_pos, character_radius, []);
+            integer result_code = llList2Integer(result, -1);
+            //llOwnerSay("Raw llGetStaticPath() result: " + llList2CSV(result));
+            
+            // the last element in the list is just the return code;
+            // the preceding elements should be waypoint vectors
+            if(result_code == 0)
+            {
+                llOwnerSay("llGetStaticPath found a path: " + llList2CSV(llList2List(result, 0, -2)));
+            } 
+            else
+            {
+                llOwnerSay("llGetStaticPath failed to find a path, with code " + (string)result_code
+                    + " (" + llList2String(path_update_codes, result_code) + ")");
+            }
+        }
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="path_update.html">path_update</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llCreateCharacter.html">llCreateCharacter</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<p>Date of Release  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/12#12.07.31.262785"> 31/07/2012 </a></p>

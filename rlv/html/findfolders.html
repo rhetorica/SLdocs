@@ -1,0 +1,67 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "findfolders",
+  "kind": "query",
+  "title": "@findfolders",
+  "summary": "Replies with the paths of all #RLV folders whose names contain all the given search terms.",
+  "aliases": [],
+  "categories": ["Shared folders", "Queries"],
+  "related": ["findfolder", "getinv", "getinvworn"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [
+    {"name": "terms", "type": "string", "optional": false, "desc": "Substrings separated by &&."},
+    {"name": "separator", "type": "string", "optional": true, "desc": "Output separator between paths; default ','."}
+  ],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1084-1087"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1849-1864"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "3231-3274"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1617-1646"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1858-1879"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "3968-4020"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Like <a href="findfolder.html">@findfolder</a>, but replies with <em>every</em> matching folder rather than just the first.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@findfolders:&lt;part1&gt;[&amp;&amp;&lt;part2&gt;...][;&lt;separator&gt;]=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>part1 … partN</var></dt>
+<dd>Case-insensitive substrings joined with <code>&amp;&amp;</code>. All must appear in the folder name.</dd>
+<dt><var>separator</var></dt>
+<dd>Text placed between paths in the reply. Default <code>,</code>. It is lowercased like the rest of the command, and can't contain <code>,</code>, <code>=</code> or <code>;</code>.</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>Paths relative to <code>#RLV</code>, in the same depth-first, post-order as <code>@findfolder</code> (descendants before their parents), joined by the separator. The reply is empty when nothing matches.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Folders starting with <code>.</code> or <code>~</code>, and their contents, are skipped.</li>
+<li>The option is split on <code>;</code> with empty pieces discarded. So <code>@findfolders:;#=…</code> treats <code>#</code> as the search term, not as the separator. <code>@findfolders:=…</code> (no option at all) replies with an empty string.</li>
+<li>If <code>#RLV</code> itself matches the terms, an empty path is added to the list.</li>
+<li>The reply is cut at 1023 characters (positive channel) or 254 (negative). Narrow the search if many folders could match.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@findfolders:cuffs;|=81234");
+// listen(): list paths = llParseString2List(msg, ["|"], []);</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="findfolder.html">@findfolder</a>, <a href="getinv.html">@getinv</a>, <a href="getinvworn.html">@getinvworn</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>RRInterface.cpp 1849-1864 splits the option with <code>parse(option, ";")</code> (1617-1646, which drops empty tokens) and calls <code>findCategoriesUnderRlvShare()</code> (3231-3274). A crash on an empty option was fixed (comment KKA-865).</p>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL (mkrlinterface.cpp 1858-1879, 3968-4020).</p>

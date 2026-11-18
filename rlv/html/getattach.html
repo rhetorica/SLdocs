@@ -1,0 +1,60 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getattach",
+  "kind": "query",
+  "title": "@getattach",
+  "summary": "Replies with a string of 0s and 1s showing which attachment points are occupied, or a single digit for one point.",
+  "aliases": [],
+  "categories": ["Clothing and attachments", "Queries"],
+  "related": ["getoutfit", "getpath", "getpathnew", "detach", "attach"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [{"name": "attachpt", "type": "string", "optional": true, "desc": "Lowercase attachment point name; 'root' = Avatar Center."}],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "983-1000"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1837"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2578-2604"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llvoavatar.h", "lines": "1054-1055"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1812-1815"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "3126-3165"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Replies with which attachment points currently hold at least one object.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getattach[:&lt;attachpt&gt;]=&lt;channel&gt;</code></pre>
+
+<h2>Return value</h2>
+<ul>
+<li><strong>No option</strong>: a leading <code>0</code> (for "no point", so that string index = <code>ATTACH_*</code> constant), followed by one digit per attachment point in ascending attachment-ID order: <code>1</code> if anything is attached there, <code>0</code> otherwise. With today's skeleton this covers the body points, HUD points, neck, avatar center and the Bento points. The string is therefore longer than the 41 characters shown in the spec.</li>
+<li><strong>With a point name</strong>: a single <code>0</code> or <code>1</code>. If the name is unknown, the reply is empty.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li>Names must be the viewer's internal names, lowercased: <code>chest</code>, <code>skull</code>, <code>left shoulder</code>, <code>r upper arm</code>, <code>left ring finger</code>, <code>center 2</code>, and so on. The command line is lowercased anyway.</li>
+<li>Marine accepts both <code>avatar center</code> and <code>root</code>. CoolVL accepts only <code>root</code> (see Client differences).</li>
+<li>"Occupied" includes temporary attachments and objects being worn by any means. It says nothing about locks.</li>
+<li>Use <code>llGetSubString(reply, ATTACH_LHAND, ATTACH_LHAND)</code> to read one point from the full string.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// listen() handler for "@getattach=<ch>"
+if (llGetSubString(msg, ATTACH_NECK, ATTACH_NECK) == "1")
+    llOwnerSay("Something is worn on the neck.");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getoutfit.html">@getoutfit</a>, <a href="getpathnew.html">@getpathnew</a>, <a href="detach.html">@detach</a>, <a href="attach.html">@attach</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p><code>getAttachments()</code> RRInterface.cpp 2578-2604 iterates <code>mAttachmentPoints</code>, a <code>std::map&lt;S32, …&gt;</code> keyed by attachment ID (llvoavatar.h 1054-1055), so the order follows IDs. Each name is lowercased and compared with the option. The <code>root</code> alias is handled at 2596.</p>
+
+<h2>Client differences</h2>
+<p>CoolVL (mkrlinterface.cpp 3126-3165) renames "Avatar Center" to "Root" before comparing, so <code>@getattach:root</code> works but <code>@getattach:avatar center</code> returns an empty reply. In Marine's viewer both work. The full string is otherwise the same, subject to each viewer's skeleton definition.</p>

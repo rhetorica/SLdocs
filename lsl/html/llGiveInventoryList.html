@@ -1,0 +1,168 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGiveInventoryList",
+  "kind": "function",
+  "title": "llGiveInventoryList",
+  "summary": "Gives inventory items to target, creating a new folder to put them in.",
+  "aliases": [],
+  "categories": [
+    "Inventory",
+    "Avatar/As A Parameter"
+  ],
+  "related": [
+    "key",
+    "string",
+    "list",
+    "DEBUG_CHANNEL",
+    "changed",
+    "llGiveInventory"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGiveInventoryList",
+      "revision": "2023-04-01T23:54:53Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llGiveInventoryList( key target, string folder, list inventory );",
+  "params": [
+    {
+      "name": "target",
+      "type": "key",
+      "desc": "avatar or prim UUID that is in the same region"
+    },
+    {
+      "name": "folder",
+      "type": "string",
+      "desc": "folder name to use"
+    },
+    {
+      "name": "inventory",
+      "type": "list",
+      "desc": "a list of items in the inventory of the prim this script is in"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 231,
+  "sleep": 3.0,
+  "energy": 10.0
+}
+-->
+<p>Gives <b>inventory</b> items to <b>target</b>, creating a new <b>folder</b> to put them in.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llGiveInventoryList( key target, string folder, list inventory );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>target</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Category:LSL_Avatar">avatar</a> or <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> <a href="key.html">UUID</a> that is in the same <a href="https://wiki.secondlife.com/wiki/Region">region</a></dd>
+<dt><a href="string.html">string</a> <var>folder</var></dt>
+<dd>folder name to use</dd>
+<dt><a href="list.html">list</a> <var>inventory</var></dt>
+<dd>a list of items in the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Inventory">inventory</a> of the prim this script is in</dd>
+</dl>
+<h2>Specification</h2>
+<h4>target types</h4>
+<p>Depending upon the type of <b>target</b> this function works differently.</p>
+<ul><li>Avatar
+<ul><li>Must be in or able to see into the same Region as the sending object, or recently have been so. SVC-868</li><li>Places the inventory items in a newly created folder in the avatars inventory (even if there is a folder by the same name, a new one is created).</li></ul></li><li>Prim / Object
+<ul><li>The prim <i>must</i> be in the same region.</li><li>Does <i>not</i> create a folder.</li></ul></li></ul>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 3.0 seconds.</li><li>If <b><var>target</var></b> is not the owner nor shares the same owner,  and <b><var>inventory</var></b> does not have transfer permissions, an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>If <b><var>inventory</var></b> permissions do not allow copy, the transfer fails and an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.* If <b><var>target</var></b> is a prim that is not in the same region an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>When scripts are copied or moved between inventories, their state does not survive the transfer. Memory, event queue and execution position are all discarded.</li><li>If <var>inventory</var> is missing from the prim's inventory    then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer n)
+    {
+        key toucher = llDetectedKey(0);
+        string folder = "Item Folder";
+        list inventory = ["item", "another item"];
+        llGiveInventoryList(toucher, folder, inventory);
+    }
+}</code></pre>
+<pre><code class="language-lsl">//  when the prim is touched, the script checks all other inventory items whether or not they're copiable
+//  copiable items are added to a list, if the list is not empty when all items have been checked
+//  the prim gives them to the touching avatar within a single folder
+
+default
+{
+    touch_start(integer num_detected)
+    {
+        string thisScript = llGetScriptName();
+        list inventoryItems;
+        integer inventoryNumber = llGetInventoryNumber(INVENTORY_ALL);
+
+        integer index;
+        for ( ; index &lt; inventoryNumber; ++index )
+        {
+            string itemName = llGetInventoryName(INVENTORY_ALL, index);
+
+            if (itemName != thisScript)
+            {
+                if (llGetInventoryPermMask(itemName, MASK_OWNER) &amp; PERM_COPY)
+                {
+                    inventoryItems += itemName;
+                }
+                else
+                {
+                    llSay(0, "Unable to copy the item named '" + itemName + "'.");
+                }
+            }
+        }
+
+        if (inventoryItems == [] )
+        {
+            llSay(0, "No copiable items found, sorry.");
+        }
+        else
+        {
+            llGiveInventoryList(llDetectedKey(0), llGetObjectName(), inventoryItems);    // 3.0 seconds delay
+        }
+    }
+}</code></pre>
+<pre><code class="language-lsl">//  script gives items to owner only
+//  all copiable items are given within a single folder
+//  all no-copy items are transferred separately (only one time, right? right!)
+
+default
+{
+    touch_start(integer num_detected)
+    {
+        key owner = llGetOwner();
+        if (llDetectedKey(0) != owner)
+            return;
+
+        list inventoryItems;
+        integer inventoryNumber = llGetInventoryNumber(INVENTORY_ALL);
+
+        integer index;
+        for ( ; index &lt; inventoryNumber; ++index )
+        {
+            string itemName = llGetInventoryName(INVENTORY_ALL, index);
+            if (itemName != llGetScriptName() )
+            {
+                if (llGetInventoryPermMask(itemName, MASK_OWNER) &amp; PERM_COPY)
+                {
+                    inventoryItems += itemName;
+                }
+                else
+                {
+                    llGiveInventory(owner, itemName);    // 2.0 seconds delay
+                }
+            }
+        }
+
+        if (inventoryItems != [] )
+            llGiveInventoryList(owner, llGetObjectName(), inventoryItems);    // 3.0 seconds delay
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="changed.html">changed</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGiveInventory.html">llGiveInventory</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-868">SVC-868</a></li></ul>

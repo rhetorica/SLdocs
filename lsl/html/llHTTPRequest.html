@@ -1,0 +1,299 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llHTTPRequest",
+  "kind": "function",
+  "title": "llHTTPRequest",
+  "summary": "Sends an HTTP request to the specified URL with the body of the request and parameters.",
+  "aliases": [],
+  "categories": [
+    "HTTP",
+    "XML-RPC",
+    "Communications",
+    "HTTP/Client"
+  ],
+  "related": [
+    "http_response",
+    "string",
+    "list",
+    "key",
+    "HTTP_METHOD",
+    "HTTP_MIMETYPE",
+    "llEscapeURL",
+    "HTTP_BODY_MAXLENGTH",
+    "integer",
+    "HTTP_VERIFY_CERT",
+    "TRUE",
+    "FALSE",
+    "HTTP_VERBOSE_THROTTLE",
+    "DEBUG_CHANNEL",
+    "NULL_KEY",
+    "HTTP_CUSTOM_HEADER",
+    "HTTP_PRAGMA_NO_CACHE",
+    "HTTP_USER_AGENT",
+    "HTTP_ACCEPT",
+    "HTTP_EXTENDED_ERROR",
+    "http_request",
+    "llHTTPResponse",
+    "llUnescapeURL"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlHTTPRequest",
+      "revision": "2024-12-08T20:05:02Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "key llHTTPRequest( string url, list parameters, string body );",
+  "params": [
+    {
+      "name": "url",
+      "type": "string",
+      "desc": "A valid HTTP/HTTPS URL."
+    },
+    {
+      "name": "parameters",
+      "type": "list",
+      "desc": "configuration parameters, specified as HTTP_* flag-value pairs [ parameter1, value1, parameter2, value2, . . . parameterN, valueN]",
+      "subtype": "instructions"
+    },
+    {
+      "name": "body",
+      "type": "string",
+      "desc": "Contents of the request."
+    }
+  ],
+  "return_type": "key",
+  "return_subtype": "handle",
+  "func_id": 230,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Sends an HTTP request to the specified URL with the body of the request and parameters. When the response is received, a <a href="http_response.html">http_response</a> event is raised.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">key llHTTPRequest( string url, list parameters, string body );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>url</var></dt>
+<dd>A valid HTTP/HTTPS URL.</dd>
+<dt><a href="list.html">list</a> <var>parameters</var> (instructions)</dt>
+<dd>configuration parameters, specified as HTTP_* flag-value pairs
+[ parameter1, value1, parameter2, value2, . . . parameterN, valueN]</dd>
+<dt><a href="string.html">string</a> <var>body</var></dt>
+<dd>Contents of the request.</dd>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Key/handle">handle</a> (a <a href="key.html">key</a>) identifying the HTTP request made.</p>
+<h2>Constants</h2>
+<table>
+<tr>
+<th><b>Flag</b></th><th></th><th><b>Parameter(s)</b></th><th><b>Default Parameter Value(s)</b></th><th><b>Description</b></th></tr><tr>
+<td><a href="HTTP_METHOD.html">HTTP_METHOD</a></td><td>0</td><td>[<a href="string.html">string</a> <var>method</var>]</td><td>["GET"]</td><td>"GET", "POST", "PUT" and "DELETE"</td></tr><tr>
+<td><a href="HTTP_MIMETYPE.html">HTTP_MIMETYPE</a></td><td>1</td><td>[<a href="string.html">string</a> <var>MIME_type</var>]</td><td>["text/plain;charset=utf-8"]</td><td>text/* MIME types should specify a charset. To emulate HTML forms use application/x-www-form-urlencoded. This allows you to set the body to a properly escaped (<a href="llEscapeURL.html">llEscapeURL</a>) sequence of &lt;name,value&gt; pairs in the form var=value&amp;var2=value2 and have them automatically parsed by web frameworks.
+<dl><dd>MIME types must be specified in the format: <i>type</i><b>/</b><i>subtype</i>[<b>;</b><i>option</i><b>=</b><i>value</i>]</dd><dt>Some valid examples are</dt><dd>"text/html"</dd><dd>"text/plain;charset=utf-8"</dd><dd>"application/xhtml+xml"</dd><dd>"application/json"</dd><dd>"application/x-www-form-urlencoded"</dd><dd>"application/rss+xml"</dd><dd>"multipart/mixed; boundary="---1234567890---""</dd></dl></td></tr><tr>
+<td><a href="HTTP_BODY_MAXLENGTH.html">HTTP_BODY_MAXLENGTH</a></td><td>2</td><td>[<a href="integer.html">integer</a> <var>length</var>]</td><td>[2048]</td><td>Sets the maximum (UTF-8 encoded) byte length of the HTTP response body. The maximum that can be set depends upon which VM is used.
+<ul><li><b><a href="https://wiki.secondlife.com/wiki/Mono">Mono</a> Max:</b> 16384</li><li><b><a href="https://wiki.secondlife.com/wiki/LSO">LSO</a> Max:</b> 4096</li></ul>
+<blockquote>Applies to the <a href="https://wiki.secondlife.com/wiki/Category:LSL_HTTP#Understanding_LSL_HTTP_Communications"> Outgoing</a> pipeline only (HTTP calls invoked by <a href="llHTTPRequest.html">llHTTPRequest</a>,and responses from <a href="http_response.html">http_response</a>).</blockquote>
+<blockquote>When you only need to request a small amount of data from a remote source, consider using the <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Range">Content-Range header</a> instead.</blockquote></td></tr><tr>
+<td><a href="HTTP_VERIFY_CERT.html">HTTP_VERIFY_CERT</a></td><td>3</td><td>[<a href="integer.html">integer</a> <var>verify</var>]</td><td>[<a href="TRUE.html">TRUE</a>]</td><td>If <a href="TRUE.html">TRUE</a>, the server SSL certificate must be verifiable using one of the standard certificate authorities<sup>[1]</sup> when making HTTPS requests. If <a href="FALSE.html">FALSE</a>, any server SSL certificate will be accepted.</td></tr><tr>
+<td><a href="HTTP_VERBOSE_THROTTLE.html">HTTP_VERBOSE_THROTTLE</a></td><td>4</td><td>[<a href="integer.html">integer</a> <var>noisy</var>]</td><td>[<a href="TRUE.html">TRUE</a>]</td><td>If <a href="TRUE.html">TRUE</a>, shout error messages to <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> if the outgoing request rate exceeds the server limit. If <a href="FALSE.html">FALSE</a>, the error messages are suppressed (llHTTPRequest will still return <a href="NULL_KEY.html">NULL_KEY</a>).</td></tr><tr>
+<td><a href="HTTP_CUSTOM_HEADER.html">HTTP_CUSTOM_HEADER</a></td><td>5</td><td>[<a href="string.html">string</a> <var>name</var>, <a href="string.html">string</a> <var>value</var>]</td><td>NA</td><td>Add an extra custom HTTP header to the request.  The first string is the name of the parameter to change, e.g. "Pragma", and the second string is the value, e.g. "no-cache".  Multiple custom headers may be configured per request, as long as the combined custom header length is no greater than 4096 characters.  Note that certain headers, such as the default headers, are blocked for security reasons.</td></tr><tr>
+<td><a href="HTTP_PRAGMA_NO_CACHE.html">HTTP_PRAGMA_NO_CACHE</a></td><td>6</td><td>[<a href="integer.html">integer</a> <var>send_header</var>]</td><td>[<a href="TRUE.html">TRUE</a>]</td><td>Sends "Pragma: no-cache" header (<a href="TRUE.html">TRUE</a>), or does not send a "Pragma" header (<a href="FALSE.html">FALSE</a>).</td></tr><tr>
+<td><a href="HTTP_USER_AGENT.html">HTTP_USER_AGENT</a></td><td>7</td><td>[<a href="string.html">string</a> <var>user agent value</var>]</td><td>[<i>(none)</i>]</td><td>The user agent value is appended to the one generated by LSL itself. It should follow the syntax from the HTTP standard like: "My-Script-Name/1.0 (Mozilla compatible)".
+<p><b>Note:</b> Spaces are not allowed in HTTP User Agent token values, so "My Script Name/1.0" will produce a script error; change the spaces to hyphens ("-")</p></td></tr><tr>
+<td><a href="HTTP_ACCEPT.html">HTTP_ACCEPT</a></td><td>8</td><td>[<a href="string.html">string</a> <var>MIME_type</var>]</td><td>["text/plain;charset=utf-8"]</td><td>HTTP_ACCEPT parameters can be passed to limit the number of mime types that are sent in the Accept: header of the HTTP request.  Specified mime types may include character set and q parameters. This parameter may be specified multiple times.
+<p>The specified mime type must be one already recognized by llHTTPRequest.  These include any text/ mime type, or the following application mime types: “application/xhtml+xml”, “application/atom+xml”, “application/json”, “application/xml”, “application/llsd+xml”, “application/x-javascript”, “application/javascript”, “application/x-www-form-urlencoded”, or “application/rss+xml”.</p>
+<p>The Content-Type header in the response is checked against the specified HTTP_ACCEPT parameters. If the value of the header is not in the list of acceptable mime types, llHTTPRequest will return 415 as a result code and the body will be "Unsupported or unknown Content-Type."</p></td></tr><tr>
+<td><a href="HTTP_EXTENDED_ERROR.html">HTTP_EXTENDED_ERROR</a></td><td>9</td><td>[<a href="integer.html">integer</a> <var>extended</var>]</td><td>[<a href="FALSE.html">FALSE</a>]</td><td>If <a href="TRUE.html">TRUE</a> llHTTPRequest will always return a <a href="key.html">key</a>. If there was an error making the HTTP request. Detailed error information will be returned through the <a href="http_response.html">http_response</a> event using the provided key. Error information is delivered in a JSON block as described in <a href="https://tools.ietf.org/html/rfc7807">RFC 7807</a>. Details about extended return codes can be found below.</td></tr></table>
+<p><strong>Headers sent by the simulator in the course of calling <a href="llHTTPRequest.html">llHTTPRequest</a>.</strong></p><table>
+<tr>
+<th>Header</th><th>Description</th><th>Example data</th></tr><tr>
+<td>Connection</td><td>Connection options</td><td>close</td></tr><tr>
+<td>Cache-Control</td><td>Maximum response age accepted.</td><td>max-age=259200</td></tr><tr>
+<td>X-Forwarded-For</td><td>Used to show the IP address connected to through proxies.</td><td>127.0.0.1</td></tr><tr>
+<td>Via</td><td>Shows the recipients and protocols used between the User Agent and the server.</td><td>1.1 sim10115.agni.lindenlab.com:3128 (squid/2.7.STABLE9)</td></tr><tr>
+<td>Content-Length</td><td>The size of the entity-body, in decimal number of octets.</td><td>17</td></tr><tr>
+<td>Pragma</td><td>The message should be forwarded to the server, even if it has a cached version of the data.</td><td>no-cache</td></tr><tr>
+<td>X-SecondLife-Shard</td><td>The environment the object is in. "Production" is the main grid and "Testing" is the preview grid</td><td>Production</td></tr><tr>
+<td>X-SecondLife-Region</td><td>The name of the region the object is in, along with the global coordinates of the region's south-west corner</td><td>Jin Ho (264448, 233984)</td></tr><tr>
+<td>X-SecondLife-Owner-Name</td><td><a href="https://wiki.secondlife.com/wiki/Category:LSL_Avatar/Name">Legacy name</a> of the owner of the object</td><td>Zeb Wyler</td></tr><tr>
+<td>X-SecondLife-Owner-Key</td><td><a href="key.html">UUID</a> of the owner of the object</td><td>01234567-89ab-cdef-0123-456789abcdef</td></tr><tr>
+<td>X-SecondLife-Object-Name</td><td>The name of the object containing the script</td><td>Object</td></tr><tr>
+<td>X-SecondLife-Object-Key</td><td>The key of the object containing the script</td><td>01234567-89ab-cdef-0123-456789abcdef</td></tr><tr>
+<td>X-SecondLife-Local-Velocity</td><td>The velocity of the object</td><td>0.000000, 0.000000, 0.000000</td></tr><tr>
+<td>X-SecondLife-Local-Rotation</td><td>The rotation of the object containing the script</td><td>0.000000, 0.000000, 0.000000, 1.000000</td></tr><tr>
+<td>X-SecondLife-Local-Position</td><td>The position of the object within the region</td><td>(173.009827, 75.551231, 60.950001)</td></tr><tr>
+<td>User-Agent</td><td>The user-agent header sent by LSL Scripts. Contains Server version.</td><td>Second Life LSL/16.05.24.315768 (http://secondlife.com)</td></tr><tr>
+<td>Content-Type</td><td>The media type of the entity body.</td><td>text/plain; charset=utf-8</td></tr><tr>
+<td>Accept-Charset</td><td>Acceptable character sets from the server. Q being the quality expected when sending the different character sets.</td><td>utf-8;q=1.0, *;q=0.5</td></tr><tr>
+<td>Accept</td><td>Media types the server will accept.</td><td>text/*, application/xhtml+xml, application/atom+xml, application/json, application/xml, application/llsd+xml, application/x-javascript, application/javascript, application/x-www-form-urlencoded, application/rss+xml</td></tr><tr>
+<td>Accept-Encoding</td><td>Acceptable content encodings for the server.</td><td>deflate, gzip</td></tr><tr>
+<td>Host</td><td>The internet host being requested.</td><td>secondlife.com</td></tr><tr>
+<td colspan="3"><sup>
+<ul><li>CGI environments may place the headers into variables by capitalizing the entire name, replacing dashes with underscores, and prefixing the name with "HTTP_", e.g. "X-SecondLife-Object-Name" becomes "HTTP_X_SECONDLIFE_OBJECT_NAME".</li><li>HTTP header names are case insensitive <a href="http://www.w3.org/Protocols/rfc2616/rfc2616-sec4.html#sec4.2">http://www.w3.org/Protocols/rfc2616/rfc2616-sec4.html#sec4.2</a>. Some ISPs may modify the case of header names, as was seen in <a href="https://jira.secondlife.com/browse/BUG-5094">BUG-5094</a>.</li></ul>
+</sup></td><td></td><td></td></tr></table>
+<h4>Extended Errors</h4>
+<p>When the <a href="HTTP_EXTENDED_ERROR.html">HTTP_EXTENDED_ERROR</a> parameter is <a href="TRUE.html">TRUE</a>, <a href="llHTTPRequest.html">llHTTPRequest</a> will return extended error information to the script through the <a href="http_response.html">http_response</a> event. A detailed error explanation is returned as a <a href="https://wiki.secondlife.com/wiki/Json_usage_in_LSL">JSON blob</a> blob in the body of the event and an error code is provided through the HTTP status. The format of the <a href="https://wiki.secondlife.com/wiki/Json_usage_in_LSL">JSON blob</a> is described in detail in <a href="https://tools.ietf.org/html/rfc7807">RFC 7807</a>.</p>
+<pre><code class="language-text">{
+    "type":   "http://wiki.secondlife.com/wiki/llHTTPRequest", // reference to the documentation for llHTTPRequest.
+    "title":  "Error Title", // A human readable title for the error.
+    "detail": "Description of error condition.", // A human readable description of the error condition.
+    "status": 400 // The HTTP Status for the call.
+}</code></pre>
+<table>
+<tr>
+<th><b>Error</b></th><th></th><th><b>Description</b></th></tr><tr>
+<td>Method Not Allowed</td><td>405</td><td>The HTTP method specified for <a href="HTTP_METHOD.html">HTTP_METHOD</a> is not supported.</td></tr><tr>
+<td>Unsupported Media Type</td><td>415</td><td>The mime type specified in <a href="HTTP_MIMETYPE.html">HTTP_MIMETYPE</a> or <a href="HTTP_ACCEPT.html">HTTP_ACCEPT</a> is not supported.</td></tr><tr>
+<td>Enhance Your Calm</td><td>420</td><td>HTTP requests have been throttled for this object, script, or owner. Back off making further HTTP calls until the throttle has cleared.</td></tr><tr>
+<td>HTTP Unavailable</td><td>470</td><td>HTTP and/or HTTPS have been disabled in this region.</td></tr><tr>
+<td>Invalid URL</td><td>471</td><td>The URL passed to <a href="llHTTPRequest.html">llHTTPRequest</a> contains invalid characters or uses a protocol other than http or https.</td></tr><tr>
+<td>Parameter Error</td><td>472</td><td>There was an issue with the parameters passed to <a href="llHTTPRequest.html">llHTTPRequest</a>. One of the following conditions may be the problem
+<ul><li>The type of the parameter value may be incorrect.</li><li>The parameter key may be something other than an integer.</li><li>A parameter may be missing.</li><li>The value for a parameter failed validation.</li></ul></td></tr><tr>
+<td>Illegal Request Header</td><td>473</td><td>A request header passed to <a href="HTTP_CUSTOM_HEADER.html">HTTP_CUSTOM_HEADER</a> is not allowed.</td></tr><tr>
+<td>Too Many Headers</td><td>474</td><td>Too many request headers have been specified with <a href="HTTP_CUSTOM_HEADER.html">HTTP_CUSTOM_HEADER</a>.</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>Spaces, control characters, and other characters that are not allowed in URLs will cause a run time error.</li><li>The corresponding <a href="http_response.html">http_response</a> event will be triggered in all scripts in the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a>, not just in the requesting script.</li><li>Requests must fully complete after 60 seconds, or else the response will be thrown away and the <a href="http_response.html">http_response</a> status code will be 499.</li><li>The response body is limited to 2048 bytes by default, see <a href="HTTP_BODY_MAXLENGTH.html">HTTP_BODY_MAXLENGTH</a> above to increase it. If the response is longer, it will be truncated.</li><li>The request body size (e.g., of POST and PUT requests) is limited only by available script memory. Scripts can hold at most 32k characters in a string, under <a href="https://wiki.secondlife.com/wiki/Mono">Mono</a>, as characters are two bytes each, so, scripts cannot upload over 32k UTF-8 characters</li><li>Cannot be used to load textures or images from the internet, for more information see <a href="https://wiki.secondlife.com/wiki/Web_Textures">Web Textures</a><sup>[2]</sup>.</li><li>If the accessed site is relying on the LSL script to report <a href="https://wiki.secondlife.com/wiki/L$">L$</a> transactions, then it <b>must</b> check the <code>X-SecondLife-Shard</code> header to see if the script is running on the beta grid.</li><li>Some servers will return a <code>405</code> error if you send POST to a file that can't accept metadata, such as a text or HTML file. Make sure you use the GET method to ensure success in any environment.</li><li>While the HTTP status code from the server is provided to the script, redirect codes such as <code>302</code> will result in the redirect being automatically and transparently followed ONLY IF the <a href="HTTP_METHOD.html">HTTP_METHOD</a> is GET, with the resulting response being returned.  If the <a href="HTTP_METHOD.html">HTTP_METHOD</a> is anything other than GET then you'll get back an <a href="http_response.html">http_response</a> with a status code of <code>302</code>, but without any way to view the headers, you can't know where you were being redirected to unless that was also included in the body.</li><li>The following applies when making a request to a script using HTTP-In:
+<ul><li>When appending a query string to a cap URL there <b>MUST</b> be a trailing slash between the cap guid and the query string token <code>"?"</code>. For example: <a href="https://sim3015.aditi.lindenlab.com:12043/cap/a7717681-2c04-e4ac-35e3-1f01c9861322?arg=gra">?</a> will return a 500 HTTP status <a href="https://en.wikipedia.org/wiki/List_of_HTTP_status_codes">Server Error code</a>, but <a href="https://sim3015.aditi.lindenlab.com:12043/cap/a7717681-2c04-e4ac-35e3-1f01c9861322/?arg=gra">?</a> will succeed.</li></ul></li><li><code>X-SecondLife-Owner-Name</code> may return <code>"(Loading...)"</code> instead of owner name (still true, 30th of March, 2022)</li><li>Requests made at approx 0625 SLT may fail with a <code>503</code> status code, with <code>"ERROR: The requested URL could not be retrieved"</code>, and <code>"(111) Connection refused"</code> in the body of the response.  This has been confirmed as expected behavior by Kelly, due to the nightly maintenance and log rotation.  It does reliably impact object to object HTTP at that time, and quite probably may impact object to/from web around the same time.  The interruption in service is fairly brief, and the precise timing may vary as LL adjust their nightly maintenance processes, or due to server load.</li><li>Use <code>HTTP_MIMETYPE</code> to set the <code>Content-Type</code> header. Attempts to use <code>HTTP_CUSTOM_HEADER</code> to set it will cause a runtime script error.</li><li>If the origin server does not include a content-type header in its response, LSL will attempt to treat the incoming data as "text/plain; charset=utf-8". This behavior diverges from <a href="https://datatracker.ietf.org/doc/html/rfc2616#section-7.2.1">RFC 2616</a>.</li></ul>
+<h4>Throttles</h4>
+<p>The LSL function <a href="llHTTPRequest.html">llHTTPRequest</a> is throttled in three ways:  by object, by owner, and by http error.  All group-owned objects are considered together in the same throttle.</p>
+<p>The current limits are:</p>
+<ul><li>25 requests in 20 seconds for each object</li><li>1000 requests in 20 seconds for each owner with higher limits for some regions</li><li>Five HTTP errors (500 or higher) in 60 seconds for each script</li></ul>
+<p>These may change in the future if needed to prevent problems in regions.</p>
+<p>It is possible for a large collection of objects or scripts to make many calls to <a href="llHTTPRequest.html">llHTTPRequest</a> and reach one or more throttles.  When a script calls <a href="llHTTPRequest.html">llHTTPRequest</a> with a throttle blocking the request, it will return <a href="NULL_KEY.html">NULL_KEY</a>.</p>
+<p>The calling script must check for the <a href="NULL_KEY.html">NULL_KEY</a> result and react properly for the script and object to function correctly.   Some things to consider:</p>
+<ul><li>Pause further requests until the throttle clears</li><li>Do not make any additional <a href="llHTTPRequest.html">llHTTPRequest</a> calls until enough time has passed for the throttle to reset.    They will fail and continue to return <a href="NULL_KEY.html">NULL_KEY</a> otherwise.</li><li>Once reached, the throttles will remain in effect as long as requests continue, but will clear if there is a silent period with no requests at least twice the throttle interval, in the common case 2 * 20 or 40 seconds.‎</li></ul>
+<dl><dd>Consider how a group of objects behaves.   Developers must consider how multiple objects will interact and how that will affect clearing the throttle.‎</dd></dl>
+<dl><dd>The <a href="llHTTPRequest.html">llHTTPRequest</a> throttle is most likely to be an issue with a large number of objects in a region making requests.  To clear the throttle fastest, when an object encounters the throttle, it should broadcast a region-wide chat message to other objects informing them of the event and stopping their requests. If those objects continue making requests, those requests will fail and just prolong recovery.‎</dd></dl>
+<dl><dd>If an object waits and still gets a failure, it may be a good idea to increase the time before the next request and/or add a small random value to the wait time. This may help prevent failures caused by large groups of objects acting nearly in unison.</dd></dl>
+<ul><li>Object requests are throttled at approximately 25 requests per 20 seconds. This is to support a sustained rate of one per second or a maximum burst of up to 25 every 40 seconds (twice the interval for maximum burst), smaller bursts are recommended.</li><li><a href="NULL_KEY.html">NULL_KEY</a> is returned if the request is throttled.</li><li>See <a href="http://forums-archive.secondlife.com/139/72/108960/1.html">this thread</a> and <a href="http://forums-archive.secondlife.com/139/2c/109571/1.html">this thread</a> for older details.</li></ul>
+<hr/>
+<h2>Examples</h2>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Writing_Headers_and_HTTP_POST_Body_to_a_File">Writing Headers and HTTP POST Body to a File</a></li></ul>
+<pre><code class="language-lsl">key http_request_id;
+
+default
+{
+    state_entry()
+    {
+        http_request_id = llHTTPRequest("url", [], "");
+    }
+
+    http_response(key request_id, integer status, list metadata, string body)
+    {
+        if (request_id != http_request_id) return;// exit if unknown
+
+        vector COLOR_BLUE = &lt;0.0, 0.0, 1.0&gt;;
+        float  OPAQUE     = 1.0;
+
+        llSetText(body, COLOR_BLUE, OPAQUE);
+    }
+}</code></pre>
+<p>Example PHP test script:</p>
+<pre><code class="language-text">&lt;?php header("content-type: text/plain; charset=utf-8"); ?&gt;
+Headers received:
+&lt;?php
+
+/**
+ * @author Wouter Hobble
+ * @copyright 2008
+ */
+
+foreach ($_SERVER as $k =&gt; $v)
+{
+    if( substr($k, 0, 5) == 'HTTP_')
+    {
+        print "\n". $k. "\t". $v;
+    }
+}
+?&gt;</code></pre>
+<p>Example PHP wrapper script both capturing Apache headers and global methods</p>
+<pre><code class="language-text">&lt;?php
+    // Author Waster Skronski.
+    // General Public License (GPL).
+    // Mind that some headers are not included because they're either useless or unreliable.
+
+    $USE_APACHE_HEADERS = TRUE;// switch to false if you need CGI methods
+
+    if ($USE_APACHE_HEADERS)
+    {
+        $headers    = apache_request_headers();
+        $objectgrid = $headers["X-SecondLife-Shard"];
+        $objectname = $headers["X-SecondLife-Object-Name"];
+        $objectkey  = $headers["X-SecondLife-Object-Key"];
+        $objectpos  = $headers["X-SecondLife-Local-Position"];
+        $ownerkey   = $headers["X-SecondLife-Owner-Key"];
+        $ownername  = $headers["X-SecondLife-Owner-Name"];
+        $regiondata = $headers["X-SecondLife-Region"];
+        $regiontmp  = explode ("(",$regiondata);        // cut coords off
+        $regionpos  = explode (")",$regiontmp[1]);
+        $regionname = substr($regiontmp[0],0,-1);       // cut last space from region name
+    } else {
+        $db         = $GLOBALS;
+        $headers    = $db['$_ENV'];
+        $objectgrid = $headers["HTTP_X_SECONDLIFE_SHARD"];
+        $objectname = $headers["HTTP_X_SECONDLIFE_OBJECT_NAME"];
+        $objectkey  = $headers["HTTP_X_SECONDLIFE_OBJECT_KEY"];
+        $ownerkey   = $headers["HTTP_X_SECONDLIFE_OWNER_KEY"];
+        $objectpos  = $headers["HTTP_X_SECONDLIFE_LOCAL_POSITION"];
+        $ownername  = $headers["HTTP_X_SECONDLIFE_OWNER_NAME"];
+        $regiondata = $headers["HTTP_X_SECONDLIFE_REGION"];
+        $regiontmp  = explode ("(",$regiondata);
+        $regionpos  = explode (")",$regiontmp[1]);
+        $regionname = substr($regiontmp[0],0,-1);
+    }
+?&gt;</code></pre>
+<p>Example wrapper script for GoDaddy.com Linux PHP servers (fix made by Thomas Conover):</p>
+<pre><code class="language-text">&lt;?php
+// FETCH HEADERS START
+
+if (!function_exists('apache_request_headers'))
+{
+    function apache_request_headers() {
+        foreach($_SERVER as $key=&gt;$value) {
+            if (substr($key,0,5)=="HTTP_") {
+                $key=str_replace(" ","-",ucwords(strtolower(str_replace("_"," ",substr($key,5)))));
+                $out[$key]=$value;
+            }else{
+                $out[$key]=$value;
+            }
+        }
+        return $out;
+    }
+}
+// Mind that some headers are not included because they're either useless or unreliable (e.g. X-Secondlife-Local-Position)
+$headers    = apache_request_headers();
+$objectgrid = $headers["X-Secondlife-Shard"];
+$objectname = $headers["X-Secondlife-Object-Name"];
+$objectkey  = $headers["X-Secondlife-Object-Key"];
+$objectpos  = $headers["X-Secondlife-Local-Position"];
+$ownerkey   = $headers["X-Secondlife-Owner-Key"];
+$ownername  = $headers["X-Secondlife-Owner-Name"];
+$regiondata = $headers["X-Secondlife-Region"];
+$regiontmp  = explode ("(",$regiondata);            // cut coords off
+$regionname = substr($regiontmp[0],0,-1);           // cut last space from region name
+$regiontmp  = explode (")",$regiontmp[1]);
+$regionpos  = $regiontmp[0];
+
+// FETCH HEADERS END
+?&gt;</code></pre>
+<h2>Notes</h2>
+<p>If for some reason while using the function <a href="llHTTPRequest.html">llHTTPRequest</a> or the event <a href="http_response.html">http_response</a> you are unable to parse a known good RSS feed or some other form of web contents, you will need to work around it outside of Second Life. This is unlikely to change in the near future since checking the headers requires more overhead at the simulator level.</p>
+<p>You may find that some web servers return either a null or a nonsensical result when <a href="llHTTPRequest.html">llHTTPRequest</a> is used, even though the same URL in a PC web browser returns the expected result. This may be due to the fact that the <a href="llHTTPRequest.html">llHTTPRequest</a> User Agent string is not recognised by some web servers as it does not contain <code>"Mozilla"</code>, which would identify it as a web browser instead of, for example, a <a href="https://www.shoutcast.com/">Shoutcast</a> or an RSS client. This is also true when the PHP script relies on <a href="https://www.php.net/manual/en/reserved.variables.cookies.php">$_COOKIE</a>. Neither can the function <a href="llHTTPRequest.html">llHTTPRequest</a> set a cookie nor can the event <a href="http_request.html">http_request</a> retrieve them.</p>
+<p>CGI environments may place the headers into variables by capitalizing the entire name, replacing dashes with underscores, and prefixing the name with <code>HTTP_</code>, e.g. <code>HTTP_X_SECONDLIFE_OBJECT_NAME</code>. PHP <code>$_SERVER</code> variables do this as well, and so does PHP running inside PHP-FPM (as opposed to an Apache module), which is the standard way to configure PHP on non-Apache webservers (such as <a href="https://nginx.org/nginx"><code>nginx</code></a>).</p>
+<p>Apache can include the headers in its logs, using the <code>CustomLog</code> and <code>LogFormat</code> directives.  See <a href="https://httpd.apache.org/docs/2.4/mod/mod_log_config.html#formats">the docs</a> for details on the syntax.</p>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="http_response.html">http_response</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llEscapeURL.html">llEscapeURL</a></li><li><a href="llHTTPResponse.html">llHTTPResponse</a></li><li><a href="llUnescapeURL.html">llUnescapeURL</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Simulator_IP_Addresses">Simulator IP Addresses</a></li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>A list of acceptable certificate authorities can be found at <a href="https://jira.secondlife.com/browse/SCR-473">SCR-473</a>.</li>
+<li><b>Note:</b> Web textures have been made obsolete for many reasons, and the link has been archived; nevertheless, the reference might be interesting for historical reasons.</li>
+</ol>

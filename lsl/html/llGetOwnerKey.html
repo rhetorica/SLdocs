@@ -1,0 +1,83 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetOwnerKey",
+  "kind": "function",
+  "title": "llGetOwnerKey",
+  "summary": "Returns a key that is the owner of prim id",
+  "aliases": [],
+  "categories": [
+    "Owner",
+    "Key"
+  ],
+  "related": [
+    "key",
+    "listen",
+    "llGetAgentSize",
+    "llKey2Name",
+    "llRequestAgentData",
+    "llGetObjectDetails",
+    "OBJECT_OWNER",
+    "llGetOwner"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetOwnerKey",
+      "revision": "2017-09-25T18:15:20Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "key llGetOwnerKey( key id );",
+  "params": [
+    {
+      "name": "id",
+      "type": "key",
+      "desc": "prim UUID that is in the same region"
+    }
+  ],
+  "return_type": "key",
+  "func_id": 182,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">key llGetOwnerKey( key id );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>id</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Prim">prim</a> <a href="key.html">UUID</a> that is in the same <a href="https://wiki.secondlife.com/wiki/Region">region</a></dd>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="key.html">key</a> that is the owner of prim <var>id</var></p>
+<h2>Caveats</h2>
+<ul><li>Returns <var>id</var> if <var>id</var> is not found in the region or is not a prim.
+<ul><li>Owner information becomes unavailable <i>immediately</i> on derez or detach. For example, if a prim chats at derez or detach time, <var>id</var> can be returned even inside <a href="listen.html">listen</a> events of nearby objects. <sup><a href="https://jira.secondlife.com/browse/SVC-5095">SVC-5095</a></sup></li></ul></li><li>Also returns <var>id</var> for avatars, use <a href="llGetAgentSize.html">llGetAgentSize</a> instead to distinguish them from prims that do not exist.</li><li>Returns NULL_KEY if the id passed in is not a valid key</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+    //  listen to anything talking on channel 1
+        llListen(1, "", NULL_KEY, "");
+    //  Type "/1 " + message (such as "/1 poke") to chat 'message' on channel 1.
+    }
+
+    listen(integer channel, string name, key id, string message)
+    {
+        key ownerOfThisObject = llGetOwner();
+        key ownerOfSpeaker = llGetOwnerKey(id);
+
+    //  if whoever is talking is the owner of this object
+    //  or if the owner of the object talking is the owner of this object
+        if (ownerOfSpeaker == ownerOfThisObject)
+        {
+            llOwnerSay("'" + name + "' has the same owner as me ^_^");
+        }
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llKey2Name.html">llKey2Name</a></li><li><a href="llRequestAgentData.html">llRequestAgentData</a></li><li><a href="llGetObjectDetails.html">llGetObjectDetails</a> – <a href="OBJECT_OWNER.html">OBJECT_OWNER</a></li><li><a href="llGetOwner.html">llGetOwner</a></li></ul>

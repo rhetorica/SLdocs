@@ -1,0 +1,102 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llStopAnimation",
+  "kind": "function",
+  "title": "llStopAnimation",
+  "summary": "Stop animation anim for agent that granted PERMISSION_TRIGGER_ANIMATION if the permission has not been revoked.",
+  "aliases": [],
+  "categories": [
+    "Animation",
+    "Stop",
+    "Requires Permissions"
+  ],
+  "related": [
+    "PERMISSION_TRIGGER_ANIMATION",
+    "string",
+    "key",
+    "llRequestPermissions",
+    "run_time_permissions",
+    "DEBUG_CHANNEL",
+    "PERMISSION_OVERRIDE_ANIMATIONS",
+    "llGetAnimationList",
+    "llGetPermissions",
+    "llGetPermissionsKey",
+    "llStartAnimation"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlStopAnimation",
+      "revision": "2015-01-22T19:44:01Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llStopAnimation( string anim );",
+  "params": [
+    {
+      "name": "anim",
+      "type": "string",
+      "desc": "an animation in the inventory of the prim this script is in or a UUID of an animation or built in animation name"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 130,
+  "sleep": 0.0,
+  "energy": 10.0,
+  "permissions": [
+    "PERMISSION_OVERRIDE_ANIMATIONS",
+    "PERMISSION_TRIGGER_ANIMATION"
+  ]
+}
+-->
+<p>Stop animation <var>anim</var> for agent that granted <a href="PERMISSION_TRIGGER_ANIMATION.html">PERMISSION_TRIGGER_ANIMATION</a> if the permission has not been revoked.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llStopAnimation( string anim );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>anim</var></dt>
+<dd>an animation in the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Inventory">inventory</a> of the prim this script is in or a <a href="key.html">UUID</a> of an animation or <a href="https://wiki.secondlife.com/wiki/Internal_Animations">built in animation</a> name</dd>
+</dl>
+<p>To run this function the script must request the <a href="PERMISSION_TRIGGER_ANIMATION.html">PERMISSION_TRIGGER_ANIMATION</a>  permission with <a href="llRequestPermissions.html">llRequestPermissions</a>.</p>
+<h2>Caveats</h2>
+<p>|</p><ul><li>Do not depend upon the auto-grant status of permissions. <b>Always</b> use the <a href="run_time_permissions.html">run_time_permissions</a> event.</li><li>If the script lacks the permission <a href="PERMISSION_TRIGGER_ANIMATION.html">PERMISSION_TRIGGER_ANIMATION</a>, the script will shout an error on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> and the operation fails (but the script continues to run).</li><li>Once the <a href="PERMISSION_TRIGGER_ANIMATION.html">PERMISSION_TRIGGER_ANIMATION</a> permission is granted there may be no way to revoke it except from inside the script (for example, with a new <a href="llRequestPermissions.html">llRequestPermissions</a> call) or if the script is reset.
+<ul><li><i>For Viewer 3.6.7 and up:</i> If the object is <i>not</i> attached to the permission granter but <i>is</i> in the same region, then <b>Me&gt;Movement&gt;Stop Animating Me</b> will revoke both <a href="PERMISSION_TRIGGER_ANIMATION.html">PERMISSION_TRIGGER_ANIMATION</a> and <a href="PERMISSION_OVERRIDE_ANIMATIONS.html">PERMISSION_OVERRIDE_ANIMATIONS</a> (other permissions will remain).</li></ul></li></ul> <h4>Permissions</h4>
+<li>If <var>anim</var> is missing from the prim's inventory  and it is not a <a href="key.html">UUID</a> or it is not an animation then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.* If <var>anim</var> is a <a href="key.html">UUID</a> then there are no new <a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Asset">asset permissions</a> consequences for the object.
+<ul><li>The resulting object develops no new usage restrictions that might have occurred if the asset had been placed in the prims inventory.</li></ul></li><li>If the animation to be stopped is the only playing animation (as found via <a href="llGetAnimationList.html">llGetAnimationList</a>), it will continue to play to its end (if looped it will continue indefinitely)
+<ul><li>if you must stop a looped animation, playing a single frame non-looped one immediately after stopping it, at low priority, will clear the list.</li></ul></li>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer detected)
+    {
+        llRequestPermissions(llDetectedKey(0), PERMISSION_TRIGGER_ANIMATION);
+    }
+    run_time_permissions(integer perm)
+    {
+        if (perm &amp; PERMISSION_TRIGGER_ANIMATION)
+        {
+            llStartAnimation("sit");
+            llOwnerSay("animation will end in 5 seconds");
+            llSetTimerEvent(5.0);
+        }
+    }
+    timer()
+    {
+        llSetTimerEvent(0.0);
+        llStopAnimation("sit");
+    }
+}</code></pre>
+<h2>Notes</h2>
+<pre><code class="language-lsl">llStopAnimation(llGetAnimationOverride("Sitting"))</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="run_time_permissions.html">run_time_permissions</a> – Permission receiving event</li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetPermissions.html">llGetPermissions</a> – Get the permissions granted</li><li><a href="llGetPermissionsKey.html">llGetPermissionsKey</a> – Get the agent who granted permissions</li><li><a href="llRequestPermissions.html">llRequestPermissions</a> – Request permissions</li><li><a href="llGetAnimationList.html">llGetAnimationList</a> – Gets a list of playing animations</li><li><a href="llStartAnimation.html">llStartAnimation</a> – Starts playing an animation</li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Script">Script permissions</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-3860">SVC-3860</a></li></ul>

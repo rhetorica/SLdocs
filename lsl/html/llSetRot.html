@@ -1,0 +1,109 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llSetRot",
+  "kind": "function",
+  "title": "llSetRot",
+  "summary": "Sets the rotation of the prim to rot.",
+  "aliases": [],
+  "categories": [
+    "Movement",
+    "Rotation"
+  ],
+  "related": [
+    "rotation",
+    "llSetLocalRot",
+    "llSetPrimitiveParams",
+    "llSetLinkPrimitiveParams",
+    "llSetLinkPrimitiveParamsFast",
+    "llGetRot",
+    "llGetLocalRot",
+    "llGetPrimitiveParams",
+    "llGetLinkPrimitiveParams",
+    "llTargetOmega"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlSetRot",
+      "revision": "2015-09-12T22:33:44Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llSetRot( rotation rot );",
+  "params": [
+    {
+      "name": "rot",
+      "type": "rotation",
+      "desc": ""
+    }
+  ],
+  "return_type": "void",
+  "func_id": 61,
+  "sleep": 0.2,
+  "energy": 10.0
+}
+-->
+<p>Sets the rotation of the prim to <var>rot</var>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llSetRot( rotation rot );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="rotation.html">rotation</a> <var>rot</var></dt>
+</dl>
+<h2>Specification</h2>
+<p>This function is available for nonphysical root prims and all child prims. It has no effect on the root prim if the object is physical. It has no effect for "static objects" as type of <a href="https://wiki.secondlife.com/wiki/Pathfinding">pathfinding</a></p>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 0.2 seconds.</li><li>If the prim is attached, then this function offsets the rotation by the avatar's rotation.</li><li>If the prim is not the root prim it is offset by the root's rotation.
+<ul><li>If you are trying to set the rotation of a child prim relative to the root prim then divide the rotation by the root rotation.</li><li>If you are trying to set the rotation of a child prim to a global rotation then you need to divide the global rotation by the root rotation <b>twice</b>.</li><li>It is better to use <a href="llSetLocalRot.html">llSetLocalRot</a> to set the rotation of child prims, even if you are setting it to a global rotation (just divide by the root rotation in that case).</li><li>Alternatively see the <a href="llSetRot.html#Useful_Snippets">Useful Snippets</a> for generalized workarounds that work with <a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a>, <a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a>, and <a href="llSetLinkPrimitiveParamsFast.html">llSetLinkPrimitiveParamsFast</a></li></ul></li><li>For small rotation changes, there is an update threshold depending on the time duration between changes. It does not appear to be limited to the 6deg rule any longer.</li><li>For "static objects" (type of <a href="https://wiki.secondlife.com/wiki/Pathfinding">pathfinding</a>), the script fails with the error in debug channel:
+<ul><li>"Unable to set prim rotation: object contributes to the navmesh."</li></ul></li></ul>
+<h2>Examples</h2>
+<p>Drop this script in the root prim of an object to have it rotate in 1 degree increments. Note that it won't work on child prims if the root is rotated.</p>
+<pre><code class="language-lsl">rotation rot_xyzq;
+
+default
+{
+    state_entry()
+    {
+        vector xyz_angles = &lt;0,1.0,0&gt;; // This is to define a 1 degree change
+        vector angles_in_radians = xyz_angles*DEG_TO_RAD; // Change to Radians
+        rot_xyzq = llEuler2Rot(angles_in_radians); // Change to a Rotation
+    }
+
+    touch_start(integer s)
+    {
+        llSetRot(llGetRot()*rot_xyzq); //Do the Rotation...
+    }
+}</code></pre>
+<p>Drop this one in a child prim to have it rotate around the world's Y axis in 1 degree increments. It won't work in the root if it is rotated.</p>
+<pre><code class="language-lsl">rotation rot_xyzq;
+
+default
+{
+    state_entry()
+    {
+        vector xyz_angles = &lt;0,1.0,0&gt;; // This is to define a 1 degree change
+        vector angles_in_radians = xyz_angles*DEG_TO_RAD; // Change to Radians
+        rot_xyzq = llEuler2Rot(angles_in_radians); // Change to a Rotation
+    }
+
+    touch_start(integer s)
+    {
+        llSetRot(llGetRot()*rot_xyzq/llGetRootRotation()/llGetRootRotation()); //Do the Rotation...
+    }
+}</code></pre>
+<h3>Useful snippets</h3>
+<pre><code class="language-lsl">//-- These correctly set a global rotation for the root prim in all scenarios
+llSetLocalRot( rot )
+llSetPrimitiveParams( [PRIM_ROT_LOCAL, rot] )
+
+//-- These correctly set a global rotation for a child prim in all scenarios
+llSetLocalRot( rot / llGetRootRotation() )
+llSetPrimitiveParams( [PRIM_ROT_LOCAL, rot / llGetRootRotation() ] )</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetRot.html">llGetRot</a></li><li><a href="llGetLocalRot.html">llGetLocalRot</a></li><li><a href="llGetPrimitiveParams.html">llGetPrimitiveParams</a></li><li><a href="llGetLinkPrimitiveParams.html">llGetLinkPrimitiveParams</a></li><li><a href="llSetLocalRot.html">llSetLocalRot</a></li><li><a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a></li><li><a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a></li><li><a href="llSetLinkPrimitiveParamsFast.html">llSetLinkPrimitiveParamsFast</a></li><li><a href="llTargetOmega.html">llTargetOmega</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-93">SVC-93</a></li></ul>

@@ -1,0 +1,107 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llMapDestination",
+  "kind": "function",
+  "title": "llMapDestination",
+  "summary": "Opens world map centered on simname with pos highlighted.Only works for scripts attached to avatar, or during touch events.",
+  "aliases": [],
+  "categories": [
+    "Dialog",
+    "Attachment",
+    "Avatar",
+    "Touch"
+  ],
+  "related": [
+    "attach",
+    "string",
+    "vector",
+    "llRequestInventoryData",
+    "llMapBeacon"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlMapDestination",
+      "revision": "2024-10-14T20:36:53Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llMapDestination( string simname, vector pos, vector look_at );",
+  "params": [
+    {
+      "name": "simname",
+      "type": "string",
+      "desc": "Region name"
+    },
+    {
+      "name": "pos",
+      "type": "vector",
+      "desc": "position in region coordinates"
+    },
+    {
+      "name": "look_at",
+      "type": "vector",
+      "desc": "position in local coordinates (not used)"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 309,
+  "sleep": 1.0,
+  "energy": 10.0
+}
+-->
+<p>Opens world map centered on <var>simname</var> with <var>pos</var> highlighted.<br/>Only works for scripts <a href="attach.html">attached</a> to avatar, or during <a href="https://wiki.secondlife.com/wiki/Category:LSL_Touch">touch</a> events.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llMapDestination( string simname, vector pos, vector look_at );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>simname</var></dt>
+<dd>Region name</dd>
+<dt><a href="vector.html">vector</a> <var>pos</var></dt>
+<dd>position in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region coordinates</a></dd>
+<dt><a href="vector.html">vector</a> <var>look_at</var></dt>
+<dd>position in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Local">local coordinates</a> (not used)</dd>
+</dl>
+<p>(NOTE: <var>look_at</var> currently does nothing)</p>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 1.0 seconds.</li><li>if <var>simname</var> is omitted or invalid, the map will open centered on object, but <var>pos</var> will not be highlighted. Since this function requests the client to perform a task, there is no way for script to know if it has failed.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">string simName = "Help Island Public";
+vector tpDest = &lt;128.0, 128.0, 24.0&gt;;
+vector lookAt = ZERO_VECTOR;
+
+default
+{
+    state_entry()
+    {
+        // set white, opaque floattext with teleport destination
+        llSetText("click to teleport\nto '" + simName + "'", &lt;1.0, 1.0, 1.0&gt;, (float)TRUE);
+    }
+
+    touch_start(integer num_detected)
+    {
+        key id = llDetectedKey(0);
+
+        string oldSlurlPrefix = "http://slurl.com/secondlife/";
+        string newSlurlPrefix = "http://maps.secondlife.com/secondlife/";
+        string slurlSuffix = llEscapeURL(simName)
+            + "/" + (string)llRound(tpDest.x)
+            + "/" + (string)llRound(tpDest.y)
+            + "/" + (string)llRound(tpDest.z);
+
+        llInstantMessage(id, oldSlurlPrefix + slurlSuffix);
+        llInstantMessage(id, newSlurlPrefix + slurlSuffix);
+
+        llMapDestination(simName, tpDest, lookAt);
+    }
+}</code></pre>
+<h2>Notes</h2>
+<ul><li><var>pos</var> will work with <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">Region</a> coordinates not inside <var>simname</var>. (like those returned by <a href="llRequestInventoryData.html">llRequestInventoryData</a>)</li><li>if called from non <a href="https://wiki.secondlife.com/wiki/Category:LSL_Touch">touch</a> events, it only works for the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Owner">owner</a>.</li><li>if called from touch, it may only work for the first or last touch in the event queue (example: <code>num_touched &gt; 1</code>)</li><li>if called inside an <a href="https://wiki.secondlife.com/wiki/Attachment">attachment</a>, it only works for the owner.</li></ul>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llRequestInventoryData.html">llRequestInventoryData</a></li><li><a href="llMapBeacon.html">llMapBeacon</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-3455">SVC-3455</a></li><li><a href="https://jira.secondlife.com/browse/SVC-1038">SVC-1038</a></li><li><a href="https://jira.secondlife.com/browse/SVC-1795">SVC-1795</a></li><li><a href="https://jira.secondlife.com/browse/VWR-2060">VWR-2060</a></li><li><a href="https://jira.secondlife.com/browse/VWR-7331">VWR-7331</a></li></ul>

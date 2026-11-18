@@ -1,0 +1,100 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llPursue",
+  "kind": "function",
+  "title": "llPursue",
+  "summary": "Causes the object to pursue target.",
+  "aliases": [],
+  "categories": [
+    "Pathfinding",
+    "Avatar/As A Parameter"
+  ],
+  "related": [
+    "key",
+    "list",
+    "ZERO_VECTOR",
+    "FALSE",
+    "path_update",
+    "llCreateCharacter",
+    "llDeleteCharacter",
+    "llEvade",
+    "llExecCharacterCmd",
+    "llGetClosestNavPoint",
+    "llFleeFrom",
+    "llNavigateTo",
+    "llPatrolPoints",
+    "llUpdateCharacter",
+    "llWanderWithin"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlPursue",
+      "revision": "2023-10-28T23:51:38Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llPursue( key target, list options );",
+  "params": [
+    {
+      "name": "target",
+      "type": "key",
+      "desc": "group, avatar or object UUID to pursue."
+    },
+    {
+      "name": "options",
+      "type": "list",
+      "desc": "Parameters for pursuit; see below.",
+      "subtype": "instructions"
+    }
+  ],
+  "return_type": "void",
+  "func_id": null,
+  "sleep": null,
+  "energy": null
+}
+-->
+<p>Causes the object to pursue <var>target</var>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llPursue( key target, list options );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>target</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Category:LSL_Group">group</a>, <a href="https://wiki.secondlife.com/wiki/Category:LSL_Avatar">avatar</a> or <a href="https://wiki.secondlife.com/wiki/Object">object</a> <a href="key.html">UUID</a> to pursue.</dd>
+<dt><a href="list.html">list</a> <var>options</var> (instructions)</dt>
+<dd>Parameters for pursuit; see below.</dd>
+</dl>
+<h2>Constants</h2>
+<table>
+<tr>
+<th>Option</th><th>Value</th><th>Description</th><th>Usage</th><th>Default Value</th></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PURSUIT_OFFSET">PURSUIT_OFFSET</a></td><td>1</td><td>Go to a position offset from the target.</td><td><pre><code class="language-lsl">[PURSUIT_OFFSET, vector offset]</code></pre></td><td><a href="ZERO_VECTOR.html">ZERO_VECTOR</a></td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/REQUIRE_LINE_OF_SIGHT">REQUIRE_LINE_OF_SIGHT</a></td><td>2</td><td>Define whether the character needs a physical line-of-sight to give chase.  When enabled, the character will not pick a new target position while there is a something solid between the character and the target object/agent.</td><td><pre><code class="language-lsl">[REQUIRE_LINE_OF_SIGHT, integer boolean]</code></pre></td><td><a href="FALSE.html">FALSE</a></td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PURSUIT_FUZZ_FACTOR">PURSUIT_FUZZ_FACTOR</a></td><td>3</td><td>Selects a random destination near the PURSUIT_OFFSET.  The valid fuzz factor range is from 0 to 1, where 1 is most random.  This option requires a nonzero PURSUIT_OFFSET.</td><td><pre><code class="language-lsl">[PURSUIT_FUZZ_FACTOR, float factor]</code></pre></td><td>0.0</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PURSUIT_INTERCEPT">PURSUIT_INTERCEPT</a></td><td>4</td><td>Define whether the character attempts to predict the target's future location.</td><td><pre><code class="language-lsl">[PURSUIT_INTERCEPT, integer boolean]</code></pre></td><td><a href="FALSE.html">FALSE</a></td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PURSUIT_GOAL_TOLERANCE">PURSUIT_GOAL_TOLERANCE</a></td><td>5</td><td>Defines approximately how close the character must be to the current goal to consider itself to be at the desired position.  The valid range is from 0.25 to 10m.</td><td><pre><code class="language-lsl">[PURSUIT_GOAL_TOLERANCE, float tolerance]</code></pre></td><td>Default is proportional to character size</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>Must use llCreateCharacter or script crash (script error)</li><li>Vertical positions specified for any vectors should be chosen to be as close as possible to the actual height of the terrain requested. Large difference between the provided vertical position and the actual terrain/object will result in failure of the behaviour.</li><li>Z value is unused (erroneous if not 0.0) in parameter for PURSUIT_OFFSET.</li><li>REQUIRE_LINE_OF_SIGHT does not require line of sight immediately after llPursue() is called - it only affects target position updates after the target object/agent moves.</li><li>FUZZ_FACTOR picks a point within an area of approximately (scale * lengthOfOffset) around the offset position. Value must be between 0.0 and 1.0.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        llCreateCharacter([CHARACTER_DESIRED_SPEED, 35.0, CHARACTER_MAX_SPEED, 35.0]);
+    }
+
+    touch_start(integer total_number)
+    {
+        llPursue(llDetectedKey(0), [PURSUIT_OFFSET, &lt;-2.0, 0.0, 0.0&gt;, PURSUIT_FUZZ_FACTOR, 0.2]);
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="path_update.html">path_update</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llCreateCharacter.html">llCreateCharacter</a></li><li><a href="llDeleteCharacter.html">llDeleteCharacter</a></li><li><a href="llEvade.html">llEvade</a></li><li><a href="llExecCharacterCmd.html">llExecCharacterCmd</a></li><li><a href="llGetClosestNavPoint.html">llGetClosestNavPoint</a></li><li><a href="llFleeFrom.html">llFleeFrom</a></li><li><a href="llNavigateTo.html">llNavigateTo</a></li><li><a href="llPatrolPoints.html">llPatrolPoints</a></li><li><a href="llPursue.html">llPursue</a></li><li><a href="llUpdateCharacter.html">llUpdateCharacter</a></li><li><a href="llWanderWithin.html">llWanderWithin</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<p>Date of Release  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/12#12.07.31.262785"> 31/07/2012 </a></p>

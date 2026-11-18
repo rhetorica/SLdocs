@@ -1,0 +1,152 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llSetTimerEvent",
+  "kind": "function",
+  "title": "llSetTimerEvent",
+  "summary": "Cause the timer event to be triggered a maximum of once every sec seconds.",
+  "aliases": [],
+  "categories": [
+    "Script",
+    "Time"
+  ],
+  "related": [
+    "timer",
+    "float",
+    "llGetRegionTimeDilation",
+    "llSensorRepeat",
+    "llGetTime"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlSetTimerEvent",
+      "revision": "2023-07-05T18:10:33Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llSetTimerEvent( float sec );",
+  "params": [
+    {
+      "name": "sec",
+      "type": "float",
+      "desc": "Any positive non-zero value to enable, zero (0.0) to disable."
+    }
+  ],
+  "return_type": "void",
+  "func_id": 107,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Cause the <a href="timer.html">timer</a> event to be triggered a maximum of once every <var>sec</var> seconds. Passing in 0.0 stops further timer events.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llSetTimerEvent( float sec );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="float.html">float</a> <var>sec</var></dt>
+<dd>Any positive non-zero value to enable, zero (0.0) to disable.</dd>
+</dl>
+<h2>Caveats</h2>
+<ul><li>The time between timer events can be longer, this is caused by:
+<ul><li><b>Time dilation</b> -  See <a href="llGetRegionTimeDilation.html">llGetRegionTimeDilation</a> for more information.</li><li><b><a href="https://wiki.secondlife.com/wiki/LSL_Delay#Events">Default event delay</a></b> - Only so many events can be triggered per second.</li><li><b>Event Execution</b> - If the execution of an event takes too long.</li></ul></li><li>The timer persists across state changes, but gets removed when the script is reset. So if you change to a state that has a timer() event, with the timer still running, it will fire in the new state.</li><li>Setting a new timer replaces the old timer and resets the timer clock.
+<ul><li>If you repeatedly call this function at some interval less than <var>sec</var> the timer event will never fire.</li></ul></li><li>The <a href="timer.html">timer</a> event is not an interrupt, it will not pause the execution of the currently running event to execute the timer. The current event must finish executing before the timer executes.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// default of counter is 0 upon script load
+integer counter;
+float   gap = 2.0;
+
+default
+{
+    state_entry()
+    {
+        llSetTimerEvent(gap);
+    }
+
+    touch_start(integer total_number)
+    {
+        llSay(0, "The timer stops.");
+        llSetTimerEvent(0.0);
+        counter = 0;
+    }
+
+    timer()
+    {
+        ++counter; 
+        llSay(0,
+            (string)counter+" ticks have passed in " + (string)llGetTime() 
+            + " script seconds.\nEstimated elapsed time: " + (string)(counter * gap));
+    }
+}</code></pre>
+<pre><code class="language-lsl">//  random period in between (+15.0, +30.0]
+//  which means the resulting float could be 30.0 but not 15.0
+ 
+    llSetTimerEvent( 30.0 - llFrand(15.0) );
+ 
+//  same results for:
+//  llSetTimerEvent( 30.0 + llFrand(-15.0) );</code></pre>
+<pre><code class="language-lsl">// The timer event will never fire.
+default
+{
+    state_entry()
+    {
+        llSetTimerEvent(5.0);
+        // Sensor every 2.5 seconds
+        llSensorRepeat("", NULL_KEY, FALSE, 0.0, 0.0, 2.5);
+    }
+
+    no_sensor()
+    {
+        llSetTimerEvent(5.0);
+    }
+    
+    timer()
+    {
+        llSay(0, "I will never happen.");
+        llSay(0, "Well, unless llSensorRepeat() magically finds something,"+
+                    "or maybe there's 2.5+ seconds of lag and the timer()"+
+                    "event queues.");
+    }
+}</code></pre>
+<pre><code class="language-lsl">// Using a timer to simulate multiple timers
+integer counter_a = 0;
+integer counter_b = 0;
+
+default
+{
+    state_entry()
+    {
+        //Starting Timer Event
+        llSetTimerEvent(1.0);
+    }
+
+    timer()
+    {
+        //Increment counters
+        counter_a++;
+        counter_b++;
+
+        if(counter_a &gt;= 100)
+        {
+            //Resetting Counter A
+            counter_a = 0;
+            llOwnerSay("Counter a has reached 100");
+        }
+
+        if(counter_b &gt;= 200)
+        {
+            //Resetting counter B
+            counter_b = 0;
+            llOwnerSay("Counter b has reached 200");
+        }
+
+    }
+}</code></pre>
+<h2>Notes</h2>
+<ul><li><a href="http://community.secondlife.com/t5/LSL-Scripting/quot-on-mouselook-quot/m-p/768291#M545">Notes on minimum practical llSetTimerEvent values</a>, Second Life forum, 2011-03-21</li></ul>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="timer.html">timer</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llSensorRepeat.html">llSensorRepeat</a></li><li><a href="llGetRegionTimeDilation.html">llGetRegionTimeDilation</a></li><li><a href="llGetTime.html">llGetTime</a></li></ul>

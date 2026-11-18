@@ -1,0 +1,182 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRezAtRoot",
+  "kind": "function",
+  "title": "llRezAtRoot",
+  "summary": "Instantiate inventory object rotated to rot with its root at position, moving at velocity, using param as the start parameter",
+  "aliases": [],
+  "categories": [
+    "Rez",
+    "Object",
+    "Inventory"
+  ],
+  "related": [
+    "string",
+    "vector",
+    "rotation",
+    "integer",
+    "on_rez",
+    "llGetStartParameter",
+    "llGetGeometricCenter",
+    "llRezObject",
+    "DEBUG_CHANNEL",
+    "object_rez",
+    "PRIM_TEMP_ON_REZ",
+    "llGodLikeRezObject"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRezAtRoot",
+      "revision": "2024-04-26T17:38:45Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llRezAtRoot( string inventory, vector position, vector velocity, rotation rot, integer param );",
+  "params": [
+    {
+      "name": "inventory",
+      "type": "string",
+      "desc": "an object in the inventory of the prim this script is in"
+    },
+    {
+      "name": "position",
+      "type": "vector",
+      "desc": "position in region coordinates to place the object"
+    },
+    {
+      "name": "velocity",
+      "type": "vector",
+      "desc": "initial velocity"
+    },
+    {
+      "name": "rot",
+      "type": "rotation",
+      "desc": "initial rotation"
+    },
+    {
+      "name": "param",
+      "type": "integer",
+      "desc": "on_rez event parameter and value returned by llGetStartParameter in the rezzed object (or by each of the items in a coalesced object)."
+    }
+  ],
+  "return_type": "void",
+  "func_id": 286,
+  "sleep": 0.1,
+  "energy": 200.0
+}
+-->
+<p>Instantiate <var>inventory</var> object rotated to <var>rot</var> with its root at <var>position</var>, moving at <var>velocity</var>, using <var>param</var> as the start parameter</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llRezAtRoot( string inventory, vector position, vector velocity, rotation rot, integer param );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>inventory</var></dt>
+<dd>an object in the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Inventory">inventory</a> of the prim this script is in</dd>
+<dt><a href="vector.html">vector</a> <var>position</var></dt>
+<dd>position in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region coordinates</a> to place the object</dd>
+<dt><a href="vector.html">vector</a> <var>velocity</var></dt>
+<dd>initial velocity</dd>
+<dt><a href="rotation.html">rotation</a> <var>rot</var></dt>
+<dd>initial rotation</dd>
+<dt><a href="integer.html">integer</a> <var>param</var></dt>
+<dd><a href="on_rez.html">on_rez</a> event parameter and value returned by <a href="llGetStartParameter.html">llGetStartParameter</a> in the rezzed object (or by each of the items in a coalesced object).</dd>
+</dl>
+<p>To rez an object so its <a href="llGetGeometricCenter.html">center</a> is at <var>position</var> (instead of the root) use <a href="llRezObject.html">llRezObject</a> instead.</p>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 0.1 seconds.</li><li>If <var>inventory</var> is missing from the prim's inventory   or it is not an object then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>Silently fails to rez <var>inventory</var> if <var>position</var> is more than 10 meters away from the prim trying to rez <var>inventory</var>. (Note: the max distance is actually 10.0 + llVecMag(llGetScale()/2))</li><li>If the object is unattached and the owner of the object does not have copy permission  on <var>inventory</var>, the object will no longer be present in inventory after it is rezzed (so another attempt to rez (the same object) will fail); if the owner does have copy permission, then a copy is rezzed, and the original <var>inventory</var> remains in inventory.</li><li>If the object is attached and the owner of the object does not have copy permission  on <var>inventory</var>, an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>: "Cannot rez no copy objects from an attached object."</li><li>Silently fails if you don't have offline building rights on the land. To have the right, your objects needs to <i>either</i>:
+<ul><li>Be on land you own yourself.</li><li>Be on land where anyone is allowed to build, e.g. a sandbox.</li><li>Be deeded to the group that owns the land.</li><li>Be set to the same group that owns the land and the land have the parcel flag 'allow group to build' set.</li></ul></li><li>The group role "Always allow 'Create Objects'" will only work to override this when you are online, in the region, or have a child agent in the region. See the issues under Deep Notes for more information.</li><li>See <a href="object_rez.html">object_rez</a> for examples on how to establish communications between the rezzing object and the new prim.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//Rez an object on touch
+string object = "Object";//Object in inventory
+integer start_param = 10;
+rotation rot;
+
+default
+{
+    state_entry()
+    {
+        rot = llEuler2Rot(&lt; 0, 90, 90&gt; * DEG_TO_RAD);
+    }
+    touch_start(integer a)
+    {
+        vector vec = llGetPos() + &lt; 0.0, 0.0, 5.0&gt;; // 5 meter above this
+        vector speed = llGetVel();
+        llRezAtRoot(object, vec, speed, rot, start_param);
+    }
+}</code></pre>
+<pre><code class="language-lsl">//Rez an object on touch, with relative position, rotation, and velocity all described in the rezzing prim's coordinate system.
+string object = "Object"; // Name of object in inventory
+vector relativePosOffset = &lt;2.0, 0.0, 1.0&gt;; // "Forward" and a little "above" this prim
+vector relativeVel = &lt;1.0, 0.0, 0.0&gt;; // Traveling in this prim's "forward" direction at 1m/s
+rotation relativeRot = &lt;0.707107, 0.0, 0.0, 0.707107&gt;; // Rotated 90 degrees on the x-axis compared to this prim
+integer startParam = 10;
+
+default
+{
+    touch_start(integer a)
+    {
+        vector myPos = llGetPos();
+        rotation myRot = llGetRot();
+
+        vector rezPos = myPos+relativePosOffset*myRot;
+        vector rezVel = relativeVel*myRot;
+        rotation rezRot = relativeRot*myRot;
+
+        llRezAtRoot(object, rezPos, rezVel, rezRot, startParam);
+    }
+}</code></pre>
+<pre><code class="language-lsl">/* 
+    NO COPY Rezzer Example by Daemonika Nightfire
+    Always rez the first object at touch, removing it from the content,
+    when the first one is removed, the next object automatically moves to the first position.
+
+    Content example:
+    object (no copy)
+    object 1 (no copy)
+    object 2 (no copy)
+    object 3 (no copy)
+    object 4 (no copy)
+    ...
+    
+*/
+
+vector relativePosOffset = &lt;2.0, 0.0, 1.0&gt;; // "Forward" and a little "above" this prim
+vector relativeVel = &lt;1.0, 0.0, 0.0&gt;; // Traveling in this prim's "forward" direction at 1m/s
+vector relativeRot = &lt;90, 0, 0&gt;; // Rotated 90 degrees on the x-axis compared to this prim
+integer startParam = 10;
+ 
+default
+{
+    touch_start(integer a)
+    {
+        if(llGetInventoryNumber(INVENTORY_OBJECT) &gt; 0) // checks if at least 1 object is present.
+        {
+            string object = llGetInventoryName(INVENTORY_OBJECT, 0); // name of the first object in inventory
+            vector myPos = llGetPos();
+            rotation myRot = llGetRot();
+     
+            vector rezPos = myPos+relativePosOffset*myRot;
+            vector rezVel = relativeVel*myRot;
+            rotation rezRot = llEuler2Rot(relativeRot*DEG_TO_RAD)*myRot;
+     
+            llRezAtRoot(object, rezPos, rezVel, rezRot, startParam);
+        }
+        else
+        {
+            llSay(0, "This rezzer is empty");
+        }
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Constants</h3>
+<ul><li><a href="PRIM_TEMP_ON_REZ.html">PRIM_TEMP_ON_REZ</a></li></ul>
+<h3>Events</h3>
+<ul><li><a href="object_rez.html">object_rez</a> – triggered when this object rezzes an object from inventory</li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llRezObject.html">llRezObject</a></li><li><a href="llGetStartParameter.html">llGetStartParameter</a></li><li><a href="llGodLikeRezObject.html">llGodLikeRezObject</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-3145">SVC-3145</a></li></ul>

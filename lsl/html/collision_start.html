@@ -1,0 +1,93 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "collision_start",
+  "kind": "event",
+  "title": "collision_start",
+  "summary": "Triggered when task starts colliding with another task",
+  "aliases": [],
+  "categories": [
+    "Collision",
+    "Detected",
+    "Collision Events",
+    "Passable"
+  ],
+  "related": [
+    "integer",
+    "land_collision_start",
+    "llVolumeDetect",
+    "TRUE",
+    "collision_end",
+    "collision",
+    "llPassCollisions",
+    "llCollisionFilter",
+    "llCollisionSound",
+    "llCollisionSprite"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "Collision start",
+      "revision": "2024-12-30T23:19:45Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "collision_start( integer num_detected )",
+  "params": [
+    {
+      "name": "num_detected",
+      "type": "integer",
+      "desc": ""
+    }
+  ],
+  "event_id": 5
+}
+-->
+<p>Triggered when task starts colliding with another task</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">collision_start( integer num_detected )</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>num_detected</var></dt>
+</dl>
+<h2>Caveats</h2>
+<ul><li>Will not detect collisions with ground.  Use <a href="land_collision_start.html">land_collision_start</a> instead.</li><li>Phantom objects can never receive trigger collision events.</li><li><code><a href="llVolumeDetect.html">llVolumeDetect</a>(<a href="TRUE.html">TRUE</a>)</code> objects get trigger <a href="collision_start.html">collision_start</a> and <a href="collision_end.html">collision_end</a> but not <a href="collision.html">collision</a>() events.</li><li>A collision with a hovering avatar does not trigger collisions, unless the avatar turns or moves.</li><li>Only a physical object will get collision events from colliding with a non-physical object.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    collision_start(integer num)
+    {
+        llSay(0,"No pushing.");
+    }
+}</code></pre>
+<pre><code class="language-lsl">list DetectedAvatars = [];
+default
+{
+    state_entry()
+    {
+        llVolumeDetect(TRUE); // Enable detection of people colliding with object....
+    }
+    collision_start(integer detected)
+    {
+        integer index = llListFindList(DetectedAvatars, [llDetectedKey(0)]);
+        if (index == -1)
+        {
+            llInstantMessage(llDetectedKey(0), " Welcome to the Community");
+            DetectedAvatars = llListInsertList(DetectedAvatars, [llDetectedKey(0)], -1);
+
+            if (llGetListLength(DetectedAvatars) == 2)
+            {
+                DetectedAvatars = llDeleteSubList(DetectedAvatars, 1, 2);
+            }
+        }
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="collision.html">collision</a></li><li><a href="collision_end.html">collision_end</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llPassCollisions.html">llPassCollisions</a></li><li><a href="llCollisionFilter.html">llCollisionFilter</a></li><li><a href="llCollisionSound.html">llCollisionSound</a></li><li><a href="llCollisionSprite.html">llCollisionSprite</a></li><li><a href="llVolumeDetect.html">llVolumeDetect</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-3306">SVC-3306</a></li></ul>

@@ -1,0 +1,72 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "state_exit",
+  "kind": "event",
+  "title": "state_exit",
+  "summary": "Triggered on a qualifying state transition.",
+  "aliases": [],
+  "categories": [
+    "Script",
+    "State"
+  ],
+  "related": [
+    "state",
+    "state_entry"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "State exit",
+      "revision": "2015-01-22T08:07:49Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "state_exit()",
+  "params": [],
+  "event_id": 1
+}
+-->
+<p>Triggered on a qualifying <a href="state.html">state</a> transition.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">state_exit()</code></pre>
+<h2>Caveats</h2>
+<ul><li>Events queued during <a href="state_exit.html">state_exit</a>, are dumped before the next state is entered. use <a href="state_entry.html">state_entry</a> to avoid this, when possible. See <a href="state.html">state</a> for further caveats.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        llOwnerSay("Entering default state");
+    }
+    touch_end(integer detected)
+    {
+        // Note: NEVER do a state change from a touch_start event -
+        // - this can result in a missed touch_start on re-entering this state
+        // Here we do the state change safely from within touch_end
+        state other;
+    }
+    state_exit()
+    {
+        llOwnerSay("leaving default state");
+    }
+}
+
+state other
+{
+    state_entry()
+    {
+        llOwnerSay("Entering state \"other\"");
+    }
+    touch_end(integer detected)
+    {
+        state default;
+    }
+    state_exit()
+    {
+        llOwnerSay("leaving state \"other\"");
+    }
+}</code></pre>
+<h2>Notes</h2>
+<p>While the <a href="state.html">default</a> <a href="state_entry.html">state_entry</a> is triggered on script reset, state_exit is not triggered prior to the reset.</p>

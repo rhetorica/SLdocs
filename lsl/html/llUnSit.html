@@ -1,0 +1,111 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llUnSit",
+  "kind": "function",
+  "title": "llUnSit",
+  "summary": "The agent identified by id is forced to stand up if any of the following apply:",
+  "aliases": [],
+  "categories": [
+    "Parcel",
+    "Sit",
+    "Avatar/As A Parameter"
+  ],
+  "related": [
+    "key",
+    "changed",
+    "llAvatarOnSitTarget",
+    "llSitTarget"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlUnSit",
+      "revision": "2023-02-13T03:04:08Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llUnSit( key id );",
+  "params": [
+    {
+      "name": "id",
+      "type": "key",
+      "desc": "avatar UUID that is in the same region"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 220,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>The agent identified by <var>id</var> is forced to stand up if any of the following apply:</p>
+<ol><li>The agent is sitting on the scripted object</li><li>The agent is over land owned by the scripted object's owner and/or a group the owner has land rights for.</li></ol>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llUnSit( key id );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>id</var></dt>
+<dd>avatar  <a href="key.html">UUID</a> that is in the same <a href="https://wiki.secondlife.com/wiki/Region">region</a></dd>
+</dl>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// UnSit on Sit, Using a sit target
+default
+{
+    state_entry()
+    {
+        llSitTarget(&lt;0.0, 0.0, 0.1&gt;, ZERO_ROTATION); // Needed for llAvatarOnSitTarget to work. The vectors components must not all be set to 0.0
+    }
+    changed(integer change) // Triggered when various changes are sensed.
+    {
+        if(change &amp; CHANGED_LINK) // When an agent sits on an object they become a new link.
+        {
+            key user = llAvatarOnSitTarget(); // Store the UUID of any agent sitting on the sit target.
+            if(user) // An avatar is on the sit target.
+                llUnSit(user); // Un-Sit the avatar.
+        }
+    }
+}</code></pre>
+<pre><code class="language-lsl">// UnSit on Sit, NOT using a sit target
+
+default
+{
+    changed(integer change) // Triggered when various changes are sensed.
+    {
+        if(change &amp; CHANGED_LINK) // When an agent sits on an object they become a new link.
+        {
+            integer links = 0; // Create an integer type variable.
+            if(llGetObjectPrimCount(llGetKey()) &lt; (links = llGetNumberOfPrims())) // During the check store the number of links.
+            // If the number of prims is fewer than the number of links, the last must be an avatar.
+                llUnSit(llGetLinkKey(links)); // Use the key of the last link to be added (the avatar) to call llUnSit().
+            else
+                llOwnerSay("Some kind of linking or unlinking has changed me but, I am not being sat on.");
+            // llUnSit() triggers the changed event too (the number of links is reduced by 1).
+        }
+    }
+}</code></pre>
+<pre><code class="language-lsl">unsit_all_avatars()
+{
+    integer objectPrimCount = llGetObjectPrimCount(llGetKey());
+    integer currentLinkNumber = llGetNumberOfPrims();
+
+    for (; objectPrimCount &lt; currentLinkNumber; --currentLinkNumber)
+        llUnSit(llGetLinkKey(currentLinkNumber));
+}
+
+default
+{
+    touch_start(integer num_detected)
+    {
+        unsit_all_avatars();
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="changed.html">changed</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llAvatarOnSitTarget.html">llAvatarOnSitTarget</a></li><li><a href="llSitTarget.html">llSitTarget</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-924">SVC-924</a></li></ul>

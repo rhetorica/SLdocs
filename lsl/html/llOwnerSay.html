@@ -1,0 +1,94 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llOwnerSay",
+  "kind": "function",
+  "title": "llOwnerSay",
+  "summary": "Says msg to the object's owner only, if the owner is currently in the same region.",
+  "aliases": [],
+  "categories": [
+    "Communications"
+  ],
+  "related": [
+    "string",
+    "llRegionSay",
+    "llWhisper",
+    "llSay",
+    "llShout",
+    "llRegionSayTo",
+    "llInstantMessage"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlOwnerSay",
+      "revision": "2015-01-22T21:06:31Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llOwnerSay( string msg );",
+  "params": [
+    {
+      "name": "msg",
+      "type": "string",
+      "desc": "message to be transmitted"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 292,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Says <var>msg</var> to the object's owner only, if the owner is currently in the same <a href="https://wiki.secondlife.com/wiki/Region">region</a>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llOwnerSay( string msg );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>msg</var></dt>
+<dd>message to be transmitted</dd>
+</dl>
+<h2>Caveats</h2>
+<ul><li>If <var>msg</var> is longer than 1024 bytes, it will be truncated to 1024 bytes. This can convey 1024 ASCII characters, or fewer if non-ASCII are present.</li><li>Silently fails ~45 seconds after the owner leaves the region the object is in.</li><li>Silently fails when the object to which the script is attached is <a href="https://wiki.secondlife.com/wiki/Deed">deeded</a> to a group.</li><li>Some viewers do not display llOwnerSay text when <var>msg</var> is empty ().</li><li>Produces swirly particle effects for the owner (who sees the message) but these effects do not appear to be visible to other avatars (who don't).</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer num_detected)
+    {
+        llOwnerSay("Ouch!");
+    }
+}</code></pre>
+<h3>Useful snippets</h3>
+<pre><code class="language-lsl">// llOwnerSay extension for preventing silent failures
+// paste this code at the top of the script and replace
+// any calls to llOwnerSay with uOwnerSayPlus
+
+uOwnerSayPlus(string inputString)
+{
+    key owner = llGetOwner();
+
+    // single owner that the region still has a handle for
+    if (llKey2Name(owner))
+    {
+        llOwnerSay(inputString);
+    }
+    // group owned, must send the message publicly
+    else if (llList2Key(llGetObjectDetails(llGetKey(), [OBJECT_GROUP]), 0) == owner)
+    {
+        llWhisper(0, "/me : " + inputString);
+    }
+    // single owner, not present, send them an IM
+    else
+    {
+        llInstantMessage(owner, inputString);
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llRegionSay.html">llRegionSay</a> – Sends chat region wide</li><li><a href="llWhisper.html">llWhisper</a> – Sends chat limited to 10 meters</li><li><a href="llSay.html">llSay</a> – Sends chat limited to 20 meters</li><li><a href="llShout.html">llShout</a> – Sends chat limited to 100 meters</li><li><a href="llRegionSayTo.html">llRegionSayTo</a> – Sends private chat region wide</li><li><a href="llInstantMessage.html">llInstantMessage</a> – Sends private chat anywhere on the grid</li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Limits">Limits</a> – SL limits and constrictions</li></ul>
+<h2>Deep notes</h2>
+<h3>Tests</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/LlOwnerSay_Test">llOwnerSay Test</a></li></ul>

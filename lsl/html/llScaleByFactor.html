@@ -1,0 +1,135 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llScaleByFactor",
+  "kind": "function",
+  "title": "llScaleByFactor",
+  "summary": "Attempts to resize the entire object by scaling_factor, maintaining the size-position ratios of the prims.",
+  "aliases": [],
+  "categories": [],
+  "related": [
+    "float",
+    "integer",
+    "TRUE",
+    "FALSE",
+    "llGetMinScaleFactor",
+    "llGetMaxScaleFactor"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlScaleByFactor",
+      "revision": "2015-01-22T21:42:44Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "integer llScaleByFactor( float scaling_factor );",
+  "params": [
+    {
+      "name": "scaling_factor",
+      "type": "float",
+      "desc": "The multiplier to be used with the prim sizes and their local positions."
+    }
+  ],
+  "return_type": "integer",
+  "return_subtype": "boolean",
+  "func_id": null,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Attempts to resize the entire object by <var>scaling_factor</var>, maintaining the size-position ratios of the prims.</p>
+<p>Resizing is subject to prim scale limits and linkability limits. This function can not resize the object if the linkset is physical, a pathfinding character, in a keyframed motion, or if resizing would cause the parcel to overflow.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer llScaleByFactor( float scaling_factor );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="float.html">float</a> <var>scaling_factor</var></dt>
+<dd>The multiplier to be used with the prim sizes and their local positions.</dd>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Integer/boolean">boolean</a> (an <a href="integer.html">integer</a>) <a href="TRUE.html">TRUE</a> if it succeeds, <a href="FALSE.html">FALSE</a> if it fails.</p>
+<h2>Caveats</h2>
+<ul><li>Due to floating point precision issues (often, sqrt(x*x) != x), avoid rescaling by the values returned by <a href="llGetMinScaleFactor.html">llGetMinScaleFactor</a> and <a href="llGetMaxScaleFactor.html">llGetMaxScaleFactor</a>.  To guarantee successful rescaling, use values slightly within the limits returned by those functions.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//  Touching this script causes the object to double or halve in size.
+
+integer growing;
+
+default
+{
+    state_entry()
+    {
+        llSay(PUBLIC_CHANNEL, "Touch to toggle scale.");
+    }
+
+    touch_start(integer num_detected)
+    {
+        growing = !growing;
+
+        float min_factor = llGetMinScaleFactor();
+        float max_factor = llGetMaxScaleFactor();
+
+        llSay(PUBLIC_CHANNEL, "min_scale_factor = " + (string)min_factor
+                            + "\nmax_scale_factor = " + (string)max_factor);
+
+        integer success;
+
+        if (growing) success = llScaleByFactor(2.0);
+        else         success = llScaleByFactor(0.5);
+
+        if (!success) llSay(PUBLIC_CHANNEL, "Scaling failed!");
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llScaleByFactor.html">llScaleByFactor</a></li><li><a href="llGetMaxScaleFactor.html">llGetMaxScaleFactor</a></li><li><a href="llGetMinScaleFactor.html">llGetMinScaleFactor</a></li></ul>
+<h2>Deep notes</h2>
+<p>This function is roughly equivalent to the following:</p>
+<pre><code class="language-lsl">float VectorAbsStatistics(integer flag, vector a){
+    return llListStatistics(flag, [llFabs(a.x), llFabs(a.y), llFabs(a.z)]);
+}
+
+integer ScaleByFactor(float scale) {
+    vector root = llGetScale() * scale;
+
+    if (VectorAbsStatistics(LIST_STAT_MAX, root) &gt; 64
+        || VectorAbsStatistics(LIST_STAT_MIN, root) &lt; 0.01
+        || scale &lt;= 0)
+    {
+        return ERR_MALFORMED_PARAMS;
+    }
+
+    integer prims = llGetNumberOfPrims();
+    list set = [PRIM_LINK_TARGET, prims &gt; 1, PRIM_SIZE, root];
+
+    if (prims &gt; 1) {
+        list get = [];
+        integer count = prims;
+        do {
+            get += [PRIM_LINK_TARGET, count, PRIM_SIZE, PRIM_POS_LOCAL];
+        } while(--count);
+        get = llGetPrimitiveParams(get);
+        count = 0;
+        do {
+            vector size = llList2Vector(get, ++count) * scale;
+            vector pos  = llList2Vector(get, ++count) * scale;
+
+            if (VectorAbsStatistics(LIST_STAT_MAX, size) &gt; 64
+                || VectorAbsStatistics(LIST_STAT_MIN, size) &lt; 0.01
+                || VectorAbsStatistics(LIST_STAT_MAX, pos) &gt; 54 )
+            {
+                return ERR_MALFORMED_PARAMS;
+            }
+
+            set += [PRIM_LINK_TARGET, prims,
+                        PRIM_POS_LOCAL, pos,
+                        PRIM_SIZE, size];
+        } while(--prims &gt; 1);
+    }
+    llSetPrimitiveParams(set);
+    return TRUE;
+}</code></pre>
+<h3>History</h3>
+<ul><li>Mentioned in <a href="https://wiki.secondlife.com/wiki/Simulator_User_Group/Transcripts/2013.12.10">Simulator_User_Group/Transcripts/2013.12.10</a></li><li>Mentioned in <a href="https://wiki.secondlife.com/wiki/Simulator_User_Group/Transcripts/2013.12.17">Simulator_User_Group/Transcripts/2013.12.17</a></li></ul>

@@ -1,0 +1,86 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llAxisAngle2Rot",
+  "kind": "function",
+  "title": "llAxisAngle2Rot",
+  "summary": "axis need not be normalized, only the direction is important.",
+  "aliases": [],
+  "categories": [
+    "Math/3D",
+    "Rotation"
+  ],
+  "related": [
+    "vector",
+    "float",
+    "llVecNorm",
+    "rotation",
+    "llRot2Angle",
+    "llRot2Axis"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlAxisAngle2Rot",
+      "revision": "2015-01-22T06:40:35Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "rotation llAxisAngle2Rot( vector axis, float angle );",
+  "params": [
+    {
+      "name": "axis",
+      "type": "vector",
+      "desc": ""
+    },
+    {
+      "name": "angle",
+      "type": "float",
+      "desc": "expressed in radians."
+    }
+  ],
+  "return_type": "rotation",
+  "func_id": 169,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">rotation llAxisAngle2Rot( vector axis, float angle );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="vector.html">vector</a> <var>axis</var></dt>
+<dt><a href="float.html">float</a> <var>angle</var></dt>
+<dd>expressed in radians.</dd>
+</dl>
+<p><b>axis</b> need not be <a href="llVecNorm.html">normalized</a>, only the direction is important.</p>
+<p><b>angle</b> need to be between the value 0&lt;angle&lt;PI (higher values than PI lead to 2*PI-angle)
+, because a rotation is not really a rotation (it is more of a rigid motion/mirroring) 
+,the final destination is the rotation. 
+(in other words: it doesn't matter wether you rotate left by 90 degrees or right by 270 degrees it will return the same rotation)</p>
+<h2>Return value</h2>
+<p>Returns a <a href="rotation.html">rotation</a> that is a generated <b>angle</b> about <b>axis</b></p>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        vector axis = &lt;0.0, 0.0, 1.0&gt;;
+        float angle = 90.0 * DEG_TO_RAD;
+        rotation rot = llAxisAngle2Rot(axis, angle);
+        vector euler = llRot2Euler(rot) * RAD_TO_DEG;
+
+        llOwnerSay((string) euler);
+        //Says &lt;0.0, 0.0, 90.0&gt; since it is rotating 90 degrees on the Z axis caused by the 1.0 placed in the Z vector spot. 
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llRot2Angle.html">llRot2Angle</a></li><li><a href="llRot2Axis.html">llRot2Axis</a></li></ul>
+<h2>Deep notes</h2>
+<pre><code class="language-lsl">rotation llAxisAngle2Rot( vector axis, float angle )
+{
+    axis = llVecNorm( axis ) * llSin( angle/2 );
+    return &lt;axis.x, axis.y, axis.z, llCos( angle/2 )&gt;;
+}</code></pre>

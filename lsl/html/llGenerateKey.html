@@ -1,0 +1,81 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGenerateKey",
+  "kind": "function",
+  "title": "llGenerateKey",
+  "summary": "Generates a key using Version 5 (SHA-1 hash) UUID generation to create a unique key.",
+  "aliases": [],
+  "categories": [
+    "Key",
+    "Encryption"
+  ],
+  "related": [
+    "key",
+    "NULL_KEY"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGenerateKey",
+      "revision": "2015-01-22T08:30:49Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "key llGenerateKey();",
+  "params": [],
+  "return_type": "key",
+  "func_id": null,
+  "sleep": null,
+  "energy": null
+}
+-->
+<p>Generates a key using <a href="http://en.wikipedia.org/wiki/UUID#Version_5_.28SHA-1_hash.29">Version 5 (SHA-1 hash)</a> <a href="key.html">UUID</a> generation to create a unique key.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">key llGenerateKey();</code></pre>
+<h2>Return value</h2>
+<p>Returns a <a href="key.html">key</a> generated.</p>
+<h2>Caveats</h2>
+<ul><li>The specific UUID version is an implementation detail that has changed in the past and may change again in the future. Do not depend upon the UUID that is returned to be Version 5.</li><li>As the UUID produced is versioned, it should never return a value of <a href="NULL_KEY.html">NULL_KEY</a>.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer num_detected)
+    {
+        // avatar touching
+        key avatarKey = llDetectedKey(0);
+        string avatarName = llKey2Name(avatarKey);
+
+        // key of the owner
+        key owner = llGetOwner();
+
+        // generated random key
+        key random = llGenerateKey();
+
+        // number of objects inside the same prim
+        integer numberOfObjects = llGetInventoryNumber(INVENTORY_OBJECT);
+
+        if (numberOfObjects)
+        {
+            // name of first object sorted by name inside the prim's inventory
+            string itemName = llGetInventoryName(INVENTORY_OBJECT, 0);
+    
+            llGiveInventory(avatarKey, itemName);
+            llInstantMessage(avatarKey, "Your transaction key is '" + (string)random + "'.");
+    
+            llInstantMessage(owner, "Transaction record:\n"
+                + "receiver: " + avatarName + " (" + (string)avatarKey + ")\n"
+                + "item: " + itemName + "\n"
+                + "transaction key: " + (string)random);
+        }
+        else
+        {
+            // PUBLIC_CHANNEL has the integer value 0
+            llSay(PUBLIC_CHANNEL, "No items to give away, sorry!");
+        }
+    }
+}</code></pre>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<ul><li>Inspired by the library function <a href="https://wiki.secondlife.com/wiki/GenerateKey">generateKey</a>.</li><li>Changed from using <a href="http://en.wikipedia.org/wiki/UUID#Version_3_.28MD5_hash.29">Version 3 (MD5 hash)</a> to <a href="http://en.wikipedia.org/wiki/UUID#Version_5_.28SHA-1_hash.29">Version 5 (SHA-1 hash)</a>. Date of this change is unknown.</li></ul>

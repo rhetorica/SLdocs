@@ -1,0 +1,150 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "money",
+  "kind": "event",
+  "title": "money",
+  "summary": "Triggered when money is paid to the prim in the amount by id.",
+  "aliases": [],
+  "categories": [
+    "Money",
+    "Pie Menu"
+  ],
+  "related": [
+    "key",
+    "integer",
+    "PERMISSION_DEBIT",
+    "llSetPayPrice",
+    "llGiveMoney",
+    "llHTTPRequest",
+    "llTransferLindenDollars"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "Money",
+      "revision": "2017-06-27T15:25:40Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "money( key id, integer amount )",
+  "params": [
+    {
+      "name": "id",
+      "type": "key",
+      "desc": "who paid"
+    },
+    {
+      "name": "amount",
+      "type": "integer",
+      "desc": "the amount paid"
+    }
+  ],
+  "event_id": 20
+}
+-->
+<p>Triggered when money is paid to the prim in the <var>amount</var> by <var>id</var>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">money( key id, integer amount )</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>id</var></dt>
+<dd>who paid</dd>
+<dt><a href="integer.html">integer</a> <var>amount</var></dt>
+<dd>the amount paid</dd>
+</dl>
+<h2>Specification</h2>
+<p>When money is paid to the prim, the money is given to the object's owner.<br/>If the object is owned by or deeded to a group it is divvied up amongst the group members immediately (which is why groups can't grant <a href="PERMISSION_DEBIT.html">PERMISSION_DEBIT</a>). Only members of a role that has the "Accounting/Pay group liabilities and receive group dividends" attribute will receive money.<br/>
+Don't forget to turn on the pay-behavior of the prims/objects involved.<br/>
+The pay buttons should be configured in most applications where money is being transfered (<a href="llSetPayPrice.html">llSetPayPrice</a>), it makes paying money to the object easier.</p>
+<h2>Caveats</h2>
+<ul><li>This event cannot be triggered by a call to <a href="llGiveMoney.html">llGiveMoney</a> because <a href="llGiveMoney.html">llGiveMoney</a> cannot be used by one object to pay another object.</li><li>Money cannot be paid to an attachment.</li><li><b>Money() does not check if it is running on the Testing Grid!</b> If you are writing a vendor that does networking, be sure to check that it was not payed aditi grid by doing <code>if(llSubStringIndex(llGetEnv("simulator_hostname"), ".aditi.") == -1)</code> or by checking if <a href="llHTTPRequest.html">llHTTPRequest</a>'s <code>X-SecondLife-Shard</code> header does not equal "Testing".</li></ul>
+<h2>Examples</h2>
+<p>This example shows the simplest tip-jar and shows how little code is needed to receive unverified amounts of money.</p>
+<pre><code class="language-lsl">default
+{
+    money(key id, integer amount)      // Some money has been received (and has been paid into the owner's account) 
+    {
+        // Thank the giver for their tip
+        llInstantMessage(id, "Thanks for the L$"  + (string) amount + " tip!");
+    }
+}</code></pre>
+<p>Next level of tip jar, advising owner, keeping a running total, and with floating text to show status.</p>
+<pre><code class="language-lsl">integer Total;
+string  OwnerName;
+
+default
+{
+    on_rez( integer sparam )
+    {
+        llResetScript();
+    }
+    state_entry()
+    {
+        OwnerName = llKey2Name( llGetOwner() );
+        llSetText( OwnerName + "'s Tip Jar.\nAny tips gratefully received!\nL$0 Donated so far", &lt;.2, 1, .6&gt;, 1);
+    }
+
+    money(key id, integer amount)
+    {
+        Total += amount;
+        // Shortcut 'cheat' to avoid multiple casts when constructing a message including non-string items
+        string str = (string) [OwnerName, "'s Tip Jar.\nPlease tip if you are so inclined!\nL$", amount, " Was donated last!\nL$", Total, " Donated so far" ];
+        llSetText(str, &lt;1,1,1&gt;, 1);
+        llInstantMessage(id,"Thanks for the tip!");
+        llInstantMessage(llGetOwner(), llKey2Name(id) + " donated L$" + (string) amount );
+    }
+}</code></pre>
+<p>An elementary vendor with money validation and refund capability</p>
+<pre><code class="language-lsl">// Give the first item in this object's inventory to anyone who pays the price
+
+integer price = 10;      // The price needed to purchase the item
+
+default
+{
+    state_entry()
+    {
+        // Turn off pay options so no money can be received until we are ready
+        llSetPayPrice(PAY_HIDE, [PAY_HIDE ,PAY_HIDE, PAY_HIDE, PAY_HIDE]);
+        // Request Debit Permissions from the owner so refunds can be given
+        llRequestPermissions(llGetOwner(), PERMISSION_DEBIT);
+    }
+    on_rez(integer p)
+    {
+        llResetScript();                // Reset script on rezzing. Will thus register any change of owner.
+    }
+    money(key id, integer amount)        // Some money has been received and has gone to this object's owner
+    {
+        if (amount &lt; price)
+        {   // Customer has not paid enough
+            llInstantMessage(id, "That's not enough money.");
+            llGiveMoney(id, amount);   // Refund the money they paid
+            return;
+        }
+        if (amount &gt; price)
+        {   // Customer paid too much. Refund the excess
+            integer change = amount - price;
+            llInstantMessage(id, "You paid more than L$" + (string)price
+                + "  your change is L$" + (string)change );
+            llGiveMoney(id, change);
+        }
+        // Customer has paid at least the right amount. Give them the item.
+        string ItemName = llGetInventoryName(INVENTORY_OBJECT, 0);
+        llGiveInventory(id, ItemName);
+        llInstantMessage(id, "Please accept your purchase worth L$" + (string) price );
+    }
+    run_time_permissions(integer perm)
+    {
+        // If Debit permissions are granted, set up the pay price for this single-price vendor
+        if(perm &amp; PERMISSION_DEBIT)
+            llSetPayPrice(price, [PAY_HIDE ,PAY_HIDE, PAY_HIDE, PAY_HIDE]);
+
+        // In practice, the following line would be preferable and almost fully guards against a wrong amount being paid
+        // - except in the rare event that the price is changed while a transaction is in progress, or a user with a hacked viewer
+        //  llSetPayPrice(PAY_HIDE, [price ,PAY_HIDE, PAY_HIDE, PAY_HIDE]);
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llTransferLindenDollars.html">llTransferLindenDollars</a> – Give money to another avatar with transaction confirmation</li><li><a href="llGiveMoney.html">llGiveMoney</a> – Give money to another avatar</li><li><a href="llSetPayPrice.html">llSetPayPrice</a> – Configure the pay buttons</li></ul>

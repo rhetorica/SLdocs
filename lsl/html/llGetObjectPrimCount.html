@@ -1,0 +1,79 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetObjectPrimCount",
+  "kind": "function",
+  "title": "llGetObjectPrimCount",
+  "summary": "Avatars sitting on the object are not counted[1].",
+  "aliases": [],
+  "categories": [
+    "Object"
+  ],
+  "related": [
+    "key",
+    "integer",
+    "llGetAgentInfo",
+    "llGetNumberOfPrims"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetObjectPrimCount",
+      "revision": "2024-10-11T20:02:49Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "integer llGetObjectPrimCount( key prim );",
+  "params": [
+    {
+      "name": "prim",
+      "type": "key",
+      "desc": "prim UUID that is in the same region"
+    }
+  ],
+  "return_type": "integer",
+  "func_id": 323,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer llGetObjectPrimCount( key prim );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>prim</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Prim">prim</a> <a href="key.html">UUID</a> that is in the same <a href="https://wiki.secondlife.com/wiki/Region">region</a></dd>
+</dl>
+<p>Avatars sitting on the object are not counted<sup>[1]</sup>. Zero is returned if <var>prim</var>: (A) is not found, (B) is part of an attachment<sup>[2]</sup>, or (C) is not a prim.</p>
+<h2>Return value</h2>
+<p>Returns an <a href="integer.html">integer</a> that is the total number of prims in the object that contains <var>prim</var>.</p>
+<h2>Caveats</h2>
+<ul><li>This cannot be used to detect if an avatar is seated (by checking for a non-zero return), use <a href="llGetAgentInfo.html">llGetAgentInfo</a> instead.</li><li>The prim count for attachments are not returned<sup>[2]</sup>. If possible use <a href="llGetNumberOfPrims.html">llGetNumberOfPrims</a> instead.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer num)
+    {
+        integer prims = llGetObjectPrimCount(llGetKey());
+        if (prims == 0)
+        {
+            // llGetObjectPrimCount returns zero for attachments.
+            prims = llGetNumberOfPrims();
+            // Avatars can't sit on attachments so this is ok.
+        }
+        llOwnerSay("This object has "
+                    + (string)prims
+                    + " prims and "
+                    + (string)(llGetNumberOfPrims() - prims)
+                    + " avatars.");
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetNumberOfPrims.html">llGetNumberOfPrims</a> – Returns the number of prims in the current object.</li><li><a href="https://wiki.secondlife.com/wiki/LlGetObjectLinkKey">llGetObjectLinkKey</a> – Returns the key of the link in the linkset an object.</li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li><a href="llGetNumberOfPrims.html">llGetNumberOfPrims</a> on the other hand does count avatars sitting on the object.</li>
+<li>Whether the attachment exception is a bug or a feature is unclear.</li>
+</ol>

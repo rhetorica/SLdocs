@@ -1,0 +1,201 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRequestExperiencePermissions",
+  "kind": "function",
+  "title": "llRequestExperiencePermissions",
+  "summary": "Asks the agent for permission to participate in the script's Experience.",
+  "aliases": [],
+  "categories": [
+    "Experience",
+    "Permissions/Experience",
+    "Experience Tools"
+  ],
+  "related": [
+    "key",
+    "string",
+    "llRequestPermissions",
+    "PERMISSION_TAKE_CONTROLS",
+    "PERMISSION_TRIGGER_ANIMATION",
+    "PERMISSION_ATTACH",
+    "PERMISSION_TRACK_CAMERA",
+    "PERMISSION_CONTROL_CAMERA",
+    "PERMISSION_TELEPORT",
+    "experience_permissions",
+    "experience_permissions_denied",
+    "collision"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRequestExperiencePermissions",
+      "revision": "2022-08-24T22:33:47Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llRequestExperiencePermissions( key agent, string name );",
+  "params": [
+    {
+      "name": "agent",
+      "type": "key",
+      "desc": "Key of the agent to request permissions from"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "desc": "Deprecated, no longer used"
+    }
+  ],
+  "return_type": "void",
+  "func_id": null,
+  "sleep": null,
+  "energy": null,
+  "permissions": [
+    "PERMISSION_ATTACH",
+    "PERMISSION_CONTROL_CAMERA",
+    "PERMISSION_TAKE_CONTROLS",
+    "PERMISSION_TELEPORT",
+    "PERMISSION_TRACK_CAMERA",
+    "PERMISSION_TRIGGER_ANIMATION"
+  ]
+}
+-->
+<p>Asks the agent for permission to participate in the script's <a href="https://wiki.secondlife.com/wiki/Category:LSL_Experience">Experience</a>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llRequestExperiencePermissions( key agent, string name );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>agent</var></dt>
+<dd><a href="key.html">Key</a> of the agent to request permissions from</dd>
+<dt><a href="string.html">string</a> <var>name</var></dt>
+<dd>Deprecated, no longer used</dd>
+</dl>
+<p>This request is similar to <a href="llRequestPermissions.html">llRequestPermissions</a> with all the following permissions: <a href="PERMISSION_TAKE_CONTROLS.html">PERMISSION_TAKE_CONTROLS</a>, <a href="PERMISSION_TRIGGER_ANIMATION.html">PERMISSION_TRIGGER_ANIMATION</a>, <a href="PERMISSION_ATTACH.html">PERMISSION_ATTACH</a>, <a href="PERMISSION_TRACK_CAMERA.html">PERMISSION_TRACK_CAMERA</a>, <a href="PERMISSION_CONTROL_CAMERA.html">PERMISSION_CONTROL_CAMERA</a> and <a href="PERMISSION_TELEPORT.html">PERMISSION_TELEPORT</a>.  However, unlike <a href="llRequestPermissions.html">llRequestPermissions</a>, the decision to allow or block the request is persistent and applies to all scripts using the experience grid-wide.</p>
+<p>Subsequent calls to llRequestExperiencePermissions from scripts in the experience will receive the same response automatically with no user interaction.</p>
+<p>Either <a href="experience_permissions.html">experience_permissions</a> or <a href="experience_permissions_denied.html">experience_permissions_denied</a> will be generated in response to this call. If no response is given by the <a href="https://wiki.secondlife.com/wiki/Agent">agent</a>, the request will time out after at least 5 minutes. Multiple requests by the same <a href="https://wiki.secondlife.com/wiki/Script">script</a> can be made during this time out though the script can only have permission for one agent at a time.</p>
+<p>Agents in <a href="https://wiki.secondlife.com/wiki/God_mode">god mode</a> will always see the permission dialog even if the experience has been previously approved.</p>
+<p>Outstanding permission requests will be lost if the script is de-<a href="https://wiki.secondlife.com/wiki/Rez">rezzed</a>, moved to another <a href="https://wiki.secondlife.com/wiki/Region">region</a>, or reset.</p>
+<p>For this function to work, the script must be compiled into an <a href="https://wiki.secondlife.com/wiki/Category:LSL_Experience">Experience</a>.</p>
+<h2>Caveats</h2>
+<ul><li>If you recompile a script that was previously associated with an Experience but do so with a client that lacks the ability to compile scripts into an experience the script will lose the associated Experience.</li></ul>
+<h2>Examples</h2>
+<p>This is a shell for a <a href="https://wiki.secondlife.com/wiki/HUD">HUD</a> Dispenser.  It detects an <a href="https://wiki.secondlife.com/wiki/Avatar">avatar</a> by the <a href="collision.html">collision</a> event, then rezzes an object that will request experience permissions and attach to the avatar:</p>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        llVolumeDetect(TRUE);
+    }
+    
+    collision_start(integer NumberOfCollisions)
+    {
+        integer i = 0;
+        for(; i &lt; NumberOfCollisions; i++)
+        {
+            integer channel = llRound(llFrand(-1000));
+            key give_to = llDetectedKey(i);
+            llSay(0, "Rezzing HUD for " + (string)give_to + " using channel " + (string)channel);
+            llRezObject(llGetInventoryName(INVENTORY_OBJECT, 0), llGetPos(), ZERO_VECTOR, ZERO_ROTATION, channel);
+            llRegionSay(channel, "ATTACH|" + (string)give_to);
+        }
+    }
+}</code></pre>
+<p>This script is for the object that is rezzed.  It requests experience permissions and then attaches itself to the avatar.   It must check for various failures such as denied permissions and failure to attach, and deletes itself when there is an error.</p>
+<pre><code class="language-lsl">// Example script for LSL Experience Tools attachment
+
+// This script runs on an object that is rezzed in-world which gets
+// an Experience permissions and then attaches to an AV.
+
+integer listener;
+integer msg_channel;
+
+integer log_spam_channel = 0;       // Change this or remove llSay() commands
+
+default
+{
+    on_rez(integer start_parameter)
+    {   // Start listening for a message from rezzer
+        msg_channel = start_parameter;
+        llSay(log_spam_channel, "Test HUD has been rezzed");
+        listener = llListen(start_parameter, "", NULL_KEY, "");
+    }
+    
+    listen(integer channel, string name, key id, string text)
+    {   // Listen for the message from the rezzer with the target agent key
+        if (channel == msg_channel)
+        {   // Ask for the experience permission
+            list msg = llParseString2List(text, ["|"], []);
+            llSay(log_spam_channel, "Trying experience permissions request to " + llList2String(msg, 1));
+            llRequestExperiencePermissions((key)llList2String(msg, 1), "");
+            llListenRemove(listener);
+            llSetTimerEvent(60.0);
+        }
+    }
+
+    experience_permissions(key target_id)
+    {   // Permissions granted, so attach to the AV
+        llSay(log_spam_channel, "Trying llAttachToAvatarTemp()");
+        llAttachToAvatarTemp(ATTACH_HUD_CENTER_1);
+        llSay(log_spam_channel, "After llAttachToAvatarTemp() with llGetAttached() returning " + (string)llGetAttached());
+        llSetTimerEvent(0.0);
+        if (llGetAttached() == 0)
+        {   // Attaching failed
+            llDie();
+        }
+    }
+    
+    experience_permissions_denied( key agent_id, integer reason )
+    {   // Permissions denied, so go away
+        llSay(log_spam_channel, "Denied experience permissions for " + (string)agent_id + " due to reason #" + (string) reason);
+        llDie();
+    }
+    
+    attach( key id )
+    {   // Attached or detached from the avatar
+        if (id)
+        {
+            llSetTimerEvent(0.0);
+            llSay(log_spam_channel, "Now attached with a key " + (string)id + " and llGetAttached() returning " + (string)llGetAttached());
+            // From this point, the object can start doing whatever it needs to do.
+            state running;
+        }
+        else
+        {
+            llSay(log_spam_channel, "No longer attached");
+            llDie();
+        }
+    }
+    
+    timer()
+    {   // Use a timer to catch no permissions response
+        llSay(log_spam_channel, "Permissions timer expired");
+        llDie();
+    }
+}
+
+// This state starts when permissions are granted, and the object is properly attached
+state running
+{
+    state_entry()
+    {
+        llSay(log_spam_channel, "off and running!");
+    }
+    
+    attach(key id)
+    {
+        if (id == NULL_KEY)
+        {   // if the object ever un-attaches, make sure it deletes itself
+            llSay(log_spam_channel, "No longer attached");
+            llDie();
+        }
+    }
+}</code></pre>
+<h2>Notes</h2>
+<h4>Compiling</h4>
+<p>For a script to be associated with an <a href="https://wiki.secondlife.com/wiki/Category:LSL_Experience">Experience</a>...</p>
+<ul><li>It must be compiled with a client that is Experience aware,</li><li>The "Use Experience" checkbox must be checked,</li><li>And one of the users Experience keys selected.</li></ul>
+<blockquote>Not all <a href="https://wiki.secondlife.com/wiki/TPV">TPVs</a> have this functionality.</blockquote>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="experience_permissions.html">experience_permissions</a></li><li><a href="experience_permissions_denied.html">experience_permissions_denied</a></li></ul>

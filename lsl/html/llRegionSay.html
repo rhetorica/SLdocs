@@ -1,0 +1,101 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRegionSay",
+  "kind": "function",
+  "title": "llRegionSay",
+  "summary": "Says the string msg on channel number channel that can be heard anywhere in the region by a script listening on channel.",
+  "aliases": [],
+  "categories": [
+    "Communications",
+    "Chat"
+  ],
+  "related": [
+    "listen",
+    "integer",
+    "string",
+    "DEBUG_CHANNEL",
+    "PUBLIC_CHANNEL",
+    "llOwnerSay",
+    "llInstantMessage",
+    "llTextBox",
+    "llDialog",
+    "llListen",
+    "llRegionSayTo",
+    "llWhisper",
+    "llSay",
+    "llShout"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRegionSay",
+      "revision": "2023-08-30T22:59:57Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llRegionSay( integer channel, string msg );",
+  "params": [
+    {
+      "name": "channel",
+      "type": "integer",
+      "desc": "output chat channel, any integer value except zero[1]"
+    },
+    {
+      "name": "msg",
+      "type": "string",
+      "desc": "message to be transmitted"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 331,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Says the string <var>msg</var> on channel number <var>channel</var> that can be heard anywhere in the <a href="https://wiki.secondlife.com/wiki/Region">region</a> by a script <a href="listen.html">listening</a> on <var>channel</var>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llRegionSay( integer channel, string msg );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>channel</var></dt>
+<dd>output <a href="https://wiki.secondlife.com/wiki/Category:LSL_Chat">chat</a> channel, any integer value except zero<sup>[1]</sup></dd>
+<dt><a href="string.html">string</a> <var>msg</var></dt>
+<dd>message to be transmitted</dd>
+</dl>
+<p>Regardless of where the prim is, the message will not travel over region borders.</p>
+<h2>Constants</h2>
+<table>
+<tr>
+<th colspan="2">Channel Constant</th><th>Description</th></tr><tr>
+<td><a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a></td><td>0x7FFFFFFF</td><td>Chat channel reserved for script debugging and error messages, broadcasts to all nearby users.</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>Messages sent on  <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> are throttled to a rate of &lt;200/10sec, per region, per owner/user.
+<ul><li>Once the rate is exceeded, all following messages on  <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> will be dropped until the send rate is again below 200/10sec for the previous 10 sec. Dropped messages, despite being dropped still count against the limit.</li></ul></li><li>This function cannot transmit on <a href="PUBLIC_CHANNEL.html">PUBLIC_CHANNEL</a> channel 0, this is a design feature and not a bug.</li><li>If <var>msg</var> is longer than 1024 characters it is truncated to 1024 characters. (Note that in Mono, each character occupies 2 memory bytes).</li><li>A prim can <b>not</b> hear itself, this to prevent problems with recursion. It can however hear other prims within the same object.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        llRegionSay(25,"This is an incredibly useless program." );
+    }
+}</code></pre>
+<p>To avoid making your object spam its neighborhood, use <a href="llOwnerSay.html">llOwnerSay</a> or <a href="llInstantMessage.html">llInstantMessage</a>.</p>
+<h2>Notes</h2>
+<p>If one object 'says' something to another object (e.g., a button that, when touched,
+turns on a lamp), consider a very negative channel, e.g.,</p>
+<pre><code class="language-lsl">    llRegionSay(-5243212,"turn on");</code></pre>
+<p>Using negative channels for script communications remains a common practice because, prior to September 2016, the standard SL client was unable to chat on negative channels. The only way to do so prior to <a href="llTextBox.html">llTextBox</a> was to use <a href="llDialog.html">llDialog</a> which was limited to 24 bytes. However, since 2016, viewers have been able to chat on negative channels, with messages capped to 254 bytes.</p>
+<p>If DEBUG_CHANNEL is used as <var>channel</var>, the script will say <var>msg</var> to the Script Warning/Error window.</p>
+<p>If you wish two objects owned by the same person to communicate within a SIM, one idea is to make both scripts compute the channel based on the owner UUID. e.g. :-</p>
+<pre><code class="language-lsl">    gChannel = 0x80000000 | (integer) ( "0x" + (string) llGetOwner() );</code></pre>
+<ul><li>As of 1.18.3, using llRegionSay on the <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> will wrap around and display on channel 0, with a range of 100m.</li></ul>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="listen.html">listen</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llListen.html">llListen</a></li><li><a href="llRegionSayTo.html">llRegionSayTo</a> – Sends chat directly to specified target within region</li><li><a href="llOwnerSay.html">llOwnerSay</a> – Sends chat to the owner only</li><li><a href="llWhisper.html">llWhisper</a> – Sends chat limited to 10 meters</li><li><a href="llSay.html">llSay</a> – Sends chat limited to 20 meters</li><li><a href="llShout.html">llShout</a> – Sends chat limited to 100 meters</li><li><a href="llInstantMessage.html">llInstantMessage</a></li><li><a href="llDialog.html">llDialog</a></li><li><a href="llTextBox.html">llTextBox</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<ul><li>Introduced with SL 1.16.0</li><li>Date of Release <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Release/1.16"> 23-05-2007 </a></li></ul>

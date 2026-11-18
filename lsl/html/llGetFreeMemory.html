@@ -1,0 +1,79 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetFreeMemory",
+  "kind": "function",
+  "title": "llGetFreeMemory",
+  "summary": "Returns an integer of the number of free bytes of memory the script can use.",
+  "aliases": [],
+  "categories": [
+    "Script",
+    "Memory"
+  ],
+  "related": [
+    "integer",
+    "string",
+    "list",
+    "key",
+    "float",
+    "vector",
+    "rotation",
+    "llSetMemoryLimit",
+    "llSleep",
+    "llGetUsedMemory",
+    "llScriptProfiler"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetFreeMemory",
+      "revision": "2023-10-09T20:44:06Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "integer llGetFreeMemory();",
+  "params": [],
+  "return_type": "integer",
+  "func_id": 225,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer llGetFreeMemory();</code></pre>
+<h2>Return value</h2>
+<p>Returns an <a href="integer.html">integer</a> of the number of free bytes of memory the script can use.</p>
+<h2>Specification</h2>
+<p>This function's behavior is dependent upon the VM the script is using. Mono is the new VM, LSO is the old VM. The big difference between Mono and LSO is that Mono scripts run faster and can utilize four times more memory.</p>
+<h4>Mono</h4>
+<p>In Mono the value returned is the amount of free memory available to the script prior to garbage collection being run. This means that memory that is awaiting garbage collection counts against the scripts 64KiB allotment. In addition to this, Mono does not enforce the memory restrictions as strictly as the LSO VM did<sup>[1]</sup> (with LSO it was impossible to exceed the 16KiB memory cap), consequently it is possible to utilize more of the free memory<sup>[2]</sup>.</p>
+<h4>LSO</h4>
+<p>In LSO, the value returned by this function is the amount of memory that the Stack can use of the Heap has yet to allocate for itself.</p>
+<p>The LSL memory space is divided into four sections: Byte-code, Stack, Free Memory, Heap. Free Memory isn't an allocated block of memory, it's just the space between Stack and Heap. The size of all four sections combined is 16384 bytes (16KiB).</p>
+<p><a href="string.html">Strings</a>, <a href="list.html">lists</a> and <a href="key.html">keys</a> are stored in the Heap. Heap pointers (for <a href="string.html">strings</a>, <a href="list.html">lists</a> &amp; <a href="key.html">keys</a>), <a href="integer.html">integers</a>, <a href="float.html">floats</a>, <a href="vector.html">vectors</a> and <a href="rotation.html">rotations</a> are all temporarily stored in the stack as the script executes.</p>
+<p>As the script executes the Stack grows and shrinks in size depending upon the complexity of the expressions being executed. Likewise the Heap grows as the script executes but unlike the Stack, it never shrinks in size. When there is no free memory left for Stack or Heap to use they collide and a Stack-Heap Collision error is thrown causing the script to crash.</p>
+<p>The Heap can become fragmented and blocks of memory in it can become unusable (due to their size). There is no defragment function<sup>[3]</sup> but there are scripting techniques that can be used to reduce fragmentation.</p>
+<h2>Caveats</h2>
+<ul><li>The number of free bytes the Heap can use may be greater but not less.</li><li>"<i>the number of free bytes of memory the script can use</i>" means that if a memory limit is set (via <a href="llSetMemoryLimit.html">llSetMemoryLimit</a>), this function will report the free space between the script's current memory usage and the defined memory limit, <b>not</b> the uncapped memory limit.</li></ul>
+<h2>Examples</h2>
+<p>Calling <a href="llGetFreeMemory.html">llGetFreeMemory</a> can look like this:</p>
+<pre><code class="language-lsl">llOwnerSay((string)llGetFreeMemory() + " bytes of free memory available for allocation.");</code></pre>
+<h2>Notes</h2>
+<p>The amount of free memory is updated only at the start of a server frame, meaning the values from this function can fluctuate. To ensure stable values, use a single-frame sleep, e.g. <a href="llSleep.html">llSleep</a>(0.01) before the call to llGetFreeMemory.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetUsedMemory.html">llGetUsedMemory</a></li><li><a href="llScriptProfiler.html">llScriptProfiler</a> – A more advanced function for analyzing script performance, and can also measure memory usage over time.</li><li><a href="llSetMemoryLimit.html">llSetMemoryLimit</a> – Define a memory limit (lower than the maximum for the appropriate VM).</li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/LSL_Errors#Script_run-time_error:_Stack-Heap_Collision">Stack-Heap Collision</a> – <a href="https://wiki.secondlife.com/wiki/LSL_Errors">LSL Error</a> caused by the script running out of memory.</li></ul>
+<h2>Deep notes</h2>
+<h3>LSO VM notes</h3>
+<p>This function does not count free memory, and the name of this function makes this function difficult for people to learn. People say this function may be redefined or superseded by another more useful function when the LSL VM moves to <a href="https://wiki.secondlife.com/wiki/Mono">Mono</a>.</p>
+<p>We can concisely specify <a href="llGetFreeMemory.html">llGetFreeMemory</a> in the context of the classic Unix model for a parallel task/ thread/ process. Think of the task of the script always holding 16384 bytes (16 KiB). Let the byte code and then stack grow up from the bottom, let the heap grow down from the top. <a href="llGetFreeMemory.html">llGetFreeMemory</a> then returns the "historic lowest heap pointer minus the stack end pointer".</p>
+<p>llGetFreeMemory does not count the bytes freed, <a href="llGetFreeMemory.html">llGetFreeMemory</a> instead counts all the bytes never yet used.</p>
+<h2>Footnotes</h2>
+<ol>
+<li><a href="http://www.langnetsymposium.com/2009/talks/17-JimPurbrick-SecondLife.html">http://www.langnetsymposium.com/2009/talks/17-JimPurbrick-SecondLife.html</a></li>
+
+<li>Due to the design of the LSO VM, a defragment function is impossible.</li>
+</ol>

@@ -1,0 +1,109 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetFreeURLs",
+  "kind": "function",
+  "title": "llGetFreeURLs",
+  "summary": "Returns an integer that is the number of available URLs.",
+  "aliases": [],
+  "categories": [
+    "HTTP"
+  ],
+  "related": [
+    "integer",
+    "llRequestURL",
+    "llRequestSecureURL",
+    "llReleaseURL",
+    "llHTTPResponse",
+    "llGetHTTPHeader"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetFreeURLs",
+      "revision": "2023-06-11T12:07:41Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "integer llGetFreeURLs();",
+  "params": [],
+  "return_type": "integer",
+  "func_id": 344,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer llGetFreeURLs();</code></pre>
+<h2>Return value</h2>
+<p>Returns an <a href="integer.html">integer</a> that is the number of available URLs. If attached, return the URLs remaining for the owner. Otherwise, return the available URLs for the region.</p>
+<h2>Specification</h2>
+<p>There is a separate URL limit for the region, and a limit for each agent. The URL limit is the same as the <a href="https://wiki.secondlife.com/wiki/Land_Impact">Land Impact</a> limit:</p>
+<ul><li>Agent: 38</li><li>Openspace Sim: 1,250</li><li>Homestead Sim: 5,000</li><li>Full Sim: 20,000</li><li>Mainland Sim: 22,500</li><li>30k Sim: 30,000</li></ul>
+<h2>Caveats</h2>
+<ul><li>If called from an attachment, there is no way to get the number of free URLs in the region; it will always return the URL count remaining for the agent.</li></ul>
+<h2>Examples</h2>
+<p>This script will say the number of currently available HTTP-In URLs left in the region.</p>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer num_detected)
+    {
+        integer numberOfFreeURLs = llGetFreeURLs();
+
+        if (numberOfFreeURLs)
+        {
+            llSay(0, "There are " + (string)numberOfFreeURLs + " available HTTP-In URLs left in this region.");
+        }
+        else
+        {
+            llSay(0, "WARNING: There are no HTTP-In URLs available anymore.");
+        }
+    }
+}</code></pre>
+<pre><code class="language-lsl">// WARNING:
+//
+//      This script is only for proof-of-concept (demo purposes).
+//      DO NOT use it if you don't have the sim owners and/or
+//      estate managers OK to test this script.
+//      This script can possibly block HTTP communication from and to the sim.
+//      ...bringing down all networked vendors and/or similar machines.
+//
+//      This script allocates all available URLs.
+//      Deleting the script and/or derezzing the object containing the script,
+//      will release all previously taken URLs.
+ 
+default
+{
+    state_entry()
+    {
+        llRequestURL();
+    }
+ 
+    http_request(key request_id, string method, string body)
+    {
+        if (method == URL_REQUEST_DENIED)
+        {
+            llSetText("No free URLs!", &lt;1.0, 0.0, 0.0&gt;, 1.0);
+        }
+        else if (method == URL_REQUEST_GRANTED)
+        {
+            llSetText((string)llGetFreeURLs() + " URLs left\n" + body, &lt;1.0, 1.0, 1.0&gt;, 1.0);
+            llRequestURL();
+        }
+        else if (method == "GET")
+        {
+            llHTTPResponse(id, 200, "Hello there!");
+        }
+    }
+}</code></pre>
+<h2>Notes</h2>
+<p>URLs are a finite region resource and should be released when no longer needed.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llRequestURL.html">llRequestURL</a></li><li><a href="llRequestSecureURL.html">llRequestSecureURL</a></li><li><a href="llReleaseURL.html">llReleaseURL</a></li><li><a href="llHTTPResponse.html">llHTTPResponse</a></li><li><a href="llGetHTTPHeader.html">llGetHTTPHeader</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/LSL_http_server">LSL http server</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<ul><li>1836</li></ul>

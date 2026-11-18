@@ -1,0 +1,50 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "touchattachself",
+  "kind": "behaviour",
+  "title": "@touchattachself",
+  "summary": "Stops the user touching their own (non-HUD) attachments.",
+  "aliases": [],
+  "categories": ["Touch"],
+  "related": ["touchattach", "touchattachother", "touchhud", "touchme"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "447"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6166-6181"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5511-5576"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7366-7395"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1345-1348"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@touchattachself=n</code> is in force, the user can't touch their own worn attachments. They can still touch other people's attachments, and their own HUDs.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@touchattachself=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>"Own" means the viewer can find the attachment in the user's inventory (<code>getItem</code>). An attachment that is worn but missing from the inventory (for example, temp-attached items) is treated as somebody else's, so <a href="touchattachother.html">@touchattachother</a> applies to it instead. <span class="unverified">This matters for temporary attachments from experiences.</span></li>
+<li>An attachment can still allow itself to be touched with <a href="touchme.html">@touchme</a>, for example a collar that must stay clickable.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Can't play with own restraints, but the collar menu stays usable
+llOwnerSay("@touchattachself=n");
+// in the collar script:
+llOwnerSay("@touchme=add");</code></pre>
+
+<h2>Implementation notes</h2>
+<p>Marine: cached in <code>mContainsTouchattachself</code> (RRInterface.cpp:447). <code>canTouch()</code> checks it when <code>getItem(rootID)</code> finds an inventory item (RRInterface.cpp:6166-6181; <code>getItem</code> at 5511-5576).</p>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL (CoolVL: mkrlinterface.cpp:7366-7395).</p>
+
+<h2>See also</h2>
+<ul><li><a href="touchattach.html">@touchattach</a>, <a href="touchattachother.html">@touchattachother</a>, <a href="touchme.html">@touchme</a></li></ul>

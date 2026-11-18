@@ -1,0 +1,80 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "fartouch",
+  "kind": "behaviour",
+  "title": "@fartouch",
+  "summary": "Prevents touching, grabbing, selecting or opening in-world objects further away than a given distance (1.5 m by default).",
+  "aliases": ["touchfar"],
+  "categories": ["Touch"],
+  "related": ["touchfar", "touchall", "touchworld", "touchattach", "interact", "edit", "sittp"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [{"name": "max_distance", "type": "float", "optional": true, "desc": "Maximum touch distance in metres; omitted = 1.5."}],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1297-1306"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "974-1006"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1329-1335"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6153-6214"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6911-6929"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltoolpie.cpp", "lines": "319"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltoolpie.cpp", "lines": "1345-1350"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltoolselect.cpp", "lines": "60-110"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7317-7430"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7447-7454"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While active, the user can't interact with in-world objects further than the limit (default 1.5 m) from the avatar's position. That covers touching, grabbing, selecting for edit, opening, and even hover tips. The avatar has to walk right up to things to use them. <code>@touchfar</code> is a synonym.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@fartouch[:&lt;max_distance&gt;]=&lt;n|y&gt;
+@touchfar[:&lt;max_distance&gt;]=&lt;n|y&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>max_distance</var></dt>
+<dd>Metres, parsed with <code>atof()</code>. Omitted means 1.5. The effective limit is the <strong>smallest</strong> value across all <code>@fartouch</code> and <code>@touchfar</code> restrictions from all objects. A non-numeric option gives 0, which blocks all far interaction.</dd>
+</dl>
+
+<h2>Specification</h2>
+<p>The distance is measured from the avatar's agent position (roughly the pelvis) to the point clicked on the object (the pick intersection) when one is known, otherwise to the object's position. If it exceeds the limit, the following are refused:</p>
+<ul>
+<li>touch and grab (left-click, drag);</li>
+<li>select / Edit / Open from the context menu and the selection tool;</li>
+<li>hover tooltips for objects out of reach.</li>
+</ul>
+<p>HUD attachments are never limited.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>In Marine's viewer the touch check (<code>canTouch()</code>) applies the distance only to <strong>in-world</strong> objects: other avatars' attachments can still be touched from afar (selection and opening still go through the distance check). In CoolVL the distance applies to every non-HUD object, attachments included.</li>
+<li>While <a href="interact.html">@interact</a> is active, far touch is refused at any distance.</li>
+<li>To remove a restriction, repeat the exact option: <code>@fartouch:3=y</code> removes only <code>fartouch:3</code>.</li>
+<li>The spec mentions <code>touch_end()</code> and force-sit. RLV no longer stops <code>@sit:&lt;uuid&gt;=force</code> under <code>@fartouch</code> (that limit was removed in 1.16-era changes). Sitting by click is limited by <a href="sittp.html">@sittp</a>, not by <code>@fartouch</code>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@fartouch=n");      // 1.5 m reach
+llOwnerSay("@fartouch:3=n");    // 3 m reach (the lowest of all values wins)</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="touchfar.html">@touchfar</a>, <a href="touchall.html">@touchall</a>, <a href="touchworld.html">@touchworld</a>, <a href="touchattach.html">@touchattach</a>, <a href="interact.html">@interact</a>, <a href="edit.html">@edit</a>, <a href="sittp.html">@sittp</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li><code>updateLimits()</code> (RRInterface.cpp 6911-6929): <code>mFartouchMax = min(getMin("fartouch"), getMin("touchfar"))</code>. <code>getMin()</code> (974-1006) uses 1.5 for an empty option. It is called from <code>add()</code> (1329-1335), <code>remove()</code> and <code>clear()</code>.</li>
+<li><code>canTouchFar()</code> 6202-6214. In <code>canTouch()</code> (6153-6200) it is called only in the non-attachment branch.</li>
+<li>Call sites: lltoolpie.cpp 319 (touch), 814, 1345-1350 (hover tips); lltoolgrab.cpp 209-820; lltoolselect.cpp 60-110; llviewermenu.cpp 3222, 3293, 3410, 3515.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL's <code>canTouch()</code> (mkrlinterface.cpp 7317-7405) calls <code>canTouchFar()</code> before the attachment/in-world split, so the distance limit also applies to other avatars' attachments.</li>
+<li>CoolVL's <code>updateLimits()</code> (7447-7454) works the same way.</li>
+</ul>

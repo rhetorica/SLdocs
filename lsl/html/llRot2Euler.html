@@ -1,0 +1,117 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRot2Euler",
+  "kind": "function",
+  "title": "llRot2Euler",
+  "summary": "Returns a vector that is the Euler representation (roll, pitch, yaw) of quat, with each component expressed in radians.",
+  "aliases": [],
+  "categories": [
+    "Math/3D",
+    "Rotation",
+    "Euler"
+  ],
+  "related": [
+    "rotation",
+    "vector",
+    "PI",
+    "llEuler2Rot"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRot2Euler",
+      "revision": "2024-05-05T08:22:29Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "vector llRot2Euler( rotation quat );",
+  "params": [
+    {
+      "name": "quat",
+      "type": "rotation",
+      "desc": "Any valid rotation"
+    }
+  ],
+  "return_type": "vector",
+  "func_id": 15,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">vector llRot2Euler( rotation quat );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="rotation.html">rotation</a> <var>quat</var></dt>
+<dd>Any valid rotation</dd>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="vector.html">vector</a> that is the Euler representation (roll, pitch, yaw) of <var>quat</var>, with each component expressed in radians.</p>
+<h2>Specification</h2>
+<p>The <a href="https://wiki.secondlife.com/wiki/Category:LSL_Euler">Euler</a> angle vector (in radians) is converted from a rotation by doing the rotations around the 3 axes in Z, Y, X order.</p>
+<h2>Caveats</h2>
+<ul><li>Angles greater than <a href="PI.html">PI</a> radians (180 degrees) are returned as negative angles.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        rotation input = llGetRot();
+        llSay(0, "The Rot2Euler of " + (string)input + " is: " + (string) llRot2Euler(input) );
+    }
+}</code></pre>
+<pre><code class="language-lsl">// This script rotates a prim by 15 degrees each time the prim is touched
+
+// While not the best way of achieving the result,
+// this script demonstrates the use of llRot2Euler and llEuler2Rot
+// and the use of more human-friendly degrees rather than radians
+
+default
+{
+    touch_start(integer total_number)
+    {
+        // Get the object's current rotation as a quarternion
+        rotation rot = llGetRot();
+        // Convert the rotation to a euler with roll, pitch, and yaw in radians
+        vector euler = llRot2Euler(rot);
+        // convert the angles from radians to degrees
+        euler *= RAD_TO_DEG;
+        // Add 15 degrees on the Z axis        
+        euler += &lt;0, 0, 15&gt;;
+        // Say the current euler values in degrees
+        llSay(0, (string) euler);         
+        // convert degrees back to radians
+        euler *= DEG_TO_RAD;
+        // Convert the euler back to a rotation quarternion
+        rot =  llEuler2Rot (euler);
+        // Apply the updated rotation to the prim   
+        llSetRot( rot ); 
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llEuler2Rot.html">llEuler2Rot</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://en.wikipedia.org/wiki/Euler_Angles">Euler Angles</a></li></ul>
+<h2>Deep notes</h2>
+<h4>Reference Implementation</h4>
+<pre><code class="language-lsl">vector uRot2Euler(rotation rot)
+{
+        vector ret;
+        vector temp;
+
+        //x-axis
+        temp = &lt;0,0,1&gt;*rot;
+        ret.x = llAtan2(temp.z,temp.y)-PI/2;
+        rot = rot/llEuler2Rot(&lt;ret.x,0,0&gt;);
+        //y-axis
+        temp = &lt;0,0,1&gt;*rot;
+        ret.y = -llAtan2(temp.z,temp.x)+PI/2;
+        rot = rot/llEuler2Rot(&lt;0,ret.y,0&gt;);
+        //z-axis
+        temp = &lt;1,0,0&gt;*rot;
+        ret.z = llAtan2(temp.y,temp.x);
+        return ret;
+}</code></pre>

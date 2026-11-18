@@ -1,0 +1,84 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "sensor",
+  "kind": "event",
+  "title": "sensor",
+  "summary": "Results from a call to either llSensor or llSensorRepeat.",
+  "aliases": [],
+  "categories": [
+    "Sensor",
+    "Detected"
+  ],
+  "related": [
+    "llSensor",
+    "llSensorRepeat",
+    "integer",
+    "no_sensor",
+    "llGetAgentList"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "Sensor",
+      "revision": "2015-01-22T08:09:50Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "sensor( integer num_detected )",
+  "params": [
+    {
+      "name": "num_detected",
+      "type": "integer",
+      "desc": "number of objects/avatars found"
+    }
+  ],
+  "event_id": 13
+}
+-->
+<p>Results from a call to either <a href="llSensor.html">llSensor</a> or <a href="llSensorRepeat.html">llSensorRepeat</a>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">sensor( integer num_detected )</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>num_detected</var></dt>
+<dd>number of objects/avatars found</dd>
+</dl>
+<p>The results are ordered from nearest to furthest.
+<br/><b>num_detected</b> is always greater than zero, the <a href="no_sensor.html">no_sensor</a> event is triggered if no objects/avatars were found.</p>
+<h2>Caveats</h2>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Linden">Lindens</a> in <a href="https://wiki.secondlife.com/wiki/God_Mode">administrative mode</a> cannot be sensed by sensors in the same region as the Linden.</li><li>Sensors placed in attachments will use the direction the avatar is facing as their forward vector. In mouselook, this means that it will be wherever the avatar is looking, while out of mouselook, this means whichever way the avatar is pointing. This does not include where the avatar's head is pointing, or what animation the avatar is doing, just the direction the avatar would move in if you walked forward. This is the case, regardless of where the object is attached.</li><li>A sensor running in an attachment will not detect the avatar wearing it.</li><li>A sensor will only return the first 16 objects/avatars found.</li><li>This event is not executed when nothing is detected, means, you never get the result 0 returned. Use <a href="no_sensor.html">no_sensor</a> for that.</li><li>on logout all avatars leave a Ghost for a few moments, this results in Failures in llDetected functions in sensor events.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer num_detected)
+    {
+    //  do a 10m spherical sweep
+        llSensor("", NULL_KEY, AGENT_BY_LEGACY_NAME, 10.0, PI);
+    }
+
+    sensor (integer num_detected)
+    {
+        string message = "Detected " + (string)num_detected + " avatar(s): " + llDetectedName(0);
+
+    //  we already added the first avatar above, so continue from index 1
+        integer index = 1;
+        while (index &lt; num_detected)
+            message += ", " + llDetectedName(index++);
+
+        llWhisper(PUBLIC_CHANNEL, message);
+    }
+
+    no_sensor()
+    {
+        llWhisper(PUBLIC_CHANNEL, "Nobody is near me at present.");
+    }
+}</code></pre>
+<h2>Notes</h2>
+<blockquote>You might want to use <a href="llGetAgentList.html">llGetAgentList</a> instead of using sensors to get a list of all avatars within the same parcel or region.</blockquote>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llSensor.html">llSensor</a></li><li><a href="llSensorRepeat.html">llSensorRepeat</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Detected">Detected</a></li></ul>

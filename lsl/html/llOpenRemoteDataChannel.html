@@ -1,0 +1,59 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llOpenRemoteDataChannel",
+  "kind": "function",
+  "title": "llOpenRemoteDataChannel",
+  "summary": "Creates a channel to listen for XML-RPC calls.",
+  "aliases": [],
+  "categories": [
+    "XML-RPC"
+  ],
+  "related": [
+    "remote_data"
+  ],
+  "status": [
+    "deprecated"
+  ],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlOpenRemoteDataChannel",
+      "revision": "2022-08-24T13:11:54Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llOpenRemoteDataChannel();",
+  "params": [],
+  "return_type": "void",
+  "func_id": 254,
+  "sleep": 1.0,
+  "energy": 10.0
+}
+-->
+<p><strong>Deprecated.</strong></p>
+<p>Creates a channel to listen for XML-RPC calls. Will trigger a <a href="remote_data.html">remote_data</a> event with channel id once it is available.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llOpenRemoteDataChannel();</code></pre>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 1.0 seconds.</li><li>This function has been deprecated, please use <a href="https://wiki.secondlife.com/wiki/LSL_http_server">LSL_http_server</a> instead.</li><li><b>XML-RPC should not be used anymore.  Use http-in instead, see <a href="https://wiki.secondlife.com/wiki/LSL_http_server">LSL_http_server</a>.</b></li><li>If an object moves from one region to another it must re-open the channel
+<ul><li>The object will get the *same* channel as before, but without re-opening no requests will get through</li></ul></li><li>Any channel that is not used for 14 days will be cleaned up.
+<ul><li>May be advisable to somewhat regularly (before expected use or on a regular schedule) check that the channel is good and hasn't changed by calling llOpenRemoteDataChannel and comparing to the previous channel.</li></ul></li><li>Note: XML-RPC requests often time-out due to the front-end server being overloaded.  LL has continued to upgrade the server hardware periodically, but it has remained unreliable.  LL developers have advised that the XML-RPC design isn't scalable (due to the single server bottle-neck) and that the service is "deprecated".  They suggest using <a href="https://wiki.secondlife.com/wiki/HTTP_Polling">HTTP Polling</a> as an alternative.  If an XML-RPC request does time-out the script's remote_data event may or may not be triggered (and any script response is lost).</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        llOpenRemoteDataChannel();
+    }
+    changed(integer c)
+    {
+        if(c &amp; (CHANGED_REGION | CHANGED_TELEPORT))
+            llOpenRemoteDataChannel();
+    }
+    remote_data( integer event_type, key channel, key message_id, string sender, integer idata, string sdata )
+    {
+        if (event_type == REMOTE_DATA_CHANNEL) { // channel created
+        }
+    }
+}</code></pre>

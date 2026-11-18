@@ -1,0 +1,117 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llDetectedTouchUV",
+  "kind": "function",
+  "title": "llDetectedTouchUV",
+  "summary": "index does not support negative indexes.",
+  "aliases": [],
+  "categories": [
+    "Touch",
+    "Detected"
+  ],
+  "related": [
+    "integer",
+    "llDetectedLinkNumber",
+    "llDetectedTouchFace",
+    "vector",
+    "llDetectedTouchST",
+    "TOUCH_INVALID_TEXCOORD",
+    "touch_start",
+    "touch",
+    "touch_end",
+    "llDetectedTouchPos",
+    "llDetectedTouchNormal",
+    "llDetectedTouchBinormal"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlDetectedTouchUV",
+      "revision": "2023-05-30T08:20:55Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "vector llDetectedTouchUV( integer index );",
+  "params": [
+    {
+      "name": "index",
+      "type": "integer",
+      "desc": "Index of detection information"
+    }
+  ],
+  "return_type": "vector",
+  "func_id": 337,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">vector llDetectedTouchUV( integer index );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>index</var></dt>
+<dd>Index of detection information</dd>
+</dl>
+<p><var>index</var> <i>does not</i> support <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">negative indexes</a>.</p>
+<p>For the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Touch">touch</a> category of events only. The prim that was touched may not be the prim receiving the event, use <a href="llDetectedLinkNumber.html">llDetectedLinkNumber</a> to check for this; likewise you can use <a href="llDetectedTouchFace.html">llDetectedTouchFace</a> to determine which face was touched.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="vector.html">vector</a> that is the texture coordinates for where the prim was touched. The <var>x</var> &amp; <var>y</var> vector positions contain the horizontal (<var>u</var>) &amp; vertical (<var>v</var>) texture coordinates respectively (<code>&lt;<var>u</var>, <var>v</var>, 0.0&gt;</code>). Like <a href="llDetectedTouchST.html">llDetectedTouchST</a>, the interval of each component will be component (≥ 0.0, ≤ 1.0) unless the texture repeats are set to a non-default value. Increasing or decreasing the texture repeats of the face will change this interval accordingly. Additionally,  unlike with <a href="llDetectedTouchST.html">llDetectedTouchST</a>, changing a texture's rotation will change the results of this function.</p>
+<p><a href="TOUCH_INVALID_TEXCOORD.html">TOUCH_INVALID_TEXCOORD</a> is returned when the touch UV coordinates cannot be determined. See Caveats for further details.</p>
+<h2>Caveats</h2>
+<ul><li>If <var>index</var> is out of bounds  the script continues to execute without an error message.</li><li><a href="TOUCH_INVALID_TEXCOORD.html">TOUCH_INVALID_TEXCOORD</a> is returned when...
+<ul><li>The avatar's viewer does not support face touch detection.
+<ul><li>To check if face touch detection is supported check the return of <a href="llDetectedTouchFace.html">llDetectedTouchFace</a>.</li></ul></li><li>The touch has moved off the surface of the prim.</li><li>The touch happened too close to the edge of the face to determine a location.</li><li>The event triggered is not a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Touch">touch</a> event.</li></ul></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer total_number)
+    {
+        integer face = llDetectedTouchFace(0);
+        vector  touchUV   = llDetectedTouchUV(0);
+
+//      ZERO_VECTOR (&lt;0.0, 0.0, 0.0&gt; ... the origin) is in the bottom left corner of the texture
+//      touchUV.x goes across the texture from left to right
+//      touchUV.y goes up the texture from bottom to top
+
+        if (face == TOUCH_INVALID_FACE)
+            llWhisper(PUBLIC_CHANNEL, "Sorry, your viewer doesn't support touched faces.");
+        else if (touchUV == TOUCH_INVALID_TEXCOORD)
+            llWhisper(PUBLIC_CHANNEL, "Sorry, the touch position upon the texture could not be determined.");
+        else
+            llSay(PUBLIC_CHANNEL, "llDetectedTouchUV(" + (string)touchUV + ")"
+                    + "\ntouchUV.x = " + (string)touchUV.x
+                    + "\ntouchUV.y = " + (string)touchUV.y);
+    }
+}</code></pre>
+<pre><code class="language-lsl">integer numberOfRows    = 12;
+integer numberOfColumns = 12;
+
+default
+{
+    touch_start(integer num_detected)
+    {
+        vector touchUV = llDetectedTouchUV(0);
+
+//      ZERO_VECTOR (&lt;0.0, 0.0, 0.0&gt; ... the origin) is in the bottom left corner of the texture
+//      touchUV.x goes across the texture from left to right
+//      touchUV.y goes up the texture from bottom to top
+
+        integer columnIndex = (integer) (touchUV.x * numberOfColumns);
+        integer rowIndex    = (integer) (touchUV.y * numberOfRows);
+        integer cellIndex   = rowIndex * numberOfColumns + columnIndex;
+
+        llSay(PUBLIC_CHANNEL, "UV grid (" + (string)columnIndex + ", " + (string)rowIndex + ") --&gt; cell " + (string)cellIndex);
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="touch_start.html">touch_start</a></li><li><a href="touch.html">touch</a></li><li><a href="touch_end.html">touch_end</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llDetectedLinkNumber.html">llDetectedLinkNumber</a></li><li><a href="llDetectedTouchFace.html">llDetectedTouchFace</a></li><li><a href="llDetectedTouchST.html">llDetectedTouchST</a></li><li><a href="llDetectedTouchPos.html">llDetectedTouchPos</a></li><li><a href="llDetectedTouchNormal.html">llDetectedTouchNormal</a></li><li><a href="llDetectedTouchBinormal.html">llDetectedTouchBinormal</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Detected">Detected</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<ul><li>Introduced in 870.</li><li>Date of Release Server <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Beta_Server/1.24#Release_Notes_for_Second_Life_Beta_Server_1.24.3_.28August_29th.2C_2008.29"> 29-08-2008 </a></li><li>Date of Release Client  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Release/1.21"> 16-10-2008 </a></li><li>Server support available in Second Life Server 1.24.7.98039, client support in Release Candidate viewer 1.21.4 (98167).</li></ul>

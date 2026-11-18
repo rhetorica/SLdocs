@@ -1,0 +1,101 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llVolumeDetect",
+  "kind": "function",
+  "title": "llVolumeDetect",
+  "summary": "If detect is TRUE, VolumeDetect is enabled, physical object and avatars can pass through the object.",
+  "aliases": [],
+  "categories": [
+    "Collision",
+    "Physics",
+    "Object",
+    "Phantom"
+  ],
+  "related": [
+    "TRUE",
+    "integer",
+    "FALSE",
+    "collision_start",
+    "collision_end",
+    "land_collision_start",
+    "land_collision",
+    "land_collision_end",
+    "collision",
+    "llSetKeyframedMotion",
+    "llPassCollisions"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlVolumeDetect",
+      "revision": "2024-10-11T11:24:17Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llVolumeDetect( integer detect );",
+  "params": [
+    {
+      "name": "detect",
+      "type": "integer",
+      "desc": "TRUE enables, FALSE (default) disables",
+      "subtype": "boolean"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 248,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>If <var>detect</var> is <a href="TRUE.html">TRUE</a>, VolumeDetect is enabled, physical object and avatars can pass through the object.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llVolumeDetect( integer detect );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>detect</var> (boolean)</dt>
+<dd><a href="TRUE.html">TRUE</a> enables,  <a href="FALSE.html">FALSE</a> (default) disables</dd>
+</dl>
+<p>This works much like Phantom, but unlike Phantom, VolumeDetect objects trigger <a href="collision_start.html">collision_start</a> and <a href="collision_end.html">collision_end</a> events when interpenetrating. Collision events will trigger in any script in the object.</p>
+<h2>Specification</h2>
+<p><strong> Events queued depending on type</strong></p><table>
+<tr>
+<th></th><th>VolumeDetect</th><th>Phantom</th></tr><tr>
+<th>Events<br/>Supported</th><td><a href="collision_start.html">collision_start</a><br/><br/><a href="collision_end.html">collision_end</a></td><td><a href="land_collision_start.html">land_collision_start</a><br/><a href="land_collision.html">land_collision</a><br/><a href="land_collision_end.html">land_collision_end</a></td></tr></table>
+<h4>Differences</h4>
+<p>There are a couple differences in how Phantom and VolumeDetect handle collisions; specifically which events are supported and how they handle the ground.</p>
+<h4>VolumeDetect</h4>
+<ul><li>When physical they fall through the ground with the risk of going off-world.</li><li><a href="collision.html">collision</a> events are not triggered</li></ul>
+<h4>Phantom</h4>
+<ul><li>When physical they collide with the ground but will not pass through (normal physical object behavior), <a href="https://wiki.secondlife.com/wiki/Category:LSL_Land_Collision">land collision</a> events are queued.</li></ul>
+<h2>Caveats</h2>
+<ul><li>It can only be applied to the root prim (which will make the entire object VolumeDetect).</li><li>If the volume detecting object is <i>not</i> physical, it can only detect physical objects and avatars. If the object <i>is</i> physical, it can detect its collisions with static and <a href="llSetKeyframedMotion.html">keyframed motion</a> objects as well.</li></ul>
+<h4>Attachments</h4>
+<p><b>Note:</b> Attachments are not included in the avatar's bounding box. <a href="https://wiki.secondlife.com/wiki/Category:LSL_Collision">Collision events</a> received by attachments are collisions the avatar is having with the world, not collisions the attachment is having. Nothing actually can collide with an attachment<sup>[1]</sup>.</p>
+<ul><li>It is meaningless to enabled on attachments. Attachments cannot collide with anything.</li><li>Attachments do not receive collision events for avatar collisions with VolumeDetect objects.
+<ul><li>Attachments do receive collision events for avatar collisions with non-VolumeDetect, non-phantom objects.</li></ul></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        llVolumeDetect(TRUE); // Starts llVolumeDetect
+    }
+    collision_start(integer total_number)
+    {
+        llSay(0, "Detected!"); // Tells you when something penetrates the prim
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="collision_start.html">collision_start</a></li><li><a href="collision.html">collision</a></li><li><a href="collision_end.html">collision_end</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llPassCollisions.html">llPassCollisions</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-2490">SVC-2490</a></li><li><a href="https://jira.secondlife.com/browse/SVC-8141">SVC-8141</a></li><li><a href="https://jira.secondlife.com/browse/SVC-2996">SVC-2996</a></li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>Even if attachments were included in an avatars bounding box, you would not like the outcome, the avatars bounding box is not deformed by animations.</li>
+</ol>

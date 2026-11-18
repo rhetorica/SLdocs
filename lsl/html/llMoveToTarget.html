@@ -1,0 +1,98 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llMoveToTarget",
+  "kind": "function",
+  "title": "llMoveToTarget",
+  "summary": "Critically damp to target in tau seconds (if the script is physical)",
+  "aliases": [],
+  "categories": [
+    "Physics",
+    "Movement",
+    "Target",
+    "Damping"
+  ],
+  "related": [
+    "vector",
+    "float",
+    "llStopMoveToTarget",
+    "llLookAt",
+    "llRotLookAt",
+    "STATUS_PHYSICS",
+    "llVecDist",
+    "llGetPos",
+    "llTarget"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlMoveToTarget",
+      "revision": "2015-01-22T21:00:09Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llMoveToTarget( vector target, float tau );",
+  "params": [
+    {
+      "name": "target",
+      "type": "vector",
+      "desc": "position in region coordinates"
+    },
+    {
+      "name": "tau",
+      "type": "float",
+      "desc": "seconds to critically damp in"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 70,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Critically damp to <var>target</var> in <var>tau</var> seconds (if the script is physical)</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llMoveToTarget( vector target, float tau );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="vector.html">vector</a> <var>target</var></dt>
+<dd>position in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region coordinates</a></dd>
+<dt><a href="float.html">float</a> <var>tau</var></dt>
+<dd>seconds to critically damp in</dd>
+</dl>
+<p>To stop the object from maintaining the <var>target</var> positions use <a href="llStopMoveToTarget.html">llStopMoveToTarget</a><br/>
+To change the rotation in the same manner use <a href="llLookAt.html">llLookAt</a> or <a href="llRotLookAt.html">llRotLookAt</a>.</p>
+<h2>Caveats</h2>
+<ul><li>Only works in attachments and <a href="STATUS_PHYSICS.html">physics-enabled</a> objects.</li><li>When slowly moving to a lower Z value, beware of <a href="https://jira.secondlife.com/browse/SVC-2441">SVC-2441</a> - the sim will incorrectly move the object down faster than it should. That is, if you try moving to llGetPos() + &lt;10, 10, -10&gt;, you can end up at .z-10 several meters before getting to .x-10 and .y-10. There is a demo object in the JIRA which shows this effect.</li><li>A llMoveToTarget call seems to persist even if physics is turned off. This is a useful trick on sluggish sims where the object can drop a bit between the call to enable physics and the call to llMoveToTarget - just do the llMoveToTarget before setting the object to physical.</li><li><code><a href="llVecDist.html">llVecDist</a>(<a href="llGetPos.html">llGetPos</a>(), <var>target</var>)</code> must be <i>less than</i> 65, or no movement will occur.</li><li>Calling llMoveToTarget with a <var>tau</var> of 0.0 or less will silently fail, and do nothing. The smallest functional <var>tau</var> is 0.044444444 (two physics frames, 2/45).</li></ul>
+<h2>Examples</h2>
+<p>Drop this script in a prim to have it follow the prim owner.</p>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        vector pos = llGetPos();
+        llSetStatus(STATUS_PHYSICS, TRUE);
+        // Little pause to allow server to make potentially large linked object physical.
+        llSleep(0.1);
+        llMoveToTarget(pos,0.4);
+        // Look for owner within 20 meters in 360 degree arc every 1 seconds.
+        llSensorRepeat("", llGetOwner(), AGENT, 20.0, PI,1.0);
+    }
+    sensor(integer total_number)
+    {
+        // Get position of detected owner
+        vector pos = llDetectedPos(0);
+        // Offset back one meter in X and up one meter in Z based on world coordinates.
+        vector offset =&lt;-1,0,1&gt;;
+//        offset = offset*llDetectedRot(0);  //Adding this line will orient the follower relative to the owner's position.
+        pos+=offset;
+        llMoveToTarget(pos,0.4);     
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llStopMoveToTarget.html">llStopMoveToTarget</a></li><li><a href="llLookAt.html">llLookAt</a></li><li><a href="llRotLookAt.html">llRotLookAt</a></li><li><a href="llTarget.html">llTarget</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-2441">SVC-2441</a></li></ul>

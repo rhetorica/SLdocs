@@ -1,0 +1,81 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llSetCameraEyeOffset",
+  "kind": "function",
+  "title": "llSetCameraEyeOffset",
+  "summary": "Sets the camera eye offset for avatars that sit on the object.",
+  "aliases": [],
+  "categories": [
+    "Camera",
+    "Sit",
+    "Vehicle",
+    "Prim"
+  ],
+  "related": [
+    "vector",
+    "llSetCameraAtOffset",
+    "ZERO_VECTOR",
+    "llSetLinkCamera",
+    "llForceMouselook",
+    "llSetCameraParams"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlSetCameraEyeOffset",
+      "revision": "2015-01-22T22:01:24Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llSetCameraEyeOffset( vector offset );",
+  "params": [
+    {
+      "name": "offset",
+      "type": "vector",
+      "desc": "offset relative to the prim's position and expressed in local coordinates"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 243,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Sets the camera eye <var>offset</var> for avatars that sit on the object.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llSetCameraEyeOffset( vector offset );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="vector.html">vector</a> <var>offset</var></dt>
+<dd>offset relative to the prim's position and expressed in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Local">local coordinates</a></dd>
+</dl>
+<p>This is the position of the camera's eye, not the <a href="llSetCameraAtOffset.html">point it looks at</a>.</p>
+<h2>Caveats</h2>
+<ul><li>Setting this will not update the cameras of seated avatars, it will only effect avatars that subsequently sit down.  The camera settings have to be prepared in advance.</li><li>The <var>offset</var> is <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Local">locally relative</a> to the object, if you want it relative to the seated <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Agent">avatar</a> (which likely has a custom sit rotation and offset) or the <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region</a>, you must do the computation yourself.</li><li><a href="ZERO_VECTOR.html">ZERO_VECTOR</a> <var>offset</var> will cancel any eye offset.</li><li>Camera position set by this function is a <b>Prim Property</b>. <b>It will survive the script</b> and it will survive prim taking and prim rezzing</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Sit the avatar looking at an arbitrary direction
+// Look over the avatar's shoulders from behind once it sits down
+
+back_view(float degrees)
+{
+     rotation sitRot = llAxisAngle2Rot(&lt;0, 0, 1&gt;, degrees * DEG_TO_RAD);
+    
+     llSitTarget(&lt;0, 0, 0.1&gt;, sitRot);
+        
+     llSetCameraEyeOffset(&lt;-2, 0, 1&gt; * sitRot);
+     llSetCameraAtOffset(&lt;2, 0, 1&gt; * sitRot);
+}
+
+default
+{
+    state_entry()
+    {
+        back_view( 208 );
+        llSay(0, "Please sit down");
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llSetLinkCamera.html">llSetLinkCamera</a></li><li><a href="llSetCameraAtOffset.html">llSetCameraAtOffset</a></li><li><a href="llForceMouselook.html">llForceMouselook</a></li><li><a href="llSetCameraParams.html">llSetCameraParams</a></li></ul>

@@ -1,0 +1,102 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llSay",
+  "kind": "function",
+  "title": "llSay",
+  "summary": "Says the text supplied in string msg on channel supplied in integer channel.",
+  "aliases": [],
+  "categories": [
+    "Communications",
+    "Chat"
+  ],
+  "related": [
+    "integer",
+    "string",
+    "DEBUG_CHANNEL",
+    "PUBLIC_CHANNEL",
+    "listen",
+    "llGetEnv",
+    "llInstantMessage",
+    "llOwnerSay",
+    "llRegionSayTo",
+    "llTextBox",
+    "llDialog",
+    "llListen",
+    "llRegionSay",
+    "llShout",
+    "llWhisper"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlSay",
+      "revision": "2023-08-30T22:41:25Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llSay( integer channel, string msg );",
+  "params": [
+    {
+      "name": "channel",
+      "type": "integer",
+      "desc": "output chat channel, any integer value"
+    },
+    {
+      "name": "msg",
+      "type": "string",
+      "desc": "message to be transmitted"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 23,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Says the text supplied in string <var>msg</var> on channel supplied in integer <var>channel</var>. The message can be heard 20m away, usually (see caveats)</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llSay( integer channel, string msg );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>channel</var></dt>
+<dd>output <a href="https://wiki.secondlife.com/wiki/Category:LSL_Chat">chat</a> channel, any integer value</dd>
+<dt><a href="string.html">string</a> <var>msg</var></dt>
+<dd>message to be transmitted</dd>
+</dl>
+<h2>Constants</h2>
+<table>
+<tr>
+<th colspan="2">Channel Constant</th><th>Description</th></tr><tr>
+<td><a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a></td><td>0x7FFFFFFF</td><td>Chat channel reserved for script debugging and error messages, broadcasts to all nearby users.</td></tr><tr>
+<td><a href="PUBLIC_CHANNEL.html">PUBLIC_CHANNEL</a></td><td>0x0</td><td>Chat channel that broadcasts to all nearby users. This channel is sometimes referred to as: open chat, local chat and public chat.</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>Messages sent on channel zero<sup>[1]</sup> and <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> are throttled to a rate of &lt;200/10sec, per region, per owner/user.
+<ul><li>Once the rate is exceeded, all following messages on channel zero or <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> will be dropped until the send rate is again below 200/10sec for the previous 10 sec. Dropped messages, despite being dropped still count against the limit.</li></ul></li><li><var>msg</var> can only be heard within 20 meters of the speaking prim (rather than the root). This is contrary to how the event <a href="listen.html">listen</a> works, where a <var>msg</var> can only be heard by any prim in the object if and only if the root prim is capable of hearing it.</li><li>Some simulators (mostly event sims or linden-owned ones) have <code><a href="llGetEnv.html">llGetEnv</a>("chat_range")</code> set to a value other than 20. On these sims:
+<ul><li><code>llSay(0, msg)</code> can be heard in a radius of <code><a href="llGetEnv.html">llGetEnv</a>("chat_range")</code></li><li><code>llSay(any_other_channel, msg)</code> can be heard in a radius of 20m</li><li>as of 2023-03-26, <a href="http://maps.secondlife.com/secondlife/Hippotropolis/67/188/28">Hippotropolis</a> (a linden meeting sim) has a chat range of 40m</li></ul></li><li><var>msg</var> can be a maximum of 1024 bytes. This can convey 1024 ASCII characters, or 512 UTF-8 characters such as <code>á</code>.</li><li>A prim can <b>not</b> hear itself, this to prevent problems with recursion. It can however hear other prims within the same object.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        llSay(0, "Hello, Avatar!");
+    }
+}</code></pre>
+<p>To avoid making your object spam its neighborhood, use <a href="llInstantMessage.html">llInstantMessage</a>, <a href="llOwnerSay.html">llOwnerSay</a> or <a href="llRegionSayTo.html">llRegionSayTo</a>.</p>
+<h2>Notes</h2>
+<ul><li>Channel 0 is the <a href="PUBLIC_CHANNEL.html">PUBLIC_CHANNEL</a>. Everyone can hear chat transmitted on this channel. All other channels are private channels (not sent to users, with the exception of <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>).</li><li>Consider using <a href="llInstantMessage.html">llInstantMessage</a>, <a href="llOwnerSay.html">llOwnerSay</a>, or the <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> for debugging purposes. If <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> is used as <var>channel</var>, the script will say <var>msg</var> to the Script Warning/Error window.
+<ul><li>Note, however, that when using <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>, what <i>you</i> consider to be 'debugging messages' will still be seen by others as <i>scripting errors</i> indicated by the floating 'script error' icon.</li></ul></li><li>If one object 'says' something to another object (<i>e.g.</i>, a button that, when touched, turns on a lamp), it is a good idea to use a very negative channel, <i>e.g.</i>, <code>-5243212</code> but don't just use any number take a look at the <a href="https://wiki.secondlife.com/wiki/User-Defined_Protocols_%26_APIs">User-Defined Protocols &amp; APIs</a> and choose one that won't interfere with other protocols. If you are going to sell your script widely, please add it to the appropriate <a href="https://wiki.secondlife.com/wiki/LSL_Protocol#Known_negative_chat_channels">known chat channels list</a> so others won't interfere with your product (do keep in mind you should build your product so that it handles interference appropriately).</li></ul>
+<pre><code class="language-lsl">    llSay(-5243212,"turn on");</code></pre>
+<dl><dd>From at least September 2016 (see <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Release/4.0.9.320038">Release Notes/Second Life Release/4.0.9.320038</a>), viewers have been able to chat on negative channels, although chat from viewers is <a href="https://jira.secondlife.com/browse/BUG-41541">limited to 254 characters</a>. (Chat from objects caps at 1024 bytes, whether the channel is negative or not). Negative channels were popular for script communications because the standard SL client was unable to chat directly on those channels (<code>/-xxxx message</code> would not chat <code>message</code> on channel <code>-xxxx</code>). The only way for a viewer to generate chat on negative channels prior to <a href="llTextBox.html">llTextBox</a> was to use <a href="llDialog.html">llDialog</a> which was limited to 24 bytes.</dd></dl><ul><li>Be aware that if you mistakenly use an integer bigger than the maximum or smaller than the minimum, SL will treat the literal number as a <var>float</var> and convert it implicitly to an out-of-range integer, resulting in <code>1</code>, <i>without</i> giving a script/syntax error (since this implicit conversion is legitimate). This means that all scripts listening to an out-of-range integer will be listening to channel 1 instead! (see also <a href="llListen.html">llListen</a>).</li></ul>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="listen.html">listen</a> – Receives chat</li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llListen.html">llListen</a> – Ask for listen events</li><li><a href="llInstantMessage.html">llInstantMessage</a> – Sends chat to the owner only (or to some other user only) to avoid spamming the <a href="PUBLIC_CHANNEL.html">PUBLIC_CHANNEL</a></li><li><a href="llOwnerSay.html">llOwnerSay</a> – Sends chat to the owner only to avoid spamming the <a href="PUBLIC_CHANNEL.html">PUBLIC_CHANNEL</a></li><li><a href="llRegionSay.html">llRegionSay</a> – Sends chat region wide</li><li><a href="llRegionSayTo.html">llRegionSayTo</a> – Sends chat region wide to a specific avatar, or their attachments, or to a rezzed object of known UUID</li><li><a href="llShout.html">llShout</a> – Sends chat limited to 100 meters</li><li><a href="llWhisper.html">llWhisper</a> – Sends chat limited to 10 meters</li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Hello_Avatar">Hello Avatar</a></li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>Channel zero is also known as: <a href="PUBLIC_CHANNEL.html">PUBLIC_CHANNEL</a>, open chat, local chat and public chat</li>
+</ol>

@@ -1,0 +1,117 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetCameraRot",
+  "kind": "function",
+  "title": "llGetCameraRot",
+  "summary": "Returns a rotation that is the current camera orientation for the agent the task has permissions for.",
+  "aliases": [],
+  "categories": [
+    "Camera",
+    "Requires Permissions"
+  ],
+  "related": [
+    "rotation",
+    "PERMISSION_TRACK_CAMERA",
+    "llRequestPermissions",
+    "run_time_permissions",
+    "DEBUG_CHANNEL",
+    "llGetPermissions",
+    "llGetPermissionsKey",
+    "llGetCameraPos",
+    "llSetCameraParams",
+    "llSetCameraAtOffset",
+    "llSetCameraEyeOffset"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetCameraRot",
+      "revision": "2015-01-22T08:43:44Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "rotation llGetCameraRot();",
+  "params": [],
+  "return_type": "rotation",
+  "func_id": 304,
+  "sleep": 0.0,
+  "energy": 10.0,
+  "permissions": [
+    "PERMISSION_TRACK_CAMERA"
+  ]
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">rotation llGetCameraRot();</code></pre>
+<h2>Return value</h2>
+<p>Returns a <a href="rotation.html">rotation</a> that is the current camera orientation for the agent the task has permissions for.</p>
+<p>To run this function the script must request the <a href="PERMISSION_TRACK_CAMERA.html">PERMISSION_TRACK_CAMERA</a>  permission with <a href="llRequestPermissions.html">llRequestPermissions</a>.</p>
+<h2>Caveats</h2>
+<p>|</p><ul><li>Do not depend upon the auto-grant status of permissions. <b>Always</b> use the <a href="run_time_permissions.html">run_time_permissions</a> event.</li><li>If the script lacks the permission <a href="PERMISSION_TRACK_CAMERA.html">PERMISSION_TRACK_CAMERA</a>, the script will shout an error on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> and the operation fails (but the script continues to run).</li><li>Once the <a href="PERMISSION_TRACK_CAMERA.html">PERMISSION_TRACK_CAMERA</a> permission is granted there is no way to revoke it except from inside the script (for example, with a new <a href="llRequestPermissions.html">llRequestPermissions</a> call) or the script is reset or deleted.</li></ul> <h4>Permissions</h4>
+<li>Seems to act weird when the camera gets too far from the agent.</li>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//Camera Follower Script
+//llGetCameraPos &amp; llGetCameraRot Example
+//By Nika Rugani
+ 
+integer perm_track = 0x400;
+float second_check = 0.1;
+ 
+vector object_offset = &lt;2,0,0&gt;; //Offset of the cameras position where the object will set itself
+ 
+integer die_channel = 0;
+string die_command = "/die";
+ 
+quickPosRot(vector pos, rotation rot)
+{//This way you don't have the 0.2 second sleeps from llSetPos and llSetRot
+    llSetLinkPrimitiveParamsFast(LINK_THIS, [PRIM_POSITION, pos, PRIM_ROTATION, rot]);
+}
+ 
+default
+{
+    on_rez(integer a)
+    {
+        llResetScript();
+    }
+    state_entry()
+    {
+        llRequestPermissions(llGetOwner(), perm_track);
+    }
+    run_time_permissions(integer permission)
+    {
+        if(permission == perm_track)
+        {
+            llSetTimerEvent(second_check);
+            llListen(die_channel, "", llGetOwner(), "");
+        }
+        else
+        {
+            //llResetScript(); //Remove comment to loop the process of requesting permissions if user deny's permission
+            //llDie(); //Remove comment to kill the object if user deny's it
+        }
+    }
+    listen(integer channel, string name, key id, string str)
+    {
+        str = llToLower(str);
+        if(str == die_command)
+        {
+            llDie();
+        }
+    }
+    timer()
+    {
+        vector c_pos = llGetCameraPos(); //Get Users Camera Position
+        rotation c_rot = llGetCameraRot(); //Get Users Camera Rotation
+        c_pos = (c_pos+object_offset*c_rot); //Apply the offset to the position
+        quickPosRot(c_pos, c_rot); //EXECUTE ORDER!
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="run_time_permissions.html">run_time_permissions</a> – Permission receiving event</li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetPermissions.html">llGetPermissions</a> – Get the permissions granted</li><li><a href="llGetPermissionsKey.html">llGetPermissionsKey</a> – Get the agent who granted permissions</li><li><a href="llRequestPermissions.html">llRequestPermissions</a> – Request permissions</li><li><a href="llGetCameraPos.html">llGetCameraPos</a></li><li><a href="llSetCameraParams.html">llSetCameraParams</a></li><li><a href="llSetCameraAtOffset.html">llSetCameraAtOffset</a></li><li><a href="llSetCameraEyeOffset.html">llSetCameraEyeOffset</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Script">Script permissions</a></li></ul>

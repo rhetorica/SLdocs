@@ -1,0 +1,124 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llDeleteSubString",
+  "kind": "function",
+  "title": "llDeleteSubString",
+  "summary": "start & end support negative indexes.",
+  "aliases": [],
+  "categories": [
+    "String"
+  ],
+  "related": [
+    "string",
+    "integer",
+    "llStringLength",
+    "llSubStringIndex",
+    "llGetSubString",
+    "llReplaceSubString",
+    "llInsertString",
+    "llDeleteSubList"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlDeleteSubString",
+      "revision": "2023-01-30T20:29:27Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "string llDeleteSubString( string src, integer start, integer end );",
+  "params": [
+    {
+      "name": "src",
+      "type": "string",
+      "desc": ""
+    },
+    {
+      "name": "start",
+      "type": "integer",
+      "desc": "start index"
+    },
+    {
+      "name": "end",
+      "type": "integer",
+      "desc": "end index"
+    }
+  ],
+  "return_type": "string",
+  "func_id": 95,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">string llDeleteSubString( string src, integer start, integer end );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>src</var></dt>
+<dt><a href="integer.html">integer</a> <var>start</var></dt>
+<dd>start index</dd>
+<dt><a href="integer.html">integer</a> <var>end</var></dt>
+<dd>end index</dd>
+</dl>
+<p><var>start</var> &amp; <var>end</var> support <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">negative indexes</a>.</p>
+<p>Characters at positions <b>start</b> and <b>end</b> are removed.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="string.html">string</a> that is the result of removing characters from <b>src</b> from <b>start</b> to <b>end</b>.</p>
+<h2>Specification</h2>
+<table>
+<tr>
+<th>Index</th><th>Positive</th><th>Negative</th></tr><tr>
+<td>First</td><td><code>0</code></td><td><code>-length</code></td></tr><tr>
+<td>Last</td><td><code>length - 1</code></td><td><code>-1</code></td></tr></table>
+<h4>Indexes</h4>
+<ul><li>Positive indexes count from the beginning, the first item being indexed as <code>0</code>, the last as <code>(length - 1)</code>.</li></ul>
+<ul><li>Negative indexes count from the far end, the first item being indexed as <code>-length</code>, the last as <code>-1</code>.</li></ul>
+<h2>Caveats</h2>
+<ul><li>If either <var>start</var> or <var>end</var> are out of bounds  the script continues to execute without an error message.</li><li><var>start</var> &amp; <var>end</var> will form an exclusion range when <var>start</var> is past <var>end</var> (Approximately: <var>start</var> &gt; <var>end</var>).</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        string ex = "abcdefghi";
+        llDeleteSubString(ex, 4, 7); //Incorrect!
+    }
+}</code></pre>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        string ex = "abcdefghi";
+        ex = llDeleteSubString(ex, 4, 7); //Correct
+        llSay(0, ex); //Would say "abcdi"
+    }
+}</code></pre>
+<pre><code class="language-lsl">//-- special case
+default
+{
+    state_entry()
+    {
+        string ex = "abcdefghi";
+        llSay( 0, llDeleteSubString(ex, 4, 7) ); //Would say "abcdi"
+        //-- acceptable if you do NOT want to change the contents of 'ex', only the output
+    }
+}</code></pre>
+<h2>Notes</h2>
+<h4>Ranges &amp; Indexes</h4>
+<p>The easiest way to explain how ranges work is to make all indexes positive. Negative indexes are just a way of counting from the tail end instead of the beginning, all negative indexes have a corresponding equivalent positive index (assuming they are in range). Positive indexes past length (after the last index), or negative indexes past the beginning (before the first index) are valid and the effects are predictable and reliable: the entries are treated as if they were there but were removed just before output.</p>
+<ul><li>If <var>start</var> &lt;= <var>end</var> then the range operated on starts at <var>start</var> and ends at <var>end</var>. [<var>start</var>, <var>end</var>]</li><li>Exclusion range: If <var>start</var> &gt; <var>end</var> then the range operated on starts at <var>0</var> and goes to <var>end</var> and then starts again at <var>start</var> and goes to <var>-1</var>. [<var>0</var>, <var>end</var>] + [<var>start</var>, <var>-1</var>]
+<ul><li>If <var>end</var> is a negative index past the beginning, then the operating range would be [<var>start</var>, <var>-1</var>].</li><li>If <var>end</var> is a positive index past the end, then the operating range would be [<var>0</var>, <var>end</var>].</li><li>If both <var>start</var> and <var>end</var> are out of bounds then the function would have no operating range (effectively inverting what the function is supposed to do).</li></ul></li></ul>
+<p>See <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index#Range_Functions">negative indexes</a> for more information.</p>
+<p>Indexes start at zero, the index of the first character is zero. Using 0,0 as start and end positions would delete the first character only. Negative indexes count from the far end of the string towards the beginning, so -1 is short form for the last character in a string. Positive and negative indexes can be mixed so using 0, -1 as start and end positions would delete the entire string.</p>
+<p>To ascertain how long a string is, use <a href="llStringLength.html">llStringLength</a>.</p>
+<p>Granted, wondering how to use this can be bewildering at times: with random text strings being handled by your script, you may wonder how you can know what positions you should be starting and ending the deletion at. <a href="llSubStringIndex.html">llSubStringIndex</a> is the preferred method of finding a string in a string but it can be a rather involved process. If the user just wants to remove all occurrences of a string from a string they may wish to consider simply using <a href="https://wiki.secondlife.com/wiki/User:Strife_Onizuka">Strife Onizuka</a>'s <a href="https://wiki.secondlife.com/wiki/Library_Combined_Library#str_replace">str_replace</a> function instead, to looks for a value without having to know where it starts and ends, and replacing it with "".</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetSubString.html">llGetSubString</a></li><li><a href="llReplaceSubString.html">llReplaceSubString</a></li><li><a href="llInsertString.html">llInsertString</a></li><li><a href="llDeleteSubList.html">llDeleteSubList</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">Negative Index</a></li><li><a href="https://wiki.secondlife.com/wiki/Library_Combined_Library#str_replace">CombinedLibrary: str_replace</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SCR-6">SCR-6</a></li></ul>

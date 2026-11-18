@@ -1,0 +1,147 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llSameGroup",
+  "kind": "function",
+  "title": "llSameGroup",
+  "summary": "This function compares the group-uuid of the prim containing the script to that of the group-uuid of what uuid describes.",
+  "aliases": [],
+  "categories": [
+    "Avatar",
+    "Group",
+    "Avatar/As A Parameter"
+  ],
+  "related": [
+    "key",
+    "integer",
+    "TRUE",
+    "FALSE",
+    "NULL_KEY",
+    "llGetOwner",
+    "llDetectedGroup",
+    "llGetAttachedList",
+    "llGetObjectDetails",
+    "OBJECT_GROUP"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlSameGroup",
+      "revision": "2023-02-04T04:52:33Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "integer llSameGroup( key uuid );",
+  "params": [
+    {
+      "name": "uuid",
+      "type": "key",
+      "desc": "group, avatar or prim UUID that is in the same region"
+    }
+  ],
+  "return_type": "integer",
+  "return_subtype": "boolean",
+  "func_id": 219,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer llSameGroup( key uuid );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>uuid</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Category:LSL_Group">group</a>, <a href="https://wiki.secondlife.com/wiki/Category:LSL_Avatar">avatar</a> or <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> <a href="key.html">UUID</a> that is in the same <a href="https://wiki.secondlife.com/wiki/Region">region</a></dd>
+</dl>
+<p>This function compares the <code>group-uuid</code> of the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> containing the script to that of the <code>group-uuid</code> of what <var>uuid</var> describes.
+It answers these two questions:</p>
+<ul><li>"Is the script's prim in the same <a href="https://wiki.secondlife.com/wiki/Group">group</a> as <var>uuid</var>?"</li><li>"Is the <code>group-uuid</code> of the script's prim equal to <var>uuid</var>?"</li></ul>
+<h2>Return value</h2>
+<p>Returns a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Integer/boolean">boolean</a> (an <a href="integer.html">integer</a>) that is <a href="TRUE.html">TRUE</a> if <var>uuid</var> and the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> the <a href="https://wiki.secondlife.com/wiki/Script">script</a> is in are of the same <a href="https://wiki.secondlife.com/wiki/Group">group</a>, otherwise <a href="FALSE.html">FALSE</a>.</p>
+<h2>Specification</h2>
+<p>The group of the prim the script is in is...</p>
+<ul><li>The group the prim is set-to</li><li>The group the prim is deeded-to</li><li>The group the prim is otherwise <a href="https://wiki.secondlife.com/wiki/Owner">owned by</a></li><li>If no group information is set, the <code>group-uuid</code> used for this is <a href="NULL_KEY.html">NULL_KEY</a>.</li></ul>
+<p>The group of the <var>uuid</var> is...</p>
+<ul><li>If <var>uuid</var> is a prim (known to the <a href="https://wiki.secondlife.com/wiki/Region">region</a>)...
+<ul><li>and it is an <a href="https://wiki.secondlife.com/wiki/Attachment">attachment</a>, the active group of the owner*</li><li>The group the prim is set-to</li><li>The group the prim is deeded-to</li><li>The group the prim is otherwise owned by</li><li>If no group information is set, the <code>group-uuid</code> used for this is <a href="NULL_KEY.html">NULL_KEY</a>.</li></ul></li><li>If <var>uuid</var> is an <a href="https://wiki.secondlife.com/wiki/Avatar">avatar</a> (known to the <a href="https://wiki.secondlife.com/wiki/Region">region</a>)...
+<ul><li>The active group of the avatar.</li><li>If no group information is set, the <code>group-uuid</code> used for this is <a href="NULL_KEY.html">NULL_KEY</a>.</li></ul></li><li>Otherwise, treat <var>uuid</var> AS the <code>group-uuid</code>.
+<ul><li>This means that instead of doing "Is the script's prim in the same group as <var>uuid</var>?", it becomes "Is the <code>group-uuid</code> of the script's prim equal to <var>uuid</var>?"</li></ul></li></ul>
+<p><b>Note:</b> No group, prim, or avatar share the same <var>uuid</var>.</p>
+<p>In pseudocode:</p>
+<pre><code class="language-lsl">integer llSameGroup(key uuid){
+    key group = getGroupKey(llGetKey());
+    if(uuid == group)
+        return TRUE;
+    if(getGroupKey(uuid) == group)
+        return TRUE;
+    return FALSE;
+}</code></pre>
+<h2>Caveats</h2>
+<ul><li>Not so obvious is that it returns <a href="TRUE.html">TRUE</a> if the <a href="https://wiki.secondlife.com/wiki/Object">object</a> is not set to a group (i.e. "(none)") and either the <a href="https://wiki.secondlife.com/wiki/Avatar">AV</a> with the given <a href="key.html">key</a> has no group active or the function is called with a <a href="NULL_KEY.html">NULL_KEY</a>.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Gives inventory object only to agents with the same active group
+
+default
+{
+    touch_start(integer total_number)
+    {
+        key id = llDetectedKey(0);
+
+        integer sameGroup = llSameGroup(id);
+//      same as llDetectedGroup(i) (with llDetectedGroup, detected does not need to be in the sim)
+
+        if (sameGroup)
+        {
+            integer numberOfObjectsInPrim = llGetInventoryNumber(INVENTORY_OBJECT);
+
+            if (numberOfObjectsInPrim)
+                llGiveInventory(id, llGetInventoryName(INVENTORY_OBJECT, 0));
+        }
+        else
+        {
+            llRegionSayTo(id, 0, "Wrong active group!");
+        }
+    }
+}</code></pre>
+<h3>Useful snippets</h3>
+<p>To determine if an avatar is an object's owner when deeded to group, you should use a function similar to that provided for <a href="llGetOwner.html#Useful_Snippets">llGetOwner</a>().</p>
+<p>The following uses llSameGroup() to determine if a <a href="https://wiki.secondlife.com/wiki/Parcel">parcel</a> is <a href="https://wiki.secondlife.com/wiki/Rez">rezzable</a> based on the object's active group and parcel details. Useful for preventing unnecessary rez failure notices from various types of attached objects (e.g. guns, water/skywalk <a href="https://wiki.secondlife.com/wiki/HUD">HUDs</a>, etc).</p>
+<pre><code class="language-lsl">/*
+  By Aryn Gellner
+  pos - position (in region coordinates) to check against.
+  * Additional Land Owner Test added by Ruthven Willenov, simplified by Strife
+*/
+ 
+integer is_rezzable(vector pos)
+{
+    integer parcel_flags = llGetParcelFlags(pos);
+    if (parcel_flags &amp; PARCEL_FLAG_ALLOW_CREATE_OBJECTS)
+    {
+        return true; //Anyone can rez. No further checks are needed.
+    }
+
+    //Ok, not just anyone can rez. Maybe they share an owner or the land allows for group rezzing.
+    //So let's get the parcel owner_id and group_id
+
+    list details = llGetParcelDetails(pos, [PARCEL_DETAILS_OWNER, PARCEL_DETAILS_GROUP]);
+
+    if (llList2Key(details, 0) == llGetOwner())
+    {
+        return TRUE; //Owner can always rez.
+    }
+
+    //Since what we are going to return is a boolean just return the result of the boolean expression.
+    return (parcel_flags &amp; PARCEL_FLAG_ALLOW_CREATE_GROUP_OBJECTS) &amp;&amp; llSameGroup(llList2Key(details, 1));
+}</code></pre>
+<h2>Notes</h2>
+<h4>Child Prims</h4>
+<p>It is possible for the group of a child prim to differ from that of the root prim. To build such an object it must first be unlinked, the groups set, and then relinked. Rezzing an object resets the group of the object to that of the group that the user currently has activated. Changing the group of an object changes the group for the entire object. This may only be an artifact or manifestation of VWR-5044.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llDetectedGroup.html">llDetectedGroup</a> – Used in conjunction with <a href="https://wiki.secondlife.com/wiki/Category:LSL_Detected">detection</a> events</li><li><a href="llGetAttachedList.html">llGetAttachedList</a> – Together with <a href="llGetObjectDetails.html">llGetObjectDetails</a> and <a href="OBJECT_GROUP.html">OBJECT_GROUP</a>, it can be used to determine the active group of an avatar that is wearing at least one non-HUD attachment.</li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/VWR-5044">VWR-5044</a></li></ul>
+<h3>Tests</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/LlSameGroup_Test">llSameGroup Test</a></li></ul>

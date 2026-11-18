@@ -1,0 +1,106 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llSetHoverHeight",
+  "kind": "function",
+  "title": "llSetHoverHeight",
+  "summary": "Critically damps to a height above the ground (or water) in tau seconds.",
+  "aliases": [],
+  "categories": [
+    "Hover",
+    "Movement",
+    "Physics",
+    "Damping"
+  ],
+  "related": [
+    "float",
+    "integer",
+    "TRUE",
+    "FALSE",
+    "llStopHover",
+    "STATUS_PHYSICS",
+    "llGroundRepel",
+    "llVolumeDetect"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlSetHoverHeight",
+      "revision": "2024-02-18T04:38:50Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llSetHoverHeight( float height, integer water, float tau );",
+  "params": [
+    {
+      "name": "height",
+      "type": "float",
+      "desc": "Distance to hover above the ground (if negative, hovers below ground)"
+    },
+    {
+      "name": "water",
+      "type": "integer",
+      "desc": "boolean, if TRUE then hover above water too (or below if height is negative), if FALSE ignore water like it isn't there",
+      "subtype": "boolean"
+    },
+    {
+      "name": "tau",
+      "type": "float",
+      "desc": "seconds to critically damp in"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 123,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Critically damps to a <var>height</var> above the ground (or water) in <var>tau</var> seconds.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llSetHoverHeight( float height, integer water, float tau );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="float.html">float</a> <var>height</var></dt>
+<dd>Distance to hover above the ground (if negative, hovers below ground)</dd>
+<dt><a href="integer.html">integer</a> <var>water</var> (boolean)</dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Boolean">boolean</a>,  if <a href="TRUE.html">TRUE</a> then hover above water too (or below if <var>height</var> is negative), if <a href="FALSE.html">FALSE</a> ignore water like it isn't there</dd>
+<dt><a href="float.html">float</a> <var>tau</var></dt>
+<dd>seconds to critically damp in</dd>
+</dl>
+<p>Do not use with vehicles.<br/>Use <a href="llStopHover.html">llStopHover</a> to stop hovering.</p>
+<h2>Caveats</h2>
+<ul><li>Only works in  <a href="STATUS_PHYSICS.html">physics-enabled</a> objects.</li><li>Do not rely on built-in limits. In the past, the difference between the object's initial position and the hover height was limited to 64 meters. Under SL Server 1.26.2 the limit is 4096 meters above the ground level.</li><li>This is not a prim property; stopping or resetting the script stops llSetHoverHeight; same with the similar <a href="llGroundRepel.html">llGroundRepel</a></li><li>If the object tries to go above the height (like, walking up a prim ramp), llSetHoverHeight will pull it back down, unlike the similar <a href="llGroundRepel.html">llGroundRepel</a></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Put in an attached prim and touch to start floating in air without flying.
+// Touch again to drop to the ground.
+
+integer gHovering = FALSE; // are we supposd to be hovering now?
+
+default {
+    touch_start(integer total_number) {
+        if (!llGetAttached()) {
+            llWhisper(0, "Wear me to play.");
+            return;
+        }
+
+        if (gHovering) {
+            llOwnerSay("Releasing you.");
+            llStopHover();
+        }
+        else {
+            llOwnerSay("Making you float...");
+
+            // Start hovering 5 meters over our current location.
+            vector myPosition = llGetPos();
+            llSetHoverHeight(myPosition.z - llGround(ZERO_VECTOR) + 5.0, FALSE, 1.0);
+        }
+
+        gHovering = !gHovering; // flip the switch
+    }
+}</code></pre>
+<h2>Notes</h2>
+<ul><li>It is possible to assign <b>height</b> a negative value. If <b>water</b> is <a href="TRUE.html">TRUE</a>, this will make the object hover below the water level.</li><li>Unless <a href="llVolumeDetect.html">volume detect</a> is enabled, negative <b>height</b> values when <b>water</b> is <a href="FALSE.html">FALSE</a> will not move the object below the ground level and may cause it to be dragged down the local incline to the nearest low point. Enabling <a href="llVolumeDetect.html">volume detect</a> will cause negative <b>height</b> settings to move the object below the ground level.</li><li>Assigning <b>height</b> a value of zero will have the same effect as <a href="llStopHover.html">llStopHover</a>.</li></ul>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGroundRepel.html">llGroundRepel</a> – Same as llSetHoverHeight but does not hover all the time</li><li><a href="llStopHover.html">llStopHover</a> – To stop hovering</li></ul>

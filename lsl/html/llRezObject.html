@@ -1,0 +1,138 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRezObject",
+  "kind": "function",
+  "title": "llRezObject",
+  "summary": "Instantiate inventory object at pos with velocity vel and rotation rot with start parameter param",
+  "aliases": [],
+  "categories": [
+    "Rez",
+    "Object",
+    "Inventory"
+  ],
+  "related": [
+    "string",
+    "vector",
+    "llVecMag",
+    "rotation",
+    "integer",
+    "on_rez",
+    "llGetStartParameter",
+    "llGetGeometricCenter",
+    "llRezAtRoot",
+    "DEBUG_CHANNEL",
+    "llGetPos",
+    "attach",
+    "object_rez",
+    "PRIM_TEMP_ON_REZ",
+    "llGodLikeRezObject",
+    "llGetParcelFlags"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRezObject",
+      "revision": "2022-10-01T16:58:36Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llRezObject( string inventory, vector pos, vector vel, rotation rot, integer param );",
+  "params": [
+    {
+      "name": "inventory",
+      "type": "string",
+      "desc": "an object in the inventory of the prim this script is in"
+    },
+    {
+      "name": "pos",
+      "type": "vector",
+      "desc": "position in region coordinates"
+    },
+    {
+      "name": "vel",
+      "type": "vector",
+      "desc": "velocity (max magnitude is approximately 200m/s)"
+    },
+    {
+      "name": "rot",
+      "type": "rotation",
+      "desc": "rotation"
+    },
+    {
+      "name": "param",
+      "type": "integer",
+      "desc": "on_rez event parameter and value returned by llGetStartParameter in the rezzed object (or by each of the items in a coalesced object)."
+    }
+  ],
+  "return_type": "void",
+  "func_id": 104,
+  "sleep": 0.1,
+  "energy": 200.0
+}
+-->
+<p>Instantiate <var>inventory</var> object at <var>pos</var> with velocity <var>vel</var> and rotation <var>rot</var> with start parameter <var>param</var></p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llRezObject( string inventory, vector pos, vector vel, rotation rot, integer param );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>inventory</var></dt>
+<dd>an object in the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Inventory">inventory</a> of the prim this script is in</dd>
+<dt><a href="vector.html">vector</a> <var>pos</var></dt>
+<dd>position in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region coordinates</a></dd>
+<dt><a href="vector.html">vector</a> <var>vel</var></dt>
+<dd>velocity (max <a href="llVecMag.html">magnitude</a> is approximately 200m/s)</dd>
+<dt><a href="rotation.html">rotation</a> <var>rot</var></dt>
+<dd>rotation</dd>
+<dt><a href="integer.html">integer</a> <var>param</var></dt>
+<dd><a href="on_rez.html">on_rez</a> event parameter and value returned by <a href="llGetStartParameter.html">llGetStartParameter</a> in the rezzed object (or by each of the items in a coalesced object).</dd>
+</dl>
+<p>The root of <var>inventory</var> is not at <var>pos</var> but the <a href="llGetGeometricCenter.html">center</a> of <var>inventory</var> is.<br/>To have the root prim at <var>pos</var> use <a href="llRezAtRoot.html">llRezAtRoot</a> instead.</p>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 0.1 seconds.</li><li>If <var>inventory</var> is missing from the prim's inventory   or it is not an object then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>Silently fails to rez <var>inventory</var> (to have it's geometric center at <var>pos</var>) if <var>pos</var> is too far from the geometric center of the object trying to rez <var>inventory</var>.
+<ul><li>If your script is mysteriously failing to rez things, make sure you haven't (say) written "<code>&lt;0.0,0.0,1.0&gt;</code>" for the <var>pos</var> parameter rather than (say) <code><a href="llGetPos.html">llGetPos</a>() + &lt;0.0,0.0,1.0&gt;</code>".</li></ul></li><li>When scripting attachments meant to rez objects, remember that when used in the root of an (<a href="attach.html">attached</a>) <a href="https://wiki.secondlife.com/wiki/Attachment">attachment</a> <code><a href="llGetPos.html">llGetPos</a></code> doesn't return the position of the attachment but instead returns the position of the avatar's bounding box geometric center. Read <a href="llGetPos.html">llGetPos</a> and <a href="https://wiki.secondlife.com/wiki/LlParticleSystem#Caveats"> llParticleSystem Caveats</a> for more information.</li><li>If the object is unattached and the owner of the object does not have copy permission  on <var>inventory</var>, the object will no longer be present in inventory after it is rezzed (so another attempt to rez (the same object) will fail); if the owner does have copy permission, then a copy is rezzed, and the original <var>inventory</var> remains in inventory.</li><li>If the object is attached and the owner of the object does not have copy permission  on <var>inventory</var>, an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>: "Cannot rez no copy objects from an attached object."</li><li>Silently fails if you don't have offline building rights on the land. To have the right, your objects needs to <i>either</i>:
+<ul><li>Be on land you own yourself.</li><li>Be on land where anyone is allowed to build, e.g. a sandbox.</li><li>Be deeded to the group that owns the land.</li><li>Be set to the same group that owns the land and the land have the parcel flag 'allow group to build' set.</li><li>The group role "Always allow 'Create Objects'" will only work to override this when you are online, in the region, or have a child agent in the region. See SVC-3145 in the Issues subsection of Deep Notes for more information.</li></ul></li><li>See <a href="object_rez.html">object_rez</a> for examples on how to establish communications between the rezzing object and the new prim.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+     touch_start(integer param)
+     {
+          llRezObject("Object", llGetPos() + &lt;0.0,0.0,1.0&gt;, &lt;0.0,0.0,0.0&gt;, &lt;0.0,0.0,0.0,1.0&gt;, 0);
+     }
+}</code></pre>
+<pre><code class="language-lsl">// Rez an object on touch, with relative position, rotation, and velocity all described in the rezzing prim's coordinate system.
+string object = "Object"; // Name of object in inventory
+vector relativePosOffset = &lt;2.0, 0.0, 1.0&gt;; // "Forward" and a little "above" this prim
+vector relativeVel = &lt;1.0, 0.0, 0.0&gt;; // Traveling in this prim's "forward" direction at 1m/s
+rotation relativeRot = &lt;0.707107, 0.0, 0.0, 0.707107&gt;; // Rotated 90 degrees on the x-axis compared to this prim
+integer startParam = 10;
+
+default
+{
+    touch_start(integer a)
+    {
+        vector myPos = llGetPos();
+        rotation myRot = llGetRot();
+
+        vector rezPos = myPos+relativePosOffset*myRot;
+        vector rezVel = relativeVel*myRot;
+        rotation rezRot = relativeRot*myRot;
+
+        llRezObject(object, rezPos, rezVel, rezRot, startParam);
+    }
+}</code></pre>
+<h2>Notes</h2>
+<p><b>Maximum rez distance</b></p>
+<ul><li>After tests on server 1.38, these figures were measured - (on some earlier server versions the same <i>further-than-10-meter</i> rezzes have been possible).</li><li>The <var>distance</var> measured is between the <a href="llGetPos.html">center</a> of the rezzing <var>prim</var> and the <a href="llGetPos.html">center</a> of the <var>prim</var> that is rezzed.
+<ul><li>The tests did not include rezzing from or the rezzing of link_set objects.</li><li>A <code>10.0</code> meter cube could rez a <code>0.5</code> meter cube just beyond <code>18.6</code> meters away.</li><li>A <code>0.01</code> cube could rez a <code>0.5</code> meter cube just beyond <code>10.0</code> meters away.</li></ul></li></ul>
+<h2>See also</h2>
+<h3>Constants</h3>
+<ul><li><a href="PRIM_TEMP_ON_REZ.html">PRIM_TEMP_ON_REZ</a></li></ul>
+<h3>Events</h3>
+<ul><li><a href="object_rez.html">object_rez</a> – triggered when this object rezzes an object from inventory</li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llRezAtRoot.html">llRezAtRoot</a> – Rezzes the object at the requested position</li><li><a href="llGetStartParameter.html">llGetStartParameter</a></li><li><a href="llGodLikeRezObject.html">llGodLikeRezObject</a></li><li><a href="llGetParcelFlags.html#Examples">LlGetParcelFlags#Examples</a> – Test if the parcel allows this script to rez</li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-3145">SVC-3145</a></li><li><a href="https://jira.secondlife.com/browse/SVC-6578">SVC-6578</a></li><li><a href="https://jira.secondlife.com/browse/SVC-6686">SVC-6686</a></li><li><a href="https://jira.secondlife.com/browse/SCR-485">SCR-485</a></li></ul>

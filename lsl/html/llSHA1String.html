@@ -1,0 +1,69 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llSHA1String",
+  "kind": "function",
+  "title": "llSHA1String",
+  "summary": "Returns a string of 40 hex characters that is the SHA-1 security hash of src.",
+  "aliases": [],
+  "categories": [
+    "Hash",
+    "Encoding",
+    "Encryption"
+  ],
+  "related": [
+    "string",
+    "llMD5String",
+    "llSHA256String"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlSHA1String",
+      "revision": "2023-12-09T23:59:46Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "string llSHA1String( string src );",
+  "params": [
+    {
+      "name": "src",
+      "type": "string",
+      "desc": ""
+    }
+  ],
+  "return_type": "string",
+  "func_id": 343,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">string llSHA1String( string src );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>src</var></dt>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="string.html">string</a> of 40 hex characters that is the <a href="https://en.wikipedia.org/wiki/SHA-1">SHA-1</a> security hash of <var>src</var>.</p>
+<h2>Specification</h2>
+<p>LSL strings are stored in the UTF-8 format.</p>
+<h2>Caveats</h2>
+<p>There's no way to input a zero-byte value into this function, nor any byte value from 128-255, therefore it's currently broken for many purposes (like HMAC-SHA1). The reason is because LSL strings cannot have a unicode null character (U+0000) in them, and LSL has no escape code for the null character (many programming languages use \0 but LSL does not have this feature). llEscapeURL("%00") yields an empty string. As well, inside this function, each character with a Unicode integer value over U+0127 / 007F are dealt with in UTF-8 fashion: in the hex values, 0xC2 is appended to the byte value (hence 0x0080-0x00FF become 0xC280-0xC2FF inside the llSHA1String() routine). A JIRA has been filed for this.</p>
+<h2>Examples</h2>
+<pre><code class="language-lsl">llSay(0, llSHA1String("Hello, Avatar!")); // returns 2E73318E547AF1B28CC0C96F95DDC9B1EE906B8D</code></pre>
+<h4>Linux Example</h4>
+<pre><code class="language-text">$ echo -n 'Hello, Avatar!' | openssl sha1
+2E73318E547AF1B28CC0C96F95DDC9B1EE906B8D</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llMD5String.html">llMD5String</a></li><li><a href="llSHA256String.html">llSHA256String</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/SHA-1">SHA-1</a> (script implementation)</li></ul>
+<h2>Deep notes</h2>
+<p>Prior to this, the only way to get the SHA-1 hash was to use the LSL SHA-1 port: <a href="https://wiki.secondlife.com/wiki/SHA-1">SHA-1</a></p>
+<h3>History</h3>
+<ul><li>1291 Initial introduction.</li><li>1298</li></ul>
+<p>Integration into OpenAL branch.</p>
+<ul><li>Date of Release <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Beta_Server/1.25#Server_Release_Notes.2C_Second_Life_Beta_Server_1.25.0"> 2008-10-31 </a></li></ul>

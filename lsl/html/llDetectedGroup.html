@@ -1,0 +1,93 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llDetectedGroup",
+  "kind": "function",
+  "title": "llDetectedGroup",
+  "summary": "number does not support negative indexes.",
+  "aliases": [],
+  "categories": [
+    "Group",
+    "Detected"
+  ],
+  "related": [
+    "integer",
+    "FALSE",
+    "TRUE",
+    "collision",
+    "collision_start",
+    "collision_end",
+    "sensor",
+    "touch",
+    "touch_start",
+    "touch_end",
+    "llSameGroup",
+    "no_sensor"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlDetectedGroup",
+      "revision": "2023-02-01T20:25:35Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "integer llDetectedGroup( integer number );",
+  "params": [
+    {
+      "name": "number",
+      "type": "integer",
+      "desc": "Index of detection information"
+    }
+  ],
+  "return_type": "integer",
+  "func_id": 39,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer llDetectedGroup( integer number );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>number</var></dt>
+<dd>Index of detection information</dd>
+</dl>
+<p><var>number</var> <i>does not</i> support <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">negative indexes</a>.</p>
+<p>Returns <a href="FALSE.html">FALSE</a> if <var>number</var> is out of range.</p>
+<h2>Return value</h2>
+<p>Returns an <a href="integer.html">integer</a> that is <a href="TRUE.html">TRUE</a> if the detected <a href="https://wiki.secondlife.com/wiki/Object">object</a> or <a href="https://wiki.secondlife.com/wiki/Agent">agent</a> has the same <i>active</i> <a href="https://wiki.secondlife.com/wiki/Group">group</a> as the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> containing the script. Otherwise <a href="FALSE.html">FALSE</a> is returned.</p>
+<h2>Specification</h2>
+<p><a href="https://wiki.secondlife.com/wiki/Category:LSL_Detected">llDetected*</a> functions only work if called from within Detection events (<a href="collision.html">collision</a>, <a href="collision_start.html">collision_start</a>, <a href="collision_end.html">collision_end</a>, <a href="sensor.html">sensor</a>, <a href="touch.html">touch</a>, <a href="touch_start.html">touch_start</a>, <a href="touch_end.html">touch_end</a>) or in functions called by Detection events. They will fail silently and return unusable values if called during other events.</p>
+<h2>Caveats</h2>
+<ul><li>If <var>number</var> is out of bounds this function returns <a href="FALSE.html">FALSE</a> and the script continues to execute without an error message.</li><li>Events that enable the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Detected">llDetected*</a> functions always return at least one detected item.
+<ul><li>Detection events are not raised if there is nothing detected.<sup>[1]</sup></li><li>The detection event's items detected parameter is initially never less than 1.<sup>[2]</sup></li></ul></li><li>There is no way to detect if the prim is in the same group as one of the agent's inactive groups.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//Gives inventory only to agents with the same active group
+default
+{
+    touch_start(integer total_number)
+    {
+        if (llDetectedGroup(0) )     //same as llSameGroup(llDetectedKey(0) ) (with llSameGroup, detected must be in the sim)
+            llGiveInventory(llDetectedKey(0), llGetInventoryName(INVENTORY_OBJECT, 0) );
+        else
+            llSay(0, "Wrong active group!");
+    }
+}</code></pre>
+<h2>Notes</h2>
+<h4>Child Prims</h4>
+<p>It is possible for the group of a child prim to differ from that of the root prim. To build such an object it must first be unlinked, the groups set, and then relinked. Rezzing an object resets the group of the object to that of the group that the user currently has activated. Changing the group of an object changes the group for the entire object. This may only be an artifact or manifestation of VWR-5044.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llSameGroup.html">llSameGroup</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Detected">Detected</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/VWR-5044">VWR-5044</a></li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>The exception is <a href="no_sensor.html">no_sensor</a> but it doesn't enable <a href="https://wiki.secondlife.com/wiki/Category:LSL_Detected">llDetected*</a> functions.</li>
+<li>Like all event parameters, the user can overwrite the initial value.</li>
+</ol>

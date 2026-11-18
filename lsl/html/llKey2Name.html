@@ -1,0 +1,117 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llKey2Name",
+  "kind": "function",
+  "title": "llKey2Name",
+  "summary": "id must specify a valid rezzed prim or avatar key, present in or otherwise known to the sim in which the script is running, otherwise an empty string is returned.",
+  "aliases": [],
+  "categories": [
+    "Avatar",
+    "Prim",
+    "Key",
+    "Avatar/Name",
+    "Legacy Name",
+    "History/Added/0.4.0",
+    "Avatar/As A Parameter"
+  ],
+  "related": [
+    "key",
+    "llGetInventoryName",
+    "string",
+    "llGetObjectDetails",
+    "llRequestAgentData",
+    "dataserver",
+    "llName2Key",
+    "llRequestUserKey",
+    "llSensor",
+    "llGetUsername",
+    "llRequestUsername",
+    "llGetDisplayName"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlKey2Name",
+      "revision": "2023-12-08T18:05:04Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "string llKey2Name( key id );",
+  "params": [
+    {
+      "name": "id",
+      "type": "key",
+      "desc": "avatar or prim UUID that is in the same region"
+    }
+  ],
+  "return_type": "string",
+  "func_id": 210,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">string llKey2Name( key id );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>id</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Category:LSL_Avatar">avatar</a> or <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> <a href="key.html">UUID</a> that is in the same <a href="https://wiki.secondlife.com/wiki/Region">region</a></dd>
+</dl>
+<p><var>id</var> must specify a valid rezzed prim or avatar key, present in or otherwise known to the sim in which the script is running, otherwise an empty string is returned. In the case of an avatar, this function will still return a valid name if the avatar is a child agent of the sim (i.e., in an adjacent sim, but presently able to see into the one the script is in), or for a short period after the avatar leaves the sim (specifically, when the client completely disconnects from the sim, either as a main or child agent).<br/><br/>
+Keys of inventory items will not work; in the case of these, use <a href="llGetInventoryName.html">llGetInventoryName</a> instead.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="string.html">string</a> that is the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Avatar/Name">legacy name</a> of the prim or avatar specified by <var>id</var>.</p>
+<h2>Caveats</h2>
+<ul><li>It is difficult to tell the difference between a prim that has a name that is an empty string and a prim that is not in the sim, or because an invalid key was specified. Use <a href="llGetObjectDetails.html">llGetObjectDetails</a> to avoid this problem.</li><li>To get around the "avatar must be present" limitation, you can use the <a href="llRequestAgentData.html">llRequestAgentData</a> function and the <a href="dataserver.html">dataserver</a> event to obtain the avatar's name from a key.</li><li>The opposite function (<a href="llName2Key.html">llName2Key</a>) can be used to find the user key associated with an avatar in the same region. To find the user key of an avatar anywhere on the grid, use <a href="llRequestUserKey.html">llRequestUserKey</a>, which triggers a <a href="dataserver.html">dataserver</a> event.</li><li>If an avatar is "ghosted" (which occasionally happens due to a longstanding server bug), an empty string is returned even though the avatar is seemingly present and shows up in <a href="llSensor.html">llSensor</a> and the <a href="https://wiki.secondlife.com/wiki/Mini-Map">Mini-Map</a>.  This fact can be used as the basis of a <a href="https://wiki.secondlife.com/wiki/Ghost_Detector">Ghost Detector</a> script.</li><li>Unlike the related functions <a href="llGetUsername.html">llGetUsername</a> and <a href="llRequestUsername.html">llRequestUsername</a>, this function returns a 'nice' name in proper case and - if applicable - with a space, e.g. "Peter Stindberg", instead of "peter.stindberg" (or "Josh" instead of "josh.resident") as returned by the other two functions.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Best viewed in Chat History (ctrl-h)
+
+default
+{
+    collision_start(integer num_detected)
+    {
+        key id = llDetectedKey(0);
+        string name = llKey2Name(id);
+
+        string detectedName = llDetectedName(0);
+
+        llSay(0, "llKey2Name: " + name
+            + "\nllDetectedName: " + detectedName);
+    }
+
+    touch_start(integer num_detected)
+    {
+        key id = llDetectedKey(0);
+        string name = llKey2Name(id);
+
+        string detectedName = llDetectedName(0);
+
+        llSay(0, "llKey2Name: " + name
+            + "\nllDetectedName: " + detectedName);
+    }
+}</code></pre>
+<h2>Notes</h2>
+<p><b>World Wide Web Consortium</b></p>
+<ul><li><a href="https://wiki.secondlife.com/wiki/N2K">N2K</a> - Independent of databases or bots, this uses the <a href="http://cgi.w3.org/cgi-bin/html2txt">W3C html2text</a> to convert the viewer search to text and extract the key from Second Life's own services.</li></ul>
+<p><b>Active Name2Key Databases:</b></p>
+<ul><li><a href="http://w-hat.com/name2key">W-Hat name2key</a> (last names replaced with the <i>Resident</i> word for the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Username">Usernames</a>)</li><li><a href="http://kdc.ethernia.net/sys/name2key.php">KDC name2key</a></li></ul>
+<p><b>Dead Name2Key Databases:</b></p>
+<ul><li><a href="http://kubwa.net/index.php?cmd=name2key">Kubwa name2key</a> (Bot based name2key Database; Supports: <a href="https://wiki.secondlife.com/wiki/Category:LSL_Legacy_Name">Legacy</a> and <a href="https://wiki.secondlife.com/wiki/Category:LSL_Username">Username</a> formats; Shows related names; SSL support.) (Appears to be gone as of Apr 2013 [Reports Error 404])</li><li><a href="http://wiki.apez.biz/Development">http://wiki.apez.biz/Development</a> (web-service API functions getAvatarKey and getAvatarName) (Apez seems to be gone ? - May 2011)</li><li><a href="http://www.libsecondlife.org/protocol/index.php/Name2key">http://www.libsecondlife.org/protocol/index.php/Name2key</a>(Appears to be gone as of Apr 2008, but search for name2key on that site for more information)</li><li><a href="http://www.ulrikasheim.org/tools/name2key.html">http://www.ulrikasheim.org/tools/name2key.html</a>(Appears to be gone as of Apr 2008)</li><li><a href="http://www.db4mv.info">DB4MV name2key</a> (Name2Key Database for Avatars (<a href="https://wiki.secondlife.com/wiki/Category:LSL_Legacy_Name">Legacy Names</a>,<a href="https://wiki.secondlife.com/wiki/Category:LSL_Username">Usernames</a>, and <a href="https://wiki.secondlife.com/wiki/Category:LSL_Display_Name">Display Names</a>, GroupNames and Keys, LSL API)(Currently listed as non-existant by host)</li></ul>
+<p><b>Name2Key Libraries:</b></p>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Name2Key_in_LSL">Name2Key_in_LSL</a></li><li><a href="https://wiki.secondlife.com/wiki/User:Ugleh_Ulrik/Name2Key">Ugleh Ulrik's Name2Key PHP script</a></li><li><a href="https://wiki.secondlife.com/wiki/Failsafename2key">Failsafe name2key script</a></li></ul>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetUsername.html">llGetUsername</a></li><li><a href="llGetDisplayName.html">llGetDisplayName</a></li><li><a href="llGetObjectDetails.html">llGetObjectDetails</a></li><li><a href="llRequestAgentData.html">llRequestAgentData</a> – Uses the <a href="dataserver.html">dataserver</a> to request avatar information</li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Prim_Attribute_Overloading">Prim Attribute Overloading</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-215">SVC-215</a></li><li><a href="https://jira.secondlife.com/browse/SVC-4170">SVC-4170</a></li><li><a href="https://jira.secondlife.com/browse/SVC-3935">SVC-3935</a></li></ul>
+<h3>History</h3>
+<ul><li><a href="llKey2Name.html">llKey2Name</a> Added in <a href="http://secondlife.wikia.com/wiki/Version_0.4.0#Scripting">SL 0.4.0</a><sup>[1]</sup></li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>Early release notes were not very accurate or thorough, they sometimes included information about features added in previous releases or failed to include information about features added in that release.</li>
+</ol>

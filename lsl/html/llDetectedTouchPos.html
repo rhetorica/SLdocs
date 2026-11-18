@@ -1,0 +1,105 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llDetectedTouchPos",
+  "kind": "function",
+  "title": "llDetectedTouchPos",
+  "summary": "index does not support negative indexes.",
+  "aliases": [],
+  "categories": [
+    "Touch",
+    "Detected"
+  ],
+  "related": [
+    "integer",
+    "llDetectedLinkNumber",
+    "llDetectedTouchFace",
+    "vector",
+    "llGetAttached",
+    "TOUCH_INVALID_VECTOR",
+    "touch_start",
+    "touch",
+    "touch_end",
+    "llDetectedTouchST",
+    "llDetectedTouchUV",
+    "llDetectedTouchNormal",
+    "llDetectedTouchBinormal"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlDetectedTouchPos",
+      "revision": "2015-01-22T08:00:06Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "vector llDetectedTouchPos( integer index );",
+  "params": [
+    {
+      "name": "index",
+      "type": "integer",
+      "desc": "Index of detection information"
+    }
+  ],
+  "return_type": "vector",
+  "func_id": 339,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">vector llDetectedTouchPos( integer index );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>index</var></dt>
+<dd>Index of detection information</dd>
+</dl>
+<p><var>index</var> <i>does not</i> support <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">negative indexes</a>.</p>
+<p>For the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Touch">touch</a> category of events only. The prim that was touched may not be the prim receiving the event, use <a href="llDetectedLinkNumber.html">llDetectedLinkNumber</a> to check for this; likewise you can use <a href="llDetectedTouchFace.html">llDetectedTouchFace</a> to determine which face was touched.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="vector.html">vector</a> position where the object was touched in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region coordinates</a>, unless it is <a href="llGetAttached.html">attached</a> to the HUD, in which case it returns the position in screen space coordinates.</p>
+<h2>Caveats</h2>
+<ul><li>If <var>index</var> is out of bounds  the script continues to execute without an error message.</li><li><a href="TOUCH_INVALID_VECTOR.html">TOUCH_INVALID_VECTOR</a> is returned when...
+<ul><li>The avatar's viewer does not support face touch detection.
+<ul><li>To check if face touch detection is supported check the return of <a href="llDetectedTouchFace.html">llDetectedTouchFace</a>.</li></ul></li><li>The touch has moved off the surface of the prim.</li><li>The event triggered is not a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Touch">touch</a> event.</li></ul></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer num_detected)
+    {
+        llWhisper(0, "Pos clicked: " + (string)llDetectedTouchPos(0));
+    }
+}</code></pre>
+<pre><code class="language-lsl">vector GetRealTouchPos(vector pos)
+{
+//  By Ariu Arai for free use to anyone
+//  Returns a useful HUD Position Vector from the llDetectedTouchPos(); function
+//  USE: vector pos = GetRealTouchPos(llDetectedTouchPos(0)); .. Etc.
+//  This function is intended to be used to move child prims to where the user clicks. This does not work on the root prim.
+
+    integer point = llGetAttached();
+    vector offset;
+
+    if      (point == ATTACH_HUD_TOP_RIGHT)    offset = &lt;1.0, 0.933,-0.5&gt;;
+    else if (point == ATTACH_HUD_TOP_CENTER)   offset = &lt;1.0, 0.000,-0.5&gt;;
+    else if (point == ATTACH_HUD_TOP_LEFT)     offset = &lt;1.0,-0.933,-0.5&gt;;
+    else if (point == ATTACH_HUD_BOTTOM_LEFT)  offset = &lt;1.0,-0.933, 0.5&gt;;
+    else if (point == ATTACH_HUD_BOTTOM)       offset = &lt;1.0, 0.000, 0.5&gt;;
+    else if (point == ATTACH_HUD_BOTTOM_RIGHT) offset = &lt;1.0, 0.933, 0.5&gt;;
+
+    //return (pos - llGetLocalPos()) + (offset * llGetLocalRot());
+    return ((offset - llGetLocalPos()) + pos) / llGetLocalRot();
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="touch_start.html">touch_start</a></li><li><a href="touch.html">touch</a></li><li><a href="touch_end.html">touch_end</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llDetectedLinkNumber.html">llDetectedLinkNumber</a></li><li><a href="llDetectedTouchFace.html">llDetectedTouchFace</a></li><li><a href="llDetectedTouchST.html">llDetectedTouchST</a></li><li><a href="llDetectedTouchUV.html">llDetectedTouchUV</a></li><li><a href="llDetectedTouchNormal.html">llDetectedTouchNormal</a></li><li><a href="llDetectedTouchBinormal.html">llDetectedTouchBinormal</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Detected">Detected</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-3425">SVC-3425</a></li></ul>
+<h3>History</h3>
+<ul><li>Introduced in Viewer 870.</li><li>Server support available in <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/1.24#Release_Notes_for_Second_Life_Server_1.24.7_.2898039.29_.28October_2nd.2C_2008.29:">Second Life Server 1.24.7.98039</a>, client support in <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Release_Candidate/1.21#Release_Notes_for_Second_Life_1.21.284.29_Oct_1st.2C_2008">Release Candidate viewer 1.21.4 (98167)</a>.</li><li>Date of Release Server <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Beta_Server/1.24#Release_Notes_for_Second_Life_Beta_Server_1.24.3_.28August_29th.2C_2008.29"> 29-08-2008 </a></li><li>Date of Release Client  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Release/1.21"> 16-10-2008 </a></li></ul>

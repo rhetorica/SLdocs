@@ -1,0 +1,66 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "findfolder",
+  "kind": "query",
+  "title": "@findfolder",
+  "summary": "Replies with the path of the first #RLV folder (depth-first) whose name contains all the given search terms.",
+  "aliases": [],
+  "categories": ["Shared folders", "Queries"],
+  "related": ["findfolders", "getinv", "getinvworn", "getpath", "attach", "detach"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [{"name": "terms", "type": "string", "optional": false, "desc": "One or more substrings separated by &&; all must appear in the folder name."}],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1078-1081"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1848"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "3191-3229"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5398-5412"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1853-1857"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "3915-3966"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Searches the shared <code>#RLV</code> folder tree and replies with the path of the first folder whose name contains <em>every</em> search term. This lets a script find an outfit without knowing exactly where the user filed it.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@findfolder:&lt;part1&gt;[&amp;&amp;&lt;part2&gt;...]=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>part1 … partN</var></dt>
+<dd>Substrings joined with <code>&amp;&amp;</code>. Matching is case-insensitive (the command and the folder names are both lowercased). Empty parts are dropped.</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>The path from <code>#RLV</code> to the folder, with <code>/</code> between levels and <code>#RLV</code> itself not included (e.g. <code>Restraints/Leather cuffs</code>). The reply is empty if nothing matches or there is no <code>#RLV</code> folder.</p>
+
+<h2>Specification</h2>
+<p>The search is depth-first and post-order: within a folder, each subfolder's whole subtree is searched before the folder itself is tested. So a matching <em>descendant</em> is returned in preference to a matching parent, and siblings are visited in the inventory model's order (not necessarily alphabetical). Folders whose names start with <code>.</code> (hidden) or <code>~</code> (not yet sorted) are skipped, along with everything inside them.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Matching ignores case, but the reply keeps the folder names' original case.</li>
+<li><code>&amp;&amp;</code> must be written as is. A literal <code>,</code> or <code>=</code> can't appear in a term: the comma splits commands and the equals sign ends the option.</li>
+<li><span class="unverified">With no term at all (<code>@findfolder:=&lt;ch&gt;</code>), every folder matches, so the reply is the first leaf found. If no other folder exists, <code>#RLV</code> itself matches, giving an empty path.</span></li>
+<li>Usual query channel rules: no reply on channel 0. Long paths on negative channels are cut at 254 characters.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Find the user's red latex outfit wherever it is
+llOwnerSay("@findfolder:latex&amp;&amp;red=-81234");
+// listen(): if (msg != "") llOwnerSay("@attachall:" + msg + "=force");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="findfolders.html">@findfolders</a>, <a href="getinv.html">@getinv</a>, <a href="getinvworn.html">@getinvworn</a>, <a href="getpath.html">@getpath</a>, <a href="attach.html">@attach</a>, <a href="detach.html">@detach</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>RRInterface.cpp 1848 calls <code>getFullPath(findCategoryUnderRlvShare(option))</code>. <code>findCategoryUnderRlvShare()</code> (3191-3229) splits on <code>&amp;&amp;</code>, recurses into non-<code>.</code>/<code>~</code> children first, then tests the current folder with <code>findMultiple()</code>. <code>getFullPath(cat)</code> (5398-5412) joins names up to <code>#RLV</code>.</p>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL (mkrlinterface.cpp 1853-1857, 3915-3966).</p>

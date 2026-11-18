@@ -1,0 +1,105 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llTarget",
+  "kind": "function",
+  "title": "llTarget",
+  "summary": "This function is to have the script know when it has reached a position.It registers a position with a range that triggers at_target and not_at_target events continuously until unregistered.",
+  "aliases": [],
+  "categories": [
+    "Target",
+    "Physics",
+    "At Target"
+  ],
+  "related": [
+    "at_target",
+    "not_at_target",
+    "vector",
+    "float",
+    "llRotTarget",
+    "llSetPos",
+    "llMoveToTarget",
+    "integer",
+    "llTargetRemove",
+    "at_rot_target",
+    "not_at_rot_target",
+    "llRotTargetRemove"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlTarget",
+      "revision": "2015-01-22T19:31:45Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "integer llTarget( vector position, float range );",
+  "params": [
+    {
+      "name": "position",
+      "type": "vector",
+      "desc": "position in region coordinates"
+    },
+    {
+      "name": "range",
+      "type": "float",
+      "desc": ""
+    }
+  ],
+  "return_type": "integer",
+  "return_subtype": "handle",
+  "func_id": 66,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>This function is to have the script know when it has reached a position.<br/>It registers a <var>position</var> with a <var>range</var> that triggers <a href="at_target.html">at_target</a> and <a href="not_at_target.html">not_at_target</a> events continuously until unregistered.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer llTarget( vector position, float range );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="vector.html">vector</a> <var>position</var></dt>
+<dd>position in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region coordinates</a></dd>
+<dt><a href="float.html">float</a> <var>range</var></dt>
+</dl>
+<p>A similar function exists for rotations: <a href="llRotTarget.html">llRotTarget</a><br/>This function does not move the object, to do that use <a href="llSetPos.html">llSetPos</a> or <a href="llMoveToTarget.html">llMoveToTarget</a>.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Integer/handle">handle</a> (an <a href="integer.html">integer</a>) to unregister the target with <a href="llTargetRemove.html">llTargetRemove</a>.</p>
+<h2>Caveats</h2>
+<ul><li>The position always references the current region. If you set llTarget to &lt;100, 100, 100&gt; while in Region A and then move the object to region B, the target automatically becomes &lt;100, 100, 100&gt; in Region B.</li><li>The position can be set outside the region boundaries, but <a href="at_target.html">at_target</a> can only happen if the range extends into the current region.  The part of the range outside the current region will not activate <a href="at_target.html">at_target</a>.</li><li>Only 8 targets can be active to a script. Additional llTarget will remove the oldest target set.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer target_id;
+vector target_pos;
+
+default
+{
+    state_entry()
+    {
+        target_pos = llGetPos() + &lt;1.0, 0.0, 0.0&gt;;
+        target_id = llTarget(target_pos, 0.5);
+    }
+    at_target(integer tnum, vector targetpos, vector ourpos)
+    {
+        if (tnum == target_id)
+        {
+            llOwnerSay("object is within range of target");
+            llOwnerSay("target position: " + (string)targetpos + ", object is now at: " + (string)ourpos);
+            llOwnerSay("this is " + (string)llVecDist(targetpos, ourpos) + " meters from the target");
+            llTargetRemove(target_id);
+        }
+    }
+    not_at_target()
+    {
+        llOwnerSay(
+            "not there yet - object is at " + (string)llGetPos() + 
+            ", which is " + (string)llVecDist(target_pos, llGetPos()) + 
+            " meters from the target (" + (string)target_pos + ")"
+        );
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="at_target.html">at_target</a> <a href="not_at_target.html">not_at_target</a> – positional target events</li><li><a href="at_rot_target.html">at_rot_target</a> <a href="not_at_rot_target.html">not_at_rot_target</a> – rotational target events</li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llTargetRemove.html">llTargetRemove</a> – Cancel a target position</li><li><a href="llRotTarget.html">llRotTarget</a> – Register a target rotation</li><li><a href="llRotTargetRemove.html">llRotTargetRemove</a> – Cancel a target rotation</li></ul>

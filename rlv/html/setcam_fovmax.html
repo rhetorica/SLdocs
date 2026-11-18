@@ -1,0 +1,51 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "setcam_fovmax",
+  "kind": "behaviour",
+  "title": "@setcam_fovmax",
+  "summary": "Prevents zooming out past a maximum vertical field of view (radians); the FOV equivalent of @camzoommin.",
+  "aliases": [],
+  "categories": ["Camera"],
+  "related": ["setcam_fovmin", "setcam_fov", "camzoommin", "getcam_fovmax"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["<max_fov_in_radians>"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1307-1313"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6364-6372"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewercamera.cpp", "lines": "817-832"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7519-7527"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "272-275"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@setcam_fovmax:&lt;radians&gt;=n</code> caps the vertical field of view, so the user can't zoom out (Ctrl-8) wider than it. It is converted into a minimum zoom multiplier (60° ÷ fovmax) and merged with <a href="camzoommin.html">@camzoommin</a>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@setcam_fovmax:&lt;max_fov_in_radians&gt;=&lt;y|n&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>max_fov_in_radians</var></dt><dd>Radians. An omitted option counts as 1.5 rad. A value of 0 is ignored.</dd></dl>
+
+<h2>Specification</h2>
+<ul>
+<li>With several restrictions, the <em>smallest</em> fovmax wins.</li>
+<li>The derived zoom minimum replaces @camzoommin's value if it is stricter. If it ends up above the zoom maximum, it is lowered to the maximum, so @setcam_fovmin/@camzoommax take precedence in a conflict.</li>
+<li>The current FOV is re-clamped when the restriction is added.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setcam_fovmax:0.6=n");   // tunnel vision: no wider than about 34 degrees</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="setcam_fovmin.html">@setcam_fovmin</a>, <a href="setcam_fov.html">@setcam_fov</a>, <a href="camzoommin.html">@camzoommin</a>, <a href="getcam_fovmax.html">@getcam_fovmax</a></li></ul>
+
+<h2>Implementation notes</h2>
+<p>RRInterface.cpp:6364-6372 (<code>getMin("setcam_fovmax", EXTREMUM)</code>), then the zoom ordering fix-up at 6406-6408.</p>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL.</p>

@@ -1,0 +1,132 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llListReplaceList",
+  "kind": "function",
+  "title": "llListReplaceList",
+  "summary": "start & end support negative indexes.",
+  "aliases": [],
+  "categories": [
+    "List"
+  ],
+  "related": [
+    "list",
+    "integer",
+    "llDeleteSubList",
+    "llListInsertList",
+    "llList2List"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlListReplaceList",
+      "revision": "2015-01-22T19:16:48Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "list llListReplaceList( list dest, list src, integer start, integer end );",
+  "params": [
+    {
+      "name": "dest",
+      "type": "list",
+      "desc": "destination"
+    },
+    {
+      "name": "src",
+      "type": "list",
+      "desc": "source"
+    },
+    {
+      "name": "start",
+      "type": "integer",
+      "desc": "start index"
+    },
+    {
+      "name": "end",
+      "type": "integer",
+      "desc": "end index"
+    }
+  ],
+  "return_type": "list",
+  "func_id": 296,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">list llListReplaceList( list dest, list src, integer start, integer end );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="list.html">list</a> <var>dest</var></dt>
+<dd>destination</dd>
+<dt><a href="list.html">list</a> <var>src</var></dt>
+<dd>source</dd>
+<dt><a href="integer.html">integer</a> <var>start</var></dt>
+<dd>start index</dd>
+<dt><a href="integer.html">integer</a> <var>end</var></dt>
+<dd>end index</dd>
+</dl>
+<p><var>start</var> &amp; <var>end</var> support <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">negative indexes</a>.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="list.html">list</a> that is a copy of <var>dest</var> with <var>start</var> through <var>end</var> removed and <var>src</var> inserted at <var>start</var>.</p>
+<h2>Specification</h2>
+<table>
+<tr>
+<th>Index</th><th>Positive</th><th>Negative</th></tr><tr>
+<td>First</td><td><code>0</code></td><td><code>-length</code></td></tr><tr>
+<td>Last</td><td><code>length - 1</code></td><td><code>-1</code></td></tr></table>
+<h4>Indexes</h4>
+<ul><li>Positive indexes count from the beginning, the first item being indexed as <code>0</code>, the last as <code>(length - 1)</code>.</li></ul>
+<ul><li>Negative indexes count from the far end, the first item being indexed as <code>-length</code>, the last as <code>-1</code>.</li></ul>
+<h2>Caveats</h2>
+<ul><li>If either <var>start</var> or <var>end</var> are out of bounds  the script continues to execute without an error message.</li><li><var>start</var> &amp; <var>end</var> will form an exclusion range when <var>start</var> is past <var>end</var> (Approximately: <var>start</var> &gt; <var>end</var>).</li><li>If <var>start</var> is past the end of <var>dest</var>, then <var>src</var> is appended to <var>dest</var>, it will not add null entries.  To avoid this, create empty elements in the list first. A similar outcome occurs when using <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">negative indexes</a>.</li><li>Just calling the function will not update the variable. You must store it (unless of course you are planning to act on the results straightway.)</li></ul>
+
+<ul><li>In <a href="https://wiki.secondlife.com/wiki/LSO">LSO</a> ONLY (not <a href="https://wiki.secondlife.com/wiki/Mono">Mono</a>): if you are storing to the same list, it can be more memory effective to clear the list before you store.</li></ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        list MyOldList = ["a", "b", "e", "d"];
+        list MyNewList = llListReplaceList(MyOldList, ["c"], 2, 2);//replace the range starting and ending at 
+                                                   //index 2 with ["c"] and store it into MyNewList
+
+        llOwnerSay("\""+llList2CSV(MyOldList) + "\"  -&gt;  \"" + llList2CSV(MyNewList)+"\"");//display the change
+        //Will say: "a, b, e, d"  -&gt;  "a, b, c, d"
+    }
+}</code></pre>
+<pre><code class="language-lsl">// More commonly, you will be updating an existing list, replacing 1 or more items
+// Here we replace entries 2 and 3 and over-write our original list
+default
+{
+    state_entry()
+    {
+        list MyList = ["a", "b", "x", "y"];
+        MyList = llListReplaceList(MyList, ["c", "d"], 2, 3);   // Over-write MyList, with the modified list (having replaced entries 2 &amp; 3)  
+                                                   
+
+        llOwnerSay("\"" + llList2CSV(MyList) + "\"");     // display the modified list
+        // Will say: "a, b, c, d"
+    }
+}</code></pre>
+<h2>Notes</h2>
+<h4>Ranges &amp; Indexes</h4>
+<p>The easiest way to explain how ranges work is to make all indexes positive. Negative indexes are just a way of counting from the tail end instead of the beginning, all negative indexes have a corresponding equivalent positive index (assuming they are in range). Positive indexes past length (after the last index), or negative indexes past the beginning (before the first index) are valid and the effects are predictable and reliable: the entries are treated as if they were there but were removed just before output.</p>
+<ul><li>If <var>start</var> &lt;= <var>end</var> then the range operated on starts at <var>start</var> and ends at <var>end</var>. [<var>start</var>, <var>end</var>]</li><li>Exclusion range: If <var>start</var> &gt; <var>end</var> then the range operated on starts at <var>0</var> and goes to <var>end</var> and then starts again at <var>start</var> and goes to <var>-1</var>. [<var>0</var>, <var>end</var>] + [<var>start</var>, <var>-1</var>]
+<ul><li>If <var>end</var> is a negative index past the beginning, then the operating range would be [<var>start</var>, <var>-1</var>].</li><li>If <var>end</var> is a positive index past the end, then the operating range would be [<var>0</var>, <var>end</var>].</li><li>If both <var>start</var> and <var>end</var> are out of bounds then the function would have no operating range (effectively inverting what the function is supposed to do).</li></ul></li></ul>
+<p>See <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index#Range_Functions">negative indexes</a> for more information.</p>
+<p>To be clear, the list you are replacing in doesn't have to actually be a list of many elements. It can be a single item that you make into a single element list just by placing square brackets around it.</p>
+<pre><code class="language-lsl">list TargetList = ["a", "b", "c", "z", "e"];
+list InsertList = ["d"];</code></pre>
+<p>To act on a single element in a list, just quote its place in the list as both start and end. For instance, 0, 0 would act only on the first element in the list; 7,7 would act only on the 8th element.</p>
+<p>For a function that will operate as llListReplaceList does, but work on strided lists, see <a href="https://wiki.secondlife.com/wiki/ListStridedUpdate">ListStridedUpdate</a>.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llDeleteSubList.html">llDeleteSubList</a></li><li><a href="llListInsertList.html">llListInsertList</a></li><li><a href="llList2List.html">llList2List</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">Negative Index</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Tests</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/LlListReplaceList_Test">llListReplaceList Test</a></li></ul>

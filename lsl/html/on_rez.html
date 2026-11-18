@@ -1,0 +1,76 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "on_rez",
+  "kind": "event",
+  "title": "on_rez",
+  "summary": "Triggered when an object is rezzed (by script or by user).",
+  "aliases": [],
+  "categories": [
+    "Script",
+    "Rez"
+  ],
+  "related": [
+    "attach",
+    "integer",
+    "llRezObject",
+    "llRezAtRoot",
+    "llGetStartParameter",
+    "llRemoteLoadScriptPin",
+    "object_rez",
+    "state_entry"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "On rez",
+      "revision": "2022-10-01T16:59:49Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "on_rez( integer start_param )",
+  "params": [
+    {
+      "name": "start_param",
+      "type": "integer",
+      "desc": "parameter supplied to llRezObject or llRezAtRoot"
+    }
+  ],
+  "event_id": 27
+}
+-->
+<p>Triggered when an object is rezzed (by script or by user). Also triggered in attachments when a user logs in, or when the object is <a href="attach.html">attached</a> from inventory.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">on_rez( integer start_param )</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>start_param</var></dt>
+<dd>parameter supplied to <a href="llRezObject.html">llRezObject</a> or <a href="llRezAtRoot.html">llRezAtRoot</a></dd>
+</dl>
+<p><b>start_param</b> is always zero when an object is not rezzed by <a href="llRezObject.html">llRezObject</a> or <a href="llRezAtRoot.html">llRezAtRoot</a>. 
+<br/>When an object is rezzed by <a href="llRezObject.html">llRezObject</a> or <a href="llRezAtRoot.html">llRezAtRoot</a>, then <b>start_param</b> will be the value given as the last parameter of the rezzing command.
+<br/><b>start_param</b> is available at any subsequent time by calling <a href="llGetStartParameter.html">llGetStartParameter</a> (unless it has been overridden by <a href="llRemoteLoadScriptPin.html">llRemoteLoadScriptPin</a>).</p>
+<h2>Caveats</h2>
+<ul><li>If an object is rezzed by another object then the <a href="object_rez.html">object_rez</a> event in the parent object does not trigger at the same time as the on_rez event in the child object and the order of the events is not guaranteed. See the examples in <a href="object_rez.html">object_rez</a> for how to reliably establish communications between objects when rezzing.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    on_rez(integer start_param)
+    {
+        // Restarts the script every time the object is rezzed
+        llResetScript(); 
+    }
+}</code></pre>
+<h2>Notes</h2>
+<h4><a href="state_entry.html">state_entry</a> &amp; <a href="on_rez.html">on_rez</a></h4>
+<p><a href="state_entry.html">state_entry</a> will be triggered prior to <a href="on_rez.html">on_rez</a> if <a href="state_entry.html">state_entry</a> has not been run prior.</p>
+<h4><a href="on_rez.html">on_rez</a> &amp; <a href="attach.html">attach</a></h4>
+<p><a href="on_rez.html">on_rez</a> will be triggered prior to <a href="attach.html">attach</a> when attaching from inventory or during login.</p>
+<h4><a href="on_rez.html">on_rez</a> &amp; slow events</h4>
+<p>If the script was already processing an event at rez time, <a href="on_rez.html">on_rez</a> does not <b>not</b> trigger until the current event handler is completed. (same with <a href="attach.html">attach</a>)</p>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="object_rez.html">object_rez</a> – triggered when this object rezzes an object from inventory</li><li><a href="state_entry.html">state_entry</a> – triggered during script startup, reset and state change</li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetStartParameter.html">llGetStartParameter</a></li><li><a href="llRezObject.html">llRezObject</a></li><li><a href="llRezAtRoot.html">llRezAtRoot</a></li></ul>

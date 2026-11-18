@@ -1,0 +1,124 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llList2ListStrided",
+  "kind": "function",
+  "title": "llList2ListStrided",
+  "summary": "This function supports Strided Lists.",
+  "aliases": [],
+  "categories": [
+    "List"
+  ],
+  "related": [
+    "list",
+    "integer",
+    "llList2ListSlice"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlList2ListStrided",
+      "revision": "2023-10-25T19:46:14Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "list llList2ListStrided( list src, integer start, integer end, integer stride );",
+  "params": [
+    {
+      "name": "src",
+      "type": "list",
+      "desc": ""
+    },
+    {
+      "name": "start",
+      "type": "integer",
+      "desc": "start index"
+    },
+    {
+      "name": "end",
+      "type": "integer",
+      "desc": "end index"
+    },
+    {
+      "name": "stride",
+      "type": "integer",
+      "desc": "number of entries per stride, if less than 1 it is assumed to be 1"
+    }
+  ],
+  "return_type": "list",
+  "func_id": 198,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">list llList2ListStrided( list src, integer start, integer end, integer stride );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="list.html">list</a> <var>src</var></dt>
+<dt><a href="integer.html">integer</a> <var>start</var></dt>
+<dd>start index</dd>
+<dt><a href="integer.html">integer</a> <var>end</var></dt>
+<dd>end index</dd>
+<dt><a href="integer.html">integer</a> <var>stride</var></dt>
+<dd>number of entries per stride, if less than 1 it is assumed to be 1</dd>
+</dl>
+<p>This function supports <a href="list.html#Strided_lists">Strided Lists</a>.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="list.html">list</a> of all the entries in the <a href="list.html#Strided_lists">strided list</a> whose index is a multiple of <var>stride</var> in the range <var>start</var> to <var>end</var>.</p>
+<h2>Specification</h2>
+<table>
+<tr>
+<th>Index</th><th>Positive</th><th>Negative</th></tr><tr>
+<td>First</td><td><code>0</code></td><td><code>-length</code></td></tr><tr>
+<td>Last</td><td><code>length - 1</code></td><td><code>-1</code></td></tr></table>
+<h4>Indexes</h4>
+<ul><li>Positive indexes count from the beginning, the first item being indexed as <code>0</code>, the last as <code>(length - 1)</code>.</li></ul>
+<ul><li>Negative indexes count from the far end, the first item being indexed as <code>-length</code>, the last as <code>-1</code>.</li></ul>
+<h2>Caveats</h2>
+<ul><li>If either <var>start</var> or <var>end</var> are out of bounds  the script continues to execute without an error message.</li><li><var>start</var> &amp; <var>end</var> will not form an exclusion range when <var>start</var> is past <var>end</var> (Approximately: <var>start</var> &gt; <var>end</var>), instead it will act as if <var>start</var> was zero &amp; <var>end</var> was -1.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">list mylist = [0,1,2,3,4,5,6];
+list result_a = llList2ListStrided(mylist,0,-1,2); //start at first item in list, go to the end, return every 2nd item
+//result_a == [0,2,4,6]
+
+list result_b = llList2ListStrided(mylist,1,-1,2); //start at second item in list, go to the end, return every 2nd item
+//result_b == [2,4,6]
+
+list result_c = llList2ListStrided(mylist,2,-1,2); //start at third item in list, go to the end, return every 2nd item
+//result_c == [2,4,6]</code></pre>
+<pre><code class="language-lsl">list menu = ["1", "one", "2", "two", "3", "three"];
+default
+{
+    state_entry()
+    {
+        llListen(10, "", llGetOwner(), "");
+    }
+    touch_start(integer detected)
+    {
+        list buttons = llList2ListStrided(menu, 0, -1, 2);
+        llDialog(llDetectedKey(0), "choose a number", buttons, 10);
+    }
+    listen(integer channel, string obj, key id, string message)
+    {
+        integer index = llListFindList(menu, [message]);
+        if (index != -1)
+        {
+            llOwnerSay("you chose " + llList2String(menu, index + 1) + " (" + message + ")");
+        }
+    }
+}</code></pre>
+<h2>Notes</h2>
+<h4>Ranges &amp; Indexes</h4>
+<p>The easiest way to explain how ranges work is to make all indexes positive. Negative indexes are just a way of counting from the tail end instead of the beginning, all negative indexes have a corresponding equivalent positive index (assuming they are in range). Positive indexes past length (after the last index), or negative indexes past the beginning (before the first index) are valid and the effects are predictable and reliable: the entries are treated as if they were there but were removed just before output.</p>
+<ul><li>If <var>start</var> &lt;= <var>end</var> then the range operated on starts at <var>start</var> and ends at <var>end</var>. [<var>start</var>, <var>end</var>]</li><li>Exclusion range: If <var>start</var> &gt; <var>end</var> then the range operated on starts at <var>0</var> and goes to <var>end</var> and then starts again at <var>start</var> and goes to <var>-1</var>. [<var>0</var>, <var>end</var>] + [<var>start</var>, <var>-1</var>]
+<ul><li>If <var>end</var> is a negative index past the beginning, then the operating range would be [<var>start</var>, <var>-1</var>].</li><li>If <var>end</var> is a positive index past the end, then the operating range would be [<var>0</var>, <var>end</var>].</li><li>If both <var>start</var> and <var>end</var> are out of bounds then the function would have no operating range (effectively inverting what the function is supposed to do).</li></ul></li></ul>
+<p>See <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index#Range_Functions">negative indexes</a> for more information.</p>
+<h4>Starting at an offset</h4>
+<p>If you want every second (or third, etc.) item in each stride returned, rather than the first, use <a href="llList2ListSlice.html">llList2ListSlice</a> instead.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llList2ListSlice.html">llList2ListSlice</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">Negative Index</a></li></ul>

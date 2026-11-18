@@ -1,0 +1,179 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llJsonValueType",
+  "kind": "function",
+  "title": "llJsonValueType",
+  "summary": "Gets the JSON type for the value in json at the location specifiers.",
+  "aliases": [],
+  "categories": [
+    "List",
+    "String",
+    "Data Conversion",
+    "JSON"
+  ],
+  "related": [
+    "string",
+    "list",
+    "llOrd",
+    "JSON_INVALID",
+    "JSON_OBJECT",
+    "JSON_ARRAY",
+    "JSON_NUMBER",
+    "JSON_STRING",
+    "JSON_NULL",
+    "JSON_TRUE",
+    "JSON_FALSE",
+    "JSON_DELETE",
+    "llJsonSetValue",
+    "llList2Json",
+    "llJson2List",
+    "llJsonGetValue"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlJsonValueType",
+      "revision": "2022-06-05T20:02:07Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "string llJsonValueType( string json, list specifiers );",
+  "params": [
+    {
+      "name": "json",
+      "type": "string",
+      "desc": "A string serialization of a json object."
+    },
+    {
+      "name": "specifiers",
+      "type": "list",
+      "desc": "A path to a value in the json parameter."
+    }
+  ],
+  "return_type": "string",
+  "func_id": null,
+  "sleep": 0.0,
+  "energy": 0.0
+}
+-->
+<p>Gets the <a href="http://json.org">JSON</a> type for the value in <var>json</var> at the location <var>specifiers</var>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">string llJsonValueType( string json, list specifiers );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>json</var></dt>
+<dd>A string serialization of a json object.</dd>
+<dt><a href="list.html">list</a> <var>specifiers</var></dt>
+<dd>A path to a value in the json parameter.</dd>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="string.html">string</a> specifying the type of the value at <var>specifiers</var> in <var>json</var>.</p>
+<h2>Specification</h2>
+<p>See <a href="https://wiki.secondlife.com/wiki/Json_usage_in_LSL">Json usage in LSL</a>.</p>
+<h2>Constants</h2>
+<h4>Constants</h4>
+<table>
+<tr>
+<th>Type Flags</th><th>Value</th><th>Unicode</th><th><a href="llOrd.html">Integer</a></th><th><a href="https://wiki.secondlife.com/wiki/Category:LSL_Encoding/URL">URL Encoded</a></th><th>HTML Encoded</th><th>Description</th></tr><tr>
+<td><a href="JSON_INVALID.html">JSON_INVALID</a></td><td>﷐</td><td>FDDO</td><td>64976</td><td>"%EF%B7%90"</td><td>&amp;#xFDD0;</td><td>Value returned when inputs are not well formed.</td></tr><tr>
+<td><a href="JSON_OBJECT.html">JSON_OBJECT</a></td><td>﷑</td><td>FDD1</td><td>64977</td><td>"%EF%B7%91"</td><td>&amp;#xFDD1;</td><td></td></tr><tr>
+<td><a href="JSON_ARRAY.html">JSON_ARRAY</a></td><td>﷒</td><td>FDD2</td><td>64978</td><td>"%EF%B7%92"</td><td>&amp;#xFDD2;</td><td></td></tr><tr>
+<td><a href="JSON_NUMBER.html">JSON_NUMBER</a></td><td>﷓</td><td>FDD3</td><td>64979</td><td>"%EF%B7%93"</td><td>&amp;#xFDD3;</td><td></td></tr><tr>
+<td><a href="JSON_STRING.html">JSON_STRING</a></td><td>﷔</td><td>FDD4</td><td>64980</td><td>"%EF%B7%94"</td><td>&amp;#xFDD4;</td><td></td></tr><tr>
+<td><a href="JSON_NULL.html">JSON_NULL</a></td><td>﷕</td><td>FDD5</td><td>64981</td><td>"%EF%B7%95"</td><td>&amp;#xFDD5;</td><td></td></tr><tr>
+<td><a href="JSON_TRUE.html">JSON_TRUE</a></td><td>﷖</td><td>FDD6</td><td>64982</td><td>"%EF%B7%96"</td><td>&amp;#xFDD6;</td><td></td></tr><tr>
+<td><a href="JSON_FALSE.html">JSON_FALSE</a></td><td>﷗</td><td>FDD7</td><td>64983</td><td>"%EF%B7%97"</td><td>&amp;#xFDD7;</td><td></td></tr><tr>
+<td><a href="JSON_DELETE.html">JSON_DELETE</a></td><td>﷘</td><td>FDD8</td><td>64984</td><td>"%EF%B7%98"</td><td>&amp;#xFDD8;</td><td>Used with <a href="llJsonSetValue.html">llJsonSetValue</a> to remove a key-value pair.</td></tr></table>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//all these functions are untested functions that may have some very strange cases were they acd badly or where the comments are wrong
+//see them as buggy PSEUDO-code and consider yourself lucky if there are less than 2 wrong counters and 4 bad pointers/names.
+//they are more an example and a concept and unlikely fully functional AS IS.
+ 
+string JisN(string j){if(llJsonValueType(j,[])==JSON_NUMBER  )return llJsonGetValue(j,[]);return "";}
+//return the JSON if "j" is a JSON_NUMBER, like j="10.1234"  j="-0.1234"  j="3.14159"  j="-1" j="123456"   otherwise return "";
+//these would be sting representations of a float because j is a string.
+//storing floats in a JSON will easily lose you a lot of accuracy. Integers stored in JSON may have a smaller range than 32-bit signed integers.
+ 
+string JisA(string j){if(llJsonValueType(j,[])==JSON_ARRAY  )return llJsonGetValue(j,[]);return "";}
+//return the JSON if "j" is a JSON_ARRAY, like j="[]"   j="[1,2]"  j="[[1],[3,4]]"                        otherwise return "";
+//these would be string representations of a (nested) list because j is a string.
+ 
+string JisS(string j){if(llJsonValueType(j,[])==JSON_STRING )return llJsonGetValue(j,[]);return "";}
+//return the string that is stored in "j" if "j" is a JSON_STRING, like j="\"PI\""   j="\"3.14\""   j="\"-1\"" otherwise return "";
+//these would be string representations of a string, typecast with \" as that within itself,
+//because j is a string that is also able to store numbers and floats and (nested) lists ... as strings. 
+//this returns the string within "j" if "j" is "A string within a string". 
+ 
+/*the above functions return strings to be used in simple 
+if(JisN(j)){} 
+if(JisA(j)){} 
+if(JisS(j)){} 
+//conditions as if they are booleans. //the boolean-ish condition works because "" equals FALSE within LSL.
+The functions MAY return a JSON_STRING or JSON_ARRAY can be useful recursively as shown below:
+*/
+ 
+JstringPARSED(string j){
+    //j="\"PI\"";
+    //j="\"3.14\"";
+    //j="\"-1\"";
+    string JayWeHaveToGoDeeperS = JisS(JisS(j));
+    llOwnerSay( JayWeHaveToGoDeeperS ); // says "PI", or ""        , or ""         , because "3.14" is a JSON_NUMBER and "-1" is a JSON_NUMBER but not a JSON_STRING
+    string JayWeHaveToGoDeeperN = JisN(JisS(j));
+    llOwnerSay( JayWeHaveToGoDeeperN ); // says ""  , or "3.14000" , or "-1.0000",   because "PI" is a JSON_STRING but "PI" is not a JSON_NUMBER 
+
+ 
+    if (llJsonValueType(j,[])==JSON_INVALID){}//would be TRUE for j="";
+}
+ 
+//==== End of JstringPARSED(j) ===== start of Jnested(j) for  nested/recursive lists =====
+ 
+Jnested(string j,list rope){//goes trough each value of a nested JSON_ARRAY and says its value and its "position-list"
+    //j="[]";
+    //j="[[1],[2]]";
+    //j="[-1,[2]]";
+    //j="[[1],-2]";
+    //j="[[-3,-4]]";  //the only true case HERE for = JisA(JisA(j)); below
+    string JayWeHaveToGoDeeperA = JisA(JisA(j));
+ 
+    string subJ=JisA(j);
+    if (subJ){
+        //here you actually have to loop trough each entry of the subJ JSON_LIST to test its TYPE for each entry (if we want to go deeper recursively)
+        //You can go deeper once you know if entry number x is a JSON_LIST (NESTED!!!) or JSON_STRING (for some reason)
+        //first see how many list entries there are; we go trough entries of subJ starting on the left until its a JSON_INVALID
+        list types; 
+        integer i = -1;
+        while (++i != -1){
+             string type=llJsonValueType(j,[i]);//stores the TYPE of "j"'s entry at position i as "type"
+             if (type==JSON_INVALID) i=-2; //this exits this the while-loop
+             else types += [type];  // the list "types" will store all the JSON types, until the first invalid one is reached. (which which should also be for "out of bounds"
+        }
+ 
+        //this is split in 2 loops to explain 1 task by splitting it in 2 smaller tasks. Actually the loops above and below could be merged easily. 
+ 
+        i=llGetListLength(types);//we now have a list that lists all JSON types of j; lets see how long it is; 
+        //and we loop trough all types, calling THIS function recursively if the list contains another nested list in it at position i
+        while (i--){//I like to go reverse from right to left when ever possible, its faster (??) and costs less memory in LSL (??)
+             if (llList2String(types,i)==JSON_ARRAY || llList2String(types,i)==JSON_OBJECT){
+                  Jnested(llJsonGetValue(j,[i]));//the function calls itself here, recursively to go trough the nested JSON_ARRAY or JSON_OBJECT
+            }
+            else{
+                llOwnerSay("["+llList2CSV(rope)+"]== "+llJsonGetValue(j,[i]));
+                //read from your list what json type is at this position and do something with it.
+}}}}
+//Jnested(json,[]);//would print each value of the nexted JSN_ARRAY with its "address list", that is building up recursively as "rope" that leads you trough the tree/maze.
+
+//Jnested(j) should be useful to read from large matrices (as in 300x300 fields) that may even contain complex numbers at some places.
+//I tried to read very long JSONs with llGetSubString(), but llGetSubString() too easily stack-heap collides on very long strings,
+//so you have to go trough the nested list using Jnested(j) to read and print it per entry.</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llList2Json.html">llList2Json</a></li><li><a href="llJson2List.html">llJson2List</a></li><li><a href="llJsonSetValue.html">llJsonSetValue</a></li><li><a href="llJsonGetValue.html">llJsonGetValue</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Typecast">Typecast</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/BUG-3692">BUG-3692</a></li></ul>
+<h3>History</h3>
+<p>Date of Release  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/13#13.05.20.276191"> 20/05/2013 </a></p>

@@ -1,0 +1,118 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llBreakLink",
+  "kind": "function",
+  "title": "llBreakLink",
+  "summary": "Delinks the prim with the given link number in a linked object set",
+  "aliases": [],
+  "categories": [
+    "Link",
+    "Link/Management",
+    "Requires Permissions"
+  ],
+  "related": [
+    "integer",
+    "PERMISSION_CHANGE_LINKS",
+    "llRequestPermissions",
+    "run_time_permissions",
+    "DEBUG_CHANNEL",
+    "LINK_ROOT",
+    "llGetLinkNumber",
+    "LINK_THIS",
+    "llBreakAllLinks",
+    "LINK_SET",
+    "LINK_ALL_CHILDREN",
+    "LINK_ALL_OTHERS",
+    "llUnSit",
+    "llGetNumberOfPrims",
+    "llGetObjectPrimCount",
+    "llGetKey",
+    "changed",
+    "CHANGED_LINK",
+    "llGetPermissions",
+    "llGetPermissionsKey",
+    "llCreateLink"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlBreakLink",
+      "revision": "2024-05-26T09:18:02Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llBreakLink( integer link );",
+  "params": [
+    {
+      "name": "link",
+      "type": "integer",
+      "desc": "Link number (0: unlinked, 1: root prim, >1: child prims and seated avatars)",
+      "subtype": "link"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 142,
+  "sleep": 0.0,
+  "energy": 10.0,
+  "permissions": [
+    "PERMISSION_CHANGE_LINKS"
+  ]
+}
+-->
+<p>Delinks the <a href="https://wiki.secondlife.com/wiki/Primitive">prim</a> with the given <a href="https://wiki.secondlife.com/wiki/Link">link</a> number in a <a href="https://wiki.secondlife.com/wiki/Link_set">linked object set</a></p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llBreakLink( integer link );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>link</var> (link)</dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Link">Link</a> number (0: unlinked, 1: <a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a> prim, &gt;1: child prims and seated avatars)</dd>
+</dl>
+<p>To run this function the script must request the <a href="PERMISSION_CHANGE_LINKS.html">PERMISSION_CHANGE_LINKS</a>  permission with <a href="llRequestPermissions.html">llRequestPermissions</a> and it must be granted by the owner.</p>
+<h2>Caveats</h2>
+<p>|</p><ul><li>Do not depend upon the auto-grant status of permissions. <b>Always</b> use the <a href="run_time_permissions.html">run_time_permissions</a> event.</li><li>If the script lacks the permission <a href="PERMISSION_CHANGE_LINKS.html">PERMISSION_CHANGE_LINKS</a>, the script will shout an error on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> and the operation fails (but the script continues to run).* If <a href="PERMISSION_CHANGE_LINKS.html">PERMISSION_CHANGE_LINKS</a>  is granted by anyone other than the owner, then when the function is called an error will be shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>Once the <a href="PERMISSION_CHANGE_LINKS.html">PERMISSION_CHANGE_LINKS</a> permission is granted there is no way to revoke it except from inside the script (for example, with a new <a href="llRequestPermissions.html">llRequestPermissions</a> call) or the script is reset or deleted.</li></ul> <h4>Permissions</h4>
+<li>This function removes sitting <a href="https://wiki.secondlife.com/wiki/Avatar">avatars</a> from the <a href="https://wiki.secondlife.com/wiki/Object">object</a>, even if not sitting on the unlinked prim.</li><li>This function silently fails if called from a <a href="https://wiki.secondlife.com/wiki/Script">script</a> inside an <a href="https://wiki.secondlife.com/wiki/Attachment">attachment</a>.</li><li>This function fails if the <a href="https://wiki.secondlife.com/wiki/Owner">owner</a> does not have edit permissions on the object containing the script, the system message "<i>Delink failed because you do not have edit permission</i>" is received by the owner.</li><li>A prim with <a href="PERMISSION_CHANGE_LINKS.html">PERMISSION_CHANGE_LINKS</a> can delink any prim in the linked object set even itself or the root</li><li>The only <a href="https://wiki.secondlife.com/wiki/Category:LSL_Link">LINK_*</a> flag that <var>link</var> currently supports is <a href="LINK_ROOT.html">LINK_ROOT</a>. SVC-3510
+<ul><li>Use <a href="llGetLinkNumber.html">llGetLinkNumber</a>() as the parameter to unlink the script's prim, not <a href="LINK_THIS.html">LINK_THIS</a>.</li><li>Use <a href="llBreakAllLinks.html">llBreakAllLinks</a>() instead of using <a href="LINK_SET.html">LINK_SET</a>, <a href="LINK_ALL_CHILDREN.html">LINK_ALL_CHILDREN</a>, or <a href="LINK_ALL_OTHERS.html">LINK_ALL_OTHERS</a> as the parameter for <a href="llBreakLink.html">llBreakLink</a>.</li></ul></li>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//-- requests permission to change links, then breaks the link
+//-- between the prim and the rest of the object, on touch.
+default
+{
+    touch_start(integer vIntTouched)
+    {
+        llRequestPermissions(llGetOwner(), PERMISSION_CHANGE_LINKS);
+    }
+ 
+    run_time_permissions(integer perm)
+    {
+        if (perm &amp; PERMISSION_CHANGE_LINKS)
+        {
+            llBreakLink(llGetLinkNumber());
+        }
+    }
+}</code></pre>
+<h2>Notes</h2>
+<h4>Link Numbers</h4>
+<p>Each prim that makes up an <a href="https://wiki.secondlife.com/wiki/Object">object</a> has an address, a link number. To access a specific <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> in the <a href="https://wiki.secondlife.com/wiki/Object">object</a>, the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a>'s link number must be known. In addition to <a href="https://wiki.secondlife.com/wiki/Prim">prims</a> having link numbers, avatars seated upon the <a href="https://wiki.secondlife.com/wiki/Object">object</a> do as well.</p>
+<ul><li>If an <a href="https://wiki.secondlife.com/wiki/Object">object</a> consists of only one <a href="https://wiki.secondlife.com/wiki/Prim">prim</a>, and there are no avatars seated upon it, the (<a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a>) <a href="https://wiki.secondlife.com/wiki/Prim">prim</a>'s link number is zero.</li><li>However, if the <a href="https://wiki.secondlife.com/wiki/Object">object</a> is made up of multiple prims or there is an avatar seated upon the <a href="https://wiki.secondlife.com/wiki/Object">object</a>, the <a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a> <a href="https://wiki.secondlife.com/wiki/Prim">prim</a>'s link number is one.</li></ul>
+<p>When an avatar sits on an <a href="https://wiki.secondlife.com/wiki/Object">object</a>, it is added to the end of the link set and will have the largest link number. In addition to this, while an avatar is seated upon an object, the object is unable to link or unlink prims without <a href="llUnSit.html">unseating</a> all avatars first.</p>
+<h4>Counting Prims &amp; Avatars</h4>
+<p>There are two functions of interest when trying to find the number of prims and avatars on an object.</p>
+<ul><li><code><a href="llGetNumberOfPrims.html">llGetNumberOfPrims</a>()</code> - Returns the number of <a href="https://wiki.secondlife.com/wiki/Prim">prims</a> and seated avatars.</li><li><code><a href="llGetObjectPrimCount.html">llGetObjectPrimCount</a>(<a href="llGetKey.html">llGetKey</a>())</code> - Returns only the number of <a href="https://wiki.secondlife.com/wiki/Prim">prims</a> in the <a href="https://wiki.secondlife.com/wiki/Object">object</a> but will return zero for attachments.</li></ul>
+<pre><code class="language-lsl">integer GetPrimCount() { //always returns only the number of prims
+    if(llGetAttached())//Is it attached?
+        return llGetNumberOfPrims();//returns avatars and prims but attachments can't be sat on.
+    return llGetObjectPrimCount(llGetKey());//returns only prims but won't work on attachments.
+}</code></pre><p>See <a href="llGetNumberOfPrims.html">llGetNumberOfPrims</a> for more about counting prims and avatars.</p><h4>Errata</h4>
+<p>If a script located in a <a href="https://wiki.secondlife.com/wiki/Link#Child_Prim">child</a> prim erroneously attempts to access link 0, it will get or set the property of the linkset's <a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a> prim.  This bug (<a href="https://jira.secondlife.com/browse/BUG-5049">BUG-5049</a>) is preserved for broken legacy scripts.</p>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="run_time_permissions.html">run_time_permissions</a> – Permission receiving event</li><li><a href="changed.html">changed</a> – <a href="CHANGED_LINK.html">CHANGED_LINK</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetLinkNumber.html">llGetLinkNumber</a> – Returns the link number of the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> the script is in.</li><li><a href="llGetPermissions.html">llGetPermissions</a> – Get the permissions granted</li><li><a href="llGetPermissionsKey.html">llGetPermissionsKey</a> – Get the agent who granted permissions</li><li><a href="llRequestPermissions.html">llRequestPermissions</a> – Request permissions</li><li><a href="llBreakAllLinks.html">llBreakAllLinks</a> – Break all links</li><li><a href="llCreateLink.html">llCreateLink</a> – Link to another object</li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Script">Script permissions</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-3510">SVC-3510</a></li></ul>

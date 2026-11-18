@@ -1,0 +1,132 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "PRIM_POINT_LIGHT",
+  "kind": "constant",
+  "title": "PRIM_POINT_LIGHT",
+  "summary": "The integer constant PRIM_POINT_LIGHT has the value 23",
+  "aliases": [],
+  "categories": [
+    "Light",
+    "Color#Light colors",
+    "PrimitiveParams",
+    "PrimitiveParams/Prim",
+    "Prim"
+  ],
+  "related": [
+    "integer",
+    "vector",
+    "float",
+    "TRUE",
+    "FALSE",
+    "llSetPrimitiveParams",
+    "llSetLinkPrimitiveParams",
+    "llSetLinkPrimitiveParamsFast",
+    "llGetPrimitiveParams",
+    "llsRGB2Linear",
+    "llGetLinkPrimitiveParams"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "PRIM POINT LIGHT",
+      "revision": "2022-06-30T14:47:47Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "type": "integer",
+  "value": "23"
+}
+-->
+<p>The integer constant PRIM_POINT_LIGHT has the value 23</p>
+<p>PRIM_POINT_LIGHT is used to configure the point light configuration of the prim</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer PRIM_POINT_LIGHT = 23;</code></pre>
+<h2>Usage</h2>
+<p><code>[ <a href="PRIM_POINT_LIGHT.html">PRIM_POINT_LIGHT</a>, <a href="integer.html">integer</a> <var>boolean</var>, <a href="vector.html">vector</a> <var>linear_color</var>, <a href="float.html">float</a> <var>intensity</var>, <a href="float.html">float</a> <var>radius</var>, <a href="float.html">float</a> <var>falloff</var> ]</code></p>
+<table>
+<tr>
+<td>integer</td><td><a href="https://wiki.secondlife.com/wiki/Category:LSL_Integer/boolean">boolean</a></td><td><a href="TRUE.html">TRUE</a> enables,  <a href="FALSE.html">FALSE</a> disables</td></tr><tr>
+<td>vector</td><td>linear_color</td><td><a href="https://wiki.secondlife.com/wiki/Category:LSL_Color#Light_colors">linear color</a> in RGB &lt;R, G, B&gt; (&lt;0.0, 0.0, 0.0&gt; = black, &lt;1.0, 1.0, 1.0&gt; = white)</td></tr><tr>
+<td>float</td><td>intensity</td><td>ranges from 0.0 to 1.0</td></tr><tr>
+<td>float</td><td>radius</td><td>ranges from 0.1 to 20.0</td></tr><tr>
+<td>float</td><td>falloff</td><td>ranges from 0.01 to 2.0</td></tr></table>
+<p>When used with <a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a> &amp; <a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a> &amp; <a href="llSetLinkPrimitiveParamsFast.html">llSetLinkPrimitiveParamsFast</a></p>
+<p><code><a href="llGetPrimitiveParams.html">llGetPrimitiveParams</a>([ <a href="PRIM_POINT_LIGHT.html">PRIM_POINT_LIGHT</a> ]);</code></p>
+<p>Returns the list [ <a href="integer.html">integer</a> <var>boolean</var>, <a href="vector.html">vector</a> <var>linear_color</var>, <a href="float.html">float</a> <var>intensity</var>, <a href="float.html">float</a> <var>radius</var>, <a href="float.html">float</a> <var>falloff</var> ]</p>
+<table>
+<tr>
+<td>integer</td><td><a href="https://wiki.secondlife.com/wiki/Category:LSL_Integer/boolean">boolean</a></td><td><a href="TRUE.html">TRUE</a> enables,  <a href="FALSE.html">FALSE</a> disables</td></tr><tr>
+<td>vector</td><td>linear_color</td><td><a href="https://wiki.secondlife.com/wiki/Category:LSL_Color#Light_colors">linear color</a> in RGB &lt;R, G, B&gt; (&lt;0.0, 0.0, 0.0&gt; = black, &lt;1.0, 1.0, 1.0&gt; = white)</td></tr><tr>
+<td>float</td><td>intensity</td><td>ranges from 0.0 to 1.0</td></tr><tr>
+<td>float</td><td>radius</td><td>ranges from 0.1 to 20.0</td></tr><tr>
+<td>float</td><td>falloff</td><td>ranges from 0.01 to 2.0</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>Viewers that do not have advanced lighting enabled can only render 6 lights at a time and projectors will be rendered as omnidirectional light sources. (OpenGL limitations allow for 8 light sources, SL appears to reserve one each for the Sun and Moon.)
+<ul><li>Viewers that <b>do</b> have advanced lighting enabled can render as many lights as their graphics card allows; it is not hard-limited by the viewer.</li></ul></li><li>Lights with a high intensity have a wash-out effect when overlapping. Keep this in mind when using multiple lights. <i><b>Never</b> create an abundance of lights to get around the 6 light maximum in basic lighting</i>, as viewers with advanced lighting will be washed out and may suffer from client lag.</li><li>Unlike most color in LSL, which expects a gamma-encoded value (sRGB), this expects a non-gamma-encoded value (linear RGB). This means that the value you set as the light color is not the same value you'd pass to make the source (e.g. filament ) glow the same color. You may wish to implement an <a href="llsRGB2Linear.html">sRGB Electro-Optical Transfer Function (EOTF)</a> to bypass this.</li></ul>
+<h2>Examples</h2>
+<p>Set the prim's color and the color of the light it emits to the same color:-</p>
+<pre><code class="language-lsl">integer switch;
+
+vector gLampCol = &lt;255,190,121&gt;; //Light colour in regular (0-255) sRGB space. This will be converted to LSL later.
+
+default
+{
+    state_entry()
+    {
+        gLampCol /= 255; //Convert to LSL colour.
+    }
+
+    touch_start(integer total_number)
+    {
+        switch = !switch; //toggle the switch
+        llSetLinkPrimitiveParamsFast(LINK_THIS,[
+            PRIM_POINT_LIGHT,switch,llsRGB2Linear(gLampCol),1,20,0, //Convert colour to linear RGB as PRIM_POINT_LIGHT requires, using llsRGB2Linear
+            PRIM_COLOR,ALL_SIDES,gLampCol,1,
+            PRIM_GLOW,ALL_SIDES,switch,
+            PRIM_FULLBRIGHT,ALL_SIDES,switch]);
+    }
+}</code></pre>
+<p>Basic light script:-</p>
+<pre><code class="language-lsl">integer isLightTurnedOn;
+
+default
+{
+    touch_start(integer total_number)
+    {
+//      toggle isLightTurnedOn between TRUE and FALSE
+        isLightTurnedOn = !isLightTurnedOn;
+
+        if (isLightTurnedOn)
+        {
+            llSetPrimitiveParams([
+                PRIM_FULLBRIGHT, ALL_SIDES, FALSE,
+                PRIM_POINT_LIGHT, FALSE, ZERO_VECTOR, 1.0, 10.0, 0.6]);
+        }
+        else
+        {
+            vector COLOR_ORANGE  = &lt;1.000, 0.522, 0.106&gt;;
+
+            llSetPrimitiveParams([
+                PRIM_FULLBRIGHT, ALL_SIDES, TRUE,
+                PRIM_POINT_LIGHT, TRUE, COLOR_ORANGE, 1.0, 10.0, 0.6]);
+        }
+    }
+}</code></pre>
+<p>A compact version of the above:-</p>
+<pre><code class="language-lsl">integer switch;
+default
+{
+    touch_start(integer total_number)
+    {
+        llSetPrimitiveParams(
+        [       PRIM_FULLBRIGHT, ALL_SIDES, switch = !switch,
+                PRIM_POINT_LIGHT, switch, &lt;1, 0.5, 0.1&gt; *  switch, 1, 10, 0.6 ] );      
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a></li><li><a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a></li><li><a href="llSetLinkPrimitiveParamsFast.html">llSetLinkPrimitiveParamsFast</a></li><li><a href="llGetPrimitiveParams.html">llGetPrimitiveParams</a></li><li><a href="llGetLinkPrimitiveParams.html">llGetLinkPrimitiveParams</a></li><li><a href="llsRGB2Linear.html">llsRGB2Linear</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Color#Light_colors">Color in LSL</a></li></ul>

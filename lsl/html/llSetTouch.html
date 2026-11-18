@@ -1,0 +1,85 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llSetTouch",
+  "kind": "function",
+  "title": "llSetTouch",
+  "summary": "This would be a nice function to add control over the touch event, and to limit the touch to certain specified avatars.",
+  "aliases": [],
+  "categories": [],
+  "related": [
+    "key"
+  ],
+  "status": [
+    "unimplemented"
+  ],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlSetTouch",
+      "revision": "2009-08-05T03:04:25Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llSetTouch( key id );",
+  "params": [
+    {
+      "name": "id",
+      "type": "key",
+      "desc": "Avatar key"
+    }
+  ],
+  "return_type": "void",
+  "func_id": null,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p><strong>LSL feature request.</strong> The described function does not exist. This article is a feature request.</p>
+<p>This would be a nice function to add control over the touch event, and to limit the touch to certain specified avatars. If the passed id  is NULL_KEY all touches are granted. If no llSetTouch() is specified all touches are granted too.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llSetTouch( key id );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>id</var></dt>
+<dd>Avatar key</dd>
+</dl>
+<h2>Specification</h2>
+<p>This limits the possibility to touch an object to the passed key id.
+Useful to prevent simultaneous clicks by different Avatars on the same moment on the same object.</p>
+<h2>Caveats</h2>
+<p>This should also work on touch_start and touch_end events...</p>
+<h2>Examples</h2>
+<p>&lt;lsl&gt;
+default</p>
+<pre><code class="language-text">
+{
+ state_entry()
+  {
+    llSetTouch(llGetOwner()); 
+    // only the boss may click the object
+  }
+ touch(integer num_detected); 
+    // if another avatar touches as first nothing happens!
+    // only responds to click of the owner
+  { 
+    llSay(0, "Hi Owner!");
+    state all;
+  }
+}
+state all
+{
+  state_entry()
+  {
+    llSetTouch(NULL_KEY); // or shorter syntax: llSetTouch() : ALL avatars granted to click
+                          // The owner has clicked and authorized others to click ..
+  }
+  touch(integer num_detected) // Now everybody can click ..
+  {
+    llSay(0,"Hi, Avatar");  // chatted to avatar who clicked
+  }
+}
+</code></pre>
+<p>&lt;/lsl&gt;</p>
+<h2>Notes</h2>
+<p>This functionality can be achieved but using if statement in the touch event ie. if (llDetected(0) == LLGetOwner())</p>

@@ -1,0 +1,167 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRequestMoney",
+  "kind": "function",
+  "title": "llRequestMoney",
+  "summary": "Sends a request to agent source that they give L$ amount to agent destination, possibly for the reason specified in message The resulting notification should also indicate which object and agent that initiated request",
+  "aliases": [],
+  "categories": [],
+  "related": [
+    "key",
+    "integer",
+    "string"
+  ],
+  "status": [
+    "unimplemented"
+  ],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRequestMoney",
+      "revision": "2008-01-06T04:31:53Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llRequestMoney( key source, key destination, integer amount, string message );",
+  "params": [
+    {
+      "name": "source",
+      "type": "key",
+      "desc": "The Resident who the money is being requested from"
+    },
+    {
+      "name": "destination",
+      "type": "key",
+      "desc": "The intended recipient of the money"
+    },
+    {
+      "name": "amount",
+      "type": "integer",
+      "desc": "number of L$, must be greater than zero"
+    },
+    {
+      "name": "message",
+      "type": "string",
+      "desc": "Useful for indicating why the money is being requested"
+    }
+  ],
+  "return_type": "void",
+  "func_id": null,
+  "sleep": 0.0,
+  "energy": 0.0
+}
+-->
+<p><strong>LSL feature request.</strong> The described function does not exist. This article is a feature request.</p>
+<p>Sends a request to agent <b>source</b> that they give L$ <b>amount</b> to agent <b>destination</b>, possibly for the reason specified in <b>message</b>
+The resulting notification should also indicate which object and agent that initiated request</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llRequestMoney( key source, key destination, integer amount, string message );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>source</var></dt>
+<dd>The Resident who the money is being requested <b>from</b></dd>
+<dt><a href="key.html">key</a> <var>destination</var></dt>
+<dd>The intended recipient of the money</dd>
+<dt><a href="integer.html">integer</a> <var>amount</var></dt>
+<dd>number of L$, must be greater than zero</dd>
+<dt><a href="string.html">string</a> <var>message</var></dt>
+<dd>Useful for indicating why the money is being requested</dd>
+</dl>
+<h2>Examples</h2>
+<h4>Donationware</h4>
+<p>&lt;lsl&gt;
+// Free content vendor with donation request
+// The vendor can be placed around the grid
+// The vendor doesn't have to be owned by the creator
+string content = "Free Shirt";
+key creator = "83b3987f-9520-4275-8efe-3ac13dd3f635";
+default
+{</p>
+<pre><code class="language-text">
+   touch_start(integer touched)
+   {
+       llGiveInventory(llDetectedKey(0),content);   // Give the Resident the free content
+       llRequestMoney(llDetectedKey(0),creator,50,"To support future content"); // Request the Resident donate L$50 
+   }
+</code></pre>
+<p>}
+&lt;/lsl&gt;</p>
+<h4>Tip-Jar Alternative</h4>
+<p>&lt;lsl&gt;
+// Chat based donation script
+// Can be used as an alternative to tip jars
+integer chan = 0; // Yes, I'm aware channel 0 listeners are bad
+integer hand;
+key     http;
+integer donation;
+string  regarding;
+integer func__filter(key source,string message)
+{</p>
+<pre><code class="language-text">
+   if(llStringTrim(message,STRING_TRIM) != "")
+   {
+       list foo = llParseString2List(message, [" "], []);
+       if(
+         llGetListLength(foo) &gt;= 7 &amp;&amp;
+         llList2String(foo,0) == "Donate" &amp;&amp;
+         llGetSubString(llList2String(foo,1),0,1) == "L$"
+         llList2String(foo,2) == "to" &amp;&amp;
+         llList2String(foo,5) == "for"
+       ){
+           amount = llGetSubString(llList2String(foo,1),2,-1);
+           if((string)((integer)amount) == amount)
+           {
+               donation = amount;
+               regarding = llDumpList2String(llDeleteSubList(foo,0,5)," ");
+               http = llHTTPRequest(
+                 "http://w-hat.com/name2key?name=" +
+                 llDumpList2String(
+                   [
+                     llList2String(foo,3),
+                     llList2String(foo,4)
+                   ]
+                   ,"%20") +
+                 "&amp;terse=1",[],"");
+           }
+           else
+           {
+               return FALSE; // amount is not an integer
+           }
+       }
+       else
+       {
+           return FALSE // Minimum number of arguments not met, or not donation command
+       }
+   }
+   else
+   {
+       return FALSE; // string is empty
+   }
+</code></pre>
+<p>}
+default
+{</p>
+<pre><code class="language-text">
+   state_entry()
+   {
+       hand = llListen(chan,"",llGetOwner(),"");
+   }
+   listen(integer channel,string name,key id,string message)
+   {
+       func__filter(id,message);
+   }
+   http_response(key query,integer status,list meta,string response)
+   {
+       if(s == 200 &amp;&amp; response != NULL_KEY &amp;&amp; llStringLength(response) == 36 &amp;&amp; query == http) // query will likely always be http, hence why it is last in the argument list
+       {
+           llRequestMoney(llGetOwner(),response,donation,regarding);
+       }
+       else
+       {
+           llOwnerSay("Could not donate funds");
+       }
+   }
+</code></pre>
+<p>}
+&lt;/lsl&gt;</p>

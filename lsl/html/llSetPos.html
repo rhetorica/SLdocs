@@ -1,0 +1,101 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llSetPos",
+  "kind": "function",
+  "title": "llSetPos",
+  "summary": "Moves the object or primitive towards pos without using physics.",
+  "aliases": [],
+  "categories": [
+    "Movement",
+    "Prim"
+  ],
+  "related": [
+    "vector",
+    "llGetLocalPos",
+    "llMoveToTarget",
+    "llSetRegionPos",
+    "llSetLinkPrimitiveParamsFast",
+    "llSetPrimitiveParams",
+    "PRIM_POSITION",
+    "llGetRootPosition",
+    "llGetPos"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlSetPos",
+      "revision": "2022-07-13T18:37:04Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llSetPos( vector pos );",
+  "params": [
+    {
+      "name": "pos",
+      "type": "vector",
+      "desc": "position in region or local coordinates depending upon the situation (see #Specification)."
+    }
+  ],
+  "return_type": "void",
+  "func_id": 58,
+  "sleep": 0.2,
+  "energy": 10.0
+}
+-->
+<p>Moves the object or primitive towards <var>pos</var> without using physics.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llSetPos( vector pos );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="vector.html">vector</a> <var>pos</var></dt>
+<dd>position in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region</a> or <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Local">local coordinates</a> depending upon the situation (see <i>#Specification</i>).</dd>
+</dl>
+<p>Movement is capped to 10m per call for unattached root prims.<sup>[1]</sup></p>
+<h2>Specification</h2>
+<p>This function is available for nonphysical root prims and all child prims. It has no effect on the root prim if the object is physical.</p>
+<h4>Coordinate Frame</h4>
+<ul><li>Root prims (or single prim objects)
+<ul><li>Attached
+<ul><li><b>pos</b> is a <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Local">local coordinate</a> relative to the attach point.</li></ul></li><li>Not attached
+<ul><li><b>pos</b> is a <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region coordinate</a>.</li></ul></li></ul></li><li>Child prims (non root prims)
+<ul><li><b>pos</b> is a <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Local">local coordinate</a> relative to the root prim.</li></ul></li></ul>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 0.2 seconds.</li><li>Because of the intermixing of local and regional coordinates with this function, when a prims position is wanted it is best to use <a href="llGetLocalPos.html">llGetLocalPos</a>.</li><li>This function does not work in the root prim of physical objects. Use a physical function like <a href="llMoveToTarget.html">llMoveToTarget</a> instead.</li><li>If you have explicitally set your object as "static obstacle" for pathfinding , the function will fail with the error in the debug channel:
+<ul><li>"Unable to set prim position or scale: object contributes to the navmesh."</li></ul></li></ul>
+<h2>Examples</h2>
+<blockquote>This function has a movement cap of 10m and a time delay of 0.2 seconds per call. Please consider using <a href="llSetRegionPos.html">llSetRegionPos</a> and/or <a href="llSetLinkPrimitiveParamsFast.html">llSetLinkPrimitiveParamsFast</a> instead.</blockquote>
+<pre><code class="language-lsl">//Move the object up 1m when someone touches it.
+default {
+     touch_start(integer i) {
+          llSetPos(llGetPos() + &lt;0,0,1&gt;);
+     }
+}
+// to bypass the small movement bug use this
+// - created by Madpeter Zond
+// notes: it does not check if the movement would go out of limit range for linked prims
+llSetLocalPos(vector offset)
+{
+    vector save = offset;
+    if(offset.x &lt; 0.0) offset.x -= 1;
+    else offset.x += 1;
+    if(offset.y &lt; 0.0) offset.y -= 1;
+    else offset.y += 1;
+    if(offset.z &lt; 0.0) offset.z -= 1;
+    else offset.z += 1;
+    llSetPos(offset);
+    llSetPos(save);    
+}</code></pre>
+<h2>Notes</h2>
+<p>Multiple movement commands can be chained together with <a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a> and <a href="PRIM_POSITION.html">PRIM_POSITION</a>. The advantage of doing this is that the script only sleeps once per function call instead of once per movement.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llSetRegionPos.html">llSetRegionPos</a> – Sets position of object to any position within the region.</li><li><a href="llGetLocalPos.html">llGetLocalPos</a> – Returns the prim's local position if it is attached or non-root (otherwise it returns the global position)</li><li><a href="llGetRootPosition.html">llGetRootPosition</a> – Gets the root prims position</li><li><a href="llGetPos.html">llGetPos</a> – Returns the prim's global position, even if it is attached or non-root</li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-1945">SVC-1945</a></li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>Unless you exploit the undocumented <a href="https://wiki.secondlife.com/wiki/WarpPos">warpPos</a> bug.</li>
+</ol>

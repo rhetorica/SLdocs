@@ -1,0 +1,64 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "touchattachother",
+  "kind": "behaviour",
+  "title": "@touchattachother",
+  "summary": "Prevents touching attachments worn by other avatars – all of them, or (with an avatar key) only those of one avatar.",
+  "aliases": [],
+  "categories": ["Touch", "Attachments"],
+  "related": ["touchattach", "touchattachself", "touchall", "fartouch"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["none: block all other avatars' attachments", "uuid: avatar key – block only that avatar's attachments"],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "175"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "1816-1826"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "599-610, 627-637"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@touchattachother=n</code> stops the user from touching attachments worn by other avatars. With an avatar key, <code>@touchattachother:&lt;avatar&gt;=n</code> blocks only that avatar's attachments. <strong>The UUID form is a block, not an exception</strong>, which is the reverse of most behaviours with an optional UUID.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@touchattachother=&lt;n|y&gt;              all other avatars' attachments
+@touchattachother:&lt;avatar&gt;=&lt;n|y&gt;     only this avatar's attachments</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>avatar</var> (optional)</dt>
+<dd>Key of the wearer. Internally it is stored as an "exception" entry for <code>RLV_BHVR_TOUCHATTACHOTHER</code> and is not reference counted (it doesn't show as an active restriction), but <code>canTouch</code> treats a match as a block. An object key has no effect here, because only the wearer's key is compared.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>Exceptions to the option-less form are given with <a href="touchattach.html">@touchattach:&lt;uuid&gt;=n</a>, using either the attachment's root prim key or the wearer's key.</li>
+<li>An avatar-specific block can't be lifted by any <code>@touchattach</code> exception.</li>
+<li><a href="fartouch.html">@fartouch</a> also applies to other avatars' attachments.</li>
+<li>"Other avatars' attachments" means attachments the user doesn't own (<code>!permYouOwner()</code>).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Don't let the wearer click on a specific person's attachments
+key target = "01234567-89ab-cdef-0123-456789abcdef";
+llOwnerSay("@touchattachother:" + (string)target + "=n");</code></pre>
+
+<h2>Notes</h2>
+<ul>
+<li>The user's table marks <code>touchattachother</code> as taking an exception. That is true of the option's type (<code>RLV_OPTION_NONE_OR_EXCEPTION</code>), but in effect the option inverts the meaning, as described above. The source comment confirms this ("@touchattachother exceptions change when they specify an avatar id (=block all)").</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="touchattach.html">@touchattach</a>, <a href="touchattachself.html">@touchattachself</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 175 – <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE_OR_EXCEPTION&gt;</code>.</li>
+<li>Check: <code>rlvactions.cpp</code> 631-637, including <code>(!rlvHandler.isException(RLV_BHVR_TOUCHATTACHOTHER, idAttachAgent))</code>. This is the default exception check, which is permissive here because the behaviour has no strict form.</li>
+</ul>

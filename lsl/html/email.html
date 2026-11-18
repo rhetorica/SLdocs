@@ -1,0 +1,121 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "email",
+  "kind": "event",
+  "title": "email",
+  "summary": "Triggered as a result of calling llGetNextEmail where there is a matching email in the email queue.",
+  "aliases": [],
+  "categories": [
+    "Email"
+  ],
+  "related": [
+    "llGetNextEmail",
+    "string",
+    "llGetUnixTime",
+    "integer",
+    "llGetKey",
+    "llEmail"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "Email",
+      "revision": "2022-04-30T19:57:05Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "email( string time, string address, string subject, string message, integer num_left )",
+  "params": [
+    {
+      "name": "time",
+      "type": "string",
+      "desc": "In the (string)llGetUnixTime format"
+    },
+    {
+      "name": "address",
+      "type": "string",
+      "desc": ""
+    },
+    {
+      "name": "subject",
+      "type": "string",
+      "desc": ""
+    },
+    {
+      "name": "message",
+      "type": "string",
+      "desc": ""
+    },
+    {
+      "name": "num_left",
+      "type": "integer",
+      "desc": "The number of emails remaining in the email queue.[1]"
+    }
+  ],
+  "event_id": 21
+}
+-->
+<p>Triggered as a result of calling <a href="llGetNextEmail.html">llGetNextEmail</a> where there is a matching email in the email queue.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">email( string time, string address, string subject, string message, integer num_left )</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>time</var></dt>
+<dd>In the <code>(string)<a href="llGetUnixTime.html">llGetUnixTime</a></code> format</dd>
+<dt><a href="string.html">string</a> <var>address</var></dt>
+<dt><a href="string.html">string</a> <var>subject</var></dt>
+<dt><a href="string.html">string</a> <var>message</var></dt>
+<dt><a href="integer.html">integer</a> <var>num_left</var></dt>
+<dd>The number of emails remaining in the email queue.<sup>[1]</sup></dd>
+</dl>
+<p>The email queue is associated with the prim and any script in the prim can access it. <br/> The prim's email address is its key with "@lsl.secondlife.com" appended, <code><a href="llGetKey.html">llGetKey</a>() + "@lsl.secondlife.com"</code><sup>[2]</sup>.</p>
+<h2>Specification</h2>
+<p>The email event is triggered as a result of calling <a href="llGetNextEmail.html">llGetNextEmail</a> when there is an email that matches <a href="llGetNextEmail.html">llGetNextEmail</a>'s optional filters. The first email that matches the filters is removed from the email queue and its data is used as the parameters for this event. If no email matches the filters but the queue is not empty this event is not triggered. Besides the effects of filtering, the email queue is FIFO.</p>
+<h2>Caveats</h2>
+<ul><li>The email queue is limited to 100 emails, any email after that is bounced.</li><li>The message field may have a maximum of 1000 single-byte characters. This count includes the header information (<b>address</b>, <b>subject</b>, etc).</li><li><a href="llEmail.html">Emails sent from within SL</a> will have their message body prefixed with a header detailing the originating prim. See <a href="llEmail.html">llEmail</a> for more details.</li><li>Due to bug <a href="https://jira.secondlife.com/browse/SVC-23">SVC-23</a> (present since 2005), objects may stop receiving emails completely until either the region is restarted or the object crosses a region boundary (resetting the script doesn't help).</li><li>Due to bug <a href="https://jira.secondlife.com/browse/BUG-229767">BUG-229767</a>, an object's email queue can still become suspended until the object crosses a region border (neither a region restart nor a script reset helps). First analysis has revealed a potential workaround, by implementing a delay of about 30 seconds before first trying to send email to a freshly rezzed script - apparently registering the email(...) event handler can take quite some time, and emails arriving prior to said registry process is what gets the entire queue stuck. Official Linden response still pending.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        llSetTimerEvent(5.0);
+    }
+
+    timer()
+    {
+    //  get next email, don't filter by sender or subject
+        llGetNextEmail("", "");
+    }
+
+    email( string time, string address, string subject, string message, integer num_left )
+    {
+    //  if we received an email from an object within Second Life
+        if (llGetSubString(address, -19, -1) == "@lsl.secondlife.com")
+//      {
+            message = llDeleteSubString(message, 0, llSubStringIndex(message, "\n\n") + 1);
+//      }
+
+    //  PUBLIC_CHANNEL has the integer value 0
+        llSay(PUBLIC_CHANNEL, message);
+
+    //  if there's another email in the queue waiting
+    //  get next email, don't filter by sender or subject
+        if(num_left)
+            llGetNextEmail("", "");
+    }
+}</code></pre>
+<h2>Notes</h2>
+<p>For tips on how to process emails sent from within SL, see the entry on <a href="llEmail.html#Prim2Prim_Email">llEmail</a>.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llEmail.html">llEmail</a></li><li><a href="llGetNextEmail.html">llGetNextEmail</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-23">SVC-23</a></li><li><a href="https://jira.secondlife.com/browse/SVC-391">SVC-391</a></li><li><a href="https://jira.secondlife.com/browse/SVC-412">SVC-412</a></li><li><a href="https://jira.secondlife.com/browse/SCR-499">SCR-499</a></li><li><a href="https://jira.secondlife.com/browse/BUG-229767">BUG-229767</a></li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>The email being processed is not counted as it has already been popped from the queue.</li>
+<li>Preview grid email address are constructed differently: <code><a href="llGetKey.html">llGetKey</a>() + "@lsl." + grid + ".lindenlab.com"</code>; for the main beta grid set grid to aditi.</li>
+</ol>

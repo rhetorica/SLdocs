@@ -1,0 +1,59 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "recvemote",
+  "kind": "behaviour",
+  "title": "@recvemote",
+  "summary": "Hides emotes from other avatars and objects in nearby chat (shown as \"/me ...\"), with optional per-sender exceptions.",
+  "aliases": ["recvemote_sec"],
+  "categories": ["Chat"],
+  "related": ["recvemotefrom", "recvchat", "emote", "rediremote", "permissive"],
+  "status": [],
+  "forms": ["=n/y", "=add/rem"],
+  "options": ["<uuid> (exception: a sender whose emotes are still shown)"],
+  "flags": ["strict"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "125"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "273-314, 1796-1826"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llviewermessage.cpp", "lines": "3004-3043"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvcommon.h", "lines": "333-337"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@recvemote=n</code> hides the content of emotes others make in nearby chat. Each emote is replaced by <code>/me ...</code> (so the user sees that the sender emoted, but not what), or dropped entirely if <code>RestrainedLoveShowEllipsis</code> is off.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@recvemote=&lt;n|add&gt;
+@recvemote=&lt;y|rem&gt;
+@recvemote:&lt;uuid&gt;=&lt;add|rem&gt;     exception for one sender
+@recvemote_sec=&lt;n|y&gt;             strict form</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var></dt>
+<dd>Key of an avatar or object whose emotes remain visible.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>An emote is a message beginning with <code>/me </code> or <code>/me'</code>. Unlike received chat, emotes get no OOC or short-message allowance: the whole emote is replaced.</li>
+<li>Scope as for <a href="recvchat.html">@recvchat</a>: own chat, own attachments, <code>llOwnerSay</code> and <code>llRegionSayTo</code> are never filtered.</li>
+<li>Normal chat is not affected; combine with <code>@recvchat</code> to silence both.</li>
+<li>Exceptions are pooled across objects unless the <code>_sec</code> form or <a href="permissive.html">@permissive</a> is in effect.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@recvchat=n,recvemote=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 125 (<code>RLV_OPTION_NONE_OR_EXCEPTION</code>, <code>BHVR_STRICT</code>). Filter: <code>llviewermessage.cpp</code> 3030-3040. <code>RlvUtil::isEmote</code>: <code>rlvcommon.h</code> 333-337.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="recvemotefrom.html">@recvemotefrom</a>, <a href="recvchat.html">@recvchat</a>, <a href="emote.html">@emote</a>, <a href="rediremote.html">@rediremote</a></li>
+</ul>

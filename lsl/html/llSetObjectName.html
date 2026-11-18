@@ -1,0 +1,94 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llSetObjectName",
+  "kind": "function",
+  "title": "llSetObjectName",
+  "summary": "Sets the prim's name according to the name parameter.",
+  "aliases": [],
+  "categories": [
+    "Prim"
+  ],
+  "related": [
+    "string",
+    "llSay",
+    "llOwnerSay",
+    "llInstantMessage",
+    "llGetObjectName",
+    "llGetLinkName",
+    "llGetObjectDesc",
+    "llSetObjectDesc",
+    "llGetObjectDetails"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlSetObjectName",
+      "revision": "2023-10-09T22:17:28Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llSetObjectName( string name );",
+  "params": [
+    {
+      "name": "name",
+      "type": "string",
+      "desc": ""
+    }
+  ],
+  "return_type": "void",
+  "func_id": 203,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Sets the prim's name according to the <var>name</var> parameter.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llSetObjectName( string name );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>name</var></dt>
+</dl>
+<p>If this function is called from a child prim in a linked set, it will change the name of the child prim and not the root prim.</p>
+<h2>Caveats</h2>
+<ul><li>The name is limited to 63 characters. Longer prim names are cut short.</li><li>Names can only consist of the 95 printable characters found in the <a href="http://en.wikipedia.org/wiki/ASCII#ASCII_printable_characters">ASCII-7</a> (non-extended) character set, with the exception of the vertical bar/pipe ("|") character.
+<ul><li>Invalid characters in the range 1 to 31, as well as the pipe character (124) are replaced with a question mark ("?").</li><li>Other invalid characters in the range 128 and above are replaced with two or more question marks, depending on how many bytes their UTF-8 representation requires.</li><li>Objects with all-whitespace names (e.g., a space or a series of spaces) will appear as "(Unnamed)" if they emit chat via <a href="llSay.html">llSay</a>, <a href="llOwnerSay.html">llOwnerSay</a>, <a href="llInstantMessage.html">llInstantMessage</a>, etc., although this behaviour may vary in third-party viewers.</li></ul></li><li>While an object is attached, the script cannot change the name of the object as it appears in the user's inventory.<sup>[1]</sup>
+<ul><li>Changes to the name of the root prim (with <a href="llSetObjectName.html">llSetObjectName</a> for example) will not be saved to inventory; when the attachment is detached (to inventory, not dropped) this name change is discarded and the name in inventory is used instead.</li><li>When attachment is dropped (to the ground) and taking it into inventory, the inventory item will have the new name (not the old).</li></ul></li><li>Changes to the names of child prims will be saved back to inventory when the object is detached to inventory. They survive detachment.</li></ul>
+<h2>Examples</h2>
+<table>
+<tr>
+<th><b>Set this prim's name</b></th><th><b>Set the root prim's name</b></th></tr><tr>
+<td><pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        llSetObjectName("NEW PRIM NAME");
+    }
+}</code></pre></td><td><pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        llSetLinkPrimitiveParamsFast(LINK_ROOT,
+            [PRIM_NAME, "NEW ROOT PRIM NAME"]);
+    }
+}</code></pre></td></tr><tr>
+<th colspan="2"><b>Test if a string is valid as an object name</b></th></tr><tr>
+<td colspan="2"><pre><code class="language-lsl">// Returns TRUE if 'name' is a valid object name, FALSE otherwise
+integer isValidObjectName(string name)
+{
+    string original_name = llGetObjectName();
+    llSetObjectName(name);
+    integer valid_name = llGetObjectName() == name;
+    llSetObjectName(original_name);
+    return valid_name;
+}</code></pre></td></tr></table>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetObjectName.html">llGetObjectName</a> – Get the prims name</li><li><a href="llGetLinkName.html">llGetLinkName</a> – Get a linked prims name</li><li><a href="llGetObjectDesc.html">llGetObjectDesc</a> – Get the prims description</li><li><a href="llSetObjectDesc.html">llSetObjectDesc</a> – Set the prims description</li><li><a href="llGetObjectDetails.html">llGetObjectDetails</a> – Get a list of object details</li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Limits">Limits</a> – SL limits and constrictions</li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>Whether or not this is a bug is still debated, regardless LL has said they will not fix it. This behavior was first recognized as a pain point in <a href="http://forums-archive.secondlife.com/255/ab/84853/1.html">2006</a> and only confirmed to be lava-flowed <a href="https://jira.secondlife.com/browse/SVC-3429?focusedCommentId=267372&amp;page=com.atlassian.jira.plugin.system.issuetabpanels:comment-tabpanel#comment-267372">more recently (2011)</a>.</li>
+</ol>

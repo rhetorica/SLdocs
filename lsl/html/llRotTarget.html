@@ -1,0 +1,125 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRotTarget",
+  "kind": "function",
+  "title": "llRotTarget",
+  "summary": "This function is to have the script know when it has reached a rotation.It registers a rot with a error that triggers at_rot_target and not_at_rot_target events continuously until unregistered.",
+  "aliases": [],
+  "categories": [
+    "Physics",
+    "Target",
+    "At Target"
+  ],
+  "related": [
+    "at_rot_target",
+    "not_at_rot_target",
+    "rotation",
+    "float",
+    "llTarget",
+    "llSetRot",
+    "llRotLookAt",
+    "llLookAt",
+    "integer",
+    "llRotTargetRemove",
+    "at_target",
+    "not_at_target",
+    "llTargetRemove"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRotTarget",
+      "revision": "2015-01-22T21:40:05Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "integer llRotTarget( rotation rot, float error );",
+  "params": [
+    {
+      "name": "rot",
+      "type": "rotation",
+      "desc": "target rotation"
+    },
+    {
+      "name": "error",
+      "type": "float",
+      "desc": "angle in radians, defines when rot has been reached"
+    }
+  ],
+  "return_type": "integer",
+  "return_subtype": "handle",
+  "func_id": 68,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>This function is to have the script know when it has reached a rotation.<br/>It registers a <var>rot</var> with a <var>error</var> that triggers <a href="at_rot_target.html">at_rot_target</a> and <a href="not_at_rot_target.html">not_at_rot_target</a> events continuously until unregistered.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer llRotTarget( rotation rot, float error );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="rotation.html">rotation</a> <var>rot</var></dt>
+<dd>target rotation</dd>
+<dt><a href="float.html">float</a> <var>error</var></dt>
+<dd>angle in radians, defines when <var>rot</var> has been reached</dd>
+</dl>
+<p>A similar function exists for positions: <a href="llTarget.html">llTarget</a><br/>This function does not rotate the object, to do that use <a href="llSetRot.html">llSetRot</a>, <a href="llRotLookAt.html">llRotLookAt</a> or <a href="llLookAt.html">llLookAt</a>.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Integer/handle">handle</a> (an <a href="integer.html">integer</a>) to unregister the target with <a href="llRotTargetRemove.html">llRotTargetRemove</a></p>
+<h2>Examples</h2>
+<pre><code class="language-lsl">vector standrot = &lt;0.0, 0.0, 0.0&gt;;
+vector fliprot = &lt;45.0, 0.0, 0.0&gt;;
+
+// simple two-state rot target detection and rotation by Hypatia Callisto
+// works, to detect a rotation target. An example I wrote
+// since there is almost zilch for clean examples for 
+// at_rot_target, not_at_rot_target, llRotTarget, llRotTargetRemove
+
+integer rottarget;
+
+default
+{
+
+    state_entry(){ 
+        rottarget = llRotTarget(llEuler2Rot(fliprot*DEG_TO_RAD), 0.1);
+        llSetPrimitiveParams ([PRIM_ROTATION, llEuler2Rot(standrot*DEG_TO_RAD)]); // rotate to starting point
+    }
+
+    not_at_rot_target()
+    { 
+        llRotTargetRemove( rottarget );
+        llOwnerSay("not there"); //not at target
+    }
+        
+    touch_start (integer total_number)
+    {
+        state rotatestate; // change to state for new position
+    }
+}
+             
+      
+state rotatestate 
+{ 
+    state_entry(){ 
+        rottarget = llRotTarget(llEuler2Rot(fliprot*DEG_TO_RAD), 0.1);
+        llSetPrimitiveParams ([PRIM_ROTATION, llEuler2Rot(fliprot*DEG_TO_RAD)]); // rotate to new point
+    }
+    
+    at_rot_target(integer tnum, rotation targetrot, rotation ourrot)
+    { 
+        llRotTargetRemove( rottarget );
+        llOwnerSay("there"); //reached the target
+    }
+
+    touch_start(integer touched){ 
+        state default; 
+    }
+    
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="at_rot_target.html">at_rot_target</a> <a href="not_at_rot_target.html">not_at_rot_target</a> – rotational target events</li><li><a href="at_target.html">at_target</a> <a href="not_at_target.html">not_at_target</a> – positional target events</li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llRotTargetRemove.html">llRotTargetRemove</a> – Cancel a target rotation</li><li><a href="llTarget.html">llTarget</a> – Register a target position</li><li><a href="llTargetRemove.html">llTargetRemove</a> – Cancel a target position</li></ul>

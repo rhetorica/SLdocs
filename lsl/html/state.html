@@ -1,0 +1,112 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "state",
+  "kind": "flow-control",
+  "title": "state",
+  "summary": "In LSL, most scripts sit idle until they receive some input, or detect some change in their environment.",
+  "aliases": [
+    "default"
+  ],
+  "categories": [
+    "Flow Control",
+    "Script",
+    "State"
+  ],
+  "related": [
+    "state_exit",
+    "listen",
+    "state_entry",
+    "llSensorRepeat",
+    "llSetTimerEvent",
+    "timer",
+    "jump",
+    "return"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "State",
+      "revision": "2020-06-14T19:57:02Z"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<h3>Description</h3>
+<p>In LSL, most scripts sit idle until they receive some input, or detect some change in their environment. At any moment, the script is in some state, and will react to events or inputs according to some scheme defined by the programmer. However, a script can also contain two or more different states, and react differently to events or inputs depending on what state it is in.</p>
+<p>The main state is the <b>default</b> state. When a script is compiled, reset or loaded, this is the state it enters by default. A script will <b>NOT</b> automatically re-enter the default state state_entry event when the task is rezzed or attached (even by a new owner), nor if the task is moved to another SIM, nor on SIM restart.</p>
+<p>After the default state definition, additional state definitions may follow, which the script may use to change how and which events are handled.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">default { events }</code></pre>
+<table>
+<tr>
+<td>event</td><td>events</td><td>one or more <a href="https://wiki.secondlife.com/wiki/Category:LSL_Events">events</a></td></tr></table>
+<p>The default state definition.</p>
+<h3>state <var>target</var> { <var>events</var> }</h3>
+<table>
+<tr>
+<td>label</td><td>target</td><td>state name</td></tr><tr>
+<td>event</td><td>events</td><td>one or more <a href="https://wiki.secondlife.com/wiki/Category:LSL_Events">events</a></td></tr></table>
+<p><var>target</var> state definition.</p>
+<h3>state <var>target</var>;</h3>
+<table>
+<tr>
+<td>label</td><td>target</td><td>name of a state to run</td></tr></table><p>When a <i>state target;</i> is encountered at runtime, if the <i>current</i> state and the <i>target</i> state are different:</p>
+<ol><li>Trigger <a href="state_exit.html">state_exit</a> in the current state if it exists and clear the event queue.</li><li>Change state to <i>target</i>, any <a href="listen.html">listens</a> are unregistered.</li><li>Trigger <a href="state_entry.html">state_entry</a> in the <i>target</i> state if it exists.</li></ol>
+<p>If <i>target</i> state is the same as the <i>current</i> state, no state change occurs nor do any of the side effects.</p>
+<h2>Caveats</h2>
+<ul><li>On state change:
+<ul><li>All <a href="listen.html">listens</a> are released.</li><li>The event queue is cleared. (see Notes for a partial workaround)</li><li><a href="llSensorRepeat.html">Repeating sensors</a> are released.</li><li>The <a href="llSetTimerEvent.html">timer event clock</a> is <b>not</b> cleared.</li><li>This means if the new state has a timer event, and the previous state has a timer set, the timer event in the new state will be triggered on the interval set in the previous state.</li></ul></li><li>The <i>default</i> state must be defined before all others.</li><li>States cannot have user functions or variables inside their immediate scope, only event definitions may be inside a states scope.</li><li>User-defined (global) functions cannot change a script's state. The compiler will throw the error 'ERROR: Global functions can't change state'.  However, a workaround can be used by putting the state change in the body of a simple 'if' statement; one which is without an 'else' clause (Ex: <b>if (condition) state Two;</b> rather than <b>if (condition) state Two; else state default;</b>). Rand Linden has previously stated that this workaround is no longer valid, so care should be taken in using it, and preparations made for the sudden removal of this bugfeature.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        llSay(0,
+            "You either just saved the script after editing it"
+            + "\nand/or the script (re)entered the default state.");
+
+        // white and opaque text
+        llSetText("Click to change states", &lt;1.0, 1.0, 1.0&gt;, (float)TRUE);
+    }
+
+    touch_end(integer num_detected)
+    {
+        // Note: NEVER do a state change from within a touch_start event -
+        // - that can lead to the next touch_start on return to this state to be missed.
+        // Here we do the state change safely, from within touch_end
+        state two;
+    }
+
+    state_exit()
+    {
+        llSay(0, "The script leaves the default state.");
+    }
+}
+
+state two
+{
+    state_entry()
+    {
+        llSay(0, "The script entered state 'two'");
+        state default;
+    }
+
+    state_exit()
+    {
+        llSay(0, "The script leaves state 'two'");
+    }
+}</code></pre>
+<ul><li><b><a href="http://www.youtube.com/watch?v=49vj9HEI2OY/Basic">Tutorial on States, Events, and Functions</a></b></li></ul>
+<h2>Notes</h2>
+<ul><li>To avoid dumping previously queued events, consider moving the <a href="state.html">state</a> <i>target</i> command to the <a href="timer.html">timer</a> event, and calling it with <a href="llSetTimerEvent.html">llSetTimerEvent</a>( 0.01 ), then stopping the timer in <a href="state_entry.html">state_entry</a> of the new <a href="state.html">state</a>. Do NOT use <a href="state_exit.html">state_exit</a> if this is a concern.</li></ul>
+<h2>See also</h2>
+<h4>Keywords</h4>
+<table>
+<tr>
+<td></td><td><a href="jump.html">jump</a></td><td></td></tr><tr>
+<td></td><td><a href="return.html">return</a></td><td></td></tr></table>
+<h3>Events</h3>
+<ul><li><a href="state_entry.html">state_entry</a></li><li><a href="state_exit.html">state_exit</a></li></ul>

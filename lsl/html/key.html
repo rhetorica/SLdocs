@@ -1,0 +1,108 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "key",
+  "kind": "type",
+  "title": "key",
+  "summary": "A key is a universal unique identifier in Second Life for anything mostly, be it a prim, avatar, texture, etc.",
+  "aliases": [],
+  "categories": [
+    "Types"
+  ],
+  "related": [
+    "llGetKey",
+    "llGenerateKey",
+    "string",
+    "llListFindList",
+    "llRequestAgentData",
+    "llRequestUsername",
+    "llRequestDisplayName",
+    "dataserver",
+    "llGetObjectDetails",
+    "OBJECT_GROUP",
+    "llGetParcelDetails",
+    "vector",
+    "PARCEL_DETAILS_GROUP",
+    "PARCEL_DETAILS_ID",
+    "NULL_KEY",
+    "llListen",
+    "integer",
+    "operators"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "Category:LSL Key",
+      "revision": "2024-05-28T19:33:29Z"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<h2>Intro:</h2>
+<p>A key is a <b>universal unique identifier</b> in Second Life for anything mostly, be it a <a href="https://wiki.secondlife.com/wiki/Prim">prim</a>, <a href="https://wiki.secondlife.com/wiki/Avatar">avatar</a>, <a href="https://wiki.secondlife.com/wiki/Category:LSL_Texture">texture</a>, etc.</p>
+<p>You may see key referred to as <a href="key.html">UUID</a>, UID, "Asset UUID", or "asset-ID".</p>
+<p>The key itself is formed of <a href="https://en.wikipedia.org/wiki/Hexidecimal">hexadecimal</a> characters <code>[0-9a-f]</code> and each section of the key is broken up by dashes (for a total amount of 36 characters).</p>
+<pre><code class="language-lsl">    key whatever = "01234567-89ab-cdef-0123-456789abcdef";</code></pre>
+<p><b>Some keys</b> in Second Life are a <a href="http://en.wikipedia.org/wiki/UUID#Version_4_.28random.29">UUID-4</a> as defined in 4122.</p>
+<pre><code class="language-lsl">    key uuid = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx";
+
+//  where:
+//      4 is 4
+//      x is [0-9a-f]
+//      y is [8-9a-b]</code></pre>
+<h2>Receiving keys:</h2>
+<p>There are several ways to acquire the key of something:</p>
+<ol><li>Having someone supply it to you;</li><li>Using a built-in <a href="https://wiki.secondlife.com/wiki/LSL_Portal">LSL</a> <a href="https://wiki.secondlife.com/wiki/Category:LSL_Functions">function</a> such as <a href="llGetKey.html">llGetKey</a>, <a href="https://wiki.secondlife.com/wiki/LlGetLinkKey">llGetLinkKey</a> etc.</li><li>In your inventory, right-clicking over something and choosing <code>Copy Asset UUID</code>. Note this will only work on items that you have full permissions to.</li></ol>
+<h2>Generating keys:</h2>
+<p>Built-in <a href="https://wiki.secondlife.com/wiki/LSL_Portal">LSL</a> <a href="https://wiki.secondlife.com/wiki/Category:LSL_Functions">functions</a>:</p>
+<table>
+<tr>
+<th>function</th><th>purpose</th></tr><tr>
+<td><a href="llGenerateKey.html">llGenerateKey</a></td><td>Generates a key using <a href="http://en.wikipedia.org/wiki/UUID#Version_5_.28SHA-1_hash.29">Version 5 (SHA-1 hash)</a> <a href="key.html">UUID</a> generation to create a unique key.</td></tr></table>
+<p>User-defined functions:</p>
+<table>
+<tr>
+<th>function</th><th>purpose</th></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/GenerateKey">GenerateKey</a></td><td>Generates an MD5-based (version 3) type UUID. Useful for identifying link-messages and for other purposes.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/GenUUID">GenUUID</a></td><td>Generates a UUID based on PHP com_create_guid.</td></tr></table>
+<h2>Converting Keys:</h2>
+<p>When a key is supplied to you as a text <a href="string.html">string</a>, you convert it to the key data-type like this:</p>
+<pre><code class="language-lsl">key whatever = (key)"01234567-89ab-cdef-0123-456789abcdef";</code></pre>
+<p>Implicit conversion will happen automatically when supplying a string where a key is required.</p>
+<pre><code class="language-lsl">key uuid = "01234567-89ab-cdef-0123-456789abcdef";
+llKey2Name("01234567-89ab-cdef-0123-456789abcdef");</code></pre>
+<p>However there is no implicit conversion with <a href="llListFindList.html">llListFindList</a>. <a href="llListFindList.html">llListFindList</a> requires not only the values to match but also the types.</p>
+<pre><code class="language-lsl">llListFindList(["01234567-89ab-cdef-0123-456789abcdef"], [(key)"01234567-89ab-cdef-0123-456789abcdef"]) == -1;</code></pre>
+<h2>Displaying avatar or group information:</h2>
+<p>If you know an avatar's key, you can display the avatar's name in the viewer window and chat history by using the following special URL:</p>
+<pre><code class="language-lsl">llOwnerSay("secondlife:///app/agent/" + (string)owner_key + "/about");</code></pre>
+<p>This displays both <a href="https://wiki.secondlife.com/wiki/Display_names">display name</a> and <a href="https://wiki.secondlife.com/wiki/Usernames">username</a> as a clickable link that brings up an avatar profile window when clicked.  It is easier than using <a href="llRequestAgentData.html">llRequestAgentData</a> or <a href="llRequestUsername.html">llRequestUsername</a> or <a href="llRequestDisplayName.html">llRequestDisplayName</a>, since there is no need to use a <a href="dataserver.html">dataserver</a> event.</p>
+<p>If you know a group key (as a result of calling <code><a href="llGetObjectDetails.html">llGetObjectDetails</a>(<a href="key.html">key</a> id, [<a href="OBJECT_GROUP.html">OBJECT_GROUP</a>])</code>, or calling <code><a href="llGetParcelDetails.html">llGetParcelDetails</a>(<a href="vector.html">vector</a> pos, [<a href="PARCEL_DETAILS_GROUP.html">PARCEL_DETAILS_GROUP</a>])</code>), you can display the group's name with the following special URL:</p>
+<pre><code class="language-lsl">llOwnerSay("secondlife:///app/group/" + (string)group_key + "/about");</code></pre>
+<p>This displays the group name as a clickable link that brings up a group profile window when clicked.  This is especially useful since there is no other way to do this; there is no LSL function to print out a group's name.</p>
+<p>Finally, if you know a <a href="https://wiki.secondlife.com/wiki/Land#Parcel">parcel</a> key (as a result of calling <code><a href="llGetParcelDetails.html">llGetParcelDetails</a>(<a href="vector.html">vector</a> pos, [<a href="PARCEL_DETAILS_ID.html">PARCEL_DETAILS_ID</a>])</code>), you can create a clickable link that brings up a place profile window when clicked, using the following special URL:</p>
+<pre><code class="language-lsl">llOwnerSay("secondlife:///app/parcel/" + (string)parcel_key + "/about");</code></pre>
+<h2>Testing for a valid key:</h2>
+<p>To test for a valid key, just do this:</p>
+<pre><code class="language-lsl">if(uuid){
+     //do something
+}</code></pre>
+<p><code>if(uuid)</code> will only return true if it is supplied a key that is both (A) valid, and (B) NOT a <a href="NULL_KEY.html">NULL_KEY</a>.</p>
+<p>Tip! In techy talk, this method is called "passing it as the parameter for a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Conditional">conditional</a>"</p>
+<p>Note! It is important for the above example that <code>uuid</code> be defined as a key. It can of course be typecast to be a key as well: <code>if((key)uuid)</code></p>
+<p>Here is an example of how to build a function around this:</p>
+<pre><code class="language-lsl">// 2:         valid key, not NULL_KEY
+// 1 (TRUE):  NULL_KEY
+// 0 (FALSE): not a key
+
+integer isKey(key in)
+{
+    if (in)
+        return 2;
+    return (in == NULL_KEY);
+}</code></pre>
+<h2>Caveats:</h2>
+<ul><li>Assigning an arbitrary string to a key is allowed and the key variable retains the string value, but will be considered an invalid key unless it matches the correct key character pattern with hexadecimal digits and dashes. In most contexts invalid keys work like the NULL_KEY, e.g. if given to a function that can filter by UUID such as <a href="llListen.html">llListen</a>, no filtering will be performed.</li><li><pre><code class="language-lsl">if (uuid)</code></pre> is a special case. Keys cannot be converted to <a href="integer.html">integers</a>, so logical <a href="operators.html">operators</a> such as <code>!</code>, <code>||</code> and <code>&amp;&amp;</code> cannot be used with keys. If you wish to do <pre><code class="language-lsl">if (!uuid) { /* wont work */ }</code></pre> then you can use a simple workaround like so: <pre><code class="language-lsl">if (uuid) { } else { /* will work */ }</code></pre> This is particularly useful if we wish to discard invalid string content (i.e - ensure that a key is actually a key) like so:<pre><code class="language-lsl">if (uuid) ; else uuid = NULL_KEY;</code></pre></li><li>Checking key validity with an if statement doesn't ensure the key actually refers to an asset, an avatar or anything at all, only that it has the correct structure.</li><li>Be careful when adding key literals to lists, no implicit typecasting will take place. Failing to ensure that key literals are keys will cause problems with <a href="llListFindList.html">llListFindList</a>.</li><li>Furthermore, LSO and Mono do not work the same when it comes to typecasting strings to keys.
+<ul><li>There is a bug in LSO that LL has declined to fix, the reason given is that fixing it would break existing content.</li></ul></li></ul>

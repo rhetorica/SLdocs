@@ -1,0 +1,107 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llClearCameraParams",
+  "kind": "function",
+  "title": "llClearCameraParams",
+  "summary": "Resets all camera parameters to default values and turns off scripted camera control.",
+  "aliases": [],
+  "categories": [
+    "Camera",
+    "Requires Permissions"
+  ],
+  "related": [
+    "PERMISSION_CONTROL_CAMERA",
+    "llRequestPermissions",
+    "run_time_permissions",
+    "DEBUG_CHANNEL",
+    "llGetPermissions",
+    "llGetPermissionsKey",
+    "llSetCameraParams"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlClearCameraParams",
+      "revision": "2023-08-12T14:07:40Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llClearCameraParams();",
+  "params": [],
+  "return_type": "void",
+  "func_id": 314,
+  "sleep": 0.0,
+  "energy": 10.0,
+  "permissions": [
+    "PERMISSION_CONTROL_CAMERA"
+  ]
+}
+-->
+<p>Resets all camera parameters to default values and turns off scripted camera control.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llClearCameraParams();</code></pre>
+<p>To run this function the script must request the <a href="PERMISSION_CONTROL_CAMERA.html">PERMISSION_CONTROL_CAMERA</a>  permission with <a href="llRequestPermissions.html">llRequestPermissions</a>.</p>
+<h2>Caveats</h2>
+<p>|</p><ul><li>Do not depend upon the auto-grant status of permissions. <b>Always</b> use the <a href="run_time_permissions.html">run_time_permissions</a> event.</li><li>If the script lacks the permission <a href="PERMISSION_CONTROL_CAMERA.html">PERMISSION_CONTROL_CAMERA</a>, the script will shout an error on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> and the operation fails (but the script continues to run).</li><li>The <a href="PERMISSION_CONTROL_CAMERA.html">PERMISSION_CONTROL_CAMERA</a> permission is automatically revoked when the avatar stands up from or detaches the object, and any scripted camera parameters are automatically cleared.</li></ul> <h4>Permissions</h4>
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer gEnabled;
+
+askForPermissions()
+{
+    llRequestPermissions(llGetOwner(), PERMISSION_CONTROL_CAMERA);
+}
+
+default
+{
+
+    on_rez(integer sp)
+    {
+        llResetScript();
+    }
+
+    state_entry()
+    {
+        askForPermissions();
+    }
+
+    touch_start(integer total_number)
+    {
+
+        if (llDetectedKey(0) != llGetOwner())
+        {
+            return;
+        }
+        else if (!llGetPermissions() &amp; PERMISSION_CONTROL_CAMERA)
+        {
+            llOwnerSay("I need permissions to control your camera.");
+            askForPermissions();
+            return;
+        }
+
+        gEnabled = !gEnabled;
+        if (gEnabled)
+        {
+            llOwnerSay("Enabled.");
+            llSetCameraParams([
+                CAMERA_ACTIVE, 1, 
+                CAMERA_DISTANCE, 50.0
+            ]);
+        }
+        else
+        {
+            llOwnerSay("Disabled.");
+            llClearCameraParams();
+        }
+
+    }
+
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="run_time_permissions.html">run_time_permissions</a> – Permission receiving event</li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetPermissions.html">llGetPermissions</a> – Get the permissions granted</li><li><a href="llGetPermissionsKey.html">llGetPermissionsKey</a> – Get the agent who granted permissions</li><li><a href="llRequestPermissions.html">llRequestPermissions</a> – Request permissions</li><li><a href="llSetCameraParams.html">llSetCameraParams</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Script">Script permissions</a></li></ul>

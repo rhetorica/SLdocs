@@ -1,0 +1,99 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llParseStringKeepNulls",
+  "kind": "function",
+  "title": "llParseStringKeepNulls",
+  "summary": "Returns a list that is src broken into a list, discarding separators, keeping spacers, keeping any null values generated.",
+  "aliases": [],
+  "categories": [
+    "List",
+    "String",
+    "Data Conversion"
+  ],
+  "related": [
+    "string",
+    "list",
+    "llParseString2List",
+    "llList2String",
+    "llDumpList2String",
+    "llCSV2List",
+    "llList2CSV"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlParseStringKeepNulls",
+      "revision": "2015-01-22T21:09:35Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "list llParseStringKeepNulls( string src, list separators, list spacers );",
+  "params": [
+    {
+      "name": "src",
+      "type": "string",
+      "desc": "source string"
+    },
+    {
+      "name": "separators",
+      "type": "list",
+      "desc": "separators to be discarded"
+    },
+    {
+      "name": "spacers",
+      "type": "list",
+      "desc": "spacers to be kept"
+    }
+  ],
+  "return_type": "list",
+  "func_id": 285,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">list llParseStringKeepNulls( string src, list separators, list spacers );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>src</var></dt>
+<dd>source string</dd>
+<dt><a href="list.html">list</a> <var>separators</var></dt>
+<dd>separators to be discarded</dd>
+<dt><a href="list.html">list</a> <var>spacers</var></dt>
+<dd>spacers to be kept</dd>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="list.html">list</a> that is <var>src</var> broken into a list, discarding <var>separators</var>, keeping <var>spacers</var>, keeping any null values generated.</p>
+<h2>Specification</h2>
+<p>The behavior is identical to that for <a href="llParseString2List.html">llParseString2List</a>, except blank strings found in the list are kept. This is useful when parsing a list that contains values that can be null or empty (and subsequently removing the nulls would upset the distribution of data and the element indexes).</p>
+<p>llParseStringKeepNulls("", ["~"], []) will return [""]</p>
+<h2>Caveats</h2>
+<ul><li>Only the first 8 <var>separators</var> and first 8 <var>spacers</var> will be used any extras will be ignored.</li><li>All <var>separators</var> and <var>spacers</var> must be strings, all other types will be ignored.</li><li><var>separators</var> take precedent over <var>spacers</var>. The string is parsed from start to finish, each position is compared against the <var>separators</var> then <var>spacers</var> before moving onto the next position. The first match is the one that is returned. Using the list ["A", "AB"] will always act with "A" and never "AB".</li><li>Duplicate or irrelevant <var>separators</var> or <var>spacers</var> count towards the limits and slow down parsing.</li><li>All entries in the return are typed as string. Use explicit typecasting on <a href="llList2String.html">llList2String</a> to convert the values into other types. Do not rely upon the implicit typecasting of the other llList2* functions (as they typically return a default value).</li><li>Remember to capture the result of the operation with a variable, unless you are planning to act directly on the results.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        // This will say:
+        // &lt;A&gt;&lt;crazy&gt;&lt;fox&gt;&lt;.&gt;&lt;Saw&gt;&lt;the&gt;&lt;moon&gt;&lt;.&gt;&lt;.&gt;
+        string my_string = "A crazy fox.  Saw the moon..";
+        list my_list = llParseString2List(my_string,[" "],["."]);
+        llOwnerSay("&lt;" + llDumpList2String(my_list,"&gt;&lt;") + "&gt;");
+        
+        // This will say:
+        //  &lt;A&gt;&lt;crazy&gt;&lt;fox&gt;&lt;.&gt;&lt;&gt;&lt;&gt;&lt;Saw&gt;&lt;the&gt;&lt;moon&gt;&lt;.&gt;&lt;&gt;&lt;.&gt;&lt;&gt;
+        my_list = llParseStringKeepNulls(my_string,[" "],["."]);
+        llOwnerSay("&lt;" + llDumpList2String(my_list,"&gt;&lt;") + "&gt;");
+    }
+}</code></pre>
+<h3>Useful snippets</h3>
+<p><b>Replacement functions without or very large separator/spacer count limits</b></p>
+<table>
+<tr>
+<td></td><td><a href="https://wiki.secondlife.com/wiki/ParseString2List">ParseString2List</a></td><td>Functions exactly the same as <a href="llParseString2List.html">llParseString2List</a> and <a href="llParseStringKeepNulls.html">llParseStringKeepNulls</a>.</td></tr><tr>
+<td></td><td><a href="https://wiki.secondlife.com/wiki/Separate_Words">separateWords</a></td><td>Functions the same as <a href="llParseString2List.html">llParseString2List</a> unless certain preconditions are not met.</td></tr></table>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llParseString2List.html">llParseString2List</a></li><li><a href="llDumpList2String.html">llDumpList2String</a></li><li><a href="llCSV2List.html">llCSV2List</a></li><li><a href="llList2CSV.html">llList2CSV</a></li></ul>

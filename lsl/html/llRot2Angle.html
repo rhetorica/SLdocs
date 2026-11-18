@@ -1,0 +1,76 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRot2Angle",
+  "kind": "function",
+  "title": "llRot2Angle",
+  "summary": "Use in conjunction with llRot2Axis.To undo use llAxisAngle2Rot.",
+  "aliases": [],
+  "categories": [
+    "Rotation"
+  ],
+  "related": [
+    "rotation",
+    "llRot2Axis",
+    "llAxisAngle2Rot",
+    "float",
+    "llRot2Up",
+    "llRot2Fwd",
+    "llRot2Left",
+    "llAngleBetween"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRot2Angle",
+      "revision": "2022-03-22T22:44:18Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "float llRot2Angle( rotation rot );",
+  "params": [
+    {
+      "name": "rot",
+      "type": "rotation",
+      "desc": ""
+    }
+  ],
+  "return_type": "float",
+  "func_id": 171,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">float llRot2Angle( rotation rot );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="rotation.html">rotation</a> <var>rot</var></dt>
+</dl>
+<p>Use in conjunction with <a href="llRot2Axis.html">llRot2Axis</a>.<br/>To undo use <a href="llAxisAngle2Rot.html">llAxisAngle2Rot</a>.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="float.html">float</a> that is the rotation angle represented by <b>rot</b></p>
+<h2>Caveats</h2>
+<p>This always returns a positive angle &lt;= PI radians, that is, it is the unsigned minimum angle. A rotation of 3/2 PI radians (270 degrees) will return an angle of PI / 2 radians, not -PI / 2.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llAxisAngle2Rot.html">llAxisAngle2Rot</a></li><li><a href="llRot2Axis.html">llRot2Axis</a></li><li><a href="llRot2Up.html">llRot2Up</a></li><li><a href="llRot2Fwd.html">llRot2Fwd</a></li><li><a href="llRot2Left.html">llRot2Left</a></li><li><a href="llAngleBetween.html">llAngleBetween</a> – Similar functionality.</li></ul>
+<h2>Deep notes</h2>
+<h4>Reference Implementation</h4>
+<table><tr><td><pre><code class="language-lsl">float Rot2Angle(rotation a)//simple but turns out to not be very accurate.
+{ 
+    return 2.0 * llAcos(llSqrt((a.s * a.s) / (a.x * a.x + a.y * a.y + a.z * a.z + a.s * a.s));
+}</code></pre>
+<pre><code class="language-lsl">float Rot2Angle(rotation r)//more complex implementation but more accurate, and reasonably fast.
+{
+    float s2 = r.s * r.s; // square of the s-element
+    float v2 = r.x * r.x + r.y * r.y + r.z * r.z; // sum of the squares of the v-elements
+
+    if (s2 &lt; v2) // compare the s-component to the v-component
+        return 2.0 * llAcos(llSqrt(s2 / (s2 + v2))); // use arccos if the v-component is dominant
+    if (v2) // make sure the v-component is non-zero
+        return 2.0 * llAsin(llSqrt(v2 / (s2 + v2))); // use arcsin if the s-component is dominant
+
+    return 0.0; // argument is scaled too small to be meaningful, or it is a zero rotation, so return zero
+}//Written by Moon Metty &amp; Miranda Umino. Minor optimizations by Strife Onizuka</code></pre></td></tr></table>

@@ -1,0 +1,55 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "pay",
+  "kind": "behaviour",
+  "title": "@pay",
+  "summary": "Prevents the user from paying other avatars (paying objects is governed by @buy).",
+  "aliases": [],
+  "categories": ["Economy"],
+  "related": ["buy"],
+  "status": [],
+  "forms": ["=n/y", "=add/rem"],
+  "options": [],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "121"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "2088-2101"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "500-514"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@pay=n</code> stops the user from giving L$ to other residents. Paying an object (a vendor or tip jar) is not covered; that is checked against <a href="buy.html">@buy</a>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@pay=&lt;n|add&gt;
+@pay=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>While held, the "pay resident" floater is filtered: attempts to open it are refused with RLVa's generic "blocked" notice. The Pay entries in avatar menus, the radar, contacts, chat history and inspectors are disabled via <code>RlvActions::canPayAvatar</code>.</li>
+<li>There are no exceptions: the restriction applies to every avatar.</li>
+<li><code>RlvActions::canPayObject</code> tests <code>@buy</code>, not <code>@pay</code>, so <code>@pay</code> alone leaves vendors usable.</li>
+<li><span class="unverified">L$ transfers initiated by scripts (e.g. <code>llGiveMoney</code> from an object the user owns) are server-side and unaffected.</span></li>
+<li>No <code>_sec</code> form.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@pay=n,buy=n"); // no spending at all</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 121 as <code>RlvBehaviourGenericToggleProcessor&lt;RLV_BHVR_PAY, RLV_OPTION_NONE&gt;</code>; the toggle handler (<code>rlvhandler.cpp</code> 2088-2101) adds/removes a floater filter for <code>pay_resident</code>.</li>
+<li>Checks: <code>rlvactions.cpp</code> 500-514; call sites include <code>llviewermenu.cpp</code> 8719, <code>llinspectavatar.cpp</code> 895, <code>fsradarmenu.cpp</code> 241, <code>fsfloatercontacts.cpp</code> 909, <code>llchathistory.cpp</code> 624, <code>fschathistory.cpp</code> 675 and <code>llfloaterimcontainer.cpp</code> 1639.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="buy.html">@buy</a></li>
+</ul>

@@ -1,0 +1,73 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRot2Fwd",
+  "kind": "function",
+  "title": "llRot2Fwd",
+  "summary": "Computes the orientation of the local x-axis relative to the parent (i.e.",
+  "aliases": [],
+  "categories": [
+    "Rotation"
+  ],
+  "related": [
+    "rotation",
+    "vector",
+    "llRot2Left",
+    "llRot2Up",
+    "llRot2Axis",
+    "llRot2Angle"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRot2Fwd",
+      "revision": "2015-01-22T21:35:38Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "vector llRot2Fwd( rotation q );",
+  "params": [
+    {
+      "name": "q",
+      "type": "rotation",
+      "desc": ""
+    }
+  ],
+  "return_type": "vector",
+  "func_id": 18,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Computes the orientation of the local x-axis relative to the parent (i.e. the root prim or the world).</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">vector llRot2Fwd( rotation q );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="rotation.html">rotation</a> <var>q</var></dt>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="vector.html">vector</a> that is the forward vector defined by <var>q</var>, i.e. a unit vector pointing in the local positive X direction.</p>
+<h2>Specification</h2>
+<p>Mathematically equivalent to:</p>
+<pre><code class="language-lsl">ret = llVecNorm(&lt;1., 0., 0.&gt; * q);</code></pre>
+<p>If <var>q</var> is known to be a unit quaternion then it can be simplified as:</p>
+<pre><code class="language-lsl">ret = &lt;1., 0., 0.&gt; * q;</code></pre>
+<p>Keep in mind that object and agent rotations will always be unit quaternions. For example, &lt;1.0, 0.0, 0.0&gt;*llGetRot() is about 25-30% faster than llRot2Fwd(llGetRot()) depending on the VM used. If done often and at extremely fast rates, it can be advantageous to even save &lt;1.0, 0.0, 0.0&gt; to a local/global variable and reuse it.</p>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Move an object 5 metres forwards along its x axis, when touched, no matter how the object is oriented in world.
+// Works for a root or child prim
+default
+{
+    touch_start(integer total_number)
+    {
+        vector v = llRot2Fwd( llGetLocalRot() );
+        llSetPos( llGetLocalPos() + v * 5 );
+    }
+}</code></pre>
+<h2>Notes</h2>
+<p>Can be useful to identify the orientation of the local frontal-plane of the prim, since its x-axis is always perpendicular to this local frontal plane.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llRot2Left.html">llRot2Left</a></li><li><a href="llRot2Up.html">llRot2Up</a></li><li><a href="llRot2Axis.html">llRot2Axis</a></li><li><a href="llRot2Angle.html">llRot2Angle</a></li></ul>

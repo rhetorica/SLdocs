@@ -1,0 +1,106 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRotLookAt",
+  "kind": "function",
+  "title": "llRotLookAt",
+  "summary": "Causes an object to smoothly rotate to target_direction with strength resistance at damping force.",
+  "aliases": [],
+  "categories": [
+    "Physics",
+    "Target",
+    "Rotation",
+    "Damping",
+    "Strength"
+  ],
+  "related": [
+    "llStopLookAt",
+    "rotation",
+    "float",
+    "llMoveToTarget",
+    "llSetLocalRot",
+    "llRotBetween",
+    "llVecNorm",
+    "llLookAt",
+    "llSetPhysicsMaterial",
+    "llSetKeyframedMotion"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRotLookAt",
+      "revision": "2020-03-27T00:17:16Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llRotLookAt( rotation target_direction, float strength, float damping );",
+  "params": [
+    {
+      "name": "target_direction",
+      "type": "rotation",
+      "desc": ""
+    },
+    {
+      "name": "strength",
+      "type": "float",
+      "desc": ""
+    },
+    {
+      "name": "damping",
+      "type": "float",
+      "desc": "seconds to critically damp in"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 127,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Causes an object to smoothly rotate to <var>target_direction</var> with <var>strength</var> resistance at <var>damping</var> force.</p>
+<p>Maintains rotation <var>target_direction</var> until stopped with <a href="llStopLookAt.html">llStopLookAt</a>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llRotLookAt( rotation target_direction, float strength, float damping );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="rotation.html">rotation</a> <var>target_direction</var></dt>
+<dt><a href="float.html">float</a> <var>strength</var></dt>
+<dt><a href="float.html">float</a> <var>damping</var></dt>
+<dd>seconds to critically damp in</dd>
+</dl>
+<p>To change the position in the same manner, use <a href="llMoveToTarget.html">llMoveToTarget</a>.  For physical objects a range between .2 and 1 is good for both parameters.</p>
+<h2>Caveats</h2>
+<ul><li>In Non-Physical objects this function operates effectively the same as <a href="llSetLocalRot.html">llSetLocalRot</a>.</li><li><var>damping</var> seems to be capped at 1.0; greater values are reduced to 1.0 <i>(Tested 21 October 2010 on server version 10.10.18.212360)</i></li><li>The minimum value for <var>strength</var> seems to be 0.0445 for the function to have any effect.</li></ul>
+<h2>Examples</h2>
+<h4>Point the prim's positive y axis (<i>&lt;0.0, 1.0, 0.0&gt;</i>) towards a position on the sim</h4>
+<pre><code class="language-lsl">//-- where vPosTarget is the global position of the object you want to "look" at
+llRotLookAt( llRotBetween( &lt;0.0,1.0,0.0&gt;, llVecNorm( vPosTarget - llGetPos() ) ), 1.0, 0.4 ); // Point +Y axis towards vPosTarget</code></pre>
+<ul><li><b>vPosTarget - llGetPos()</b> converts the global coordinates of the objects, to a local distance and direction from the object pointing</li><li>Per <a href="llRotBetween.html">llRotBetween</a> article:
+<ul><li><b>llRotBetween</b> returns a scaled rotation, unless both inputs are equal magnitude (e.g. unit vector).</li><li>The use of <a href="llVecNorm.html">llVecNorm</a> reduces the magnitude to 1 (so that both are equal magnitude), preventing errors.</li></ul></li></ul>
+<h4>Constraining the Rotation to One Axis</h4>
+<pre><code class="language-lsl">      vector detected = llDetectedPos( 0 );
+      vector pos = llGetPos();
+      llRotLookAt( llRotBetween( &lt;0.0, 1.0, 0.0&gt;, llVecNorm( &lt;detected.x, detected.y, pos.z&gt; - pos ) ), 1.0, 0.4 );</code></pre>
+<h3>Useful snippets</h3>
+<ul><li>If you want a (mostly) smooth <i>constant</i> (rather than damped) rate of motion in a non-physical object try this</li></ul>
+<pre><code class="language-lsl">//-- Rotates Object to vRotTarget at vFltRate (in radians per second
+//-- vFltRate &lt; ~0.00000003rad/sec, (~0.00002deg/sec) will result in errors (and is just too slow anyway)
+//-- vFltRate &gt;= (PI * 5.0)rad/sec, (900deg/sec) will result in a single snap move to vRotTarget
+uSteppedRotLookAt( rotation vRotTarget, float vFltRate ){
+	if ((integer)(vFltRate = (llAngleBetween( llGetLocalRot(), vRotTarget ) / (vFltRate / 5.0)))){
+		rotation vRotStep = llAxisAngle2Rot( llRot2Axis( vRotTarget / llGetLocalRot() ),
+		                    (1.0 / vFltRate) * llRot2Angle( vRotTarget / llGetLocalRot() ) );
+		vFltRate = (integer)vFltRate;
+		do{
+			llSetLocalRot( vRotStep * llGetLocalRot() );
+		}while (--vFltRate);
+	}
+	llSetLocalRot( vRotTarget );
+} //-- for fixed time on any rotation try llSetKeyframedMotion</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llLookAt.html">llLookAt</a></li><li><a href="llStopLookAt.html">llStopLookAt</a></li><li><a href="llSetPhysicsMaterial.html">llSetPhysicsMaterial</a></li><li><a href="llSetKeyframedMotion.html">llSetKeyframedMotion</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-1903">SVC-1903</a></li></ul>

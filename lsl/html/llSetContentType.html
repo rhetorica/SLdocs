@@ -1,0 +1,162 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llSetContentType",
+  "kind": "function",
+  "title": "llSetContentType",
+  "summary": "Sets the Internet media type Content-Type header of any subsequent LSL HTTP server response via llHTTPResponse.",
+  "aliases": [],
+  "categories": [
+    "HTTP",
+    "HTTP/Server"
+  ],
+  "related": [
+    "llHTTPResponse",
+    "key",
+    "http_request",
+    "integer",
+    "CONTENT_TYPE_TEXT",
+    "CONTENT_TYPE_HTML",
+    "CONTENT_TYPE_XML",
+    "CONTENT_TYPE_XHTML",
+    "CONTENT_TYPE_ATOM",
+    "CONTENT_TYPE_JSON",
+    "CONTENT_TYPE_LLSD",
+    "CONTENT_TYPE_FORM",
+    "CONTENT_TYPE_RSS",
+    "llAttachToAvatarTemp",
+    "http_response"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlSetContentType",
+      "revision": "2024-04-30T11:40:20Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llSetContentType( key request_id, integer content_type );",
+  "params": [
+    {
+      "name": "request_id",
+      "type": "key",
+      "desc": "a valid http_request() key",
+      "subtype": "handle"
+    },
+    {
+      "name": "content_type",
+      "type": "integer",
+      "desc": "Media type to use with any following llHTTPResponse(request_id, ...)"
+    }
+  ],
+  "return_type": "void",
+  "func_id": "?",
+  "sleep": null,
+  "energy": null
+}
+-->
+<p>Sets the <a href="https://en.wikipedia.org/wiki/Internet_media_type">Internet media type</a> <code>Content-Type</code> header of any subsequent <a href="https://wiki.secondlife.com/wiki/LSL_HTTP_server">LSL HTTP server</a> response via <a href="llHTTPResponse.html">llHTTPResponse</a>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llSetContentType( key request_id, integer content_type );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>request_id</var> (handle)</dt>
+<dd>a valid <a href="http_request.html">http_request</a>() key</dd>
+<dt><a href="integer.html">integer</a> <var>content_type</var></dt>
+<dd>Media type to use with any following <a href="llHTTPResponse.html">llHTTPResponse</a>(<var>request_id</var>, ...)</dd>
+</dl>
+<h2>Constants</h2>
+<table>
+<tr>
+<th>content_type</th><th></th><th>Content-Type</th></tr><tr>
+<td><a href="CONTENT_TYPE_TEXT.html">CONTENT_TYPE_TEXT</a></td><td>0</td><td>text/plain</td></tr><tr>
+<td><a href="CONTENT_TYPE_HTML.html">CONTENT_TYPE_HTML</a></td><td>1</td><td>text/html</td></tr><tr>
+<td><a href="CONTENT_TYPE_XML.html">CONTENT_TYPE_XML</a></td><td>2</td><td>application/xml</td></tr><tr>
+<td><a href="CONTENT_TYPE_XHTML.html">CONTENT_TYPE_XHTML</a></td><td>3</td><td>application/xhtml+xml</td></tr><tr>
+<td><a href="CONTENT_TYPE_ATOM.html">CONTENT_TYPE_ATOM</a></td><td>4</td><td>application/atom+xml</td></tr><tr>
+<td><a href="CONTENT_TYPE_JSON.html">CONTENT_TYPE_JSON</a></td><td>5</td><td>application/json</td></tr><tr>
+<td><a href="CONTENT_TYPE_LLSD.html">CONTENT_TYPE_LLSD</a></td><td>6</td><td>application/llsd+xml</td></tr><tr>
+<td><a href="CONTENT_TYPE_FORM.html">CONTENT_TYPE_FORM</a></td><td>7</td><td>application/x-www-form-urlencoded</td></tr><tr>
+<td><a href="CONTENT_TYPE_RSS.html">CONTENT_TYPE_RSS</a></td><td>8</td><td>application/rss+xml</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>When using <a href="CONTENT_TYPE_HTML.html">CONTENT_TYPE_HTML</a>, this setting will be ignored unless all of these conditions are met:
+<ol><li>the web browser is the Second Life client</li><li>the user (logged into the SL client viewing the page) is the owner of the object.</li><li>the user (logged into the SL client viewing the page) is connected to the region the object is located in</li></ol><dl><dd>Obviously this is not compatible with group owned objects. One way around this limitation would be to <a href="llAttachToAvatarTemp.html">temporarily attach</a> a repeater.</dd></dl></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">key url_request;
+
+string HTML_BODY =
+"&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;body&gt;
+
+&lt;h1&gt;My First Heading&lt;/h1&gt;
+
+&lt;p&gt;My first paragraph.&lt;/p&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;";
+
+default
+{
+    state_entry()
+    {
+        url_request = llRequestURL();
+    }
+
+    http_request(key id, string method, string body)
+    {
+        key owner = llGetOwner();
+        vector ownerSize = llGetAgentSize(owner);
+
+        if (url_request == id)
+        {
+        //  if you're usually not resetting the query ID
+        //  now is a good time to start!
+            url_request = "";
+
+            if (method == URL_REQUEST_GRANTED)
+            {
+                llOwnerSay("URL: " + body);
+
+            //  if owner in sim
+                if (ownerSize)//  != ZERO_VECTOR
+                    llLoadURL(owner, "I got a new URL!", body);
+            }
+
+            else if (method == URL_REQUEST_DENIED)
+                llOwnerSay("Something went wrong, no url:\n" + body);
+        }
+
+        else
+        {
+            llOwnerSay("request body:\n" + body);
+
+        //  if owner in sim
+            if (ownerSize)//  != ZERO_VECTOR
+            {
+                llSetContentType(id, CONTENT_TYPE_HTML);
+                llHTTPResponse(id, 200, HTML_BODY);
+            }
+            else
+            {
+                llSetContentType(id, CONTENT_TYPE_TEXT);
+                llHTTPResponse(id, 200, "OK");
+            }
+        }
+    }
+}</code></pre>
+<h2>Notes</h2>
+<ul><li>A workaround for displaying HTML to non-owners inworld can be found <a href="https://wiki.secondlife.com/wiki/Teacup">here</a>.</li></ul>
+<h3>Comments</h3>
+<p>The client and owner limitations are most likely to remove the possibility of running a website from a prim.</p>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="http_request.html">http_request</a></li><li><a href="http_response.html">http_response</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llHTTPResponse.html">llHTTPResponse</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/LSL_HTTP_server">LSL HTTP server</a></li><li><a href="https://wiki.secondlife.com/wiki/HTML_HUD_Demo">HTML HUD Demo</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<ul><li>Released August 16, 2011.</li><li><a href="https://jira.secondlife.com/browse/SCR-394">SCR-394</a> - Documentation revised but no change in functionality.</li></ul>

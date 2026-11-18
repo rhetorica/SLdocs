@@ -1,0 +1,132 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetSubString",
+  "kind": "function",
+  "title": "llGetSubString",
+  "summary": "start & end support negative indexes.",
+  "aliases": [],
+  "categories": [
+    "String"
+  ],
+  "related": [
+    "string",
+    "integer",
+    "llStringLength",
+    "llReplaceSubString",
+    "llDeleteSubString",
+    "llInsertString"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetSubString",
+      "revision": "2023-10-15T14:55:06Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "string llGetSubString( string src, integer start, integer end );",
+  "params": [
+    {
+      "name": "src",
+      "type": "string",
+      "desc": ""
+    },
+    {
+      "name": "start",
+      "type": "integer",
+      "desc": "start index"
+    },
+    {
+      "name": "end",
+      "type": "integer",
+      "desc": "end index"
+    }
+  ],
+  "return_type": "string",
+  "func_id": 94,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">string llGetSubString( string src, integer start, integer end );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>src</var></dt>
+<dt><a href="integer.html">integer</a> <var>start</var></dt>
+<dd>start index</dd>
+<dt><a href="integer.html">integer</a> <var>end</var></dt>
+<dd>end index</dd>
+</dl>
+<p><var>start</var> &amp; <var>end</var> support <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">negative indexes</a>.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="string.html">string</a> that is the substring of <b>src</b> from <b>start</b> to <b>end</b>, leaving the original <a href="string.html">string</a> intact.</p>
+<h2>Specification</h2>
+<table>
+<tr>
+<th>Index</th><th>Positive</th><th>Negative</th></tr><tr>
+<td>First</td><td><code>0</code></td><td><code>-length</code></td></tr><tr>
+<td>Last</td><td><code>length - 1</code></td><td><code>-1</code></td></tr></table>
+<h4>Indexes</h4>
+<ul><li>Positive indexes count from the beginning, the first item being indexed as <code>0</code>, the last as <code>(length - 1)</code>.</li></ul>
+<ul><li>Negative indexes count from the far end, the first item being indexed as <code>-length</code>, the last as <code>-1</code>.</li></ul>
+<h2>Caveats</h2>
+<ul><li>If either <var>start</var> or <var>end</var> are out of bounds  the script continues to execute without an error message.</li><li><var>start</var> &amp; <var>end</var> will form an exclusion range when <var>start</var> is past <var>end</var> (Approximately: <var>start</var> &gt; <var>end</var>).</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        string word = "Hello!";
+        llOwnerSay(llGetSubString(word, 0, 0));
+        // Object: H
+        llOwnerSay(llGetSubString(word, -1, -1));
+        // Object: !
+        llOwnerSay(llGetSubString(word, 2, 3));
+        // Object: ll
+    }
+}</code></pre>
+<pre><code class="language-lsl">// display SL time using a script without an 'if'
+default
+{
+    state_entry()
+    {
+        // synchronise our clock to a fraction of a second
+        float fnow = llGetWallclock();
+        while (fnow == llGetWallclock() )   ;   // await a change in seconds
+
+        llSetTimerEvent(1.0);
+    }
+
+    timer()
+    {
+        integer seconds = (integer) llGetWallclock();
+        integer minutes = seconds / 60;
+        seconds = seconds % 60;
+        integer hours = minutes / 60;
+        minutes = minutes % 60;
+
+        string stringHours   = llGetSubString("0" + (string)hours,   -2, -1);
+        string stringMinutes = llGetSubString("0" + (string)minutes, -2, -1);
+        string stringSeconds = llGetSubString("0" + (string)seconds, -2, -1);
+
+        string time = stringHours + ":" + stringMinutes + ":" + stringSeconds;
+
+        llSetText(time, &lt;1.0, 1.0, 1.0&gt;, 1.0);
+    }
+}</code></pre>
+<h2>Notes</h2>
+<h4>Ranges &amp; Indexes</h4>
+<p>The easiest way to explain how ranges work is to make all indexes positive. Negative indexes are just a way of counting from the tail end instead of the beginning, all negative indexes have a corresponding equivalent positive index (assuming they are in range). Positive indexes past length (after the last index), or negative indexes past the beginning (before the first index) are valid and the effects are predictable and reliable: the entries are treated as if they were there but were removed just before output.</p>
+<ul><li>If <var>start</var> &lt;= <var>end</var> then the range operated on starts at <var>start</var> and ends at <var>end</var>. [<var>start</var>, <var>end</var>]</li><li>Exclusion range: If <var>start</var> &gt; <var>end</var> then the range operated on starts at <var>0</var> and goes to <var>end</var> and then starts again at <var>start</var> and goes to <var>-1</var>. [<var>0</var>, <var>end</var>] + [<var>start</var>, <var>-1</var>]
+<ul><li>If <var>end</var> is a negative index past the beginning, then the operating range would be [<var>start</var>, <var>-1</var>].</li><li>If <var>end</var> is a positive index past the end, then the operating range would be [<var>0</var>, <var>end</var>].</li><li>If both <var>start</var> and <var>end</var> are out of bounds then the function would have no operating range (effectively inverting what the function is supposed to do).</li></ul></li></ul>
+<p>See <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index#Range_Functions">negative indexes</a> for more information.</p>
+<p>The counting of the characters starts at 0. Using 0,0 as start and end positions would return the first character only. Using negative numbers causes backwards counting, so -1 is shortform for the last character in a string. Ergo, using 0, -1 as start and end positions would return the entire string.</p>
+<p>To ascertain how long a string is, use <a href="llStringLength.html">llStringLength</a>.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llReplaceSubString.html">llReplaceSubString</a></li><li><a href="llDeleteSubString.html">llDeleteSubString</a></li><li><a href="llInsertString.html">llInsertString</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">Negative Index</a></li><li><a href="https://wiki.secondlife.com/wiki/Library_Combined_Library#str_replace">CombinedLibrary: str_replace</a></li></ul>

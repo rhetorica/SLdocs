@@ -1,0 +1,149 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llAvatarOnSitTarget",
+  "kind": "function",
+  "title": "llAvatarOnSitTarget",
+  "summary": "Returns a key that is the UUID of the user seated on the prim.",
+  "aliases": [],
+  "categories": [
+    "Avatar",
+    "Prim",
+    "Sit"
+  ],
+  "related": [
+    "key",
+    "llSitTarget",
+    "NULL_KEY",
+    "llGetNumberOfPrims",
+    "llGetObjectDetails",
+    "changed",
+    "llAvatarOnLinkSitTarget",
+    "llLinkSitTarget",
+    "CHANGED_LINK"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlAvatarOnSitTarget",
+      "revision": "2022-04-23T22:32:13Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "key llAvatarOnSitTarget();",
+  "params": [],
+  "return_type": "key",
+  "func_id": 239,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">key llAvatarOnSitTarget();</code></pre>
+<h2>Return value</h2>
+<p>Returns a <a href="key.html">key</a> that is the <a href="key.html">UUID</a> of the user seated on the prim.</p>
+<p>If the prim lacks a <a href="llSitTarget.html">sit target</a> or there is no avatar sitting on the prim, then <a href="NULL_KEY.html">NULL_KEY</a> is returned.</p>
+<h2>Caveats</h2>
+<ul><li>A prim does not have a sit target unless <a href="llSitTarget.html">llSitTarget</a> has been called with a <b>nonzero</b> vector as the first argument.</li><li>If the prim lacks a sit target or the avatar is seated upon a different prim, the only way to determine how many and which avatars are seated upon the object is to scan the link set (for an example of this, see <a href="llGetNumberOfPrims.html#Useful_Snippets">llGetNumberOfPrims</a>).</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        // set sit target, otherwise this will not work 
+        llSitTarget(&lt;0.0, 0.0, 0.1&gt;, ZERO_ROTATION);
+    }
+
+    changed(integer change)
+    {
+        if (change &amp; CHANGED_LINK)
+        { 
+            key av = llAvatarOnSitTarget();
+            if (av) // evaluated as true if key is valid and not NULL_KEY
+            {
+                llSay(0, "Hello " + llKey2Name(av) + ", thank you for sitting down");
+            }
+        }
+    }
+}</code></pre>
+<h3>Useful snippets</h3>
+<pre><code class="language-lsl">//Gets the link number of a seated avatar
+integer GetAgentLinkNumber(key avatar)
+{
+    integer link_num = llGetNumberOfPrims();
+    while (link_num &gt; 1) // Check only child prims.
+    {
+        if (llGetLinkKey(link_num) == avatar) // If it is the avatar we want
+        {
+            return link_num; // then return the link number
+        }
+        --link_num; // else go on with next child.
+    }
+    // Avatar wasn't found
+    return FALSE; // 0 (zero) for easy testing.
+}</code></pre>
+<pre><code class="language-lsl">//It's sometimes useful to use a state change
+//useful when the prim is linked to an other prim
+//and useful with a dialog box
+default
+{
+    state_entry()  
+    {
+        //"Sit target is a prim property."
+        llSitTarget(&lt;0.0, 0.0, 0.1&gt;, ZERO_ROTATION);
+    }
+    
+    changed(integer change)
+    {
+        if (change &amp; CHANGED_LINK)
+        { 
+            key av_sit = llAvatarOnSitTarget();
+            if (av_sit) 
+            {
+                //Someone is on the sit target.
+                state sitting;
+            }
+        }
+    }
+}
+
+state sitting
+{
+    state_entry()
+    {
+        //Open a dialog box when an avatar is sitting on the prim
+        key av_menu = llAvatarOnSitTarget();
+        llListen(-99, "", av_menu, "Yes");
+        llDialog(av_menu, "\nDo you like this example?", ["Yes", "No" ] , -99);
+    }
+    
+    changed(integer change)
+    {
+        if (change &amp; CHANGED_LINK)
+        { 
+            key av_unsit = llAvatarOnSitTarget();
+            if (av_unsit == NULL_KEY) 
+            {
+                //No one is on the sit target.
+                //"On state change all listens are removed automatically."
+                state default;
+            }
+        }
+    }
+
+    listen(integer channel, string name, key id, string message)
+    {
+        // If the user clicked the "Yes" button
+        llWhisper(0, "Thank you");
+    }
+}</code></pre>
+<h2>Notes</h2>
+<p>The position of an avatar on a sit target can be determined with the use of <a href="llGetObjectDetails.html">llGetObjectDetails</a> (see <a href="llSitTarget.html#Useful_Snippets">llSitTarget</a> for an example).</p>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="changed.html">changed</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llAvatarOnLinkSitTarget.html">llAvatarOnLinkSitTarget</a></li><li><a href="llSitTarget.html">llSitTarget</a></li><li><a href="llLinkSitTarget.html">llLinkSitTarget</a></li><li><a href="https://wiki.secondlife.com/wiki/LlGetLinkKey">llGetLinkKey</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="CHANGED_LINK.html">CHANGED_LINK</a></li></ul>

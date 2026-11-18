@@ -1,0 +1,93 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "notify",
+  "kind": "behaviour",
+  "title": "@notify",
+  "summary": "Registers a chat channel (with optional filter) on which RLVa reports restriction changes and wear, attach, sit and inventory-offer events.",
+  "aliases": [],
+  "categories": ["Meta", "Events"],
+  "related": ["getstatus", "getstatusall", "clear", "sit", "unsit"],
+  "status": [],
+  "forms": ["=add/rem", "=n/y"],
+  "options": ["<channel>[;<filter>]"],
+  "flags": [],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "120, 1876-1968"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.h", "lines": "598-648, 728-734"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "98-116, 453-590, 621-648, 914-952, 1084-1110, 1695-1707"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvlocks.cpp", "lines": "560-575, 645-705"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llappearancemgr.cpp", "lines": "2520-2530"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llviewermessage.cpp", "lines": "2270-2320"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvinventory.cpp", "lines": "648-655"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@notify:&lt;channel&gt;[;&lt;filter&gt;]=add</code> asks RLVa to say a line on <var>channel</var> whenever a restriction is added or removed by any object, and when certain outfit, attachment, sitting and inventory events happen. An optional filter limits notifications to those whose text contains it.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@notify:&lt;channel&gt;[;&lt;filter&gt;]=&lt;add|n&gt;     start notifications
+@notify:&lt;channel&gt;[;&lt;filter&gt;]=&lt;rem|y&gt;     stop them (same channel and filter)</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>channel</var></dt>
+<dd>Required positive integer, not <code>DEBUG_CHANNEL</code>. Channel 0 is refused.</dd>
+<dt><var>filter</var></dt>
+<dd>Optional substring, matched case-insensitively against the first part of each notification (see below). At most one <code>;</code>: a third field makes the option invalid.</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>Notifications are chat lines (shouted, so heard 100 m away; truncated at 1023 bytes) beginning with <code>/</code>:</p>
+<table>
+<thead><tr><th>Event</th><th>Text</th></tr></thead>
+<tbody>
+<tr><td>A restriction added/removed by a script</td><td><code>/&lt;behaviour&gt;[:&lt;option&gt;]=&lt;param&gt;</code>, with <var>param</var> exactly as sent (<code>n</code>, <code>add</code>, <code>y</code> or <code>rem</code>)</td></tr>
+<tr><td><code>@clear</code> from a script</td><td><code>/clear</code> or <code>/clear:&lt;filter&gt;</code></td></tr>
+<tr><td>Attachment events</td><td><code>/attached legally|illegally &lt;point&gt;</code>, <code>/detached legally|illegally &lt;point&gt;</code>, <code>/reattached legally &lt;point&gt;</code></td></tr>
+<tr><td>Clothing/body parts</td><td><code>/worn legally &lt;layer&gt;</code>, <code>/unworn legally &lt;layer&gt;</code></td></tr>
+<tr><td>Sitting</td><td><code>/sat object legally|illegally &lt;uuid&gt;</code>, <code>/sat ground ...</code>, <code>/unsat object ... &lt;uuid&gt;</code>, <code>/unsat ground ...</code></td></tr>
+<tr><td>#RLV give-to-folder offers</td><td><code>/accepted_in_rlv inv_offer &lt;path&gt;</code>, <code>/accepted_in_inv inv_offer &lt;name&gt;</code>, <code>/declined inv_offer &lt;name&gt;</code></td></tr>
+</tbody>
+</table>
+<p>For restriction notifications the filter is applied only to <code>&lt;behaviour&gt;[:&lt;option&gt;]</code>, not to the <code>=&lt;param&gt;</code> suffix.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Global listener list:</strong> every registered channel receives every notification, regardless of which object caused it. There is no per-object scoping.</li>
+<li>Commands are reported even if they failed or were duplicates (RLVa mirrors RLV here, according to a code comment); only force and reply commands are never reported.</li>
+<li>Only commands that came from objects are reported. Commands executed internally are not: in particular the individual <code>=y</code> removals that <code>@clear</code> performs are silent, so a clear produces a single <code>/clear</code> line. <span class="unverified">Garbage collection of a vanished object runs <code>clear</code> as if from that object, so it should produce a <code>/clear</code> notification.</span></li>
+<li>The registering command itself is processed before notifications are sent, so <span class="unverified">a new listener receives its own <code>/notify:&lt;channel&gt;=add</code></span>.</li>
+<li>"legally/illegally" reflects whether the action was allowed by the locks (for sitting: whether another object held <code>@sit</code>/<code>@unsit</code>). In this tree <code>worn</code>/<code>unworn</code> are only ever sent with <code>legally</code>.</li>
+<li>Registrations are stored as restrictions of the object (they appear in <a href="getstatus.html">@getstatus</a> as <code>notify:&lt;channel&gt;[;&lt;filter&gt;]</code>) and are removed when the object clears or is garbage-collected.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer CH = 9393;
+default
+{
+    state_entry()
+    {
+        llListen(CH, "", llGetOwner(), "");
+        llOwnerSay("@notify:" + (string)CH + ";detach=add");
+    }
+    listen(integer c, string n, key id, string msg)
+    {
+        llOwnerSay("RLV event: " + msg); // e.g. "/detach:spine=n" or "/detached legally Skull"
+    }
+}</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 120 as a plain <code>RLV_TYPE_ADDREM</code> entry; handled in the legacy switch (<code>rlvhandler.cpp</code> 1695-1707) with <code>rlvParseNotifyOption</code> (98-116). Reference-counted like a restriction.</li>
+<li><code>RlvBehaviourNotifyHandler</code>: <code>rlvhelper.h</code> 598-648, <code>rlvhelper.cpp</code> 1876-1968. It hooks the command signal fired at the end of <code>RlvHandler::processCommand</code> (<code>rlvhandler.cpp</code> 453-590; <code>fInternal = !fFromObj</code>).</li>
+<li>Event sources: <code>rlvlocks.cpp</code> 560-575 and 645-705 (attach/detach/reattach), <code>llappearancemgr.cpp</code> 2520-2530 (wear/unwear), <code>rlvhandler.cpp</code> 914-952 (sit/stand), <code>llviewermessage.cpp</code> 2270-2320 and <code>rlvinventory.cpp</code> 648-655 (inventory offers).</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getstatus.html">@getstatus</a>, <a href="getstatusall.html">@getstatusall</a>, <a href="clear.html">@clear</a></li>
+</ul>

@@ -1,0 +1,89 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetAlpha",
+  "kind": "function",
+  "title": "llGetAlpha",
+  "summary": "If face is ALL_SIDES then the function returns the sum of alpha of all the faces on the prim, range return (≥ 0, ≤ sides).",
+  "aliases": [],
+  "categories": [
+    "Alpha"
+  ],
+  "related": [
+    "integer",
+    "ALL_SIDES",
+    "llGetNumberOfSides",
+    "float",
+    "llSetAlpha",
+    "llGetColor",
+    "llSetColor",
+    "llSetLinkColor",
+    "llSetLinkAlpha"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetAlpha",
+      "revision": "2023-12-01T20:26:43Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "float llGetAlpha( integer face );",
+  "params": [
+    {
+      "name": "face",
+      "type": "integer",
+      "desc": "face number or ALL_SIDES"
+    }
+  ],
+  "return_type": "float",
+  "func_id": 50,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">float llGetAlpha( integer face );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>face</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Category:LSL_Face">face</a> number or <a href="ALL_SIDES.html">ALL_SIDES</a></dd>
+</dl>
+<p>If <var>face</var> is <a href="ALL_SIDES.html">ALL_SIDES</a> then the function returns the sum of alpha of all the faces on the prim, range return (≥ 0, ≤ <a href="llGetNumberOfSides.html">sides</a>).</p>
+<p>Otherwise the return is in the range return (≥ 0, ≤ 1), with 0.0 being fully transparent and 1.0 being fully solid.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="float.html">float</a> that is the <a href="https://wiki.secondlife.com/wiki/PBR_Materials#Nomenclature_changes">Blinn-Phong</a> alpha of <var>face</var>.</p>
+<h2>Caveats</h2>
+<ul><li>If <var>face</var> indicates a face that does not exist the  return is 1.0</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//Tells the owner the alpha on all sides
+default
+{
+    state_entry()
+    {
+        integer i = 0;
+        integer max = llGetNumberOfSides();
+        while(i &lt; max)
+        {
+            llSay(0,"Face "+(string)i+" alpha is " + (string)llGetAlpha(i));
+            ++i;
+        }
+    }
+}</code></pre>
+<h3>Useful snippets</h3>
+<pre><code class="language-lsl">float AveragePrimAlpha()
+{//Since this is so simple you may just want to inline it instead of including the function.
+    return (llGetAlpha(ALL_SIDES) / llGetNumberOfSides());
+}</code></pre>
+<pre><code class="language-lsl">//if face 0 is "transparent" then make the prim "visible"
+if (llGetAlpha(0))  ;
+else llSetAlpha(1.0, ALL_SIDES);</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llSetAlpha.html">llSetAlpha</a> – Sets the prim's alpha</li><li><a href="llGetColor.html">llGetColor</a> – Gets the prim's color</li><li><a href="llSetColor.html">llSetColor</a> – Sets the prim's color</li><li><a href="llSetLinkColor.html">llSetLinkColor</a> – Sets link's color</li><li><a href="llSetLinkAlpha.html">llSetLinkAlpha</a> – Sets link's alpha</li><li><a href="llGetNumberOfSides.html">llGetNumberOfSides</a> – Gets the number of faces on the prim</li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Alpha">Translucent Color</a></li></ul>
+<h2>Deep notes</h2>
+<h4>Rounding</h4>
+<p>Alpha is stored in a single 8-bit byte, meaning there are 256 values that are possible. Consequently the values returned by this function are all multiples of 1/255. When the alpha value is initially stored the float value is rounded to the nearest multiple, turning 0.5 into 128/255 for example.</p>

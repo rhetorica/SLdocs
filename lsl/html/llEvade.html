@@ -1,0 +1,110 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llEvade",
+  "kind": "function",
+  "title": "llEvade",
+  "summary": "Characters will (roughly) try to hide from their pursuers if there is a good hiding spot along their fleeing path.",
+  "aliases": [],
+  "categories": [
+    "Pathfinding",
+    "Avatar/As A Parameter"
+  ],
+  "related": [
+    "key",
+    "list",
+    "llCreateCharacter",
+    "path_update",
+    "llDeleteCharacter",
+    "llExecCharacterCmd",
+    "llGetClosestNavPoint",
+    "llFleeFrom",
+    "llNavigateTo",
+    "llPatrolPoints",
+    "llPursue",
+    "llUpdateCharacter",
+    "llWanderWithin"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlEvade",
+      "revision": "2015-01-22T08:21:46Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llEvade( key target, list options );",
+  "params": [
+    {
+      "name": "target",
+      "type": "key",
+      "desc": "group, avatar or object UUID to evade"
+    },
+    {
+      "name": "options",
+      "type": "list",
+      "desc": "No options currently available",
+      "subtype": "instructions"
+    }
+  ],
+  "return_type": "void",
+  "func_id": null,
+  "sleep": null,
+  "energy": null
+}
+-->
+<p>Characters will (roughly) try to hide from their pursuers if there is a good hiding spot along their fleeing path. Hiding means no direct line of sight from the head of the character (center of the top of its physics bounding box) to the head of its pursuer and no direct path between the two on the navmesh.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llEvade( key target, list options );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>target</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Category:LSL_Group">group</a>, <a href="https://wiki.secondlife.com/wiki/Category:LSL_Avatar">avatar</a> or <a href="https://wiki.secondlife.com/wiki/Object">object</a> <a href="key.html">UUID</a> to evade</dd>
+<dt><a href="list.html">list</a> <var>options</var> (instructions)</dt>
+<dd>No options currently available</dd>
+</dl>
+<h2>Caveats</h2>
+<ul><li>Must use <a href="llCreateCharacter.html">llCreateCharacter</a> or script will not compile.</li></ul>
+<ul><li>If the <var>target</var> is an object, it must be unlinked or be the root prim of a linkset.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">vector start_position;
+
+default
+{
+    on_rez(integer start_param)
+    {
+        llResetScript();
+    }
+
+    state_entry()
+    {
+        llDeleteCharacter();
+        llCreateCharacter([CHARACTER_MAX_SPEED, 25, CHARACTER_DESIRED_SPEED, 15.0]);
+
+        start_position = llGetPos();
+        llWanderWithin(start_position, &lt;10.0, 10.0, 2.0&gt;, [] );
+    }
+ 
+    touch_start(integer num_detected)
+    {
+        llEvade(llDetectedKey(0), []);
+        llSetTimerEvent(20.0);
+    }
+
+    timer()
+    {
+    //  do not keep running away...
+        llSetTimerEvent(0.0);
+
+        llWanderWithin(start_position, &lt;10.0, 10.0, 2.0&gt;, [] );
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="path_update.html">path_update</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llCreateCharacter.html">llCreateCharacter</a></li><li><a href="llDeleteCharacter.html">llDeleteCharacter</a></li><li><a href="llEvade.html">llEvade</a></li><li><a href="llExecCharacterCmd.html">llExecCharacterCmd</a></li><li><a href="llGetClosestNavPoint.html">llGetClosestNavPoint</a></li><li><a href="llFleeFrom.html">llFleeFrom</a></li><li><a href="llNavigateTo.html">llNavigateTo</a></li><li><a href="llPatrolPoints.html">llPatrolPoints</a></li><li><a href="llPursue.html">llPursue</a></li><li><a href="llUpdateCharacter.html">llUpdateCharacter</a></li><li><a href="llWanderWithin.html">llWanderWithin</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<p>Date of Release  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/12#12.07.31.262785"> 31/07/2012 </a></p>

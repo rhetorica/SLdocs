@@ -1,0 +1,63 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "recvchat",
+  "kind": "behaviour",
+  "title": "@recvchat",
+  "summary": "Hides nearby chat from other avatars and objects (replaced by \"...\"), with optional per-sender exceptions.",
+  "aliases": ["recvchat_sec"],
+  "categories": ["Chat"],
+  "related": ["recvchatfrom", "recvemote", "recvemotefrom", "sendchat", "permissive", "recvim"],
+  "status": [],
+  "forms": ["=n/y", "=add/rem"],
+  "options": ["<uuid> (exception: a sender whose chat is still heard)"],
+  "flags": ["strict"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "123, 436-458"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "273-314, 1261-1298, 1796-1826"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llviewermessage.cpp", "lines": "3004-3043"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@recvchat=n</code> stops the user from reading what others say in nearby chat. Incoming non-emote chat is replaced by <code>...</code> (or dropped entirely if the <code>RestrainedLoveShowEllipsis</code> setting is off). Exceptions let chosen senders through.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@recvchat=&lt;n|add&gt;                 restrict
+@recvchat=&lt;y|rem&gt;                 lift
+@recvchat:&lt;uuid&gt;=&lt;add|n&gt;         sender &lt;uuid&gt; is still heard
+@recvchat:&lt;uuid&gt;=&lt;rem|y&gt;         remove that exception
+@recvchat_sec=&lt;n|y&gt;               strict form (only this object's exceptions count)</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var></dt>
+<dd>Key of an avatar or object whose chat should remain readable. Compared against the chat's source ID.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>What is filtered:</strong> chat from other avatars, and chat from objects other than the user's own attachments. Never filtered: the user's own chat, chat from attachments the user owns, <code>llOwnerSay</code> and <code>llRegionSayTo</code> (direct) messages, and typing start/stop indicators.</li>
+<li><strong>What gets through anyway</strong> (same rules as outgoing <a href="sendchat.html">@sendchat</a> filtering): out-of-character text wrapped in <code>((...))</code> (at least 4 characters, if the <code>RestrainedLoveCanOOC</code> setting is on, its default), and lines starting with <code>/</code> of at most 7 characters.</li>
+<li>Emotes are not affected by <code>@recvchat</code>; use <a href="recvemote.html">@recvemote</a>. An emote is text starting with <code>/me </code> or <code>/me'</code>.</li>
+<li>Exceptions are stored per issuing object but checked globally: normally an exception from any object lets the sender through. With the <code>_sec</code> form, or while <a href="permissive.html">@permissive</a> is held, every object holding the restriction must grant the same exception.</li>
+<li>The exception form is not reference-counted, so <code>@recvchat:&lt;uuid&gt;=add</code> on its own does not restrict anything.</li>
+<li><span class="unverified">Only nearby chat is affected; chat already in the chat history is not re-filtered when the restriction is added or lifted.</span></li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">key keyholder = "01234567-89ab-cdef-0123-456789abcdef";
+llOwnerSay("@recvchat_sec=n,recvchat:" + (string)keyholder + "=add");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 123 as <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE_OR_EXCEPTION&gt;</code> with <code>BHVR_STRICT</code>. The <code>_sec</code> suffix is recognised by <code>getBehaviourInfo</code> (<code>rlvhelper.cpp</code> 436-458) only for strict-flagged behaviours.</li>
+<li>Filter: <code>llviewermessage.cpp</code> 3004-3043 (<code>process_chat_from_simulator</code>), using <code>RlvHandler::filterChat(mesg, false)</code> (<code>rlvhandler.cpp</code> 1261-1298). Exception logic: <code>isException</code>, 273-314.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="recvchatfrom.html">@recvchatfrom</a>, <a href="recvemote.html">@recvemote</a>, <a href="sendchat.html">@sendchat</a>, <a href="permissive.html">@permissive</a>, <a href="recvim.html">@recvim</a></li>
+</ul>

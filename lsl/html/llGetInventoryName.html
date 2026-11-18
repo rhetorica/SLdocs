@@ -1,0 +1,131 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetInventoryName",
+  "kind": "function",
+  "title": "llGetInventoryName",
+  "summary": "number does not support negative indexes.",
+  "aliases": [],
+  "categories": [
+    "Inventory"
+  ],
+  "related": [
+    "integer",
+    "string",
+    "INVENTORY_NONE",
+    "INVENTORY_ALL",
+    "INVENTORY_TEXTURE",
+    "INVENTORY_SOUND",
+    "INVENTORY_LANDMARK",
+    "INVENTORY_CLOTHING",
+    "INVENTORY_OBJECT",
+    "INVENTORY_NOTECARD",
+    "INVENTORY_SCRIPT",
+    "INVENTORY_BODYPART",
+    "INVENTORY_ANIMATION",
+    "INVENTORY_GESTURE",
+    "INVENTORY_SETTING",
+    "INVENTORY_MATERIAL",
+    "llGetInventoryAcquireTime",
+    "llGetInventoryNumber",
+    "llGetInventoryType",
+    "llGetInventoryCreator",
+    "llGetInventoryPermMask",
+    "llGetInventoryKey",
+    "key"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetInventoryName",
+      "revision": "2023-03-09T17:03:52Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "string llGetInventoryName( integer type, integer number );",
+  "params": [
+    {
+      "name": "type",
+      "type": "integer",
+      "desc": "INVENTORY_* flag"
+    },
+    {
+      "name": "number",
+      "type": "integer",
+      "desc": "Beginning from 0"
+    }
+  ],
+  "return_type": "string",
+  "func_id": 147,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">string llGetInventoryName( integer type, integer number );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>type</var></dt>
+<dd>INVENTORY_* flag</dd>
+<dt><a href="integer.html">integer</a> <var>number</var></dt>
+<dd>Beginning from 0</dd>
+</dl>
+<p><var>number</var> <i>does not</i> support <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">negative indexes</a>.</p>
+<p>Inventory items are sorted in alphabetical order (not chronological order).</p>
+<h2>Return value</h2>
+<p>Returns a <a href="string.html">string</a> that is the name of the inventory item <var>number</var> of <var>type</var>. Returns an empty string if no item of the specified type is found in the prim's inventory (or there are less than or equal to <var>number</var> items of the type).</p>
+<h2>Constants</h2>
+<table>
+<tr>
+<td><table>
+<tr>
+<th colspan="2"><b>Flag</b></th><th><b>Inventory Type</b></th></tr><tr>
+<td><a href="INVENTORY_NONE.html">INVENTORY_NONE</a></td><td rowspan="2">-1</td><td>Item does not exist.</td></tr><tr>
+<td><a href="INVENTORY_ALL.html">INVENTORY_ALL</a></td><td>Any inventory type.</td></tr><tr>
+<td><a href="INVENTORY_TEXTURE.html">INVENTORY_TEXTURE</a></td><td>0</td><td><a href="https://wiki.secondlife.com/wiki/Texture">texture</a></td></tr><tr>
+<td><a href="INVENTORY_SOUND.html">INVENTORY_SOUND</a></td><td>1</td><td><a href="https://wiki.secondlife.com/wiki/Sound">sound</a></td></tr><tr>
+<td><a href="INVENTORY_LANDMARK.html">INVENTORY_LANDMARK</a></td><td>3</td><td><a href="https://wiki.secondlife.com/wiki/Landmark">landmark</a></td></tr><tr>
+<td><a href="INVENTORY_CLOTHING.html">INVENTORY_CLOTHING</a></td><td>5</td><td><a href="https://wiki.secondlife.com/wiki/Clothing">clothing</a></td></tr><tr>
+<td><a href="INVENTORY_OBJECT.html">INVENTORY_OBJECT</a></td><td>6</td><td><a href="https://wiki.secondlife.com/wiki/Object">object</a></td></tr></table></td><td><table>
+<tr>
+<th colspan="2"><b>Flag</b></th><th><b>Inventory Type</b></th></tr><tr>
+<td><a href="INVENTORY_NOTECARD.html">INVENTORY_NOTECARD</a></td><td>7</td><td><a href="https://wiki.secondlife.com/wiki/Notecard">notecard</a></td></tr><tr>
+<td><a href="INVENTORY_SCRIPT.html">INVENTORY_SCRIPT</a></td><td>10</td><td><a href="https://wiki.secondlife.com/wiki/Script">script</a></td></tr><tr>
+<td><a href="INVENTORY_BODYPART.html">INVENTORY_BODYPART</a></td><td>13</td><td><a href="https://wiki.secondlife.com/wiki/Body_part">body part</a></td></tr><tr>
+<td><a href="INVENTORY_ANIMATION.html">INVENTORY_ANIMATION</a></td><td>20</td><td><a href="https://wiki.secondlife.com/wiki/Animation">animation</a></td></tr><tr>
+<td><a href="INVENTORY_GESTURE.html">INVENTORY_GESTURE</a></td><td>21</td><td><a href="https://wiki.secondlife.com/wiki/Gesture">gesture</a></td></tr><tr>
+<td><a href="INVENTORY_SETTING.html">INVENTORY_SETTING</a></td><td>56</td><td><a href="https://wiki.secondlife.com/wiki/Environmental_Enhancement_Project">setting</a></td></tr><tr>
+<td><a href="INVENTORY_MATERIAL.html">INVENTORY_MATERIAL</a></td><td>57</td><td><a href="https://wiki.secondlife.com/wiki/PBR_Materials">material</a></td></tr></table></td></tr></table>
+<h2>Caveats</h2>
+<ul><li>If <var>number</var> is out of bounds  the script continues to execute without an error message.</li></ul>
+<h2>Examples</h2>
+<h4>Box Unpacker</h4>
+<pre><code class="language-lsl">// Give all prim contents to anyone touching this object,
+// But don't give this script itself.
+
+default
+{
+    touch_start(integer num_detected)
+    {
+        list    InventoryList;
+        integer count = llGetInventoryNumber(INVENTORY_ALL);  // Count of all items in prim's contents
+        string  ItemName;
+        while (count--)
+        {
+            ItemName = llGetInventoryName(INVENTORY_ALL, count);
+            if (ItemName != llGetScriptName() )  
+                InventoryList += ItemName;   // add all contents except this script, to a list
+        }
+        // Give all the items to the toucher, in a folder named as per this prim's name
+        llGiveInventoryList(llDetectedKey(0), llGetObjectName(), InventoryList);
+    }
+}</code></pre>
+<h2>Notes</h2>
+<p>The maximum number of characters for an object inventory item is currently 63 characters.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetInventoryAcquireTime.html">llGetInventoryAcquireTime</a> – Returns the time the item was added to the prim's inventory</li><li><a href="llGetInventoryNumber.html">llGetInventoryNumber</a> – Returns the number of items of a specific type in inventory</li><li><a href="llGetInventoryType.html">llGetInventoryType</a> – Tests to see if an inventory item exists and returns its type.</li><li><a href="llGetInventoryCreator.html">llGetInventoryCreator</a> – Returns the inventory item's creator</li><li><a href="llGetInventoryPermMask.html">llGetInventoryPermMask</a> – Returns the inventory item's permissions</li><li><a href="llGetInventoryKey.html">llGetInventoryKey</a> – Returns the inventory item's <a href="key.html">UUID</a> (if full perm)</li></ul>
+<h2>Deep notes</h2>
+<h3>Tests</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/LlGiveInventory_All_Test">llGiveInventory_All_Test</a></li></ul>

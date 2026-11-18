@@ -1,0 +1,154 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRequestURL",
+  "kind": "function",
+  "title": "llRequestURL",
+  "summary": "Requests one HTTP:// URL for use by this script.",
+  "aliases": [],
+  "categories": [
+    "HTTP",
+    "HTTP/Server"
+  ],
+  "related": [
+    "http_request",
+    "key",
+    "llSleep",
+    "CHANGED_REGION_START",
+    "llReleaseURL",
+    "llListen",
+    "llRequestSecureURL",
+    "llGetFreeURLs",
+    "llHTTPResponse",
+    "llGetHTTPHeader"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRequestURL",
+      "revision": "2023-06-11T11:49:42Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "key llRequestURL();",
+  "params": [],
+  "return_type": "key",
+  "return_subtype": "handle",
+  "func_id": 345,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Requests one <code>HTTP://</code> <a href="https://en.wikipedia.org/wiki/URL">URL</a> for use by this <a href="https://wiki.secondlife.com/wiki/Script">script</a>. The <a href="http_request.html">http_request</a> <a href="https://wiki.secondlife.com/wiki/Event">event</a> is triggered with the result of the request.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">key llRequestURL();</code></pre>
+<h2>Return value</h2>
+<p>Returns a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Key/handle">handle</a> (a <a href="key.html">key</a>) used for identifying the result of the request in the <a href="http_request.html">http_request</a> <a href="https://wiki.secondlife.com/wiki/Event">event</a>.</p>
+<h2>Caveats</h2>
+<ul><li>HTTP-in is not on the usual <a href="https://wiki.secondlife.com/wiki/HTTP">HTTP</a> port number; the URL it provided in the <a href="http_request.html">http_request</a> event includes the correct port number.</li><li>Your script (and any client that uses it) should not "validate" the provided URL; in particular, do not assume that it maps to any particular address, or is in any particular domain. These will change during the uplift of Second Life to the cloud, and may be more dynamic following that uplift<sup>[1]</sup>.</li><li>Use of this function is <a href="https://wiki.secondlife.com/wiki/Limits">throttled</a>. Although it has no forced sleep time, too many requests (5-ish) in a short period will cause all further requests to be denied until the script stops requesting URLs for at least 1 second. Using an <a href="llSleep.html">llSleep</a> of 0.6 seconds or greater between each request will prevent you from being throttled.</li><li>When a region is (re)started all <a href="http_request.html">HTTP server</a> URLs are automatically released and invalidated.
+<ul><li>Use <a href="CHANGED_REGION_START.html">CHANGED_REGION_START</a> to detect this so new URL can be requested.</li></ul></li><li>The number of available URLs is a limited resource, that is to say, a script can only have so many open URLs. See <a href="https://wiki.secondlife.com/wiki/LSL_http_server#Resource_Limitations">LSL http_server#Resource Limitations</a> for details.</li><li>When abandoning a URL, release it with <a href="llReleaseURL.html">llReleaseURL</a>, to avoid leaks. Resetting the script, or deleting the prim, will also suffice to release URLs.</li><li>Unlike <a href="llListen.html">listeners</a>, URLs persist across state changes</li></ul>
+<h2>Examples</h2>
+<p>A fully worked out example that shows how to get a URL, register that URL with an external client, and do proper backoff and retry for contacting external services can be found at <a href="https://wiki.secondlife.com/wiki/HTTP_Server_URL_Registration">HTTP Server URL Registration</a>.</p>
+<p>This script requests a new URL after region restart.</p>
+<p>See the discussion page for explanations as to why this particular script never needs to use <a href="llReleaseURL.html">llReleaseURL</a>().</p>
+<pre><code class="language-lsl">string url;
+key urlRequestId;
+
+default
+{
+	state_entry()
+	{
+		urlRequestId = llRequestURL();
+	}
+	
+	on_rez(integer start_param)
+	{
+		llResetScript();
+	}
+
+	changed(integer change)
+	{
+		if (change &amp; (CHANGED_OWNER | CHANGED_INVENTORY))
+		{
+			llResetScript();
+		}
+		if (change &amp; (CHANGED_REGION | CHANGED_REGION_START | CHANGED_TELEPORT))
+		{
+			urlRequestId = llRequestURL();
+		}
+	}
+
+	http_request(key id, string method, string body)
+	{
+		if (id == urlRequestId)
+		{
+			if (method == URL_REQUEST_DENIED)
+			{
+				llOwnerSay("The following error occurred while attempting to get a free URL for this device:\n\n" + body);
+			}
+			else if (method == URL_REQUEST_GRANTED)
+			{
+				url = body;
+				llLoadURL(llGetOwner(), "Click to visit my URL!", url);
+			}
+		}
+	}
+}</code></pre>
+<p>It's important to keep in mind that if you request another URL, that the old one will not be released, it will remain active. The following script drives home this point.</p>
+<p>Try the following code ONLY if you can use all your URLs on your land.
+Removing the prim/script will release all URLs previous assigned.</p>
+<pre><code class="language-lsl">// WARNING:
+//
+//      This script is only for proof-of-concept (demo purposes).
+//      DO NOT use it if you don't have the sim owners and/or
+//      estate managers OK to test this script.
+//      This script can possibly block HTTP communication from and to the sim.
+//      ...bringing down all networked vendors and/or similar machines.
+//
+//      This script allocates all available URLs.
+//      Deleting the script and/or derezzing the object containing the script,
+//      will release all previously taken URLs.
+
+default
+{
+	state_entry()
+	{
+		llRequestURL();
+	}
+
+	http_request(key id, string method, string body)
+	{
+		if (method == URL_REQUEST_DENIED)
+		{
+			llSetText("No free URLs!", &lt;1.0, 0.0, 0.0&gt;, 1.0);
+		}
+		else if (method == URL_REQUEST_GRANTED)
+		{
+			llSetText((string)llGetFreeURLs() + " URLs left\n" + body, &lt;1.0, 1.0, 1.0&gt;, 1.0);
+			llRequestURL();
+		}
+		else if (method == "GET")
+		{
+			llHTTPResponse(id, 200, "Hello there!");
+		}
+	}
+}</code></pre>
+<p>This script will, as you can see, use all URLs available on your land because it does not remove the old URLs before requesting a new one.
+Just store the old URL in a global variable and release it with <a href="llReleaseURL.html">llReleaseURL</a>.</p>
+<h2>Notes</h2>
+<p>Another comment on resilient programming: getting a global resource, an HTTP listener in this case, should always be considered an operation that can fail for transitory reasons (as well as permanent ones). In this case, LSL folds retryable and permanent errors into the same error status and there's no opportunity for a script writer to distinguish the two cases. But a reasonable way to handle this is sleeping with limited retries before failing hard in the LSL code. <a href="https://jira.secondlife.com/browse/BUG-3813?focusedCommentId=399955&amp;page=com.atlassian.jira.plugin.system.issuetabpanels:comment-tabpanel#comment-399955">Monty Linden</a></p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llRequestSecureURL.html">llRequestSecureURL</a></li><li><a href="llGetFreeURLs.html">llGetFreeURLs</a></li><li><a href="llReleaseURL.html">llReleaseURL</a></li><li><a href="llHTTPResponse.html">llHTTPResponse</a></li><li><a href="llGetHTTPHeader.html">llGetHTTPHeader</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/LSL_http_server">LSL http server</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/BUG-3813">BUG-3813</a></li></ul>
+<h3>History</h3>
+<ul><li>1836</li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>Occurred <i>ca.</i> 2020.</li>
+</ol>

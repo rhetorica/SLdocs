@@ -1,0 +1,159 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llTargetOmega",
+  "kind": "function",
+  "title": "llTargetOmega",
+  "summary": "Rotates the object/prim around axis at a rate of spinrate * llVecMag(axis) in radians per second with strength gain.",
+  "aliases": [],
+  "categories": [
+    "Physics",
+    "Effects",
+    "Rotation",
+    "Prim",
+    "Stop",
+    "History/Added/0.2.0"
+  ],
+  "related": [
+    "llVecMag",
+    "vector",
+    "float",
+    "rotation",
+    "llGetCenterOfMass",
+    "PRIM_OMEGA",
+    "llVecNorm",
+    "ZERO_VECTOR",
+    "llSetForce",
+    "llGetOmega",
+    "llRot2Fwd",
+    "llRot2Left",
+    "llRot2Up"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlTargetOmega",
+      "revision": "2024-11-30T14:42:15Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llTargetOmega( vector axis, float spinrate, float gain );",
+  "params": [
+    {
+      "name": "axis",
+      "type": "vector",
+      "desc": "arbitrary axis to rotate the object around"
+    },
+    {
+      "name": "spinrate",
+      "type": "float",
+      "desc": "rate of rotation in radians per second"
+    },
+    {
+      "name": "gain",
+      "type": "float",
+      "desc": "also modulates the final spinrate and disables the rotation behavior if zero"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 133,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Rotates the object/prim around <var>axis</var> at a rate of <code><var>spinrate</var> * <a href="llVecMag.html">llVecMag</a>(<var>axis</var>)</code> in radians per second with strength <var>gain</var>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llTargetOmega( vector axis, float spinrate, float gain );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="vector.html">vector</a> <var>axis</var></dt>
+<dd>arbitrary axis to rotate the object around</dd>
+<dt><a href="float.html">float</a> <var>spinrate</var></dt>
+<dd>rate of rotation in radians per second</dd>
+<dt><a href="float.html">float</a> <var>gain</var></dt>
+<dd>also modulates the final spinrate and disables the rotation behavior if zero</dd>
+</dl>
+<h2>Specification</h2>
+<h4>Physics</h4>
+<ul><li>If the <a href="https://wiki.secondlife.com/wiki/Object">object</a> is <a href="https://wiki.secondlife.com/wiki/Physical">physical</a> and the <a href="https://wiki.secondlife.com/wiki/Script">script</a> is <a href="https://wiki.secondlife.com/wiki/Attachment">attached</a> to the <a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root prim</a>, then the physical representation is updated regularly. The <a href="rotation.html">rotation</a> experienced by the <a href="https://wiki.secondlife.com/wiki/User">user</a> <b>can</b> be detected or queried by script.</li><li>If the object is physical and the script attached to the root prim, the axis of rotation is given by the parameter <var>axis</var> and contains the center of mass <a href="llGetCenterOfMass.html">llGetCenterOfMass</a>. The <var>axis</var> parameter gives the direction of the axis of rotation. If the center of the object is not the center of mass, the center of the object "orbits" around the center of mass.</li><li>If the object is physical and the script attached to a child prim: the same, but it's the center of mass of the <i>child</i> prim which will be used.</li><li>If the object is not physical or the script is attached to a child prim, then the effect is entirely client-side. Only a script within the object itself can detect this by reading the <a href="PRIM_OMEGA.html">PRIM_OMEGA</a> parameters.</li><li>If the object is not physical and the script is attached to a root prim, the axis of rotation is given by the parameter <var>axis</var> and contains the center of the object (center of root prim).</li><li>If the object is not physical and the script is attached to a child prim: the same, but in this case, it will use the center of the child prim.</li></ul>
+<h4>Link Sets</h4>
+<ul><li>If the script is attached to the root prim, the entire object rotates around the <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region</a> <var>axis</var>.
+<ul><li>If the object is attached, then it rotates around the attachment <var>axis</var>.</li></ul></li><li>If the script is attached to a child prim, the prim rotates around the <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Local">local</a> <var>axis</var>.
+<ul><li>A child prim can rotate around its own <var>axis</var> while the entire object rotates around another <var>axis</var>.</li></ul></li></ul>
+<h2>Caveats</h2>
+<ul><li>If the object is not physical, then the rotation is only a client side effect, and it will collide as non-moving geometry.</li><li>If the function does not appear to be working, make sure that that <b>Advanced &gt; Network &gt; Velocity Interpolate Objects</b> (viewer 1.x) or <b>Develop &gt; Network &gt; Velocity Interpolate Objects</b> (viewer 2.x) is enabled.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//rotates the x axis once per second,
+//  rotates the y axis 3 times per second, 
+//  rotates the z axis once every two seconds.
+//  combined the rate is about 3.20156 revolutions per second
+
+llTargetOmega(&lt;1.0,3.0,0.5&gt;,TWO_PI,1.0);</code></pre>
+<pre><code class="language-lsl"> //Rotates very slowly around a sphere's local X axis .... Good for making a globe that rotates around a tilted axis
+
+default
+{
+    state_entry()
+    {
+       llTargetOmega(&lt;1.0,0.0,0.0&gt;*llGetRot(),0.1,0.01);
+    }
+}</code></pre>
+<pre><code class="language-lsl"> //Rotates very slowly around a cylinder's local or global Z axis
+ // .... Good for making a propeller that rotates regardless of initial orientation.
+
+default
+{
+    state_entry()
+    {
+       llTargetOmega(llRot2Up(llGetLocalRot()), PI, 1.0);
+    }
+}</code></pre>
+<pre><code class="language-lsl">//To make an object return to its initial rotation when target omega stops, first make the object
+//   rotate both client side and server side. Then, when you stop llTargetOmega, reset server side rotation.
+//   Here's one way to do it.
+
+integer iOn;
+integer iStep;
+
+default
+{
+    touch_start(integer total_number)
+    {
+        iOn = !iOn;
+        if (iOn)
+        {
+            llTargetOmega(&lt;0.0,0.0,1.0&gt;, PI/8, 1.0); // Start rotating client side with llTargetOmega
+            llSetTimerEvent(1.0);  //Start timer to rotate server side
+        }
+        else
+        {
+            llTargetOmega(&lt;0.0,0.0,1.0&gt;, 0.0, 0.0); //Stop client side rotation
+            llSetTimerEvent(0.0);   //Stop timer and thus server side rotation
+            llSetRot(ZERO_ROTATION);    //Set server side rotation to &lt;0.0,0.0,0.0&gt;
+            iStep = 0;
+        }
+    }
+    
+    timer()
+    {
+        llSetRot(llAxisAngle2Rot(&lt;0.0,0.0,1.0&gt; ,++iStep *PI/8));  // Rotate at the same speed as llTargetOmega
+    }
+}</code></pre>
+<h2>Notes</h2>
+<ul><li>Use <a href="llVecNorm.html">llVecNorm</a> on <var>axis</var> so that <var>spinrate</var> actually represents the rate of rotation.</li><li>Set the gain to zero to disable and remove the rotation behavior, e.g. <code>llTargetOmega(<a href="ZERO_VECTOR.html">ZERO_VECTOR</a>, 0, 0)</code>;
+<ul><li>When rotating stops, the object will keep its final orientation, which is only a client side effect. The final orientation observed by other viewers will be different, and new viewers (after omega has been stopped) will see the object in its real (pre-omega) orientation.</li><li>A <var>spinrate</var> of 0 with a non-zero <var>gain</var> causes the object to try to stop all spin, rather than simply clearing a previous <code>llTargetOmega()</code> call.</li></ul></li><li>If there are other forces applied to a prim together with <code>llTargetOmega()</code> (like using <a href="llSetForce.html">llSetForce</a> to make the object float), use <code>llTargetOmega(-<a href="llGetOmega.html">llGetOmega</a>(), 0., 1.)</code> to cancel spin. Note that the <var>gain</var> must be non-zero, but not necessarily 1.</li></ul>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llRot2Fwd.html">llRot2Fwd</a> – Gets the orientation of the local x-axis relative to <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Global">the earth</a></li><li><a href="llRot2Left.html">llRot2Left</a> – Gets the orientation of the local y-axis relative to <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Global">the earth</a></li><li><a href="llRot2Up.html">llRot2Up</a> – Gets the orientation of the local z-axis relative to <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Global">the earth</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-4897">SVC-4897</a></li></ul>
+<h3>History</h3>
+<ul><li><a href="llTargetOmega.html">llTargetOmega</a> Added in <a href="http://secondlife.wikia.com/wiki/Version_0.2.0">SL 0.2.0</a><sup>[1]</sup></li></ul>
+<h3>Tests</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/LlTargetOmega_test">llTargetOmega test</a></li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>Early release notes were not very accurate or thorough, they sometimes included information about features added in previous releases or failed to include information about features added in that release.</li>
+</ol>

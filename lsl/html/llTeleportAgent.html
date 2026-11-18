@@ -1,0 +1,229 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llTeleportAgent",
+  "kind": "function",
+  "title": "llTeleportAgent",
+  "summary": "Teleports an agent to a landmark stored in the object's inventory.",
+  "aliases": [],
+  "categories": [
+    "Teleport",
+    "Experience",
+    "Permissions/Experience",
+    "Experience Tools",
+    "Avatar/As A Parameter",
+    "Requires Permissions"
+  ],
+  "related": [
+    "key",
+    "llGetOwner",
+    "string",
+    "vector",
+    "PERMISSION_TELEPORT",
+    "llRequestPermissions",
+    "DEBUG_CHANNEL",
+    "run_time_permissions",
+    "llAttachToAvatarTemp",
+    "llUnSit",
+    "llGetPermissions",
+    "llGetPermissionsKey",
+    "llTeleportAgentGlobalCoords"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlTeleportAgent",
+      "revision": "2024-01-28T03:45:33Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llTeleportAgent( key agent, string landmark, vector position, vector look_at );",
+  "params": [
+    {
+      "name": "agent",
+      "type": "key",
+      "desc": "avatar UUID that is in the same region (the avatar to teleport, must be the owner)"
+    },
+    {
+      "name": "landmark",
+      "type": "string",
+      "desc": "a landmark in the inventory of the prim this script is in or an empty string (for teleporting within the same region)"
+    },
+    {
+      "name": "position",
+      "type": "vector",
+      "desc": "The position within the local region to teleport the avatar to if no landmark was provided."
+    },
+    {
+      "name": "look_at",
+      "type": "vector",
+      "desc": "The position within the region that the avatar should be turned to face upon arrival."
+    }
+  ],
+  "return_type": "void",
+  "func_id": null,
+  "sleep": null,
+  "energy": null,
+  "permissions": [
+    "PERMISSION_TELEPORT"
+  ]
+}
+-->
+<p>Teleports an <var>agent</var> to a <var>landmark</var> stored in the object's inventory.</p>
+<p>If <var>landmark</var> is an empty string, the avatar is teleported to the location <var>position</var> in the current region.</p>
+<p>If the destination is in the current region, the avatar will land facing <var>look_at</var> as a position within that region. Otherwise, <var>look_at</var> is treated as a unit direction.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llTeleportAgent( key agent, string landmark, vector position, vector look_at );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>agent</var></dt>
+<dd>avatar  <a href="key.html">UUID</a> that is in the same <a href="https://wiki.secondlife.com/wiki/Region">region</a> (the avatar to teleport, must be the <a href="llGetOwner.html">owner</a>)</dd>
+<dt><a href="string.html">string</a> <var>landmark</var></dt>
+<dd>a landmark in the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Inventory">inventory</a> of the prim this script is in or an empty string (for teleporting within the same region)</dd>
+<dt><a href="vector.html">vector</a> <var>position</var></dt>
+<dd>The position within the local region to teleport the avatar to if no landmark was provided.</dd>
+<dt><a href="vector.html">vector</a> <var>look_at</var></dt>
+<dd>The position within the region that the avatar should be turned to face upon arrival.</dd>
+</dl>
+<p>To run this function the script must request the <a href="PERMISSION_TELEPORT.html">PERMISSION_TELEPORT</a>  permission with <a href="llRequestPermissions.html">llRequestPermissions</a> and it must be granted by <var>agent</var>.</p>
+<h2>Caveats</h2>
+<ul><li>If <var>landmark</var> is not an empty string and...
+<ul><li><var>landmark</var> is missing from the prim's inventory   or it is not a landmark then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.|</li></ul></li><li>Do not depend upon the auto-grant status of permissions. <b>Always</b> use the <a href="run_time_permissions.html">run_time_permissions</a> event.</li><li>If the script lacks the permission <a href="PERMISSION_TELEPORT.html">PERMISSION_TELEPORT</a>, the script will shout an error on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> and the operation fails (but the script continues to run).* If <a href="PERMISSION_TELEPORT.html">PERMISSION_TELEPORT</a>  is granted by anyone other than <var>agent</var>, then when the function is called an error will be shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>Once the <a href="PERMISSION_TELEPORT.html">PERMISSION_TELEPORT</a> permission is granted there is no way to revoke it except from inside the script (for example, with a new <a href="llRequestPermissions.html">llRequestPermissions</a> call) or the script is reset or deleted. <h4>Permissions</h4></li><li><b>This function can only teleport the owner of the object</b> (unless part of an <a href="https://wiki.secondlife.com/wiki/Category:Experience_Tools">Experience</a>).</li><li>Teleports are throttled (no more than 10 teleports within 15 seconds)</li><li>Does not work in scripts within attached temp objects　<a href="llAttachToAvatarTemp.html">llAttachToAvatarTemp</a>.　Error Message is "Temporary attachments cannot request runtime permissions to teleport"</li><li>Sitting avatars cannot be teleported using this function. You must <a href="llUnSit.html">llUnSit</a> them first.</li><li>This function does not override a parcel's teleport settings, i.e. if the parcel has a landing zone enabled the avatar will be teleported there.</li><li>If the script is part of an experience that the avatar has granted permission, then this function may teleport them without being the owner and it will override parcel teleport routing. See the example below.</li><li>When <var>look_at</var> is treated as a direction, a valid input should be <code>&lt;llCos(angle), llSin(angle), 0.0&gt;</code>.
+<ul><li>In other words, it should be a <b>unit vector</b> corresponding to the avatar turning <b>angle</b> radians from north.</li></ul></li></ul>
+<h2>Examples</h2>
+<p>Basic example with a landmark called <b>Destination</b> in the object's inventory:</p>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer num_detected)
+    {
+        llRequestPermissions(llGetOwner(), PERMISSION_TELEPORT);
+    }
+
+    run_time_permissions(integer perm)
+    {
+        if (PERMISSION_TELEPORT &amp; perm)
+        {
+            llTeleportAgent(llGetPermissionsKey(), "Destination", ZERO_VECTOR, ZERO_VECTOR);
+        }
+    }
+}</code></pre>
+<p>Basic example without a landmark in the object's inventory, while facing the avatar towards the center of the region:</p>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer num_detected)
+    {
+        llRequestPermissions(llGetOwner(), PERMISSION_TELEPORT);
+    }
+
+    run_time_permissions(integer perm)
+    {
+        if (PERMISSION_TELEPORT &amp; perm)
+        {
+            vector region_pos = &lt;100, 130, 40&gt;;
+            vector look_at = &lt;128,128,40&gt;;
+            llTeleportAgent(llGetPermissionsKey(), "", region_pos, look_at);
+        }
+    }
+}</code></pre>
+<p><b>How to use this function in an Experience</b></p>
+<pre><code class="language-lsl">// A SIMPLE SCRIPT that implements an Experience based teleport.
+// Compile with the "Use Experience" box cnecked and an experience key you own selected.
+// The prim containing this script must contain a landmark named "Landmark" in its contents
+//
+// If the person touching this box has not previously accepted an invitation to your experience,
+// that person will be offered that opportunity when this prim is touched, and if the invitations
+// is accepted, will be immediately teleported to the target of the landmark.
+//
+// If the toucher has previously accepted an invitation, the person will be immediately teleported
+// with no interruption.
+//
+// The script has no safety features, e.g., will simply fail if the prim contains no landmark.
+//
+// Thanks to Rolig Loon for her help in figuring out how to do this
+// See https://community.secondlife.com/t5/English-Knowledge-Base/Experiences-in-Second-Life/ta-p/2744686
+// to read what the Lindens think is an adequate explanation of all this.
+
+default
+{
+    touch_start(integer n)
+    {
+        llRequestExperiencePermissions(llDetectedKey(0), "");
+    }
+
+    experience_permissions(key agent)
+    {
+        llTeleportAgent(agent, "Landmark", ZERO_VECTOR, ZERO_VECTOR);
+    }
+}</code></pre>
+<p>Below is an example of properly handling the <b>look_at</b> value based on whether the destination is the current region or a different one. This ensures that the avatar will always be facing the same <i>direction</i> regardless of whether they're teleporting within the region or to another one.</p>
+<p>The script keeps track of the landmark's destination coordinate in the <b>state_entry</b> and <b>changed</b> events, which is later used to calculate the total distance of the teleport.</p>
+<pre><code class="language-lsl">string landmark;
+vector destination;
+
+default
+{
+    state_entry()
+    {
+        // Get data about the first landmark in object inventory when script starts.
+        if (llGetInventoryNumber(INVENTORY_LANDMARK) &gt; 0) {
+            landmark = llGetInventoryName(INVENTORY_LANDMARK, 0);
+            llRequestInventoryData(landmark);
+        }
+    }
+
+    changed(integer change)
+    {
+        if (!(change &amp; (CHANGED_INVENTORY|CHANGED_REGION))) return;
+
+        // Get data about the first landmark in object inventory when inventory changes.
+        if (llGetInventoryNumber(INVENTORY_LANDMARK) &gt; 0) {
+            landmark = llGetInventoryName(INVENTORY_LANDMARK, 0);
+            llRequestInventoryData(landmark);
+        }
+    }
+
+    dataserver(key query, string data)
+    {
+        // Save llRequestInventoryData response.
+        destination = (vector)data;
+    }
+
+    touch_start(integer num_detected)
+    {
+        llRequestPermissions(llGetOwner(), PERMISSION_TELEPORT);
+    }
+
+    run_time_permissions(integer perm)
+    {
+        if (!(PERMISSION_TELEPORT &amp; perm)) return;
+
+        float angle = 45 * DEG_TO_RAD;
+
+        // When teleporting to another region, we need a direction vector.
+        vector look_at = &lt;llCos(angle), llSin(angle), 0&gt;;
+
+        float sim_size = llVecMag(&lt;1,1,1&gt;);
+        float distance = llVecDist(&lt;1,1,1&gt;, destination / 256);
+
+        if (distance &lt; sim_size) {
+            // When teleporting within the current region, we should use a position within the region instead.
+            look_at = destination + look_at;
+        }
+
+        llTeleportAgent(llGetPermissionsKey(), landmark, ZERO_VECTOR, look_at);
+    }
+}</code></pre>
+<p>Another example, submitted by <a href="https://wiki.secondlife.com/wiki/User:Jesse_Barnett">Jesse Barnett</a>, shows how to use a list of landmarks inside a HUD to allow teleporting, even inside a no-script area: <a href="https://wiki.secondlife.com/wiki/Teleport_HUD">Teleport HUD</a>.</p>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="run_time_permissions.html">run_time_permissions</a> – Permission receiving event</li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetPermissions.html">llGetPermissions</a> – Get the permissions granted</li><li><a href="llGetPermissionsKey.html">llGetPermissionsKey</a> – Get the agent who granted permissions</li><li><a href="llRequestPermissions.html">llRequestPermissions</a> – Request permissions</li><li><a href="llTeleportAgentGlobalCoords.html">llTeleportAgentGlobalCoords</a> – Teleports an agent to a global position.</li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Script">Script permissions</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/BUG-4062">BUG-4062</a></li><li><a href="https://jira.secondlife.com/browse/SVC-7987">SVC-7987</a></li></ul>
+<h3>History</h3>
+<p>Date of Release  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/12#12.07.24.262437"> 24/07/2012 </a></p>

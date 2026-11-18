@@ -1,0 +1,82 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "setoverlay_tween",
+  "kind": "force",
+  "title": "@setoverlay_tween",
+  "summary": "Animates the sender's screen overlay alpha and/or tint to new values over a duration.",
+  "aliases": [],
+  "categories": [
+    "Visual effects"
+  ],
+  "related": [
+    "setoverlay",
+    "setoverlay_alpha",
+    "setoverlay_tint",
+    "setsphere_tween"
+  ],
+  "status": [],
+  "forms": [
+    "=force"
+  ],
+  "options": {
+    "alpha": "float (optional)",
+    "tint": "vector3 (optional)",
+    "duration": "float seconds"
+  },
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "237"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3180-3218"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlveffects.h",
+      "lines": "43-44"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@setoverlay_tween:[&lt;alpha&gt;];[&lt;tint&gt;];&lt;duration&gt;=force</code> smoothly interpolates the overlay's alpha and/or tint from their current values to the given ones.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@setoverlay_tween:[&lt;alpha&gt;];[&lt;r/g/b&gt;];&lt;seconds&gt;=force</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><var>alpha</var></dt><dd>Optional float target. Leave the field empty to keep alpha unchanged.</dd>
+<dt><var>r/g/b</var></dt><dd>Optional tint target. Leave empty to keep the tint.</dd>
+<dt><var>seconds</var></dt><dd>Required duration (float).</dd>
+</dl>
+<h2>Specification</h2>
+<ul>
+<li>The option must contain exactly three <code>;</code>-separated fields, otherwise <code>RLV_RET_FAILED_OPTION</code>.</li>
+<li>Fails with <code>RLV_RET_FAILED_NOBEHAVIOUR</code> if the sender holds no restrictions at all, and with <code>RLV_RET_FAILED_LOCK</code> if the sender has no overlay (no <code>@setoverlay=n</code>).</li>
+<li>Alpha or tint fields that fail to parse are silently skipped.</li>
+<li>The targets are also stored as the object's <code>alpha</code>/<code>tint</code> modifier values.</li>
+<li>This is a stand-alone force command, not a local modifier.</li>
+</ul>
+<h2>Caveats</h2>
+<ul><li>The user's table ticks y/n for this command; the code registers it only as a force command, so <code>@setoverlay_tween=n</code> is not recognised.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setoverlay_tween:0;;3=force");      // fade out over 3 s
+llOwnerSay("@setoverlay_tween:1;0/0/0;0.5=force"); // fade to black</code></pre>
+<h2>See also</h2>
+<ul><li><a href="setoverlay.html">@setoverlay</a>, <a href="setoverlay_alpha.html">@setoverlay_alpha</a>, <a href="setoverlay_tint.html">@setoverlay_tint</a>, <a href="setsphere_tween.html">@setsphere_tween</a></li></ul>
+<h2>Implementation notes</h2>
+<ul><li>Dictionary: <code>RlvForceProcessor&lt;RLV_BHVR_SETOVERLAY_TWEEN&gt;("setoverlay_tween")</code>, <code>rlvhelper.cpp:237</code>; handler <code>rlvhandler.cpp:3180-3218</code>; tween helpers <code>rlveffects.h:43-44</code>.</li></ul>

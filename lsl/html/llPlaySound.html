@@ -1,0 +1,86 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llPlaySound",
+  "kind": "function",
+  "title": "llPlaySound",
+  "summary": "Plays attached sound once at volume",
+  "aliases": [],
+  "categories": [
+    "Sound"
+  ],
+  "related": [
+    "string",
+    "key",
+    "float",
+    "DEBUG_CHANNEL",
+    "llSound",
+    "llTriggerSound",
+    "llTriggerSoundLimited",
+    "llLoopSound",
+    "llLoopSoundMaster",
+    "llLoopSoundSlave",
+    "llPlaySoundSlave",
+    "llLinkPlaySound",
+    "llPreloadSound"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlPlaySound",
+      "revision": "2025-01-04T11:23:53Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llPlaySound( string sound, float volume );",
+  "params": [
+    {
+      "name": "sound",
+      "type": "string",
+      "desc": "a sound in the inventory of the prim this script is in or a UUID of a sound"
+    },
+    {
+      "name": "volume",
+      "type": "float",
+      "desc": "between 0.0 (silent) and 1.0 (loud) (0.0 <= volume <= 1.0)"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 86,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Plays attached <var>sound</var> once at <var>volume</var></p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llPlaySound( string sound, float volume );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>sound</var></dt>
+<dd>a sound in the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Inventory">inventory</a> of the prim this script is in or a <a href="key.html">UUID</a> of a sound</dd>
+<dt><a href="float.html">float</a> <var>volume</var></dt>
+<dd>between 0.0 (silent) and 1.0 (loud) (<code>0.0 &lt;= <var>volume</var> &lt;= 1.0</code>)</dd>
+</dl>
+<h2>Caveats</h2>
+<ul><li>If <var>sound</var> is missing from the prim's inventory  and it is not a <a href="key.html">UUID</a> or it is not a sound then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.* If <var>sound</var> is a <a href="key.html">UUID</a> then there are no new <a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Asset">asset permissions</a> consequences for the object.
+<ul><li>The resulting object develops no new usage restrictions that might have occurred if the asset had been placed in the prims inventory.</li></ul></li><li>A call to llPlaySound replaces any other sound (so that only one sound can be played at the same time from the same prim), except sounds started with the deprecated <a href="llSound.html">llSound</a> which always plays sound files till the end.</li><li>Sound files must be 30 seconds or shorter.</li><li><a href="https://wiki.secondlife.com/wiki/Sound_Clips">Sounds are always sampled</a> at 44.1KHz, 16-bit (unsigned), mono (stereo files will have one channel dropped — merged (as in combined) — when uploading).</li><li>If the object playing the sound is a <a href="https://wiki.secondlife.com/wiki/HUD">HUD</a>, the sound is only heard by the user the HUD is attached to.
+<ul><li>To play a sound inworld from a HUD use <a href="llTriggerSound.html">llTriggerSound</a>.</li></ul></li><li>It is impossible to play two (or more) sounds at the same time and have them start playing at exactly the same time ~ <a href="https://jira.secondlife.com/browse/VWR-15663">VWR-15663</a>
+<ul><li>If multiple sound emitters play the same exact sound within range of the viewer at the same time, they are usually not in sync due to latency between the server/client and script execution &amp; communication delays. This can produce echoes, odd resonance, and other strange effects that you (probably) do not want.</li></ul></li><li>When used in conjunction with <a href="https://wiki.secondlife.com/wiki/LlSetSoundQueueing">llSetSoundQueueing</a>, sounds may incorrectly. <a href="https://community.secondlife.com/forums/topic/443645-llplaysound-plays-the-sound-twice-or-more/">play more than once.</a> This can be fixed by disabling the sound queue if only a single sound sample is to be played.</li><li>Playing sounds is throttled. If the average number of played sounds per second exceeds the limit (22 sounds/s), all sounds from the object are suppressed until the average falls sufficiently. The throttle is per object, not per link or per script, so multiple links cannot be used to overcome the throttle.
+<ul><li>Once the throttle is hit, the following error will be shown in debug channel: "Too many sound requests.  Throttled until average falls."</li></ul></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+ {
+     state_entry()
+     {
+          llPlaySound("some_sound",1.0);
+     }
+ }</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llTriggerSound.html">llTriggerSound</a> – Plays a sound unattached.</li><li><a href="llTriggerSoundLimited.html">llTriggerSoundLimited</a></li><li><a href="llLoopSound.html">llLoopSound</a> – Plays a sound attached.</li><li><a href="llLoopSoundMaster.html">llLoopSoundMaster</a></li><li><a href="llLoopSoundSlave.html">llLoopSoundSlave</a></li><li><a href="llPlaySoundSlave.html">llPlaySoundSlave</a></li><li><a href="https://wiki.secondlife.com/wiki/LlSetSoundQueueing">llSetSoundQueueing</a> – Sets a prim property which allows sounds to be queued, instead of overwriting each other.</li><li><a href="https://wiki.secondlife.com/wiki/LlStopSound">llStopSound</a></li><li><a href="llLinkPlaySound.html">llLinkPlaySound</a> – Plays a sound from a prim in the linkset, with flexible options.</li><li><a href="llPreloadSound.html">llPreloadSound</a> – Preloads sound on viewers in range.</li><li><a href="https://wiki.secondlife.com/wiki/LlAdjustSoundVolume">llAdjustSoundVolume</a> – Adjusts volume of attached sound.</li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Sound_Clips">Sound Clips</a> – Specifications for uploading sounds.</li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-4897">SVC-4897</a></li><li><a href="https://jira.secondlife.com/browse/BUG-4130">BUG-4130</a></li></ul>

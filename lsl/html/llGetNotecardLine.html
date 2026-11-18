@@ -1,0 +1,331 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetNotecardLine",
+  "kind": "function",
+  "title": "llGetNotecardLine",
+  "summary": "Requests the line line of the notecard name from the dataserver.",
+  "aliases": [],
+  "categories": [
+    "Notecard",
+    "Dataserver",
+    "History/Added/0.6.0"
+  ],
+  "related": [
+    "string",
+    "key",
+    "integer",
+    "EOF",
+    "dataserver",
+    "DEBUG_CHANNEL",
+    "llGetInventoryKey",
+    "NULL_KEY",
+    "llGetNumberOfNotecardLines",
+    "llGetNotecardLineSync"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetNotecardLine",
+      "revision": "2024-01-17T09:55:00Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "key llGetNotecardLine( string name, integer line );",
+  "params": [
+    {
+      "name": "name",
+      "type": "string",
+      "desc": "a notecard in the inventory of the prim this script is in or a UUID of a notecard"
+    },
+    {
+      "name": "line",
+      "type": "integer",
+      "desc": "Line number in a notecard (the index starts at zero)."
+    }
+  ],
+  "return_type": "key",
+  "return_subtype": "handle",
+  "func_id": 217,
+  "sleep": 0.1,
+  "energy": 10.0
+}
+-->
+<p>Requests the line <var>line</var> of the notecard <var>name</var> from the dataserver.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">key llGetNotecardLine( string name, integer line );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>name</var></dt>
+<dd>a notecard in the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Inventory">inventory</a> of the prim this script is in or a <a href="key.html">UUID</a> of a notecard</dd>
+<dt><a href="integer.html">integer</a> <var>line</var></dt>
+<dd>Line number in a notecard (the index starts at zero).</dd>
+</dl>
+<p><var>line</var> <i>does not</i> support <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">negative indexes</a>.</p>
+<p>If <var>line</var> is past the end of the notecard <a href="EOF.html">EOF</a> is returned by the <a href="dataserver.html">dataserver</a>.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Key/handle">handle</a> (a <a href="key.html">key</a>) for a <a href="dataserver.html">dataserver</a> event response.</p>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 0.1 seconds.</li><li>If <var>line</var> is out of bounds  the script continues to execute without an error message.</li><li>If <var>name</var> is missing from the prim's inventory  and it is not a <a href="key.html">UUID</a> or it is not a notecard then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.* If <var>name</var> is a <a href="key.html">UUID</a> then there are no new <a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Asset">asset permissions</a> consequences for the object.
+<ul><li>The resulting object develops no new usage restrictions that might have occurred if the asset had been placed in the prims inventory.</li></ul></li><li>If <var>name</var> is a new empty notecard (never saved) then an error "Couldn't find notecard ~NAME~" (~NAME~ being the value of <var>name</var>) will be shouted on the <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>. This is because until a notecard is saved for the first time, it does not exist as an asset only as an inventory placeholder.
+<ul><li>If the notecard is <a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Asset">full-perms</a> you can check for this with <a href="llGetInventoryKey.html">llGetInventoryKey</a> which will return <a href="NULL_KEY.html">NULL_KEY</a> in this case. However if notecard is not <a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Asset">full-perms</a>, there is no way to avoid the error message.</li></ul></li><li>If notecard contains embedded inventory items (such as textures and landmarks), <a href="EOF.html">EOF</a> will be returned, regardless of the line requested.</li><li>If the requested line is longer than 1024 bytes the <a href="dataserver.html">dataserver</a> will return the first 1024 bytes of the line.</li><li>The byte return for this function was increased from 255 bytes to 1024 bytes with server version <a href="https://releasenotes.secondlife.com/simulator/2021-10-25.565008.html">2021-10-25.565008</a></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">key notecardQueryId; //Identifier for the dataserver event
+
+string notecardName = "MyNotecard"; //Name of a notecard in the object's inventory. Needs to be Full Perm for key checking for changed contents to work
+ 
+integer notecardLine; //Initialize the counter value at 0
+
+key notecardKey; //Store the notecard's key, so we don't read it again by accident.
+ 
+list notecardData; //List to store data read from the notecard.
+
+ReadNotecard()
+{
+    if (llGetInventoryKey(notecardName) == NULL_KEY)
+    { //Check if the notecard exists in inventory, and is has been saved since it's creation (newly created notecards that are yet to be saved are assigned NULL_KEY).
+        llOwnerSay( "Notecard '" + notecardName + "' is missing, unwritten, or not full permission."); //Notify user.
+        return; //Don't do anything else.
+    }
+    else if (llGetInventoryKey(notecardName) == notecardKey) return;
+    //This notecard has already been read - call to read was made in error, so don't do anything. (Notecards are assigned a new key each time they are saved.)
+
+    llOwnerSay("Began reading notecard: " + notecardName); //Notify user that read has started.
+    notecardData = []; //Clear the memory of the previous notecard.
+    notecardKey = llGetInventoryKey(notecardName); //Remember the key of this iteration of the notecard, so we don't read it again by accident.
+    notecardQueryId = llGetNotecardLine(notecardName, notecardLine);
+}
+ 
+default
+{
+    state_entry()
+    {
+        ReadNotecard(); //Pass off to the read function.
+    }
+    
+    changed(integer change)
+    {
+        if(change &amp; CHANGED_INVENTORY)
+        { //The object's inventory just changed - the notecard could have been modified!
+            ReadNotecard();
+        }
+    }
+ 
+    dataserver(key query_id, string data)
+    {
+        if (query_id == notecardQueryId)
+        {
+            if (data == EOF) //Reached end of notecard (End Of File).
+            {
+                llOwnerSay("Done reading notecard, read " + (string) notecardLine + " notecard lines."); //Notify user.
+                llSay(DEBUG_CHANNEL,"=== READ FROM NOTECARD: " + notecardName + " ===\n" + llDumpList2String(notecardData,"\n"));
+                //Dump the contents of the notecard (for testing purposes).
+            }
+            else
+            {
+                notecardData += data; //Add the line being read to a new entry on the list.
+                ++notecardLine; //Increment line number (read next line).
+                notecardQueryId = llGetNotecardLine(notecardName, notecardLine); //Query the dataserver for the next notecard line.
+            }
+        }
+    }
+}</code></pre>
+<h3>Useful snippets</h3>
+<pre><code class="language-lsl">/////
+//  Generic Multi Notecard reader by Brangus Weir
+//  Given freely and published on wiki.secondlife.com
+//
+//  This script will read three note cards and store the results into three lists.
+//  It can be modified and extended to as many (or few) cards as you'd like to read. 
+//
+
+list gOneCard;    // All the lines from from the first card
+list gTwoCard;    // All the lines from from the second card
+list gThreeCard;  // All the lines from from the third card
+
+string gsCardOneName = "One";  //Set these to the name of the invetory item.
+string gsCardTwoName = "Two";
+string gsCardThreeName = "Three";
+
+//Temporary variables for processing
+string g_sNoteCardName; // Name of the card to be read.
+list g_lTempLines;      // The resulting data pushed into a list
+integer g_iLine;        // The line count for the card reader
+key g_kQuery;           // The key of the card being read
+
+initialize(string _action) {
+    // Due to the execution order when using dataserver, this function sets the first card to 
+    // be read, and the excetuion finishes when called again with the _action set to "finish".
+    if (_action == "") {
+        loadNoteCard(gsCardOneName);
+    } else if (_action == "finish") {
+        // All cards have been read into the lists... now you can do any kind of string
+        // manipulations to get the data you need to set your script.
+        // But here we will prove that the cards have been read with a loop
+
+        g_lTempLines = []; // lets not forget to delete this global, or it will be dead weight.
+
+        integer len = llGetListLength(gOneCard);  //Always evaluate this once, don't do it
+                                                  //INSIDE the for loop like noob programers will.
+                                                  //Reduce lag, THINK ABOUT MACHINE CYCLES!
+        integer i = 0;
+        for (; i&lt; len; ++i)
+            llSay(0, llList2String(gOneCard,i));
+
+        len = llGetListLength(gTwoCard);
+        for (i = 0; i&lt; len; ++i)
+            llSay(0, llList2String(gTwoCard,i));
+
+        len = llGetListLength(gThreeCard);
+        for (i = 0; i&lt; len; ++i)
+            llSay(0, llList2String(gThreeCard,i));
+    }                
+                              
+}
+
+loadNoteCard( string _notecard ) {
+    g_lTempLines = []; //clear the temp lines
+    g_sNoteCardName = _notecard;
+    g_iLine = 0;
+    g_kQuery = llGetNotecardLine(g_sNoteCardName, g_iLine);  
+    
+}
+
+notecardFinished(string _notecard){
+    // Called at the end of each notecard as it is read. The temp results are stored
+    // and the next card is commanded to be read.
+    if (_notecard == gsCardOneName) {
+        gOneCard = g_lTempLines;
+        loadNoteCard(gsCardTwoName);
+    } else if (_notecard == gsCardTwoName) {
+        gTwoCard = g_lTempLines;
+        loadNoteCard(gsCardThreeName);
+    } else if (_notecard == gsCardThreeName) {
+        gThreeCard = g_lTempLines;
+        initialize("finish");  // Finally pass execution to finish the initialization.   
+    }    
+}
+
+default
+{
+    state_entry()
+    {
+    }
+    
+    touch_start(integer _num_det){
+        initialize("");
+    }
+     
+    dataserver(key _query_id, string _data) 
+    {
+        if (_query_id == g_kQuery) {
+            // this is a line of our notecard
+            if (_data != EOF) {    
+                g_lTempLines += _data;
+                //request a next line
+                ++g_iLine;   // increment line count
+                g_kQuery = llGetNotecardLine(g_sNoteCardName, g_iLine);
+            } else {
+                //The notecard has been read 
+                //notify end of read
+                notecardFinished(g_sNoteCardName);
+            }
+        }
+    }
+}</code></pre>
+<pre><code class="language-lsl">/////
+//  Generic Multi Notecard reader by Randur Source
+//  Given freely and published on wiki.secondlife.com
+//
+//  This script will read all note cards in sequence and dump the results into chat as an example.
+//  It can be modified and extended to do other things to the data. 
+//
+
+integer inventorycnt;
+integer notecardlinecnt;
+integer notecardlinenumber;
+string notecardname;
+key linenumberid;
+key lineid;
+
+getnextnotecardlinenumber()
+{
+    // first get the number of lines from the notecard
+    inventorycnt++;
+    if (inventorycnt &lt; llGetInventoryNumber(INVENTORY_NOTECARD))
+    {
+        notecardname = llGetInventoryName(INVENTORY_NOTECARD,inventorycnt);
+        linenumberid = llGetNumberOfNotecardLines(notecardname);
+    }
+    else
+        llOwnerSay("Done.");
+}
+
+getnextnotecardline()
+{
+     // get the next line from the notecard or skip to the next notecard
+    notecardlinecnt++;
+    if (notecardlinecnt &lt; notecardlinenumber)
+        lineid = llGetNotecardLine(notecardname,notecardlinecnt);
+    else
+        getnextnotecardlinenumber();
+}
+
+default
+{
+    touch_start(integer total_number)
+    {
+        if (llDetectedKey(0) != llGetOwner()) return; // allow owner only
+
+        inventorycnt = -1;
+        getnextnotecardlinenumber();
+    }
+    
+    dataserver(key queryid,string data)
+    {
+        if (queryid == linenumberid) // this was a line number lookup
+        {
+            linenumberid = NULL_KEY;
+            notecardlinenumber = (integer)data;
+            if (notecardlinenumber == 0)
+                getnextnotecardlinenumber();
+            else
+            {
+                notecardlinecnt = -1;
+                getnextnotecardline();
+            }
+        }
+        else if (queryid == lineid) // this was a data line lookup
+        {
+            lineid = NULL_KEY;
+
+            // Example of what to do with the data:
+            // Test for valid avatar names, possibly multiple names on each line, separated by ,
+            // and say them in chat to the owner
+            list names = llParseString2List(data,[","],[]); // split lines on ,
+            integer len = llGetListLength(names); // I wouldn't dare to put this inside the for loop
+            integer cnt;
+            for (cnt = 0; cnt &lt; len; cnt++)
+            {
+                string name = llDumpList2String(llParseString2List(llList2String(names,cnt),[" "],[])," "); // remove extra spaces
+                if (llGetListLength(llParseString2List(name,[" "],[])) == 2) // check for first + lastname
+                    llOwnerSay(notecardname + ": " + name);
+            }
+
+            getnextnotecardline();
+        }
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="dataserver.html">dataserver</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetNumberOfNotecardLines.html">llGetNumberOfNotecardLines</a></li><li><a href="llGetNotecardLineSync.html">llGetNotecardLineSync</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<ul><li><a href="llGetNotecardLine.html">llGetNotecardLine</a> Added in <a href="http://secondlife.wikia.com/wiki/Version_0.6.0">SL 0.6.0</a><sup>[1]</sup></li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>Early release notes were not very accurate or thorough, they sometimes included information about features added in previous releases or failed to include information about features added in that release.</li>
+</ol>

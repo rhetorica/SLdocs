@@ -1,0 +1,76 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRequestUserKey",
+  "kind": "function",
+  "title": "llRequestUserKey",
+  "summary": "Requests the Agent ID for the agent identified by name from the dataserver.",
+  "aliases": [],
+  "categories": [],
+  "related": [
+    "NULL_KEY",
+    "string",
+    "key",
+    "DEBUG_CHANNEL",
+    "llRequestUsername",
+    "llName2Key"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRequestUserKey",
+      "revision": "2020-02-27T21:52:51Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "key llRequestUserKey( string username );",
+  "params": [
+    {
+      "name": "username",
+      "type": "string",
+      "desc": "the username of the avatar to retrieve the UUID of."
+    }
+  ],
+  "return_type": "key",
+  "func_id": null,
+  "sleep": null,
+  "energy": null
+}
+-->
+<p>Requests the Agent ID for the agent identified by name from the dataserver. The name given may be either the current name of an avatar or a historical name that has been used in the past. If no agent can be found with the supplied name this function returns the value <a href="NULL_KEY.html">NULL_KEY</a>.</p>
+<p>Returns a handle (a key) that can be used to identify the request when the dataserver event is raised.</p>
+<p>The agent being searched for with this function does not need to be signed on to Second Life.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">key llRequestUserKey( string username );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>username</var></dt>
+<dd>the username of the avatar to retrieve the UUID of.</dd>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="key.html">key</a></p>
+<h2>Caveats</h2>
+<ul><li>This function is throttled. The throttle is undocumented, but as of October 2018 the function appears to support bursts of up to 20 requests and sustained use at an average rate of 1.9 requests per second per owner, per region. (Meaning the throttle applies to all objects in the region with the same owner.) Once tripped, the function fails and says "Too many llRequestUserKey requests.  Throttled until average falls." on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>This function will return a NULL_KEY for any agent that has yet to log on to the grid the function is used on.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">key name_key_query;
+default
+{
+   state_entry()
+   {
+       name_key_query = llRequestUserKey("rider.linden");
+   }
+
+   dataserver(key queryid, string data) 
+   {
+       if ( name_key_query == queryid )
+       {
+           llSay(0, "The key for this user is : " + data);
+       }
+   }
+}</code></pre>
+<h2>Notes</h2>
+<p>Names are always provided in the form "First[ Last]" or "first[.last]" (first name with an optional last name.) If the last name is omitted a last name of "Resident" is assumed. Case is not considered when resolving agent names.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llRequestUsername.html">llRequestUsername</a> – to translate a key to a name</li><li><a href="llName2Key.html">llName2Key</a> – to fetch avatar UUID by name.</li></ul>

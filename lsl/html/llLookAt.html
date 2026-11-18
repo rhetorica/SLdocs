@@ -1,0 +1,146 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llLookAt",
+  "kind": "function",
+  "title": "llLookAt",
+  "summary": "Cause object to point its up axis (positive z) towards target, while keeping its forward axis (positive x) below the horizon.",
+  "aliases": [],
+  "categories": [
+    "Physics",
+    "Target",
+    "Rotation",
+    "Damping",
+    "Strength"
+  ],
+  "related": [
+    "llStopLookAt",
+    "vector",
+    "float",
+    "llMoveToTarget",
+    "llRotLookAt"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlLookAt",
+      "revision": "2015-01-22T19:21:21Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llLookAt( vector target, float strength, float damping );",
+  "params": [
+    {
+      "name": "target",
+      "type": "vector",
+      "desc": "position in region coordinates"
+    },
+    {
+      "name": "strength",
+      "type": "float",
+      "desc": ""
+    },
+    {
+      "name": "damping",
+      "type": "float",
+      "desc": "seconds to critically damp in"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 105,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Cause object to point its <var>up</var> axis (positive z) towards <var>target</var>, while keeping its <var>forward</var> axis (positive x) below the horizon.</p>
+<p>Continues to track <var>target</var> until <a href="llStopLookAt.html">llStopLookAt</a> is called.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llLookAt( vector target, float strength, float damping );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="vector.html">vector</a> <var>target</var></dt>
+<dd>position in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region coordinates</a></dd>
+<dt><a href="float.html">float</a> <var>strength</var></dt>
+<dt><a href="float.html">float</a> <var>damping</var></dt>
+<dd>seconds to critically damp in</dd>
+</dl>
+<p>To change the position in the same manner use <a href="llMoveToTarget.html">llMoveToTarget</a>.</p>
+<h2>Specification</h2>
+<p>If the object isn't physical, the settings don't seem to have any effect except the force must be &gt; 0. For physical objects, the strength seems to be something like viscosity, not the rotating strength, so the weaker it is the faster the rotation happens. The damping value controls how fast the rotation damps out. Low values relative to the strength make it bouncy, often overshooting the target, high values sluggish. The strength and damping values seem to have no relation to the mass of the object.</p>
+<h2>Caveats</h2>
+<ul><li>There is no guarantee that the host objects will wind up pointing at the target. Depending on the shape of the object, the strength and the damping, it may well settle out at a different rotation pointing in a different direction if the damping stops the rotation before the final position is reached.</li><li>If the prim is not the root, then <var>target</var> will need correction for the root prim's rotation (see example below).</li><li>If the object is an attachment, then <var>target</var> will need correction for the wearer's rotation.</li><li>If the host object is physical and not symmetrical it may cause a recoil effect where the object winds up drifting away from it's original position as well as making the final rotation it settles on less accurate.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//Causes Object to look at nearest Avatar.
+default
+{
+    state_entry()
+    {
+        llSensorRepeat("", "", AGENT, 20.0, PI, 0.2);
+    }
+
+    sensor(integer total_number)
+    {
+        llLookAt( llDetectedPos(0) + &lt;0.0, 0.0, 1.0&gt;, 3.0, 1.0 );
+    }
+}</code></pre>
+<pre><code class="language-lsl">// Same as above, but for use inside a child prim or the root of an attachment.
+// Make the child or attachment look at nearest Avatar.
+
+default
+{
+    state_entry()
+    {
+        llSensorRepeat("", "", AGENT, 20.0, PI, 0.2);
+    }
+ 
+    sensor(integer total_number)
+    {
+        vector p = llGetPos();
+        llLookAt(p + (llDetectedPos(0) + &lt;0.0, 0.0, 1.0&gt; - p) / llGetRootRotation(), 3.0, 1.0);
+    }
+}</code></pre>
+<h3>Useful snippets</h3>
+<ul><li>If you want a (mostly) smooth, one time, constant rate of motion, (using the <var>x</var> axis) in a non-physical object try this instead...</li></ul>
+<pre><code class="language-lsl">//-- rotate objects x axis toward vPosTarget (local offset), at vFltRate (in radians per second)
+//-- vFltRate &lt; ~0.00000003rad/sec, (~0.00002deg/sec) will result in errors (and is just too slow anyway)
+//-- vFltRate &gt;= (PI * 5.0)rad/sec, (900deg/sec) will result in a single snap move to vRotTarget
+uSteppedLookAt( vector vPosTarget, float vFltRate ){
+	rotation vRotTarget = llRotBetween( &lt;1.0, 0.0, 0.0&gt;,  vPosTarget );
+	if ((integer)(vFltRate = llAcos( (vPosTarget = llVecNorm( vPosTarget )) *
+	                                 (&lt;1.0, 0.0, 0.0&gt; * llGetLocalRot()) ) / (vFltRate / 5.0))){
+		rotation vRotStep = llAxisAngle2Rot( llRot2Axis( vRotTarget / llGetLocalRot() ),
+		                    (1.0 / vFltRate) * llRot2Angle( vRotTarget / llGetLocalRot() ) );
+		vFltRate = (integer)vFltRate;
+		do{
+			llSetLocalRot( vRotStep * llGetLocalRot() );
+		}while( --vFltRate );
+	}
+	llSetLocalRot( vRotTarget );
+} //-- for fixed time on any rotation try llKeyframeMotion</code></pre>
+<ul><li>If you want to use the LookAt function on a linked object...</li></ul>
+<pre><code class="language-lsl">LinkedLookAt( vector Target){
+    rotation rotvec = llRotBetween(&lt;0,1,0&gt;,llVecNorm((Target - llGetPos())));
+    rotation rotbet = rotvec/llGetRootRotation();
+    llSetRot(rotbet);
+}
+
+default
+{
+    state_entry()
+    {
+        llSensorRepeat("", "", AGENT, 20.0, PI, 1.0);
+    }
+
+    sensor(integer total_number)
+    {
+        vector p = llDetectedPos(0);
+        LinkedLookAt(p);
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llRotLookAt.html">llRotLookAt</a></li><li><a href="llStopLookAt.html">llStopLookAt</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-1903">SVC-1903</a></li></ul>

@@ -1,0 +1,144 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llDetectedTouchST",
+  "kind": "function",
+  "title": "llDetectedTouchST",
+  "summary": "index does not support negative indexes.",
+  "aliases": [],
+  "categories": [
+    "Touch",
+    "Detected"
+  ],
+  "related": [
+    "integer",
+    "llDetectedLinkNumber",
+    "llDetectedTouchFace",
+    "vector",
+    "TOUCH_INVALID_TEXCOORD",
+    "touch_start",
+    "touch",
+    "touch_end",
+    "llDetectedTouchUV",
+    "llDetectedTouchPos",
+    "llDetectedTouchNormal",
+    "llDetectedTouchBinormal"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlDetectedTouchST",
+      "revision": "2023-06-10T18:48:42Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "vector llDetectedTouchST( integer index );",
+  "params": [
+    {
+      "name": "index",
+      "type": "integer",
+      "desc": "Index of detection information"
+    }
+  ],
+  "return_type": "vector",
+  "func_id": 342,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">vector llDetectedTouchST( integer index );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>index</var></dt>
+<dd>Index of detection information</dd>
+</dl>
+<p><var>index</var> <i>does not</i> support <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">negative indexes</a>.</p>
+<p>For the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Touch">touch</a> category of events only. The prim that was touched may not be the prim receiving the event, use <a href="llDetectedLinkNumber.html">llDetectedLinkNumber</a> to check for this; likewise, you can use <a href="llDetectedTouchFace.html">llDetectedTouchFace</a> to determine which face was touched.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="vector.html">vector</a> that is the surface coordinates for where the prim was touched. The <var>x</var> &amp; <var>y</var> vector positions contain the horizontal (<var>s</var>) &amp; vertical (<var>t</var>) face coordinates respectively (<code>&lt;<var>s</var>, <var>t</var>, 0.0&gt;</code>). Each component is usually in the interval component (≥ 0.0, ≤ 1.0) with the origin in the bottom left corner. With some mesh objects, values of less than 0.0 and higher than 1.0 have been observed.</p>
+<p><a href="TOUCH_INVALID_TEXCOORD.html">TOUCH_INVALID_TEXCOORD</a> is returned when the surface coordinates cannot be determined. See Caveats for further details.</p>
+<h2>Caveats</h2>
+<ul><li>If <var>index</var> is out of bounds  the script continues to execute without an error message.</li><li><a href="TOUCH_INVALID_TEXCOORD.html">TOUCH_INVALID_TEXCOORD</a> is returned when...
+<ul><li>The avatar's viewer does not support face touch detection.
+<ul><li>To check if face touch detection is supported check the return of <a href="llDetectedTouchFace.html">llDetectedTouchFace</a>.</li></ul></li><li>The touch has moved off the surface of the prim.</li><li>The touch happened too close to the edge of the face to determine a location.</li><li>The event triggered is not a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Touch">touch</a> event.</li></ul></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer total_number)
+    {
+        integer touchFace = llDetectedTouchFace(0);
+        vector  touchST   = llDetectedTouchST(0);
+
+//      ZERO_VECTOR (&lt;0.0, 0.0, 0.0&gt; ... the origin) is in the bottom left corner of the face
+//      touchST.x goes across the face from the left to the right
+//      touchST.y goes up the face from the bottom to the top
+
+        if (touchFace == -1)
+            llWhisper(PUBLIC_CHANNEL, "Sorry, your viewer doesn't support touched faces.");
+        else if (touchST == TOUCH_INVALID_TEXCOORD)
+            llWhisper(PUBLIC_CHANNEL, "Sorry, the touch position upon the face could not be determined.");
+        else
+            llSay(PUBLIC_CHANNEL, "llDetectedTouchST(0) = " + (string)touchST
+                    + "\ntouchST.x = " + (string)touchST.x
+                    + "\ntouchST.y = " + (string)touchST.y);
+    }
+}</code></pre>
+<p>The following script will assume an (imaginary) 12x12 grid over the face, and identify which square was touched by the user.</p>
+<pre><code class="language-lsl">integer numberOfRows    = 12;
+integer numberOfColumns = 12;
+
+default
+{
+    touch_start(integer total_number)
+    {
+        vector  touchST     = llDetectedTouchST(0);
+
+//      ZERO_VECTOR (&lt;0.0, 0.0, 0.0&gt; ... the origin) is in the bottom left corner of the face
+//      touchST.x goes across the face from the left to the right
+//      touchST.y goes up the face from the bottom to the top
+
+        integer columnIndex = (integer) (touchST.x * numberOfColumns);
+        integer rowIndex    = (integer) (touchST.y * numberOfRows);
+        integer cellIndex   = (rowIndex * numberOfColumns) + columnIndex;
+
+        llSay(PUBLIC_CHANNEL, "ST grid (" + (string)columnIndex + ", " + (string)rowIndex
+                            + ") --&gt; cell " + (string)cellIndex);
+    }
+}</code></pre>
+<pre><code class="language-lsl">//  with friendly permission of Supremius Maximus
+//  who made the texture used in this script
+//
+//  click &amp; hold the mouse while dragging across
+//  the face of the prim
+
+default
+{
+    touch(integer num_detected)
+    {
+        integer link    = llDetectedLinkNumber(0);
+        integer face    = llDetectedTouchFace(0);
+        vector  touchST = llDetectedTouchST(0);
+
+//      ZERO_VECTOR (&lt;0.0, 0.0, 0.0&gt; ... the origin) is in the bottom left corner of the face
+//      touchST.x goes across the face from the left to the right
+//      touchST.y goes across the face from the bottom to the top
+
+        string uuid = "23badbe7-6d8c-639b-0131-bb321f8e9db5";
+
+        llSetLinkPrimitiveParamsFast(link, [
+            PRIM_TEXTURE, face, uuid, &lt;1.0, 1.0, 0.0&gt;, touchST, 0,
+            PRIM_FULLBRIGHT, ALL_SIDES, TRUE]);
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="touch_start.html">touch_start</a></li><li><a href="touch.html">touch</a></li><li><a href="touch_end.html">touch_end</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llDetectedLinkNumber.html">llDetectedLinkNumber</a></li><li><a href="llDetectedTouchFace.html">llDetectedTouchFace</a></li><li><a href="llDetectedTouchUV.html">llDetectedTouchUV</a></li><li><a href="llDetectedTouchPos.html">llDetectedTouchPos</a></li><li><a href="llDetectedTouchNormal.html">llDetectedTouchNormal</a></li><li><a href="llDetectedTouchBinormal.html">llDetectedTouchBinormal</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Detected">Detected</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<ul><li>Introduced in Viewer 870, Supported by Beta Server 1.24.0.93754 (Wenesday 6th August 2008), and viewer binary 1.20.15 (93532).</li><li>Date of Release Server <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Beta_Server/1.24#Release_Notes_for_Second_Life_Beta_Server_1.24.3_.28August_29th.2C_2008.29"> 29-08-2008 </a></li><li>Date of Release Client  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Release/1.21"> 16-10-2008 </a></li></ul>

@@ -1,0 +1,57 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getoutfit",
+  "kind": "query",
+  "title": "@getoutfit",
+  "summary": "Replies with a string of 0s and 1s showing which clothing and body-part layers are worn, or a single digit for one layer.",
+  "aliases": [],
+  "categories": ["Clothing and attachments", "Queries"],
+  "related": ["getattach", "remoutfit", "addoutfit", "getpath"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [{"name": "layer", "type": "string", "optional": true, "desc": "gloves, jacket, pants, shirt, shoes, skirt, socks, underpants, undershirt, skin, eyes, hair, shape, alpha, tattoo, physics, universal."}],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "965-980"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1836"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2551-2576"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.h", "lines": "45-63"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "3099-3124"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Replies with which wearable layers are currently occupied.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getoutfit[:&lt;layer&gt;]=&lt;channel&gt;</code></pre>
+
+<h2>Return value</h2>
+<p>With no option, 17 digits, in this order:</p>
+<pre><code class="language-text">gloves, jacket, pants, shirt, shoes, skirt, socks, underpants, undershirt,
+skin, eyes, hair, shape, alpha, tattoo, physics, universal</code></pre>
+<p>Each digit is <code>1</code> if at least one wearable of that type is worn (layer 0 exists), otherwise <code>0</code>. With a valid layer name, a single digit.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>An unknown layer name returns the full 17-digit string</strong>, not an error or an empty reply. <code>@getoutfit:sock=…</code> (typo) therefore looks like a full outfit reply.</li>
+<li>Spec discrepancy: the spec lists 13 (or 16) digits. The code adds <code>universal</code> as the 17th. Parse by position and ignore extra digits for forward compatibility.</li>
+<li>Body parts (skin, eyes, hair, shape) are normally always <code>1</code>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// listen() handler for "@getoutfit=<ch>"
+if (llGetSubString(msg, 2, 2) == "1") llOwnerSay("Wearing pants.");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getattach.html">@getattach</a>, <a href="remoutfit.html">@remoutfit</a>, <a href="addoutfit.html">@addoutfit</a>, <a href="getpath.html">@getpath</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p><code>getOutfit()</code> RRInterface.cpp 2551-2576 tests <code>gAgentWearables.getWearable(type, 0)</code>. When no name matches, it falls through to the concatenation of all 17 layers. The layer names are the <code>WS_*</code> macros in RRInterface.h 45-63.</p>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL (mkrlinterface.cpp 3099-3124).</p>

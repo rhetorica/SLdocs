@@ -1,0 +1,218 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetListEntryType",
+  "kind": "function",
+  "title": "llGetListEntryType",
+  "summary": "index supports negative indexes.",
+  "aliases": [],
+  "categories": [
+    "List",
+    "List/Entry Types"
+  ],
+  "related": [
+    "list",
+    "integer",
+    "TYPE_INVALID",
+    "TYPE_INTEGER",
+    "TYPE_FLOAT",
+    "float",
+    "TYPE_STRING",
+    "string",
+    "TYPE_KEY",
+    "key",
+    "TYPE_VECTOR",
+    "vector",
+    "TYPE_ROTATION",
+    "rotation",
+    "llList2Float",
+    "llList2Integer",
+    "llList2Key",
+    "llList2Rot",
+    "llList2String",
+    "llList2Vector"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetListEntryType",
+      "revision": "2015-12-21T02:32:17Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "integer llGetListEntryType( list src, integer index );",
+  "params": [
+    {
+      "name": "src",
+      "type": "list",
+      "desc": "List containing the element of interest."
+    },
+    {
+      "name": "index",
+      "type": "integer",
+      "desc": "Index of the element of interest."
+    }
+  ],
+  "return_type": "integer",
+  "return_subtype": "type",
+  "func_id": 194,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer llGetListEntryType( list src, integer index );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="list.html">list</a> <var>src</var></dt>
+<dd>List containing the element of interest.</dd>
+<dt><a href="integer.html">integer</a> <var>index</var></dt>
+<dd>Index of the element of interest.</dd>
+</dl>
+<p><var>index</var> supports <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">negative indexes</a>.<br/>
+If <var>index</var> describes a location not in <var>src</var> then <a href="TYPE_INVALID.html">TYPE_INVALID</a> is returned.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Integer/type">type</a> (an <a href="integer.html">integer</a>) of the entry at <var>index</var> in <var>src</var>.</p>
+<h2>Specification</h2>
+<table>
+<tr>
+<th>Index</th><th>Positive</th><th>Negative</th></tr><tr>
+<td>First</td><td><code>0</code></td><td><code>-length</code></td></tr><tr>
+<td>Last</td><td><code>length - 1</code></td><td><code>-1</code></td></tr></table>
+<h4>Indexes</h4>
+<ul><li>Positive indexes count from the beginning, the first item being indexed as <code>0</code>, the last as <code>(length - 1)</code>.</li></ul>
+<ul><li>Negative indexes count from the far end, the first item being indexed as <code>-length</code>, the last as <code>-1</code>.</li></ul>
+<h2>Constants</h2>
+<table>
+<tr>
+<th>Type</th><th></th><th>Description</th></tr><tr>
+<td><a href="TYPE_INTEGER.html">TYPE_INTEGER</a></td><td>1</td><td><a href="integer.html">integer</a></td></tr><tr>
+<td><a href="TYPE_FLOAT.html">TYPE_FLOAT</a></td><td>2</td><td><a href="float.html">float</a></td></tr><tr>
+<td><a href="TYPE_STRING.html">TYPE_STRING</a></td><td>3</td><td><a href="string.html">string</a></td></tr><tr>
+<td><a href="TYPE_KEY.html">TYPE_KEY</a></td><td>4</td><td><a href="key.html">key</a></td></tr><tr>
+<td><a href="TYPE_VECTOR.html">TYPE_VECTOR</a></td><td>5</td><td><a href="vector.html">vector</a></td></tr><tr>
+<td><a href="TYPE_ROTATION.html">TYPE_ROTATION</a></td><td>6</td><td><a href="rotation.html">rotation</a></td></tr><tr>
+<td><a href="TYPE_INVALID.html">TYPE_INVALID</a></td><td>0</td><td>none</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>If <var>index</var> is out of bounds  the script continues to execute without an error message.</li><li>If a vector is stored in a list as "&lt;7,5,0&gt;" (as a string type, as opposed to &lt;7,5,0&gt; which is a vector type), its type will be returned as <a href="TYPE_STRING.html">TYPE_STRING</a>, not <a href="TYPE_VECTOR.html">TYPE_VECTOR</a>. The same applies for "1" being returned as a string instead of an integer, etc. There is no easy way to guess what the type should be from a string value.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">string get_list_entry_type_info(integer inputInteger)
+{
+    if (inputInteger == TYPE_INTEGER)
+        return "integer";
+ 
+    else if (inputInteger == TYPE_FLOAT)
+        return "float";
+ 
+    else if (inputInteger == TYPE_STRING)
+        return "string";
+ 
+    else if (inputInteger == TYPE_KEY)
+        return "key";
+ 
+    else if (inputInteger == TYPE_VECTOR)
+        return "vector";
+ 
+    else if (inputInteger == TYPE_ROTATION)
+        return "rotation";
+ 
+//  else
+        return "&lt;!-- invalid type --!&gt;";
+}
+
+default
+{
+    touch_start(integer num_detected)
+    {
+        list listOfStuff = [
+            &lt;1.0, 2.0, 3.0, 4.0&gt;,
+            &lt;1.0, 2.0, 3.0&gt;,
+            llGetKey(),
+            "some random text",
+            382.4,
+            1];
+
+        integer index = ~llGetListLength(listOfStuff);
+
+        // start with -length and end with -1
+        while (++index)
+        {
+            integer type = llGetListEntryType(listOfStuff, index);
+            string entry2string = llList2String(listOfStuff, index);
+
+            llSay(0, "'" + entry2string + "' has the list-entry-type: '" + get_list_entry_type_info(type) + "'");
+        }
+    }
+}</code></pre>
+<h3>Useful snippets</h3>
+<p>This function has two primary uses: serializing a list to a string, debugging.</p>
+<pre><code class="language-lsl">//A simple list serializer and deserializer.
+//This will round floats to 6 decimal places and not handle strings with embedded "|" characters
+
+string serialize(list input){
+    integer len = ~llGetListLength(input);
+    string build = (string)(~len);
+    while(++len)
+    {
+        build += "|" + (string) llGetListEntryType(input, len) + 
+             "=" + llList2String(input, len);        //not safe if list item could contain "|" character
+    }
+    return build;
+}
+
+list deserialize(string input){
+    integer len = ~(integer)input;//the length is everything before the "|", which is where (integer) stops
+    list build = [];
+    list pair = llParseString2List(input, ["|"], []);
+    string value;
+    list replace;
+    while(++len)
+    {
+        integer type = (integer)(value = llList2String(pair, len));
+        value = llDeleteSubString(value, 0, llSubStringIndex(value, "="));
+        if (type == TYPE_INTEGER)
+            replace = [(integer)value];
+        else if (type == TYPE_FLOAT)
+            replace = [(float)value];
+        else if (type == TYPE_STRING )
+            replace = [value];
+        else if (type == TYPE_KEY)
+            replace = [(key)value];
+        else if (type == TYPE_VECTOR)
+            replace = [(vector)value];
+        else if (type == TYPE_ROTATION)
+            replace = [(rotation)value];
+        pair = llListReplaceList(pair, replace, len, len);
+    }
+    return pair;
+}</code></pre>
+<p>This snippet produces an LSL formatted dump of a list that can be pasted back into LSL.</p>
+<pre><code class="language-lsl">//A list dumper that produces an output suitable for pasting back into LSL as a variable initialization.
+string list_dump(list mylist)
+{
+    string output = "[";
+    integer i;
+    integer count = (mylist != [] );   // length of list (shorthand)
+    integer type;
+    for ( ; i &lt; count; ++i) 
+    {
+        if (i) 
+            output += ","; 
+        type = llGetListEntryType(mylist, i); 
+        if (type == TYPE_KEY)
+            output += "(key)";
+        if (type == TYPE_STRING || type == TYPE_KEY)  
+            output += "\""; 
+        output += llList2String(mylist, i); 
+        if (type == TYPE_STRING || type == TYPE_KEY)
+            output += "\""; 
+    }
+    return (output + "]");
+}</code></pre>
+<p>For a more complex and robust list (de)serializer see <a href="https://wiki.secondlife.com/wiki/TightList">TightListType</a>.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llList2Float.html">llList2Float</a></li><li><a href="llList2Integer.html">llList2Integer</a></li><li><a href="llList2Key.html">llList2Key</a></li><li><a href="llList2Rot.html">llList2Rot</a></li><li><a href="llList2String.html">llList2String</a></li><li><a href="llList2Vector.html">llList2Vector</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">Negative Index</a></li></ul>

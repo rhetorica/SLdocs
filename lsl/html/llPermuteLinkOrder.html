@@ -1,0 +1,112 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llPermuteLinkOrder",
+  "kind": "function",
+  "title": "llPermuteLinkOrder",
+  "summary": "returns the status of permuting the subset1 to subset2 and subset2 to subset1.",
+  "aliases": [],
+  "categories": [],
+  "related": [
+    "list",
+    "integer"
+  ],
+  "status": [
+    "unimplemented"
+  ],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlPermuteLinkedPrims",
+      "revision": "2012-07-03T23:51:00Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "integer llPermuteLinkOrder( list subset1, list subset2, integer permutation_method );",
+  "params": [
+    {
+      "name": "subset1",
+      "type": "list",
+      "desc": "a subset e.g. [1,5,3] of the list of linknumbers"
+    },
+    {
+      "name": "subset2",
+      "type": "list",
+      "desc": "another subset e.g. [1,4,2] of the list of linknumbers"
+    },
+    {
+      "name": "permutation_method",
+      "type": "integer",
+      "desc": "presently only DEFAULT"
+    }
+  ],
+  "return_type": "integer",
+  "func_id": null,
+  "sleep": 0.0,
+  "energy": 10.0,
+  "permissions": [
+    "PERMISSION_CHANGE_LINKS"
+  ]
+}
+-->
+<p><strong>LSL feature request.</strong> The described function does not exist. This article is a feature request.</p>
+<p>returns the status of permuting the subset1 to subset2 and subset2 to subset1. It can be one of the 
+[PERMUTATION_ABORTED, PERMUTATION_DONE,PERMUTATION_UNACHIEVED] if impossible and not done, possible and fully implemented, partly defined and implemented.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer llPermuteLinkOrder( list subset1, list subset2, integer permutation_method );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="list.html">list</a> <var>subset1</var></dt>
+<dd>a subset e.g. [1,5,3] of the list of linknumbers</dd>
+<dt><a href="list.html">list</a> <var>subset2</var></dt>
+<dd>another subset e.g. [1,4,2] of the list of linknumbers</dd>
+<dt><a href="integer.html">integer</a> <var>permutation_method</var></dt>
+<dd>presently only DEFAULT</dd>
+</dl>
+<h2>Return value</h2>
+<p>Returns an <a href="integer.html">integer</a> of the operation performed.</p>
+<h2>Specification</h2>
+<p>requires modifiable objects and that PERMISSION_CHANGE_LINKS is TRUE.
+Link number must not include avatar.</p>
+<h2>Examples</h2>
+<p>&lt;lsl&gt;
+integer gCount;
+integer gStatus;
+list resultsText = ["aborted","permuted","unachieved","unknown"];
+list results;</p>
+<p>default {</p>
+<p>state_entry() {
+		results = [PERMUTATION_ABORTED, PERMUTATION_DONE,PERMUTATION_UNACHIEVED];
+	}
+	touch_start( integer num_detected) {
+		if( llDetectedKey(0) == llGetOwner() ) llRequestPermissions(llGetOwner(), PERMISSION_CHANGE_LINKS);
+	}</p>
+<p>run_time_permissions( integer perm) {
+		if(perm &amp; PERMISSIONS_CHANGE_LINKS) {
+			// in a linkset of 6 primitives...
+			gStatus = llPermuteLinkOrder([1,5,3],[1,2],DEFAULT);
+			llOwnerSay( "guess nr 1 : " + llList2String(resultsText, llListFindList(results,[gStatus]) ); 
+			//...returns "guess nr 1:  unachieved"</p>
+<p>gStatus = llPermuteLinkOrder([1,7,3],[1,2,6],DEFAULT);
+			llOwnerSay( "guess nr 2 : " + llList2String(resultsText, llListFindList(results,[gStatus]) ); 
+			//...returns "guess nr 2:  aborted"</p>
+<p>gStatus = llPermuteLinkOrder([1,5,3],[1,2,4],DEFAULT);
+			llOwnerSay( "guess nr 3 : " + + llList2String(resultsText, llListFindList(results,[gStatus]) ); 
+			//...returns "guess nr 3: permuted"</p>
+<p>if(gStatus == 1) {
+				gCount = lllGetNumberOfPrims();
+				while(gCount--) llSetLinkPrimtiveParams(gCount,[PRIM_TEXT,(string)gCount,&lt;1.,1.,1.&gt;,1.]);
+				//... to put the link number on the prims, or do many similar operations on prims
+			}
+		}
+	}	
+}&lt;/lsl&gt;</p>
+<h3>Useful snippets</h3>
+<p>an llSetLinkNumber function would not work</p>
+<h2>Notes</h2>
+<p>used for changing a child prim or unlinking them in a given order.
+This in view of hierarchy of links and organizing operations on child prims.
+Should work also when attached.</p>
+<p>feature request <a href="http://jira.secondlife.com/browse/SCR-361">SCR-361</a></p>
+<p>key words: link number, linkset, child, hierachisation</p>
+<p><a href="https://wiki.secondlife.com/wiki/User:Sigma_Avro">Sigma Avro</a></p>

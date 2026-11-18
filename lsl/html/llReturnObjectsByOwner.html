@@ -1,0 +1,120 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llReturnObjectsByOwner",
+  "kind": "function",
+  "title": "llReturnObjectsByOwner",
+  "summary": "If the script is owned by an agent, PERMISSION_RETURN_OBJECTS may be granted by the owner.",
+  "aliases": [],
+  "categories": [
+    "Parcel",
+    "Region",
+    "Owner",
+    "Security",
+    "Cleanup",
+    "Requires Permissions",
+    "Avatar/As A Parameter"
+  ],
+  "related": [
+    "PERMISSION_RETURN_OBJECTS",
+    "key",
+    "integer",
+    "llRequestPermissions",
+    "OBJECT_RETURN_PARCEL",
+    "OBJECT_RETURN_PARCEL_OWNER",
+    "OBJECT_RETURN_REGION",
+    "ERR_GENERIC",
+    "ERR_PARCEL_PERMISSIONS",
+    "ERR_MALFORMED_PARAMS",
+    "ERR_RUNTIME_PERMISSIONS",
+    "ERR_THROTTLED",
+    "run_time_permissions",
+    "DEBUG_CHANNEL",
+    "llGetPermissions",
+    "llGetPermissionsKey",
+    "llReturnObjectsByID",
+    "llGetParcelPrimOwners",
+    "llDie"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlReturnObjectsByOwner",
+      "revision": "2016-05-12T02:08:04Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "integer llReturnObjectsByOwner( key owner, integer scope );",
+  "params": [
+    {
+      "name": "owner",
+      "type": "key",
+      "desc": "avatar or group UUID"
+    },
+    {
+      "name": "scope",
+      "type": "integer",
+      "desc": "OBJECT_RETURN_* flag"
+    }
+  ],
+  "return_type": "integer",
+  "func_id": null,
+  "sleep": 0.0,
+  "energy": null,
+  "permissions": [
+    "PERMISSION_RETURN_OBJECTS"
+  ]
+}
+-->
+<p>If the script is owned by an agent, <a href="PERMISSION_RETURN_OBJECTS.html">PERMISSION_RETURN_OBJECTS</a> may be granted by the owner.  If the script is owned by a group, this permission may be granted by an agent belonging to the group's "Owners" role.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer llReturnObjectsByOwner( key owner, integer scope );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>owner</var></dt>
+<dd>avatar or group <a href="key.html">UUID</a></dd>
+<dt><a href="integer.html">integer</a> <var>scope</var></dt>
+<dd>OBJECT_RETURN_* flag</dd>
+</dl>
+<p>To run this function the script must request the <a href="PERMISSION_RETURN_OBJECTS.html">PERMISSION_RETURN_OBJECTS</a>  permission with <a href="llRequestPermissions.html">llRequestPermissions</a>.</p>
+<p>If the return value is negative, it represents an error flag.</p>
+<h2>Return value</h2>
+<p>Returns an <a href="integer.html">integer</a> that is the number of objects successfully returned to their owners or an ERR_* flag.</p>
+<h2>Specification</h2>
+<h4>Throttle</h4>
+<p>Throttled at max parcel land impact capacity region-wide per hour.</p>
+<h2>Constants</h2>
+<table>
+<tr>
+<th><var>scope</var> Flag</th><th></th><th>Description</th></tr><tr>
+<td><a href="OBJECT_RETURN_PARCEL.html">OBJECT_RETURN_PARCEL</a></td><td></td><td>Return all objects on the same parcel as the script which are owned by <var>owner</var>. <br/> The script must be owned by an estate manager or over a parcel owned by the owner of the script.</td></tr><tr>
+<td><a href="OBJECT_RETURN_PARCEL_OWNER.html">OBJECT_RETURN_PARCEL_OWNER</a></td><td></td><td>Return all objects owned by <var>owner</var> which are over parcels owned by the owner of the script.</td></tr><tr>
+<td><a href="OBJECT_RETURN_REGION.html">OBJECT_RETURN_REGION</a></td><td></td><td>Return all objects in the region owned by <var>owner</var>. <br/> The script must be owned by the estate owner or an estate manager.</td></tr></table>
+<table>
+<tr>
+<th>Error Flags</th><th></th><th colspan="6">Description</th></tr><tr>
+<td><a href="ERR_GENERIC.html">ERR_GENERIC</a></td><td>-1</td><td>A nebulous and inexplicable error, nothing is known about it.</td></tr><tr>
+<td><a href="ERR_PARCEL_PERMISSIONS.html">ERR_PARCEL_PERMISSIONS</a></td><td>-2</td><td>Permission lacked to perform task on specified parcel.</td></tr><tr>
+<td><a href="ERR_MALFORMED_PARAMS.html">ERR_MALFORMED_PARAMS</a></td><td>-3</td><td>Parameters are malformed.</td></tr><tr>
+<td><a href="ERR_RUNTIME_PERMISSIONS.html">ERR_RUNTIME_PERMISSIONS</a></td><td>-4</td><td>Script lacks the runtime permission to perform the requested task.</td></tr><tr>
+<td><a href="ERR_THROTTLED.html">ERR_THROTTLED</a></td><td>-5</td><td>Task has been throttled. Try again later.</td></tr></table>
+<h2>Caveats</h2>
+<p>|</p><ul><li>Do not depend upon the auto-grant status of permissions. <b>Always</b> use the <a href="run_time_permissions.html">run_time_permissions</a> event.</li><li>If the script lacks the permission <a href="PERMISSION_RETURN_OBJECTS.html">PERMISSION_RETURN_OBJECTS</a>, the script will shout an error on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> and the operation fails (but the script continues to run).</li><li>Once the <a href="PERMISSION_RETURN_OBJECTS.html">PERMISSION_RETURN_OBJECTS</a> permission is granted there is no way to revoke it except from inside the script (for example, with a new <a href="llRequestPermissions.html">llRequestPermissions</a> call) or the script is reset or deleted.</li><li>While anyone may grant <a href="PERMISSION_RETURN_OBJECTS.html">PERMISSION_RETURN_OBJECTS</a> this function will only work properly if one of the following is true:
+<ul><li>The land is owned by the prim owner and this permission has been granted by the land owner.</li><li>The land is group owned and this permission has been granted by a group member filling the group "Owners" role.</li></ul></li></ul> <h4>Permissions</h4>
+<li>Parcel owner, estate owner and estate managers can not have their objects returned by this method.</li><li>Objects which are owned by the group the land is set to will not be returned by this method.
+<ul><li>Objects owned by other groups will be returned to their previous owner if the object is transferable. If not transferable they are deleted.</li></ul></li>
+<h2>Notes</h2>
+<p>For group-owned land you may want to explicitly code a group owner's key into the script as there is no way to determine if a user is a group owner.</p>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="run_time_permissions.html">run_time_permissions</a> – Permission receiving event</li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetPermissions.html">llGetPermissions</a> – Get the permissions granted</li><li><a href="llGetPermissionsKey.html">llGetPermissionsKey</a> – Get the agent who granted permissions</li><li><a href="llRequestPermissions.html">llRequestPermissions</a> – Request permissions</li><li><a href="llReturnObjectsByID.html">llReturnObjectsByID</a></li><li><a href="llGetParcelPrimOwners.html">llGetParcelPrimOwners</a></li><li><a href="llDie.html">llDie</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Script">Script permissions</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-6281">SVC-6281</a></li></ul>
+<h3>History</h3>
+<p>Date of Release  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/13#13.06.18.277494"> 18/06/2013 </a></p>

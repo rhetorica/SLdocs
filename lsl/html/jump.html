@@ -1,0 +1,94 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "jump",
+  "kind": "flow-control",
+  "title": "jump",
+  "summary": "More often than not, the rather ugly 'jump' can be avoided, especially in user defined functions, as this version of the above script demonstrates",
+  "aliases": [],
+  "categories": [
+    "Flow Control"
+  ],
+  "related": [
+    "return",
+    "state"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "Jump",
+      "revision": "2023-01-05T18:40:57Z"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">jump target;</code></pre>
+<table>
+<tr>
+<td>label</td><td>target</td><td>Name of a label inside the same function or event scope.</td></tr></table>
+<h3>@<var>target</var>;</h3>
+<table>
+<tr>
+<td>label</td><td>target</td><td>A label that can be jumped to, if the jump is in the same scope or child scope. It isn't possible to jump between scopes (such as between functions, events or states).</td></tr></table>
+<h2>Caveats</h2>
+<ul><li><b>In <a href="https://wiki.secondlife.com/wiki/LSO">LSO</a> Only:</b> If multiple jump sites are declared for the same target label within scope, then only the first (top to bottom, left to right) will function as expected, all others will silently fail.</li><li>Labels are scoped at the event and function level, meaning that it is not possible to declare duplicate labels within the same event or function, even if the labels are enclosed in different if-statements, loops etc. -- <a href="https://jira.secondlife.com/browse/SVC-6712">SVC-6712</a>
+<ul><li>If you attempt this, the script will silently fail to compile.</li></ul></li><li>If code exists after a return that is not encapsulated in a flow control structure, the compiler will return an error about the code being dead even if the code is accessible with a jump. -- <a href="https://jira.secondlife.com/browse/SVC-1929">SVC-1929</a></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer a = 5;
+jump over;
+@in;
+a = 6;
+@over;
+llOwnerSay((string)a);
+if(a &lt; 6)
+    jump in;
+//script will say 5 and then 6</code></pre>
+<pre><code class="language-lsl">integer getLinkWithName(string name)
+{
+    integer i = llGetLinkNumber() != 0;   // Start at zero (single prim) or 1 (two or more prims)
+    integer x = llGetNumberOfPrims() + i; // [0, 1) or [1, llGetNumberOfPrims()]
+    for (; i &lt; x; ++i) 
+    {
+        if (llGetLinkName(i) == name) 
+            jump break; // Found it! Exit loop early with result
+    }
+    i = -1; // No prim with that name, return -1.
+    @break;
+    return i;
+}</code></pre>
+<p>More often than not, the rather ugly 'jump' can be avoided, especially in user defined functions, as this version of the above script demonstrates</p>
+<pre><code class="language-lsl">integer getLinkWithName(string name)
+{
+    integer i = llGetLinkNumber() != 0;      // Start at zero (single prim) or 1 (two or more prims)
+    integer x = llGetNumberOfPrims() + i; // [0, 1) or [1, llGetNumberOfPrims()]
+    for (; i &lt; x; ++i) 
+    {
+        if (llGetLinkName(i) == name) 
+            return i;                    // Found it, return its index        
+    }
+    return -1;     // No prim with that name, return -1.
+}</code></pre>
+<h2>Notes</h2>
+<p>It is generally considered inadvisable to use jumps (commonly know as gotos) where other flow control structures could be used.</p>
+<ul><li><a href="https://en.wikipedia.org/wiki/Goto">Goto</a></li><li><a href="http://xkcd.com/292/">XKCD:Goto</a></li></ul>
+<h2>See also</h2>
+<h4>Keywords</h4>
+<table>
+<tr>
+<td></td><td><a href="return.html">return</a></td><td></td></tr><tr>
+<td></td><td><a href="state.html">state</a></td><td></td></tr></table>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-6712">SVC-6712</a></li><li><a href="https://jira.secondlife.com/browse/SCR-256">SCR-256</a></li><li><a href="https://jira.secondlife.com/browse/SVC-1929">SVC-1929</a></li></ul>
+<h3>LSO VM notes</h3>
+<h4>Multiple Jumps Bug</h4>
+<p>The following function, <code>jumpy</code>, demonstrates the multiple-jump-sites-to-a-single-target bug. It appears this function should result in an infinite loop, and it does when the script is compiled for the Mono VM. However when compiled for LSO VM because of this bug the second jump never happens and the function returns. LL reported they were unwilling to fix this bug as to do so would be a breaking change. This bug was fixed in the newer Mono VM.</p>
+<pre><code class="language-lsl">jumpy(){
+    jump next;//first jump
+    @next;
+    jump next;//second jump - BUG never gets executed
+    return;
+}</code></pre>

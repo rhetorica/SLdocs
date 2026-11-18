@@ -1,0 +1,147 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llListSort",
+  "kind": "function",
+  "title": "llListSort",
+  "summary": "This function supports Strided Lists.",
+  "aliases": [],
+  "categories": [
+    "List"
+  ],
+  "related": [
+    "list",
+    "integer",
+    "TRUE",
+    "vector",
+    "rotation",
+    "FALSE",
+    "llListRandomize"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlListSort",
+      "revision": "2015-01-22T19:17:36Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "list llListSort( list src, integer stride, integer ascending );",
+  "params": [
+    {
+      "name": "src",
+      "type": "list",
+      "desc": "List to be sorted."
+    },
+    {
+      "name": "stride",
+      "type": "integer",
+      "desc": "number of entries per stride, if less than 1 it is assumed to be 1"
+    },
+    {
+      "name": "ascending",
+      "type": "integer",
+      "desc": "if TRUE then the sort order is ascending, otherwise the order is descending."
+    }
+  ],
+  "return_type": "list",
+  "func_id": 184,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">list llListSort( list src, integer stride, integer ascending );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="list.html">list</a> <var>src</var></dt>
+<dd>List to be sorted.</dd>
+<dt><a href="integer.html">integer</a> <var>stride</var></dt>
+<dd>number of entries per stride, if less than 1 it is assumed to be 1</dd>
+<dt><a href="integer.html">integer</a> <var>ascending</var></dt>
+<dd>if <a href="TRUE.html">TRUE</a> then the sort order is ascending, otherwise the order is descending.</dd>
+</dl>
+<p>This function supports <a href="list.html#Strided_lists">Strided Lists</a>.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="list.html">list</a> that is <var>src</var> sorted by <var>stride</var>.</p>
+<h2>Specification</h2>
+<p>The sort order is affected by type. For strings and keys, it is case sensitive and sorts by Unicode character code.</p>
+<pre><code class="language-lsl">llListSort(["a", "á", "B", "C", "d", "e"], 1, TRUE) // returns ["B", "C", "a", "d", "e", "á"]</code></pre>
+<p>For ascending sort, each type is sorted individually and then feathered to have the same order of types.</p>
+<pre><code class="language-lsl">llListSort([1, "C", 3, "A", 2, "B"], 1, TRUE) // returns [1, "A", 2, "B", 3, "C"]
+
+llListSort([1, 3, 2, "C", "A", "B"], 1, TRUE) // returns [1, 2, 3, "A", "B", "C"]
+
+llListSort([1, "C", 3, "A", 2, "B"], 2, TRUE) // returns [1, "C", 2, "B", 3, "A"]
+
+llListSort(["2ae", "ah5", "1ag", "aa6", "3ac", "ad7", "ab8", "4af", "ai9"], 1, TRUE);
+// returns ["1ag", "2ae" ,"3ac" ,"4af" ,"aa6" ,"ab8" ,"ad7" ,"ah5" ,"ai9"]</code></pre>
+<h2>Caveats</h2>
+<ul><li>It uses an unoptimized selection sort algorithm, which is an algorithm with a Big O of N². A <a href="https://wiki.secondlife.com/wiki/JIRA">JIRA</a> issue exists to improve this function, <a href="https://jira.secondlife.com/browse/SVC-2988">SVC-2988</a>.</li><li>Originally the wiki stated that non-zero values for the "ascending" parameter would produce an ascending sort.  That was incorrect.  For this function, the value must be exactly 1 (or TRUE) for an ascending sort.</li><li><a href="vector.html">Vectors</a> are sorted by magnitude. <a href="https://jira.secondlife.com/browse/SVC-5643">SVC-5643</a></li><li><a href="rotation.html">Rotations</a> are not sorted in any meaningful order. If a list containing only rotations is sorted in ascending order, it will be returned unchanged.</li><li>For descending sort, if there are mixed types, the final order is deterministic (the same input will always produce the same output) but it can be completely useless. <pre><code class="language-lsl">llListSort([2, "B", "C", 3, 1, "A"], 1, FALSE) // returns ["A", 3, 1, "C", "B", 2]</code></pre> If there are no mixed types, however, the descending sort works just fine.</li><li>When the stride is greater than 1, if the list length is not a multiple of the stride, the list will be returned unchanged.</li><li>When strings contain numbers, the numbers are still sorted left-to-right like any other character, which may not necessarily match numeric order: <pre><code class="language-lsl">llListSort(["127", "3", "25"], 1, TRUE) // returns ["127", "25", "3"] because the 1 in 127 is before the 2 in 25 which is before the 3</code></pre> To sort them in numeric order, numbers in strings can be padded with zeros: <pre><code class="language-lsl">llListSort(["127", "003", "025"], 1, TRUE) // returns ["003", "025", "127"]</code></pre>
+<ul><li>This order differs from the order of items in a prim's inventory, which is "natural order" (e.g "New Script 2" is sorted before "New Script 11").</li></ul></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">list numbers = [3, "three", 2, "two", 1, "one"];
+default
+{
+    state_entry()
+    {
+        llOwnerSay(llDumpList2String(numbers, ","));
+        // Object: 3,three,2,two,1,one
+        numbers = llListSort(numbers, 2, TRUE);
+        llOwnerSay(llDumpList2String(numbers, ","));
+        // Object: 1,one,2,two,3,three
+    }
+}</code></pre>
+<h4>Video Tutorial</h4>
+<p>BNIUHnpeUQs 640 385</p>
+<h2>Notes</h2>
+<h4>Data Types</h4>
+<p>llListSort really only works on items of the same type. It will work on lists that hold diverse data types -- to be clear, it won't blow up your script -- but the results returned are usually meaningless.</p>
+<pre><code class="language-lsl">list mylist = ["brown", &lt;0.000000, 0.000000, 0.000000&gt;, "house", 17.005, 100, "cat", &lt;3.000000, 3.000000, 3.000000&gt;, 39];
+list tmplist = llListSort(mylist, 1, TRUE);
+llSay(0, llList2CSV(tmplist));</code></pre>
+<p>This returns in chat:</p>
+<pre><code class="language-text">
+brown, &lt;0.000000, 0.000000, 0.000000&gt;, cat, 17.004999, 39, house, &lt;3.000000, 3.000000, 3.000000&gt;, 100
+</code></pre>
+<p>The same ordered in descending order returns even more meaningless results:</p>
+<pre><code class="language-lsl">list mylist = ["brown", &lt;0.000000, 0.000000, 0.000000&gt;, "house", 17.005, 100, "cat", &lt;3.000000, 3.000000, 3.000000&gt;, 39];
+list tmplist = llListSort(mylist, 1, FALSE);
+llSay(0, llList2CSV(tmplist));</code></pre>
+<p>returns in chat:</p>
+<pre><code class="language-text">
+39, &lt;3.000000, 3.000000, 3.000000&gt;, cat, 100, 17.004999, house, &lt;0.000000, 0.000000, 0.000000&gt;, brown
+</code></pre>
+<h4>Utilizing the Results</h4>
+<p>It's important to note that the source list that you are sorting will remain unchanged. Instead, a new, sorted list will be produced. So, it's important that you capture this with a variable (unless you are acting directly on the results.)</p>
+<pre><code class="language-lsl">llListSort(myList, 1, TRUE); // You've wasted cpu time; you didn't capture the results
+
+list newlist = llListSort(myList, 1, TRUE);// Okay. You've captured the results.
+
+llSay(0,llList2CSV(llListSort(myList, 1, TRUE))); // No need to capture, using the results right away.</code></pre>
+<h4><var>Stride</var> parameter</h4>
+<p>Most times, you will want to set "integer stride" to 1 (0 also works) to tell it to sort each item in the list on its own basis. (If you are working with a strided list, though, see the special section below on sorting strides.)</p>
+<h4>Sort Order</h4>
+<p>Setting the parameter "integer ascending" to <a href="TRUE.html">TRUE</a> returns a sorted list that is in ascending order. <br/>
+For example: ["Apples", "Bananas", "Oranges"]</p>
+<p>Setting the parameter "integer ascending" to <a href="FALSE.html">FALSE</a> returns a sorted list that is in descending order. <br/>
+For example: ["Oranges", "Bananas", "Apples"]</p>
+<h4>Sorting Strided Lists</h4>
+<p>If you have a <a href="list.html#Strided_lists">strided list</a>, in which you are keeping related pieces of data together in chunks, letting each list element sort on its own basis would be disastrous.</p>
+<pre><code class="language-lsl">list demographics = ["John Adams", "male", "2007-06-22", "Shirley Bassey", "female", "2005-11-02", "Matt Damon", "male", "2008-05-19"];</code></pre>
+<h4>Bad Example</h4>
+<pre><code class="language-lsl">list tmplist_1 = llListSort(demographics, 1, TRUE);
+//tmplist_1 == ["2005-11-02", "2007-06-22", "2008-05-19", "John Adams", "Matt Damon", "Shirley Bassey", "female", "male", "male"]
+//The strides have been destroyed, the sorted data is now useless</code></pre>
+<h4>Good Example</h4>
+<p>Instead, because you have the data grouped (aka "strided") in sets of 3, you need to do this:</p>
+<pre><code class="language-lsl">list tmplist_2 = llListSort(demographics, 3, TRUE);
+//templist_2 = ["John Adams", "male", "2007-06-22", "Matt Damon", "male", "2008-05-19", "Shirley Bassey", "female", "2005-11-02"]</code></pre>
+<p>When storing data in strided lists, it's often worth it down the road to take a moment at the outset to think about how you are most likely to want to sort them, if ever the need arose. Remember, you can only sort on the first element in each group of elements. If you think you're mostly likely to want to sort on gender (to use the above list example), you should make gender the first element in the data grouping.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llListRandomize.html">llListRandomize</a> – Shuffles the elements of a list.</li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-2988">SVC-2988</a></li><li><a href="https://jira.secondlife.com/browse/SVC-5146">SVC-5146</a></li></ul>

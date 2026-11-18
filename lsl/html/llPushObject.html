@@ -1,0 +1,85 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llPushObject",
+  "kind": "function",
+  "title": "llPushObject",
+  "summary": "Applies impulse and ang_impulse to object target",
+  "aliases": [],
+  "categories": [
+    "Physics",
+    "Movement",
+    "Avatar/As A Parameter"
+  ],
+  "related": [
+    "key",
+    "vector",
+    "integer",
+    "TRUE",
+    "FALSE"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlPushObject",
+      "revision": "2024-05-31T14:02:19Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llPushObject( key target, vector impulse, vector ang_impulse, integer local );",
+  "params": [
+    {
+      "name": "target",
+      "type": "key",
+      "desc": "avatar or object UUID that is in the same region"
+    },
+    {
+      "name": "impulse",
+      "type": "vector",
+      "desc": "Direction and force of push. Direction is affected by local."
+    },
+    {
+      "name": "ang_impulse",
+      "type": "vector",
+      "desc": "Rotational force."
+    },
+    {
+      "name": "local",
+      "type": "integer",
+      "desc": "boolean, if TRUE uses the local axis of target, if FALSE uses the region axis."
+    }
+  ],
+  "return_type": "void",
+  "func_id": 165,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Applies <var>impulse</var> and <var>ang_impulse</var> to object <var>target</var></p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llPushObject( key target, vector impulse, vector ang_impulse, integer local );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>target</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Category:LSL_Avatar">avatar</a> or <a href="https://wiki.secondlife.com/wiki/Object">object</a> <a href="key.html">UUID</a> that is in the same <a href="https://wiki.secondlife.com/wiki/Region">region</a></dd>
+<dt><a href="vector.html">vector</a> <var>impulse</var></dt>
+<dd>Direction and force of push. Direction is affected by <var>local</var>.</dd>
+<dt><a href="vector.html">vector</a> <var>ang_impulse</var></dt>
+<dd>Rotational force.</dd>
+<dt><a href="integer.html">integer</a> <var>local</var></dt>
+<dd>boolean, if <a href="TRUE.html">TRUE</a> uses the <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Local">local</a> axis of <var>target</var>, if <a href="FALSE.html">FALSE</a> uses the <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region</a> axis.</dd>
+</dl>
+<h2>Caveats</h2>
+<ul><li>Only works on land where Push is not restricted or where the script is owned by the land owner.
+<ul><li>If the land is owned by a group, the scripted object must be deeded to the same group.</li><li>In no-push areas an object can only push its owner or itself.</li></ul></li><li>The effectiveness of Push is modulated by the amount of <a href="https://wiki.secondlife.com/wiki/Energy">script energy</a> available.
+<ul><li>There is a <a href="https://wiki.secondlife.com/wiki/LlPushObject/Havok4Implementation">simplified code snippet</a> describing how Push is implemented in the Havok4 project and reveals some of the details of how the energy budget affects the final Push magnitude.</li></ul></li><li><var>ang_impulse</var> is ignored when applying to agents or their attachments.</li><li><a href="https://wiki.secondlife.com/wiki/Energy">Energy</a> is fully depleted by this function when either <var>impulse</var> or <var>ang_impulse</var> is nonzero.  If <var>impulse</var> is nonzero, it will drain all energy in the object before <var>ang_impulse</var> is processed, causing the push to be purely linear.</li><li>The push impact is diminished with distance by a factor of distance cubed.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Pushes the collided object or avatar.
+default
+{
+    collision_start(integer num_detected)
+    {
+        llPushObject(llDetectedKey(0),&lt;0,0,100&gt;, &lt;0,0,100&gt;, TRUE);
+    }
+}</code></pre>

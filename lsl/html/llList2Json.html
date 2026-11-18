@@ -1,0 +1,127 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llList2Json",
+  "kind": "function",
+  "title": "llList2Json",
+  "summary": "This function takes a list and returns a JSON string of that list as either a json object or json array.",
+  "aliases": [],
+  "categories": [
+    "List",
+    "String",
+    "Data Conversion",
+    "JSON"
+  ],
+  "related": [
+    "string",
+    "list",
+    "llJson2List",
+    "JSON_INVALID",
+    "JSON_OBJECT",
+    "JSON_ARRAY",
+    "integer",
+    "float",
+    "JSON_NUMBER",
+    "JSON_TRUE",
+    "JSON_FALSE",
+    "JSON_NULL",
+    "JSON_STRING",
+    "llStringTrim",
+    "llJsonSetValue",
+    "llOrd",
+    "llJsonGetValue",
+    "llJsonValueType"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlList2Json",
+      "revision": "2024-12-15T15:08:58Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "string llList2Json( string type, list values );",
+  "params": [
+    {
+      "name": "type",
+      "type": "string",
+      "desc": ""
+    },
+    {
+      "name": "values",
+      "type": "list",
+      "desc": ""
+    }
+  ],
+  "return_type": "string",
+  "func_id": null,
+  "sleep": 0.0,
+  "energy": null
+}
+-->
+<p>This function takes a list and returns a <a href="http://json.org">JSON</a> string of that list as either a json object or json array.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">string llList2Json( string type, list values );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>type</var></dt>
+<dt><a href="list.html">list</a> <var>values</var></dt>
+</dl>
+<p>To convert a json formatted string into a list use <a href="llJson2List.html">llJson2List</a>.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="string.html">string</a> that is either <var>values</var> serialized as a JSON <var>type</var>, or if an error was encountered <a href="JSON_INVALID.html">JSON_INVALID</a>.</p>
+<h2>Specification</h2>
+<p>See <a href="https://wiki.secondlife.com/wiki/Json_usage_in_LSL">Json_usage_in_LSL</a></p>
+<ul><li>If type is <a href="JSON_OBJECT.html">JSON_OBJECT</a> the list must be a strided list of key, value pairs and a string representing a json object will be returned.</li><li>If type is <a href="JSON_ARRAY.html">JSON_ARRAY</a> then a string representing a json array will be returned.</li><li>If type is any other string then <a href="JSON_INVALID.html">JSON_INVALID</a> will be returned.</li><li>Json types from the input list are inferred from the LSL data type
+<ul><li><a href="integer.html">integer</a> and <a href="float.html">float</a> types are encoded as <a href="JSON_NUMBER.html">JSON_NUMBER</a></li><li>"true" and "false" are encoded as <a href="JSON_TRUE.html">JSON_TRUE</a> and <a href="JSON_FALSE.html">JSON_FALSE</a>, respectively</li><li>"null" is encoded as <a href="JSON_NULL.html">JSON_NULL</a></li><li>properly-formatted json strings in the input are kept as-is (will either be <a href="JSON_STRING.html">JSON_STRING</a>, <a href="JSON_OBJECT.html">JSON_OBJECT</a>, or <a href="JSON_ARRAY.html">JSON_ARRAY</a>)</li><li>all other strings encoded as <a href="JSON_STRING.html">JSON_STRING</a>. Strings are trimmed of whitespace at the beginning and end, as if passed thru <a href="llStringTrim.html">llStringTrim</a></li><li>Note in particular that strings containing valid JSON numbers are converted to JSON strings, not left as JSON numbers (<a href="https://jira.secondlife.com/browse/BUG-6284">BUG-6284</a>). This differs to the treatment that <a href="llJsonSetValue.html">llJsonSetValue</a> gives to strings that contain JSON numbers, which leaves them as numbers.</li></ul></li></ul>
+<h2>Constants</h2>
+<table>
+<tr>
+<th>Type Flags</th><th>Value</th><th>Unicode</th><th><a href="llOrd.html">Integer</a></th><th><a href="https://wiki.secondlife.com/wiki/Category:LSL_Encoding/URL">URL Encoded</a></th><th>HTML Encoded</th><th>Description</th></tr><tr>
+<td><a href="JSON_INVALID.html">JSON_INVALID</a></td><td>﷐</td><td>FDDO</td><td>64976</td><td>"%EF%B7%90"</td><td>&amp;#xFDD0;</td><td>Value returned when inputs are not well formed.</td></tr><tr>
+<td><a href="JSON_OBJECT.html">JSON_OBJECT</a></td><td>﷑</td><td>FDD1</td><td>64977</td><td>"%EF%B7%91"</td><td>&amp;#xFDD1;</td><td></td></tr><tr>
+<td><a href="JSON_ARRAY.html">JSON_ARRAY</a></td><td>﷒</td><td>FDD2</td><td>64978</td><td>"%EF%B7%92"</td><td>&amp;#xFDD2;</td><td></td></tr></table>
+<h2>Caveats</h2>
+<ul><li>Note that string <b>values</b> items are interpreted as JSON, not LSL strings. Quotation marks, if required, must be added explicitly. For example, <code><a href="llJson2List.html">llJson2List</a>(<a href="llList2Json.html">llList2Json</a>(<a href="JSON_ARRAY.html">JSON_ARRAY</a>, ["bacon", "true", "false", "null"]))</code> returns the LSL list <code>["bacon", <a href="JSON_TRUE.html">JSON_TRUE</a>, <a href="JSON_FALSE.html">JSON_FALSE</a>, <a href="JSON_NULL.html">JSON_NULL</a>]</code>, while <code><a href="llJson2List.html">llJson2List</a>(<a href="llList2Json.html">llList2Json</a>(<a href="JSON_ARRAY.html">JSON_ARRAY</a>, ["\"bacon\"", "\"true\"", "\"false\"", "\"null\""]))</code> returns the LSL list <code>["bacon", "true", "false", "null"]</code></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        list items;
+        string json;
+
+        items = ["89556747-24cb-43ed-920b-47caed15465f"];
+        json = llList2Json(JSON_ARRAY, items);
+        // ["89556747-24cb-43ed-920b-47caed15465f"]
+
+        items = ["pi", 3.14, "set", "[1,2,3]", "status", "ok"];
+        json = llList2Json(JSON_OBJECT, items);
+        // {"pi":3.140000,"set":[1,2,3],"status":"ok"}
+
+        items = [0, 3.14, "[1,2,3]", "{}"];
+        json = llList2Json(JSON_ARRAY, items);
+        // [0,3.140000,[1,2,3],{}]
+    }
+}</code></pre>
+<pre><code class="language-lsl">string CSV2Json(string csv)
+{
+    list li = llCSV2List(csv);
+    return llList2Json(JSON_ARRAY, li);
+}
+// This function converts a comma separated values string to a Json array string. 
+// CSV strings are often used for link-messages, notecards and they are easier to type as input commands. 
+// A Json-Array can store multiple of those as a nested list within the same Json-string via JSON_APPEND.</code></pre>
+<ul><li>You could store multiple lists that set different particle effects in the same string. Use LlList2Json() to write the string and llJson2List() to read the particle system defining lists from it. The loss in float-accuracy (Json has BAD float-to-string-conversion) does not matter as much for particle effects.</li></ul>
+<ul><li>You could store multiple lists, that set different llSetPrimitiveparamsFast() values for different situation (like different animation key frames), in the same Json String.</li></ul>
+<h2>See also</h2>
+<h3>Constants</h3>
+<ul><li><a href="JSON_ARRAY.html">JSON_ARRAY</a></li><li><a href="JSON_OBJECT.html">JSON_OBJECT</a></li><li><a href="JSON_INVALID.html">JSON_INVALID</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llJson2List.html">llJson2List</a></li><li><a href="llJsonGetValue.html">llJsonGetValue</a></li><li><a href="llJsonSetValue.html">llJsonSetValue</a></li><li><a href="llJsonValueType.html">llJsonValueType</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Typecast">Typecast</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<p>Date of Release  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/13#13.05.20.276191"> 20/05/2013 </a></p>

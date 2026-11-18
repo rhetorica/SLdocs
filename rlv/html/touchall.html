@@ -1,0 +1,68 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "touchall",
+  "kind": "behaviour",
+  "title": "@touchall",
+  "summary": "Stops the user touching or grabbing any in-world object or attachment; HUDs are not affected.",
+  "aliases": [],
+  "categories": ["Touch"],
+  "related": ["touchworld", "touchattach", "touchattachself", "touchattachother", "touchhud", "touchthis", "touchme", "touchfar", "fartouch", "interact"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6153-6214"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "446-451"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltoolpie.cpp", "lines": "315-325"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltoolgrab.cpp", "lines": "205-215"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltoolgrab.cpp", "lines": "363-370"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltoolgrab.cpp", "lines": "430-440"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltoolgrab.cpp", "lines": "528-536"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltoolgrab.cpp", "lines": "816-824"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltoolface.cpp", "lines": "88-95"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "3030-3038"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7317-7429"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1309-1312"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@touchall=n</code> is in force, the user can't touch (click) or grab any object that isn't a HUD. That covers rezzed objects, their own attachments and other avatars' attachments. HUDs still respond. Use <a href="touchhud.html">@touchhud</a> for those.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@touchall=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li><code>@touchall</code> takes no exceptions. The only way through it is <a href="touchme.html">@touchme</a>, which an object issues to let itself be touched.</li>
+<li>The restriction applies to clicks, grabs, the "Touch" pie and context-menu entries, and touching an attachment from the inventory or Wearing list.</li>
+</ul>
+
+<h2>How touch restrictions combine</h2>
+<p>Every touch goes through <code>canTouch()</code>, which takes the <em>root</em> prim of the object clicked and checks, in this order (Marine):</p>
+<ol>
+<li>If that root object holds <a href="touchme.html">@touchme</a>: allowed, and nothing else is checked.</li>
+<li>Not a HUD and <code>@touchall</code>: refused.</li>
+<li>Attachment, not a HUD: refused under <a href="touchattach.html">@touchattach</a>. If it is the user's own attachment (found in their inventory): refused under <a href="touchattachself.html">@touchattachself</a>. Otherwise: refused under <a href="touchattachother.html">@touchattachother</a> or <code>@touchattachother:&lt;wearer&gt;</code>.</li>
+<li>HUD: refused under <a href="touchhud.html">@touchhud</a> unless there is an exception for that HUD.</li>
+<li>In-world object: refused under <a href="touchworld.html">@touchworld</a> unless there is an exception for it; also refused if it is out of reach (<a href="touchfar.html">@touchfar</a>/<a href="fartouch.html">@fartouch</a> distance, or <a href="interact.html">@interact</a>).</li>
+<li>Finally, refused under <a href="touchthis.html">@touchthis:&lt;root uuid&gt;</a>.</li>
+</ol>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@touchall=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li><code>RRInterface::canTouch()</code> and <code>canTouchFar()</code>: RRInterface.cpp:6153-6214. <code>@touchall</code> is cached in <code>mContainsTouchall</code> (RRInterface.cpp:446-451).</li>
+<li>Call sites: <code>LLToolPie</code> click handling (lltoolpie.cpp:315-325), <code>LLToolGrab</code> (lltoolgrab.cpp:205-215, 363-370, 430-440, 528-536, 816-824), <code>LLToolFace</code> (lltoolface.cpp:88-95) and <code>handle_object_touch</code> (llviewermenu.cpp:3030-3038). Touching an attachment from the inventory goes through <code>handle_object_touch</code> too.</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>For <code>@touchall</code> itself there are none. CoolVL's <code>canTouch()</code> (mkrlinterface.cpp:7317-7429) checks <code>contains()</code> directly instead of cached flags. It orders the tests differently: <code>@touchhud</code>, then <code>@touchthis</code>, then reach, then the attachment and world tests. The final result differs only in the cases noted on <a href="touchfar.html">@touchfar</a>, <a href="touchhud.html">@touchhud</a> and <a href="touchattachother.html">@touchattachother</a>.</p>
+
+<h2>See also</h2>
+<ul><li><a href="touchworld.html">@touchworld</a>, <a href="touchattach.html">@touchattach</a>, <a href="touchhud.html">@touchhud</a>, <a href="touchme.html">@touchme</a>, <a href="touchthis.html">@touchthis</a>, <a href="touchfar.html">@touchfar</a>, <a href="interact.html">@interact</a></li></ul>

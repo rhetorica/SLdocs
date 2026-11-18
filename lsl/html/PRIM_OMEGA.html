@@ -1,0 +1,95 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "PRIM_OMEGA",
+  "kind": "constant",
+  "title": "PRIM_OMEGA",
+  "summary": "The integer constant PRIM_OMEGA has the value 32",
+  "aliases": [],
+  "categories": [
+    "Effects",
+    "Physics",
+    "Rotation",
+    "PrimitiveParams",
+    "PrimitiveParams/Prim",
+    "Prim"
+  ],
+  "related": [
+    "llTargetOmega",
+    "vector",
+    "float",
+    "llSetPrimitiveParams",
+    "llSetLinkPrimitiveParams",
+    "llGetPrimitiveParams",
+    "list"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "PRIM OMEGA",
+      "revision": "2022-11-10T20:07:01Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "type": "integer",
+  "value": "32",
+  "comment": "Used to get the object's llTargetOmega settings/rotate the object at on the given axis at the given rate"
+}
+-->
+<p>The integer constant PRIM_OMEGA has the value 32</p>
+<p>Used to make the object spin at the specified axis and rate, or retrieve spin settings. See <a href="llTargetOmega.html">llTargetOmega</a> for specification.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer PRIM_OMEGA = 32;//Used to get the object's llTargetOmega settings/rotate the object at on the given axis at the given rate</code></pre>
+<h2>Usage</h2>
+<p><code>[ <a href="PRIM_OMEGA.html">PRIM_OMEGA</a>, <a href="vector.html">vector</a> <var>axis</var>, <a href="float.html">float</a> <var>spinrate</var>, <a href="float.html">float</a> <var>gain</var> ]</code></p>
+<table>
+<tr>
+<td>vector</td><td>axis</td><td>arbitrary axis to rotate the object around</td></tr><tr>
+<td>float</td><td>spinrate</td><td>rate of rotation in radians per second</td></tr><tr>
+<td>float</td><td>gain</td><td>also modulates the final spinrate and disables the rotation behavior if zero</td></tr></table>
+<p>When used with <a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a> &amp; <a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a></p>
+<p><code><a href="llGetPrimitiveParams.html">llGetPrimitiveParams</a>([ <a href="PRIM_OMEGA.html">PRIM_OMEGA</a> ]);</code></p>
+<p>Returns the <a href="list.html">list</a> [ <a href="vector.html">vector</a> <var>axis</var>, <a href="float.html">float</a> <var>spinrate</var>, <a href="float.html">float</a> <var>gain</var> ]</p>
+<table>
+<tr>
+<td>vector</td><td>axis</td><td>arbitrary axis to rotate the object around</td></tr><tr>
+<td>float</td><td>spinrate</td><td>rate of rotation in radians per second</td></tr><tr>
+<td>float</td><td>gain</td><td>also modulates the final spinrate and disables the rotation behavior if zero</td></tr></table>
+<h2>Caveats</h2>
+<ul><li><a href="PRIM_OMEGA.html">PRIM_OMEGA</a> on nonphysical objects, and child prims of physical objects, is only a client side effect; the object or prim will collide as non-moving geometry.</li><li><a href="PRIM_OMEGA.html">PRIM_OMEGA</a> cannot be used on avatars sitting on the object. It will emit the error message "PRIM_OMEGA disallowed on agent".</li><li>If <a href="PRIM_OMEGA.html">PRIM_OMEGA</a> does not appear to be working, make sure that that Develop &gt; Network &gt; Velocity Interpolate Objects is enabled on the viewer.</li><li>In the parameters returned by <code>llGetPrimitiveParams([PRIM_OMEGA])</code>, the vector is normalized, and the spinrate is multiplied by the magnitude of the original vector.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Set this prim rotating
+llTargetOmega(&lt;1.0,3.0,0.5&gt;, TWO_PI, 1.0);
+
+// Read back this prim's current target omega
+list current_omega = llGetPrimitiveParams([PRIM_OMEGA]); // returns [axis, spinrate, gain]
+vector axis = llList2Vector(current_omega, 0); // Should be llVecNorm(&lt;1.0,3.0,0.5&gt;)
+float spinrate = llList2Float(current_omega, 1); // Should be TWO_PI*llVecMag(&lt;1.0,3.0,0.5&gt;)
+float gain = llList2Float(current_omega, 2); // Should be 1.0
+
+// Set all child prims rotating
+llSetLinkPrimitiveParamsFast(LINK_ALL_CHILDREN, [PRIM_OMEGA, &lt;1.0,3.0,0.5&gt;, TWO_PI, 1.0]);</code></pre>
+<p>Also, can use llSetPrimitiveParams for the root prim.</p>
+<pre><code class="language-lsl">// will need two prims linked together for this script.
+default
+{
+    state_entry()
+    {
+        // make some sort of rotation angle for the omega...
+        vector rotationAngle = &lt;2.3, 5.5, 9.7&gt; * llTan(85); 
+        
+        // rotate the main prim slowly using the same rotataion angle, rate, and gain...
+        llSetPrimitiveParams([ PRIM_OMEGA, rotationAngle * 0.3, 1.0, 1.0 ]);
+        
+        // rotate the link satellite prim separately around its own axis 
+        // it will rotate also around the main prim because the main prim is rotating.
+        llSetLinkPrimitiveParams(2, [ PRIM_OMEGA, rotationAngle, 1.0, 1.0 ]);
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a></li><li><a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a></li><li><a href="llGetPrimitiveParams.html">llGetPrimitiveParams</a></li><li><a href="llTargetOmega.html">llTargetOmega</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<ul><li>Introduced in <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_RC_BlueSteel/11#11.06.20.233291">Second Life RC BlueSteel 11.06.20.233291</a>, June 22, 2011</li><li>Rolled to main server channel the week of 7/11/2011</li></ul>

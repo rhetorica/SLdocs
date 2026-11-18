@@ -1,0 +1,114 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llSetColor",
+  "kind": "function",
+  "title": "llSetColor",
+  "summary": "Sets the Blinn-Phong color on face of the prim.",
+  "aliases": [],
+  "categories": [
+    "Color"
+  ],
+  "related": [
+    "vector",
+    "integer",
+    "ALL_SIDES",
+    "changed",
+    "CHANGED_COLOR",
+    "llGetAlpha",
+    "llSetAlpha",
+    "llGetColor",
+    "llSetLinkColor",
+    "llSetLinkAlpha",
+    "PRIM_COLOR",
+    "llSetPrimitiveParams",
+    "PRIM_GLTF_BASE_COLOR"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlSetColor",
+      "revision": "2024-12-11T23:28:57Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llSetColor( vector color, integer face );",
+  "params": [
+    {
+      "name": "color",
+      "type": "vector",
+      "desc": "color in RGB <R, G, B> (<0.0, 0.0, 0.0> = black, <1.0, 1.0, 1.0> = white)"
+    },
+    {
+      "name": "face",
+      "type": "integer",
+      "desc": "face number or ALL_SIDES"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 49,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Sets the <a href="https://wiki.secondlife.com/wiki/PBR_Materials#Nomenclature_changes">Blinn-Phong</a> <var>color</var> on <var>face</var> of the prim.</p>
+<h2>Newbie notes</h2>
+<p>llSetColor changes the color of a prim, either on a specific side (face) or the entire prim.</p><p>Example:</p><pre><code class="language-lsl">llSetColor(&lt;r, g, b&gt;, ALL_SIDES);</code></pre>
+<p><b>r, g, b</b>:  values for red, green, blue ranging from &lt;0.0, 0.0, 0.0&gt; (black) to &lt;1.0, 1.0, 1.0&gt; (white)</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llSetColor( vector color, integer face );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="vector.html">vector</a> <var>color</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Category:LSL_Color">color</a> in RGB &lt;R, G, B&gt; (&lt;0.0, 0.0, 0.0&gt; = black, &lt;1.0, 1.0, 1.0&gt; = white)</dd>
+<dt><a href="integer.html">integer</a> <var>face</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Category:LSL_Face">face</a> number or <a href="ALL_SIDES.html">ALL_SIDES</a></dd>
+</dl>
+<p>If <var>face</var> is <a href="ALL_SIDES.html">ALL_SIDES</a> then the function works on all sides.</p>
+<h2>Caveats</h2>
+<ul><li>The function silently fails if its <var>face</var> value indicates a face that does not exist.</li><li>llSetColor will have no visible effect on faces with a PBR material. To work on faces both with and without a PBR material, use this snippet: <pre><code class="language-lsl">llSetColor(color, ALL_SIDES);
+llSetLinkPrimitiveParamsFast(LINK_THIS, [PRIM_GLTF_BASE_COLOR, ALL_SIDES, "", "", "", "", llsRGB2Linear(color), "", "", "", ""]);</code></pre></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer face = -1;
+vector color = &lt;1.0, 1.0, 1.0&gt;;
+
+default
+{
+    touch_start(integer num)
+    {
+        if(~face)       //quick &amp; dirty but efficient way of testing if face is not equal to -1
+            llSetColor(color, face); //restore the color
+        face = (face + 1) % llGetNumberOfSides(); //increment and keep the face number in range
+        color = llGetColor(face); //save the face's color
+        llSetColor(&lt;0.5, 0.0, 0.0&gt;, face );  //change the face's color
+    }
+}</code></pre>
+<h3>Useful snippets</h3>
+<table>
+<tr>
+<th>Color</th><th>Hexadecimal code</th><th>LSL color representations</th></tr><tr>
+<td>NAVY</td><td>#001f3f</td><td><code>&lt;0.000, 0.122, 0.247&gt;</code></td></tr><tr>
+<td>BLUE</td><td>#0074d9</td><td><code>&lt;0.000, 0.455, 0.851&gt;</code></td></tr><tr>
+<td>AQUA</td><td>#7fdbff</td><td><code>&lt;0.498, 0.859, 1.000&gt;</code></td></tr><tr>
+<td>TEAL</td><td>#39cccc</td><td><code>&lt;0.224, 0.800, 0.800&gt;</code></td></tr><tr>
+<td>OLIVE</td><td>#3d9970</td><td><code>&lt;0.239, 0.600, 0.439&gt;</code></td></tr><tr>
+<td>GREEN</td><td>#2ecc40</td><td><code>&lt;0.180, 0.800, 0.251&gt;</code></td></tr><tr>
+<td>LIME</td><td>#01ff70</td><td><code>&lt;0.004, 1.000, 0.439&gt;</code></td></tr><tr>
+<td>YELLOW</td><td>#ffdc00</td><td><code>&lt;1.000, 0.863, 0.000&gt;</code></td></tr><tr>
+<td>ORANGE</td><td>#ff851b</td><td><code>&lt;1.000, 0.522, 0.106&gt;</code></td></tr><tr>
+<td>RED</td><td>#ff4136</td><td><code>&lt;1.000, 0.255, 0.212&gt;</code></td></tr><tr>
+<td>MAROON</td><td>#85144b</td><td><code>&lt;0.522, 0.078, 0.294&gt;</code></td></tr><tr>
+<td>FUCHSIA</td><td>#f012be</td><td><code>&lt;0.941, 0.071, 0.745&gt;</code></td></tr><tr>
+<td>PURPLE</td><td>#b10dc9</td><td><code>&lt;0.694, 0.051, 0.788&gt;</code></td></tr><tr>
+<td>WHITE</td><td>#ffffff</td><td><code>&lt;1.000, 1.000, 1.000&gt;</code></td></tr><tr>
+<td>SILVER</td><td>#dddddd</td><td><code>&lt;0.867, 0.867, 0.867&gt;</code></td></tr><tr>
+<td>GRAY</td><td>#aaaaaa</td><td><code>&lt;0.667, 0.667, 0.667&gt;</code></td></tr><tr>
+<td>BLACK</td><td>#111111</td><td><code>&lt;0.067, 0.067, 0.067&gt;</code></td></tr></table>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="changed.html">changed</a> – <a href="CHANGED_COLOR.html">CHANGED_COLOR</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetAlpha.html">llGetAlpha</a> – Gets the prim's alpha</li><li><a href="llSetAlpha.html">llSetAlpha</a> – Sets the prim's alpha</li><li><a href="llGetColor.html">llGetColor</a> – Gets the prim's color</li><li><a href="llSetLinkColor.html">llSetLinkColor</a> – Sets link's color</li><li><a href="llSetLinkAlpha.html">llSetLinkAlpha</a> – Sets link's alpha</li><li><a href="PRIM_COLOR.html">PRIM_COLOR</a> – The equivilant parameter for <a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a></li><li><a href="PRIM_GLTF_BASE_COLOR.html">PRIM_GLTF_BASE_COLOR</a> – The equivilant PBR parameter for <a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Color">Color in LSL</a></li><li><a href="https://wiki.secondlife.com/wiki/Color_and_Scripting">Color and Scripting</a></li></ul>

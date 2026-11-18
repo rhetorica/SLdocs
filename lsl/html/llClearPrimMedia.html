@@ -1,0 +1,125 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llClearPrimMedia",
+  "kind": "function",
+  "title": "llClearPrimMedia",
+  "summary": "Clears (deletes) the media and all params from the given face.",
+  "aliases": [],
+  "categories": [
+    "Prim Media",
+    "Media"
+  ],
+  "related": [
+    "integer",
+    "STATUS_OK",
+    "STATUS_MALFORMED_PARAMS",
+    "STATUS_TYPE_MISMATCH",
+    "STATUS_BOUNDS_ERROR",
+    "STATUS_NOT_FOUND",
+    "STATUS_NOT_SUPPORTED",
+    "STATUS_INTERNAL_ERROR",
+    "STATUS_WHITELIST_FAILED",
+    "llClearLinkMedia",
+    "llSetPrimMediaParams",
+    "llGetPrimMediaParams"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlClearPrimMedia",
+      "revision": "2015-01-22T07:26:55Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "integer llClearPrimMedia( integer face );",
+  "params": [
+    {
+      "name": "face",
+      "type": "integer",
+      "desc": "face number"
+    }
+  ],
+  "return_type": "integer",
+  "return_subtype": "status",
+  "func_id": 352,
+  "sleep": 1.0,
+  "energy": 10.0
+}
+-->
+<p>Clears (deletes) the media and all params from the given <var>face</var>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer llClearPrimMedia( integer face );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>face</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Category:LSL_Face">face</a> number</dd>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Integer/status">status</a> (an <a href="integer.html">integer</a>) that is a STATUS_* flag which details the success/failure of the operation.</p>
+<h2>Constants</h2>
+<table>
+<tr>
+<th>Success/Failure Flags</th><th></th><th colspan="6">Description</th></tr><tr>
+<td><a href="STATUS_OK.html">STATUS_OK</a></td><td>0</td><td>Result of function call was success</td></tr><tr>
+<td><a href="STATUS_MALFORMED_PARAMS.html">STATUS_MALFORMED_PARAMS</a></td><td>1000</td><td>Function was called with malformed parameters</td></tr><tr>
+<td><a href="STATUS_TYPE_MISMATCH.html">STATUS_TYPE_MISMATCH</a></td><td>1001</td><td>Argument(s) passed to function had a type mismatch</td></tr><tr>
+<td><a href="STATUS_BOUNDS_ERROR.html">STATUS_BOUNDS_ERROR</a></td><td>1002</td><td>Argument(s) passed to function had a bounds error</td></tr><tr>
+<td><a href="STATUS_NOT_FOUND.html">STATUS_NOT_FOUND</a></td><td>1003</td><td>Object or other item was not found</td></tr><tr>
+<td><a href="STATUS_NOT_SUPPORTED.html">STATUS_NOT_SUPPORTED</a></td><td>1004</td><td>Feature not supported</td></tr><tr>
+<td><a href="STATUS_INTERNAL_ERROR.html">STATUS_INTERNAL_ERROR</a></td><td>1999</td><td>An internal error occurred</td></tr><tr>
+<td><a href="STATUS_WHITELIST_FAILED.html">STATUS_WHITELIST_FAILED</a></td><td>2001</td><td>Whitelist Failed</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 1.0 seconds.</li><li>The function silently fails if its <var>face</var> value indicates a face that does not exist.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//  when dropping this script into a prim
+//  it will remove all set media-on-a-prim
+//  on all sides of the prim containing the script
+//  and then the script will delete itself
+
+publish_returned_status_flag(integer inputLink, integer inputFace, integer inputStatus)
+{
+    /* if (inputInteger == 0) */ string outputStatus = "STATUS_OK";
+    if (inputStatus == 1000) outputStatus = "STATUS_MALFORMED_PARAMS";
+    else if (inputStatus == 1001) outputStatus = "STATUS_TYPE_MISMATCH";
+    else if (inputStatus == 1002) outputStatus = "STATUS_BOUNDS_ERROR";
+    else if (inputStatus == 1003) outputStatus = "STATUS_NOT_FOUND";
+    else if (inputStatus == 1004) outputStatus = "STATUS_NOT_SUPPORTED";
+    else if (inputStatus == 1999) outputStatus = "STATUS_INTERNAL_ERROR";
+    else if (inputStatus == 2001) outputStatus = "STATUS_WHITELIST_FAILED";
+
+    // PUBLIC_CHANNEL has the integer value 0
+    llSay(PUBLIC_CHANNEL, "llClearLinkMedia(link " + (string)inputLink
+        + ", face " + (string)inputFace + ") = " + outputStatus + ";");
+}
+
+default
+{
+    state_entry()
+    {
+        integer link = llGetLinkNumber();
+        integer numOfSides = llGetLinkNumberOfSides(link);
+        integer face;
+
+        do
+        {
+            integer clearMediaSucceeded = llClearPrimMedia(face);
+            publish_returned_status_flag(link, face, clearMediaSucceeded);
+
+            ++face;
+        }
+        while (face &lt; numOfSides);
+
+        string thisScript = llGetScriptName();
+        llRemoveInventory(thisScript);
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llClearLinkMedia.html">llClearLinkMedia</a></li><li><a href="llSetPrimMediaParams.html">llSetPrimMediaParams</a></li><li><a href="llGetPrimMediaParams.html">llGetPrimMediaParams</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-4939">SVC-4939</a></li></ul>
+<h3>History</h3>
+<ul><li>2816</li><li><a href="https://jira.secondlife.com/browse/SVC-4939">SVC-4939</a></li></ul>

@@ -1,0 +1,105 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llWanderWithin",
+  "kind": "function",
+  "title": "llWanderWithin",
+  "summary": "Sets a character to wander about a central spot within a specified radius.",
+  "aliases": [],
+  "categories": [
+    "Pathfinding"
+  ],
+  "related": [
+    "vector",
+    "list",
+    "integer",
+    "FALSE",
+    "llCreateCharacter",
+    "DEBUG_CHANNEL",
+    "path_update",
+    "llDeleteCharacter",
+    "llEvade",
+    "llExecCharacterCmd",
+    "llGetClosestNavPoint",
+    "llFleeFrom",
+    "llNavigateTo",
+    "llPatrolPoints",
+    "llPursue",
+    "llUpdateCharacter"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlWanderWithin",
+      "revision": "2024-01-28T09:41:15Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llWanderWithin( vector origin, vector dist, list options );",
+  "params": [
+    {
+      "name": "origin",
+      "type": "vector",
+      "desc": "Central point to wander about"
+    },
+    {
+      "name": "dist",
+      "type": "vector",
+      "desc": "Sets how far the character may wander from origin, along each world-aligned axis"
+    },
+    {
+      "name": "options",
+      "type": "list",
+      "desc": "WANDER_* flags and their parameters",
+      "subtype": "instructions"
+    }
+  ],
+  "return_type": "void",
+  "func_id": null,
+  "sleep": null,
+  "energy": null
+}
+-->
+<p>Sets a character to wander about a central spot within a specified radius.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llWanderWithin( vector origin, vector dist, list options );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="vector.html">vector</a> <var>origin</var></dt>
+<dd>Central point to wander about</dd>
+<dt><a href="vector.html">vector</a> <var>dist</var></dt>
+<dd>Sets how far the character may wander from <var>origin</var>, along each world-aligned axis</dd>
+<dt><a href="list.html">list</a> <var>options</var> (instructions)</dt>
+<dd>WANDER_* flags and their parameters</dd>
+</dl>
+<h2>Constants</h2>
+<table>
+<tr>
+<th>Option</th><th>V</th><th>Parameters</th><th>Default</th><th>Description</th></tr><tr>
+<td>[ <a href="https://wiki.secondlife.com/wiki/WANDER_PAUSE_AT_WAYPOINTS">WANDER_PAUSE_AT_WAYPOINTS</a> ]</td><td>0</td><td>[ <a href="integer.html">integer</a> boolean ]</td><td>[ <a href="FALSE.html">FALSE</a> ]</td><td>Whether the character should pause after reaching each wander waypoint.</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>Must use <a href="llCreateCharacter.html">llCreateCharacter</a> or script won't compile.</li><li>Wander area is a rough area based on the specified origin, to a specified scale on each axis. So, if <code>&lt;20, 10, 2&gt;</code> is specified the object will wander within 20m along the world x-axis, 10m along the world y-axis, and 2m along the world z-axis.
+<ul><li>if <b>dist</b> has any dimension less than 1.0, an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>. <b>Scale too small. All dimensions must be at least 1.0.</b></li></ul></li><li>When <a href="https://wiki.secondlife.com/wiki/WANDER_PAUSE_AT_WAYPOINTS">WANDER_PAUSE_AT_WAYPOINTS</a> is enabled, <a href="https://wiki.secondlife.com/wiki/PU_GOAL_REACHED">PU_GOAL_REACHED</a> and <a href="https://wiki.secondlife.com/wiki/PU_SLOWDOWN_DISTANCE_REACHED">PU_SLOWDOWN_DISTANCE_REACHED</a> <a href="path_update.html">path_update</a> events will be trigged when approaching each waypoint.  When this flag is disabled, the aforementioned path_update events will not be triggered when arriving at waypoints.</li><li>Wander area can be limited to a smaller area by introducing obstacles such as walls.</li><li>Vertical positions specified for any vectors should be chosen to be as close as possible to the actual height of the terrain requested. Large difference between the provided vertical position and the actual terrain/object will result in failure of the behavior.</li><li>As for all pathfinding behaviors, DO NOT rely on the detailed implementation here. The wander distance is just a rough estimate. We may change the exact shape on a whim. For fun. Or because it seems better that way. Or to ensure that you aren't relying on the detailed implementation. Don't make this another <a href="https://jira.secondlife.com/browse/PATHBUG-69">PATHBUG-69</a>. :)</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        llCreateCharacter([CHARACTER_MAX_SPEED, 25, CHARACTER_DESIRED_SPEED, 15.0]);
+        //MAX_SPEED is @ 20 by default
+    }
+
+    touch_start(integer total_number)
+    {
+        llWanderWithin(llGetPos(), &lt;10.0, 10.0, 5.0&gt;, [WANDER_PAUSE_AT_WAYPOINTS, TRUE]);
+    }
+}		</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="path_update.html">path_update</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llCreateCharacter.html">llCreateCharacter</a></li><li><a href="llDeleteCharacter.html">llDeleteCharacter</a></li><li><a href="llEvade.html">llEvade</a></li><li><a href="llExecCharacterCmd.html">llExecCharacterCmd</a></li><li><a href="llGetClosestNavPoint.html">llGetClosestNavPoint</a></li><li><a href="llFleeFrom.html">llFleeFrom</a></li><li><a href="llNavigateTo.html">llNavigateTo</a></li><li><a href="llPatrolPoints.html">llPatrolPoints</a></li><li><a href="llPursue.html">llPursue</a></li><li><a href="llUpdateCharacter.html">llUpdateCharacter</a></li><li><a href="llWanderWithin.html">llWanderWithin</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<p>Date of Release  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/12#12.07.31.262785"> 31/07/2012 </a></p>

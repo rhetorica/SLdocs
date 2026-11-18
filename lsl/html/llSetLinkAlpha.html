@@ -1,0 +1,219 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llSetLinkAlpha",
+  "kind": "function",
+  "title": "llSetLinkAlpha",
+  "summary": "If a prim exists in the link set at link, set the Blinn-Phong alpha on face of that prim.",
+  "aliases": [],
+  "categories": [
+    "Link/Set",
+    "Alpha",
+    "Link"
+  ],
+  "related": [
+    "integer",
+    "float",
+    "ALL_SIDES",
+    "LINK_ROOT",
+    "LINK_SET",
+    "LINK_ALL_OTHERS",
+    "LINK_ALL_CHILDREN",
+    "LINK_THIS",
+    "llUnSit",
+    "llGetNumberOfPrims",
+    "llGetObjectPrimCount",
+    "llGetKey",
+    "changed",
+    "CHANGED_COLOR",
+    "llGetLinkNumber",
+    "llGetAlpha",
+    "llSetAlpha",
+    "llGetColor",
+    "llSetColor",
+    "llSetLinkColor",
+    "llSetLinkTexture",
+    "llSetLinkPrimitiveParams",
+    "PRIM_COLOR",
+    "llSetPrimitiveParams",
+    "PRIM_GLTF_BASE_COLOR"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlSetLinkAlpha",
+      "revision": "2024-12-11T23:19:47Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llSetLinkAlpha( integer link, float alpha, integer face );",
+  "params": [
+    {
+      "name": "link",
+      "type": "integer",
+      "desc": "Link number (0: unlinked, 1: root prim, >1: child prims and seated avatars) or a LINK_* flag",
+      "subtype": "link"
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "desc": "from 0.0 (clear) to 1.0 (solid) (0.0 <= alpha <= 1.0)"
+    },
+    {
+      "name": "face",
+      "type": "integer",
+      "desc": "face number or ALL_SIDES"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 274,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>If a prim exists in the link set at <var>link</var>, set the <a href="https://wiki.secondlife.com/wiki/PBR_Materials#Nomenclature_changes">Blinn-Phong</a> <var>alpha</var> on <var>face</var> of that prim.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llSetLinkAlpha( integer link, float alpha, integer face );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>link</var> (link)</dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Link">Link</a> number (0: unlinked, 1: <a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a> prim, &gt;1: child prims and seated avatars) or a <code>LINK_*</code> <a href="https://wiki.secondlife.com/wiki/Flag">flag</a></dd>
+<dt><a href="float.html">float</a> <var>alpha</var></dt>
+<dd>from 0.0 (clear) to 1.0 (solid) (0.0 &lt;= <var>alpha</var> &lt;= 1.0)</dd>
+<dt><a href="integer.html">integer</a> <var>face</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Category:LSL_Face">face</a> number or <a href="ALL_SIDES.html">ALL_SIDES</a></dd>
+</dl>
+<p>If <var>face</var> is <a href="ALL_SIDES.html">ALL_SIDES</a> then the function works on all sides.</p>
+<h2>Constants</h2>
+<table>
+<tr>
+<td><table>
+<tr>
+<th colspan="2">Flag</th><th>Description</th></tr><tr>
+<td><a href="LINK_ROOT.html">LINK_ROOT</a></td><td>1</td><td>refers to the <a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a> prim in a multi-prim linked set<sup>[1]</sup></td></tr><tr>
+<td><a href="LINK_SET.html">LINK_SET</a></td><td>-1</td><td>refers to all prims</td></tr><tr>
+<td><a href="LINK_ALL_OTHERS.html">LINK_ALL_OTHERS</a></td><td>-2</td><td>refers to all other prims</td></tr></table></td><td><table>
+<tr>
+<th colspan="2">Flag</th><th>Description</th></tr><tr>
+<td><a href="LINK_ALL_CHILDREN.html">LINK_ALL_CHILDREN</a></td><td>-3</td><td>refers to all children, (everything but the <a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a>)</td></tr><tr>
+<td><a href="LINK_THIS.html">LINK_THIS</a></td><td>-4</td><td>refers to the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> the <a href="https://wiki.secondlife.com/wiki/Script">script</a> is in</td></tr></table></td></tr></table>
+<h2>Caveats</h2>
+<ul><li>The function silently fails if its <var>face</var> value indicates a face that does not exist.</li><li>llSetLinkAlpha will have no visible effect on faces with a PBR material. To work on faces both with and without a PBR material, use one of these snippets:
+<ul><li>invisible <pre><code class="language-lsl">llSetLinkAlpha(LINK_THIS, 0.0, ALL_SIDES);
+llSetLinkPrimitiveParamsFast(LINK_THIS, [PRIM_GLTF_BASE_COLOR, ALL_SIDES, "", "", "", "", "", 0.0, PRIM_GLTF_ALPHA_MODE_MASK, 1.0, ""]);</code></pre></li><li>visible <pre><code class="language-lsl">llSetLinkAlpha(LINK_THIS, 1.0, ALL_SIDES);
+llSetLinkPrimitiveParamsFast(LINK_THIS, [PRIM_GLTF_BASE_COLOR, ALL_SIDES, "", "", "", "", "", "", "", "", ""]);</code></pre></li></ul></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Make the entire object disappear for 5 seconds
+
+default
+{
+    touch_start(integer num_detected)
+    {
+        // transparent
+        llSetLinkAlpha(LINK_SET, 0.0, ALL_SIDES);
+        llSetTimerEvent(5.0);
+    }
+
+    timer()
+    {
+        // opaque
+        llSetLinkAlpha(LINK_SET, 1.0, ALL_SIDES);
+        llSetTimerEvent(0.0);
+    }
+}</code></pre>
+<pre><code class="language-lsl">// when the object is touched,
+// fade it out and back in again
+
+default
+{
+    touch_start(integer num_detected)
+    {
+        // fade out
+        float alpha = 1.0;
+        while (alpha &gt;= 0.0)
+        {
+            llSetLinkAlpha(LINK_SET, alpha, ALL_SIDES);
+            alpha -= 0.001;
+        }
+
+        // fade in
+        while (alpha &lt; 1.0)
+        {
+            alpha += 0.001;
+            llSetLinkAlpha(LINK_SET, alpha, ALL_SIDES);
+        }
+    }
+}</code></pre>
+<pre><code class="language-lsl">// Makes selected prims in a linkset become transparent or visible on chat command. Give each prim a unique name.
+
+list PrimList = ["ALL"];
+// Start our prim list with a dummy entry, so that the index into this list will correspond directly to the link number
+// By making the dummy entry 'ALL' we provide a match for that option too
+
+default
+{
+    changed (integer change)
+    {
+	if (change &amp; CHANGED_LINK)
+	    llResetScript();
+    }
+
+    state_entry()
+    {
+	integer PrimCount = llGetNumberOfPrims();
+	llListen(37, "", NULL_KEY, "");  		    //  listen to chat commands from anyone on channel 37
+	integer i;
+	for (i = 1; i &lt;= PrimCount; ++i)
+	    PrimList += llToUpper(llGetLinkName(i) );  	    // Build a list of upper-case link names, where list position equals link number
+    }
+
+    listen(integer channel, string name, key id, string msg)
+    {
+	list    TempList = llCSV2List( llToUpper(msg) );    // make a list from upper-case version of user command line
+	integer ListLen  = llGetListLength (TempList);
+	integer alpha    = (llList2String(TempList, 0) == "SHOW");
+	// 'SHOW' sets selected prims visible, otherwise set them transparent
+	// e.g.  HIDE,PLATE,SPOON,NAPKIN	            &lt;---- makes named prims invisible
+	// e.g.  SHOW,ALL                                   &lt;---- makes all prims visible
+
+	integer i;
+	for (i = 1; i &lt; ListLen; ++i)
+	{
+	    string  ThisPrim   = llStringTrim(llList2String(TempList, i), STRING_TRIM);
+	    integer LinkNumber = llListFindList(PrimList, [ThisPrim]);
+	    if (~LinkNumber)    // i.e. if LinkNumber != -1
+	    {
+		if (!LinkNumber)
+		    LinkNumber = LINK_SET;   	// list position 0 is 'ALL'
+
+		llSetLinkAlpha(LinkNumber, alpha, ALL_SIDES);
+	    }
+	}
+    }
+}</code></pre>
+<h2>Notes</h2>
+<h4>Link Numbers</h4>
+<p>Each prim that makes up an <a href="https://wiki.secondlife.com/wiki/Object">object</a> has an address, a link number. To access a specific <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> in the <a href="https://wiki.secondlife.com/wiki/Object">object</a>, the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a>'s link number must be known. In addition to <a href="https://wiki.secondlife.com/wiki/Prim">prims</a> having link numbers, avatars seated upon the <a href="https://wiki.secondlife.com/wiki/Object">object</a> do as well.</p>
+<ul><li>If an <a href="https://wiki.secondlife.com/wiki/Object">object</a> consists of only one <a href="https://wiki.secondlife.com/wiki/Prim">prim</a>, and there are no avatars seated upon it, the (<a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a>) <a href="https://wiki.secondlife.com/wiki/Prim">prim</a>'s link number is zero.</li><li>However, if the <a href="https://wiki.secondlife.com/wiki/Object">object</a> is made up of multiple prims or there is an avatar seated upon the <a href="https://wiki.secondlife.com/wiki/Object">object</a>, the <a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a> <a href="https://wiki.secondlife.com/wiki/Prim">prim</a>'s link number is one.</li></ul>
+<p>When an avatar sits on an <a href="https://wiki.secondlife.com/wiki/Object">object</a>, it is added to the end of the link set and will have the largest link number. In addition to this, while an avatar is seated upon an object, the object is unable to link or unlink prims without <a href="llUnSit.html">unseating</a> all avatars first.</p>
+<h4>Counting Prims &amp; Avatars</h4>
+<p>There are two functions of interest when trying to find the number of prims and avatars on an object.</p>
+<ul><li><code><a href="llGetNumberOfPrims.html">llGetNumberOfPrims</a>()</code> - Returns the number of <a href="https://wiki.secondlife.com/wiki/Prim">prims</a> and seated avatars.</li><li><code><a href="llGetObjectPrimCount.html">llGetObjectPrimCount</a>(<a href="llGetKey.html">llGetKey</a>())</code> - Returns only the number of <a href="https://wiki.secondlife.com/wiki/Prim">prims</a> in the <a href="https://wiki.secondlife.com/wiki/Object">object</a> but will return zero for attachments.</li></ul>
+<pre><code class="language-lsl">integer GetPrimCount() { //always returns only the number of prims
+    if(llGetAttached())//Is it attached?
+        return llGetNumberOfPrims();//returns avatars and prims but attachments can't be sat on.
+    return llGetObjectPrimCount(llGetKey());//returns only prims but won't work on attachments.
+}</code></pre><p>See <a href="llGetNumberOfPrims.html">llGetNumberOfPrims</a> for more about counting prims and avatars.</p><h4>Errata</h4>
+<p>If a script located in a <a href="https://wiki.secondlife.com/wiki/Link#Child_Prim">child</a> prim erroneously attempts to access link 0, it will get or set the property of the linkset's <a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a> prim.  This bug (<a href="https://jira.secondlife.com/browse/BUG-5049">BUG-5049</a>) is preserved for broken legacy scripts.</p>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="changed.html">changed</a> – <a href="CHANGED_COLOR.html">CHANGED_COLOR</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetLinkNumber.html">llGetLinkNumber</a> – Returns the link number of the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> the script is in.</li><li><a href="llGetAlpha.html">llGetAlpha</a> – Gets the prim's alpha</li><li><a href="llSetAlpha.html">llSetAlpha</a> – Sets the prim's alpha</li><li><a href="llGetColor.html">llGetColor</a> – Gets the prim's color</li><li><a href="llSetColor.html">llSetColor</a> – Sets the prim's color</li><li><a href="llSetLinkColor.html">llSetLinkColor</a></li><li><a href="llSetLinkTexture.html">llSetLinkTexture</a></li><li><a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a></li><li><a href="PRIM_COLOR.html">PRIM_COLOR</a> – The equivilant parameter for <a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a></li><li><a href="PRIM_GLTF_BASE_COLOR.html">PRIM_GLTF_BASE_COLOR</a> – The equivilant PBR parameter for <a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Alpha">Translucent Color</a></li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>LINK_ROOT does not work on single <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> <a href="https://wiki.secondlife.com/wiki/Object">objects</a>. Unless there is an avatar sitting on the <a href="https://wiki.secondlife.com/wiki/Object">object</a>.</li>
+</ol>

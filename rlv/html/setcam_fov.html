@@ -1,0 +1,53 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "setcam_fov",
+  "kind": "force",
+  "title": "@setcam_fov",
+  "summary": "Sets the camera's vertical field of view (in radians) once, within any active zoom/FOV limits.",
+  "aliases": [],
+  "categories": ["Camera"],
+  "related": ["setcam_fovmin", "setcam_fovmax", "camzoommin", "camzoommax", "getcam_fov"],
+  "status": [],
+  "forms": ["=force"],
+  "options": ["<fov_in_radians>"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2372-2376"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewercamera.cpp", "lines": "817-832"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2871-2877"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "278-281"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@setcam_fov:&lt;radians&gt;=force</code> zooms the camera to a particular vertical field of view. It doesn't stop the user from zooming again afterwards; use <a href="setcam_fovmin.html">@setcam_fovmin</a>/<a href="setcam_fovmax.html">@setcam_fovmax</a> for that.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@setcam_fov:&lt;fov_in_radians&gt;=force</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>fov_in_radians</var></dt><dd>Vertical field of view. The viewer's default is 60° = 1.0472 rad. The value is clamped to the camera's own min/max view, then to any RLV zoom/FOV limits.</dd></dl>
+
+<h2>Specification</h2>
+<p>Calls <code>LLViewerCamera::setDefaultFOV(value)</code> and stores the resulting (clamped) angle in the <code>CameraAngle</code> setting, so it persists like a manual zoom.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The value is in radians. Passing degrees (for example <code>60</code>) gives the widest allowed view.</li>
+<li>No restriction blocks this force command; only the user's blacklist can (CoolVL lists <code>setcam_fov%f</code> as blacklistable).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setcam_fov:0.5=force");   // zoom in (about 29 degrees)
+llOwnerSay("@setcam_fov:1.0472=force"); // back to default</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="setcam_fovmin.html">@setcam_fovmin</a>, <a href="setcam_fovmax.html">@setcam_fovmax</a>, <a href="getcam_fov.html">@getcam_fov</a></li></ul>
+
+<h2>Implementation notes</h2>
+<p>RRInterface.cpp:2372-2376. The RLV clamping happens inside <code>setDefaultFOV</code> (llviewercamera.cpp:821-831) against <code>mCamZoomMin</code>/<code>mCamZoomMax</code>.</p>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL (mkrlinterface.cpp:2871-2877).</p>

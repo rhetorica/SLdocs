@@ -1,0 +1,71 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetCenterOfMass",
+  "kind": "function",
+  "title": "llGetCenterOfMass",
+  "summary": "Returns a vector position of the object's center of mass in region coordinates.",
+  "aliases": [],
+  "categories": [
+    "Physics",
+    "Prim",
+    "Object"
+  ],
+  "related": [
+    "vector",
+    "llGetPos",
+    "llGetGeometricCenter"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetCenterOfMass",
+      "revision": "2015-01-22T08:44:25Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "vector llGetCenterOfMass();",
+  "params": [],
+  "return_type": "vector",
+  "func_id": 183,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">vector llGetCenterOfMass();</code></pre>
+<h2>Return value</h2>
+<p>Returns a <a href="vector.html">vector</a> position of the object's center of mass in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region coordinates</a>.</p>
+<p>If called from a child prim, the child's center of mass is returned instead (but still in region coordinates).</p>
+<h2>Specification</h2>
+<p>The Center Of Mass for a prim is only computed when an object is physical. When a value is computed it is cached as a prim attribute. If the object is non-physical and there is a cached value, that is the value returned, otherwise <a href="llGetPos.html">llGetPos</a>() is returned (this value is not cached).</p>
+<h2>Caveats</h2>
+<ul><li>Works in <b>physical objects only</b>.
+<ul><li>The value is stored as a prim property and will only change when Center Of Mass is computed.</li><li>If called from within a non-physical object it will return the stored COM value or in the absence of a stored COM value it will return <a href="llGetPos.html">llGetPos</a>().
+<ul><li>It will not compute or recompute the COM if the object is non-physical.</li><li>The stored value can only be updated when the object is physical. Neither moving or changing the objects shape will update, invalidate or remove the stored COM value when it is non-physical.</li></ul></li></ul></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//  this example script will not check for physical status
+//  you'll usually need it though to get a correct vector
+
+default
+{
+    state_entry()
+    {
+        vector massCenter = llGetCenterOfMass();
+        integer link = llGetLinkNumber();
+
+        if (link == 0 || link == 1) llSay(PUBLIC_CHANNEL,
+            "The center of the mass of the object is " + (string)massCenter);
+
+        else if (1 &lt; link) llSay(PUBLIC_CHANNEL,
+            "The center of the mass of link no. " + (string)link + " is " + (string)massCenter);
+
+        //  this script was just a test, remove it again
+        string thisScript = llGetScriptName();
+        llRemoveInventory(thisScript);
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetPos.html">llGetPos</a></li><li><a href="llGetGeometricCenter.html">llGetGeometricCenter</a></li></ul>

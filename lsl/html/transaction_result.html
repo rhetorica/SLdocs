@@ -1,0 +1,246 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "transaction_result",
+  "kind": "event",
+  "title": "transaction_result",
+  "summary": "Triggered when task receives asynchronous data",
+  "aliases": [],
+  "categories": [
+    "Transfer"
+  ],
+  "related": [
+    "key",
+    "integer",
+    "TRUE",
+    "FALSE",
+    "string",
+    "llCSV2List",
+    "llTransferLindenDollars",
+    "PERMISSION_DEBIT"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "Transaction result",
+      "revision": "2023-12-07T23:37:25Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "transaction_result( key id, integer success, string data )",
+  "params": [
+    {
+      "name": "id",
+      "type": "key",
+      "desc": "matches the return of the llTransfer* function"
+    },
+    {
+      "name": "success",
+      "type": "integer",
+      "desc": "TRUE if the transfer succeeded otherwise FALSE."
+    },
+    {
+      "name": "data",
+      "type": "string",
+      "desc": "On successful transactions this will contain a CSV of information pertaining to the transaction. In failure, a string will be returned matching one of the error tags below."
+    }
+  ],
+  "event_id": 34
+}
+-->
+<p>Triggered when task receives asynchronous data</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">transaction_result( key id, integer success, string data )</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>id</var></dt>
+<dd>matches the return of the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Transfer">llTransfer*</a> function</dd>
+<dt><a href="integer.html">integer</a> <var>success</var></dt>
+<dd><a href="TRUE.html">TRUE</a> if the transfer succeeded otherwise <a href="FALSE.html">FALSE</a>.</dd>
+<dt><a href="string.html">string</a> <var>data</var></dt>
+<dd>On successful transactions this will contain a <a href="llCSV2List.html">CSV</a> of information pertaining to the transaction. In failure, a string will be returned matching one of the error tags below.</dd>
+</dl>
+<h2>Constants</h2>
+<table>
+<tr>
+<th><a href="https://wiki.secondlife.com/wiki/Category:LSL_Transfer">llTransfer*</a> Function
+<hr/>
+<p><var>data</var> CSV Contents</p></th><th>Error Tag (Returned from data)</th><th>Error Tag Description</th></tr><tr>
+<td rowspan="12"><code><a href="key.html">key</a> <a href="llTransferLindenDollars.html">llTransferLindenDollars</a>( <a href="key.html">key</a> <var>destination</var>, <a href="integer.html">integer</a> <var>amount</var> )</code>
+<hr/>
+<p><code>[ <a href="key.html">key</a> <var>destination</var>, <a href="integer.html">integer</a> <var>amount</var> ]</code></p></td><td>LINDENDOLLAR_INSUFFICIENTFUNDS</td><td>The source agent does not have enough L$ for the transfer</td></tr><tr>
+<td>LINDENDOLLAR_ENTITYDOESNOTEXIST</td><td>The destination UUID is not a valid agent.</td></tr><tr>
+<td>LINDENDOLLAR_BADCLOCKSKEW</td><td>There is bad clock skew between the sim host and the L$ service</td></tr><tr>
+<td>INVALID_DESTINATION</td><td>Destination agent is not a valid UUID</td></tr><tr>
+<td>INVALID_AMOUNT</td><td>Amount is &lt;= 0</td></tr><tr>
+<td>THROTTLED</td><td>The scripted L$ throttle was hit for this object owner.</td></tr><tr>
+<td>MISSING_PERMISSION_DEBIT</td><td>The script does not have <a href="PERMISSION_DEBIT.html">debit permission</a></td></tr><tr>
+<td>GROUP_OWNED</td><td>The object is group owned and thus can't give money</td></tr><tr>
+<td>TRANSFERS_DISABLED</td><td>L$ transfers are disabled in the region</td></tr><tr>
+<td>EXPIRED</td><td>The simulator timed out waiting for a response from the back-end service.</td></tr><tr>
+<td>SERVICE_ERROR</td><td>There was an error connecting to the back-end service</td></tr><tr>
+<td>LINDENDOLLAR_TRANSACTIONTIMEOUT</td><td>The transaction timed out.</td></tr></table>
+<h2>Examples</h2>
+<pre><code class="language-lsl">/*
+* A simple piggy bank, anyone can pay in money and anyone can click it to get money out.
+*
+* TO DO:
+*  - handle different errors differently based upon CSV output
+*
+* original by Strife Onizuka
+*
+* modified by Kireji Haiku:
+*  - because weird things happen in LSL when using more than one state
+*  - one should say thanks when being payed
+*  - added 0 L$ payment when bank is empty, to show failed payment notifications
+*  - added target UUID and L$ amount into transaction history, too
+*
+* Note from Traven Sachs (VWR-28201):
+* In testing this script using an account with no funds - it has been noted that when the INSUFFICIENT FUNDS
+* error occurs on Transaction Results that the Display of L$ on the account attempting to transfer funds will
+* read as -1 on some viewers, even if the account has funds less than the transaction amount available to it.
+* (i.e. if account has 7L and attempts to pay 10L the viewer display will read -1 L until the next L$ transaction
+* occurs that is actually valid.  Don't know if this is a viewer glitch or back end glitch but felt it should
+* be mentioned.)
+*/
+ 
+integer hasBeenGrantedDebitPerms;
+ 
+integer amountGivenAwayOnClick;
+integer totalLindenDollarsInBank;
+ 
+list listOfTransactionRecords;
+ 
+update_floattext()
+{
+    string floattext = "I have no L$ to give away :(";
+ 
+    if (amountGivenAwayOnClick &lt;= totalLindenDollarsInBank
+        &amp;&amp; hasBeenGrantedDebitPerms)
+    {
+        floattext = "I have L$ "+ (string)totalLindenDollarsInBank + " to give away!";
+    }
+ 
+    llSetText(floattext, &lt;1.0, 1.0, 1.0&gt;, (float)TRUE);
+}
+ 
+default
+{
+    on_rez(integer start_param)
+    {
+        llResetScript();
+    }
+ 
+ 
+    changed(integer change)
+    {
+        if (change &amp; CHANGED_OWNER)
+            llResetScript();
+    }
+ 
+    state_entry()
+    {
+        // how much money to give away each time?
+ 
+        amountGivenAwayOnClick = 10;
+ 
+        // how much money do we initially "have" in the bank?
+ 
+        totalLindenDollarsInBank = 50;
+ 
+        update_floattext();
+ 
+        // request permissions to give away money, otherwise this won't work
+ 
+        key owner = llGetOwner();
+        llRequestPermissions(owner, PERMISSION_DEBIT);
+    }
+ 
+    touch_start(integer num_detected)
+    {
+        // if the script has been granted debit permissions
+        if (hasBeenGrantedDebitPerms)
+        {
+            key id = llDetectedKey(0);
+ 
+            // if we have at least as much money in the bank as we would be giving away
+            if (amountGivenAwayOnClick &lt;= totalLindenDollarsInBank)
+            {
+                // we add the transaction ID, the target avatar UUID and the L$ amount to a list
+                listOfTransactionRecords += [llTransferLindenDollars(id, amountGivenAwayOnClick), id, amountGivenAwayOnClick];
+ 
+                // we take the money from the bank
+                totalLindenDollarsInBank -= amountGivenAwayOnClick;
+            }
+            else
+            {
+                // will not work, cause paying 0 L$!
+                // will send a "failed payment" notification!
+                // only for DEMO purposes, usually you should do something like:
+                // llSay(PUBLIC_CHANNEL, "Sorry, no money in the bank!");
+                // instead !!!
+ 
+                listOfTransactionRecords += [llTransferLindenDollars(id, 0), id, 0];
+            }
+        }
+ 
+        update_floattext();
+    }
+ 
+    money(key id, integer amount)
+    {
+        // someone payed the bank!
+ 
+        totalLindenDollarsInBank += amount;
+ 
+        // be nice, say thanks
+        llInstantMessage(id, "Thanks a bunch!");
+ 
+        update_floattext();
+    }
+ 
+    transaction_result(key id, integer success, string data)
+    {
+        integer index = llListFindList(listOfTransactionRecords, [id]);
+ 
+        //if the ID was found in our list
+        if (~index)
+        {
+            // if payment failed, give notice
+            if (!success)
+            {
+                key targetUUID = llList2Key(listOfTransactionRecords, index + 1);
+                integer amountNotPayed = llList2Integer(listOfTransactionRecords, index + 2);
+ 
+                llSay(PUBLIC_CHANNEL, "\n \nSorry, somehow the transaction has failed!"
+                    + "\ntransaction ID: " + (string)id
+                    + "\ntarget UUID: " + (string)targetUUID
+                    + "\namount not payed: " + (string)amountNotPayed
+                    + "\nfailure reason: " + data);
+ 
+                // if the amount that wasn't payed is more than 0 L$, put the money back into the bank
+                if (amountNotPayed)
+                    totalLindenDollarsInBank += amountNotPayed;
+            }
+ 
+            // remove the entry again [transaction ID, target UUID, L$ amount]
+            listOfTransactionRecords = llDeleteSubList(listOfTransactionRecords, index, index + 2);
+        }
+ 
+        // total amount could have changed again...
+        update_floattext();
+    }
+ 
+    run_time_permissions (integer perm)
+    {
+        // when owner granted debit perms, enable piggy bank functionality
+        if(perm &amp; PERMISSION_DEBIT)
+            hasBeenGrantedDebitPerms = TRUE;
+ 
+        update_floattext();
+    }
+}</code></pre>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<p>Date of Release  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/11#11.12.03.246118"> 03/12/2011 </a></p>

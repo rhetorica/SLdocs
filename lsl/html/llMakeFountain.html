@@ -1,0 +1,159 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llMakeFountain",
+  "kind": "function",
+  "title": "llMakeFountain",
+  "summary": "Make a fountain of particles",
+  "aliases": [],
+  "categories": [
+    "Particles",
+    "Effects"
+  ],
+  "related": [
+    "integer",
+    "float",
+    "string",
+    "key",
+    "vector",
+    "ZERO_VECTOR",
+    "DEBUG_CHANNEL"
+  ],
+  "status": [
+    "deprecated"
+  ],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlMakeFountain",
+      "revision": "2015-01-22T20:51:27Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llMakeFountain( integer particles, float scale, float vel, float lifetime, float arc, integer bounce, string texture, vector offset, float bounce_offset );",
+  "params": [
+    {
+      "name": "particles",
+      "type": "integer",
+      "desc": ""
+    },
+    {
+      "name": "scale",
+      "type": "float",
+      "desc": ""
+    },
+    {
+      "name": "vel",
+      "type": "float",
+      "desc": ""
+    },
+    {
+      "name": "lifetime",
+      "type": "float",
+      "desc": ""
+    },
+    {
+      "name": "arc",
+      "type": "float",
+      "desc": ""
+    },
+    {
+      "name": "bounce",
+      "type": "integer",
+      "desc": ""
+    },
+    {
+      "name": "texture",
+      "type": "string",
+      "desc": "a texture in the inventory of the prim this script is in or a UUID of a texture"
+    },
+    {
+      "name": "offset",
+      "type": "vector",
+      "desc": "offset relative to the prim's position and expressed in local coordinates and is completely ignored."
+    },
+    {
+      "name": "bounce_offset",
+      "type": "float",
+      "desc": ""
+    }
+  ],
+  "return_type": "void",
+  "func_id": 101,
+  "sleep": 0.1,
+  "energy": 10.0
+}
+-->
+<p><strong>Deprecated.</strong></p>
+<p>Make a fountain of particles</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llMakeFountain( integer particles, float scale, float vel, float lifetime, float arc, integer bounce, string texture, vector offset, float bounce_offset );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>particles</var></dt>
+<dt><a href="float.html">float</a> <var>scale</var></dt>
+<dt><a href="float.html">float</a> <var>vel</var></dt>
+<dt><a href="float.html">float</a> <var>lifetime</var></dt>
+<dt><a href="float.html">float</a> <var>arc</var></dt>
+<dt><a href="integer.html">integer</a> <var>bounce</var></dt>
+<dt><a href="string.html">string</a> <var>texture</var></dt>
+<dd>a texture in the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Inventory">inventory</a> of the prim this script is in or a <a href="key.html">UUID</a> of a texture</dd>
+<dt><a href="vector.html">vector</a> <var>offset</var></dt>
+<dd>offset relative to the prim's position and expressed in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Local">local coordinates</a> and is completely ignored.</dd>
+<dt><a href="float.html">float</a> <var>bounce_offset</var></dt>
+</dl>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 0.1 seconds.</li><li>This function has been deprecated, please use <a href="https://wiki.secondlife.com/wiki/LlParticleSystem">llParticleSystem</a> instead.</li><li><var>offset</var> functionality has been removed, any value provided is completely ignored. For future proofing purposes, you should use a <a href="ZERO_VECTOR.html">ZERO_VECTOR</a> for it's value.</li><li>If <var>texture</var> is missing from the prim's inventory  and it is not a <a href="key.html">UUID</a> or it is not a texture then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.* If <var>texture</var> is a <a href="key.html">UUID</a> then there are no new <a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Asset">asset permissions</a> consequences for the object.
+<ul><li>The resulting object develops no new usage restrictions that might have occurred if the asset had been placed in the prims inventory.</li></ul></li></ul>
+<h2>Notes</h2>
+<p>Beginning in 1.14, the simulator will be using <a href="https://wiki.secondlife.com/wiki/LlParticleSystem">llParticleSystem</a> to emulate legacy llMakeFountain particles.</p>
+<pre><code class="language-lsl">llMakeFountain(integer particle_count,
+              float particle_scale,
+              float particle_speed,
+              float particle_lifetime,
+              float source_cone,
+              integer source_bounce,
+              string source_texture_id,
+              vector local_offset,
+              vector bounce_offset);</code></pre>
+<pre><code class="language-lsl">fakeMakeFountain(integer particle_count, float particle_scale, float particle_speed,
+                float particle_lifetime, float source_cone, integer bounce,
+                string source_texture_id, vector local_offset, vector bounce_offset)
+{
+//      local_offset is ignored
+//      bounce is ignored
+//      bounce_offset is ignored
+    llParticleSystem([
+        PSYS_PART_FLAGS,            PSYS_PART_INTERP_COLOR_MASK | PSYS_PART_INTERP_SCALE_MASK | PSYS_PART_WIND_MASK | PSYS_PART_BOUNCE_MASK | PSYS_PART_EMISSIVE_MASK,
+        PSYS_SRC_PATTERN,           PSYS_SRC_PATTERN_ANGLE_CONE,
+        PSYS_PART_START_COLOR,      &lt;1.0, 1.0, 1.0&gt;,
+        PSYS_PART_END_COLOR,        &lt;1.0, 1.0, 1.0&gt;,
+        PSYS_PART_START_ALPHA,      0.50,
+        PSYS_PART_END_ALPHA,        0.25,
+        PSYS_PART_START_SCALE,      &lt;particle_scale/1.5, particle_scale/1.5, 0.0&gt;,
+        PSYS_PART_END_SCALE,        &lt;0.0, 0.0, 0.0&gt;,
+        PSYS_PART_MAX_AGE,          3.0,
+        PSYS_SRC_ACCEL,             &lt;1.0, 0.0, -4&gt;,
+        PSYS_SRC_TEXTURE,           source_texture_id,
+        PSYS_SRC_BURST_RATE,        5/particle_count,
+        PSYS_SRC_ANGLE_BEGIN,       0.0,
+        PSYS_SRC_ANGLE_END,         source_cone*PI,
+        PSYS_SRC_BURST_PART_COUNT,  1,
+        PSYS_SRC_BURST_RADIUS,      0.0,
+        PSYS_SRC_BURST_SPEED_MIN,   particle_speed,
+        PSYS_SRC_BURST_SPEED_MAX,   particle_speed,
+        PSYS_SRC_MAX_AGE,           particle_lifetime/2,
+        PSYS_SRC_OMEGA,             &lt;0.0, 0.0, 0.0&gt;
+    ]);
+}
+//    Known discrepancies:
+//    1) The bounce level is not adjustable with the new particle system,
+//       it will be fixed to 0
+//    2) The original llMakeFountain has random particle lifetime, which cannot be
+//       created in the current particle system via a single call
+//    3) several values are not taken 'verbatim' in the original particle system
+//       (velocity is not m/sec for instance, and number of particles seems to be
+//       wildly off), these are approximated loosely in this simulation via basic
+//       divisors, which may not work out the same in some scenarios
+//    4) There is no way to duplicate the offset from the old functions within the
+//       new particle system</code></pre>

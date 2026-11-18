@@ -1,0 +1,55 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "touchme",
+  "kind": "behaviour",
+  "title": "@touchme",
+  "summary": "Lets the user touch the issuing object's linkset even when other touch restrictions would forbid it.",
+  "aliases": [],
+  "categories": ["Touch", "World interaction"],
+  "related": ["touchall", "touchworld", "touchattach", "touchhud", "touchthis", "fartouch"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "179"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "652-655"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "240-247"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llfloaterpathfindinglinksets.cpp", "lines": "562-578"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@touchme=n</code> is a permission rather than a restriction. While an object holds it, the user can always touch that object's linkset, whatever <code>@touchall</code>, <code>@touchworld</code>, <code>@touchattach*</code>, <code>@touchhud</code>, <code>@touchthis</code> or <code>@fartouch</code> say.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@touchme=&lt;n|add&gt;      make this object always touchable
+@touchme=&lt;y|rem&gt;      remove that</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The override is linkset-wide. The touched linkset's root is compared with the root of every object that holds <code>@touchme</code>, so a command from any prim of the linkset makes the whole linkset touchable.</li>
+<li>It only overrides the touch checks in <code>RlvActions::canTouch</code>. It doesn't help with <a href="interact.html">@interact</a>, editing, or sitting (<a href="sit.html">@sit</a>, <a href="sittp.html">@sittp</a>).</li>
+<li>Because it is reference counted like a restriction, it shows in <code>@getstatus</code> and, in Firestorm, <em>disables</em> the pathfinding floaters' edit controls like the real touch restrictions do.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// A collar that blocks all touching but stays clickable itself
+llOwnerSay("@touchall=n,touchhud=n,touchme=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="touchall.html">@touchall</a>, <a href="touchthis.html">@touchthis</a>, <a href="touchhud.html">@touchhud</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 179 – <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE&gt;</code>.</li>
+<li>Post-check: <code>rlvactions.cpp</code> 652-655 – <code>if (!fCanTouch &amp;&amp; hasBehaviour(RLV_BHVR_TOUCHME)) fCanTouch = hasBehaviourRoot(idRoot, RLV_BHVR_TOUCHME)</code>; <code>RlvHandler::hasBehaviourRoot</code> at <code>rlvhandler.cpp</code> 240-247 compares <code>RlvObject::getRootID()</code>.</li>
+</ul>

@@ -1,0 +1,51 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "setcam_unlock",
+  "kind": "behaviour",
+  "title": "@setcam_unlock",
+  "summary": "Prevents unlocking the camera from the avatar (no Alt-focus, orbiting objects, presets or zoom-to-object); a synonym of @camunlock.",
+  "aliases": [],
+  "categories": ["Camera"],
+  "related": ["camunlock", "setcam_avdistmax"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "455-459"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "650-654"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagentcamera.cpp", "lines": "400-412"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltoolfocus.cpp", "lines": "220-235"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloatercamera.cpp", "lines": "650-660"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "7320-7330"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1436-1440"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/lltoolfocus.cpp", "lines": "183-187"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "327-336"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@setcam_unlock=n</code> keeps the camera locked onto the avatar: the user can't Alt-click to focus elsewhere, orbit around objects, or zoom to an object. Since the simulator keeps a locked camera in line of sight of the avatar, this also stops looking through walls. It is a synonym of <a href="camunlock.html">@camunlock</a>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@setcam_unlock=&lt;y|n&gt;</code></pre>
+
+<h2>Specification</h2>
+<ul>
+<li>While <code>@camunlock</code> or <code>@setcam_unlock</code> is active, <code>unlockView()</code> is refused, Alt-focus and the camera tool can only orbit around the user's own avatar or attachments, the camera presets floater can't switch presets, and "zoom to object" is refused.</li>
+<li>Adding <em>or removing</em> the restriction (Marine) resets the camera: it switches to the rear-view preset and calls <code>resetView</code>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setcam_unlock=n");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="camunlock.html">@camunlock</a>, <a href="setcam_avdistmax.html">@setcam_avdistmax</a></li></ul>
+
+<h2>Implementation notes</h2>
+<p>Marine combines the two names into <code>mContainsLockedCamera</code> (RRInterface.cpp:455-459). The camera reset is at 650-654, which runs from <code>refreshCachedVariable</code> on both add and remove. Enforcement: llagentcamera.cpp:405, lltoolfocus.cpp:225, llfloatercamera.cpp:656, llviewermenu.cpp:7325.</p>
+
+<h2>Client differences</h2>
+<p>CoolVL resets the view only when the restriction is <em>added</em> (<code>gAgent.resetView</code>, mkrlinterface.cpp:1436-1440), and doesn't switch camera presets. It checks <code>contains("camunlock") || contains("setcam_unlock")</code> directly at the call sites.</p>

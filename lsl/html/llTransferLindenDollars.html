@@ -1,0 +1,152 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llTransferLindenDollars",
+  "kind": "function",
+  "title": "llTransferLindenDollars",
+  "summary": "Transfer amount of L$ money from script owner to destination avatar.",
+  "aliases": [],
+  "categories": [
+    "Avatar",
+    "Money",
+    "Transfer",
+    "Requires Permissions",
+    "Avatar/As A Parameter"
+  ],
+  "related": [
+    "key",
+    "integer",
+    "PERMISSION_DEBIT",
+    "llRequestPermissions",
+    "transaction_result",
+    "llGiveMoney",
+    "run_time_permissions",
+    "DEBUG_CHANNEL",
+    "money",
+    "llGetPermissions",
+    "llGetPermissionsKey",
+    "llSetPayPrice"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlTransferLindenDollars",
+      "revision": "2015-01-22T19:12:48Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "key llTransferLindenDollars( key destination, integer amount );",
+  "params": [
+    {
+      "name": "destination",
+      "type": "key",
+      "desc": "avatar UUID"
+    },
+    {
+      "name": "amount",
+      "type": "integer",
+      "desc": "number of L$, must be greater than zero, (amount > 0)"
+    }
+  ],
+  "return_type": "key",
+  "func_id": "?",
+  "sleep": 0.0,
+  "energy": null,
+  "permissions": [
+    "PERMISSION_DEBIT"
+  ]
+}
+-->
+<p>Transfer <var>amount</var> of L$ money from script owner to <var>destination</var> avatar.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">key llTransferLindenDollars( key destination, integer amount );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>destination</var></dt>
+<dd>avatar  <a href="key.html">UUID</a></dd>
+<dt><a href="integer.html">integer</a> <var>amount</var></dt>
+<dd>number of L$, must be greater than zero, (<var>amount</var> &gt; 0)</dd>
+</dl>
+<p>To run this function the script must request the <a href="PERMISSION_DEBIT.html">PERMISSION_DEBIT</a>  permission with <a href="llRequestPermissions.html">llRequestPermissions</a> and it must be granted by the owner.</p>
+<p>If you aren't going to use the return value or the resulting <a href="transaction_result.html">transaction_result</a> event consider using <a href="llGiveMoney.html">llGiveMoney</a> instead of this function.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="key.html">key</a> used in a matching <a href="transaction_result.html">transaction_result</a> event for the success or failure of the transfer. If the transaction is successful, this key will show in the <a href="https://secondlife.com/my/account/transactions.php">transaction history</a>.</p>
+<h2>Caveats</h2>
+<p>|</p><ul><li>Do not depend upon the auto-grant status of permissions. <b>Always</b> use the <a href="run_time_permissions.html">run_time_permissions</a> event.</li><li>If the script lacks the permission <a href="PERMISSION_DEBIT.html">PERMISSION_DEBIT</a>, the script will shout an error on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> and the operation fails (but the script continues to run).* If <a href="PERMISSION_DEBIT.html">PERMISSION_DEBIT</a>  is granted by anyone other than the owner, then when the function is called an error will be shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>Once the <a href="PERMISSION_DEBIT.html">PERMISSION_DEBIT</a> permission is granted there is no way to revoke it except from inside the script (for example, with a new <a href="llRequestPermissions.html">llRequestPermissions</a> call) or the script is reset or deleted.</li></ul> <h4>Permissions</h4>
+<li>An object cannot pay another object.</li><li>Objects deeded to groups cannot give money (the permission cannot be granted).</li><li>Use is limited to 30 payments in a 30 second interval for all scripts owned by that resident on a region. Sustained overage will produce a script error and halt payments while the rate remains excessive. Historically, faster payments have failed intermittently.</li><li>Once a script has the <a href="PERMISSION_DEBIT.html">PERMISSION_DEBIT</a> permission it can empty an account of L$.
+<ul><li>Fraud &amp; theft are both TOS violations and crimes. Misuse this function and you risk being banned and legal action. In addition LL may freeze the accounts of anyone the money is transferred to and restore it to it's rightful owners. This may involve retrieving it from third party exchanges and accounts on those exchanges being frozen. The system is not designed to be friendly towards fraud.</li></ul></li>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Pay 100 L$ to Fred Bloggs when he touches this prim
+// Die if the transfer of funds was successful, else keep running
+
+string  Recipient = "Fred Bloggs";      // Authorised recipient
+integer Amount = 100;                   // Amount to pay Fred when he touches the prim
+
+integer DebitPerms;
+key     TransactionID=NULL_KEY;
+
+default
+{
+    state_entry()
+    {
+        // Ask the owner for permission to debit their account
+        llRequestPermissions(llGetOwner(), PERMISSION_DEBIT);
+    }
+
+    run_time_permissions (integer perm)
+    {
+        if  (perm &amp; PERMISSION_DEBIT)
+            DebitPerms = TRUE;
+    }
+
+    touch_start(integer num_detected)
+    {
+        if (!DebitPerms)
+            return;  // Cannot proceed - debit permissions not granted
+        if (llDetectedName(0) != Recipient)
+            return;  // unauthorised person is touching - ignore
+        if (TransactionID != NULL_KEY)
+            return;  // waiting on previous transaction to complete/fail
+
+        key id = llDetectedKey(0);
+        TransactionID = llTransferLindenDollars(id, Amount);
+    }
+
+    transaction_result(key id, integer success, string data)
+    {
+        if (id != TransactionID)
+            return;          // Ignore if not the expected transaction
+        
+        if (success)
+        {
+            llOwnerSay( "Transfer of L$ to " + Recipient + " was successful");
+            llSleep(1.0);
+            llDie();          // Die so Fred can't keep taking money
+        }
+        else
+        {
+            llOwnerSay( "Transfer of L$ failed");
+            TransactionID = NULL_KEY;
+            // Keep the script running so Fred can try again, clear TransactionID to allow a new attempt
+        }
+    }
+}</code></pre>
+<h3>Complex examples</h3>
+<table>
+<tr>
+<td></td><td><a href="https://wiki.secondlife.com/wiki/Simple_Piggy_Bank">Simple Piggy Bank</a></td><td></td></tr></table>
+<h2>Notes</h2>
+<ul><li>released on main server channel on 3-Dec-2011</li></ul>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="run_time_permissions.html">run_time_permissions</a> – Permission receiving event</li><li><a href="transaction_result.html">transaction_result</a></li><li><a href="money.html">money</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetPermissions.html">llGetPermissions</a> – Get the permissions granted</li><li><a href="llGetPermissionsKey.html">llGetPermissionsKey</a> – Get the agent who granted permissions</li><li><a href="llRequestPermissions.html">llRequestPermissions</a> – Request permissions</li><li><a href="llGiveMoney.html">llGiveMoney</a></li><li><a href="llSetPayPrice.html">llSetPayPrice</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Script">Script permissions</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/VWR-28201">VWR-28201</a></li><li><a href="https://jira.secondlife.com/browse/SVC-7623">SVC-7623</a></li></ul>
+<h3>History</h3>
+<p>Date of Release  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/11#11.12.03.246118"> 03/12/2011 </a></p>

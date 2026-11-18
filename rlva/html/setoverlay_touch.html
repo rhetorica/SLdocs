@@ -1,0 +1,87 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "setoverlay_touch",
+  "kind": "behaviour",
+  "title": "@setoverlay_touch",
+  "summary": "Makes the opaque parts of the sender's screen overlay block clicks on world objects.",
+  "aliases": [],
+  "categories": [
+    "Visual effects",
+    "Touch"
+  ],
+  "related": [
+    "setoverlay",
+    "setoverlay_texture",
+    "touchall"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y"
+  ],
+  "options": {
+    "type": "none (custom handler)"
+  },
+  "flags": [],
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "236"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2137"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2144-2154"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlveffects.cpp",
+      "lines": "93-99"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llviewerwindow.cpp",
+      "lines": "7635-7649"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While the sending object holds <code>@setoverlay_touch=n</code>, clicks on in-world objects are blocked wherever its overlay texture is opaque at the mouse position. HUD attachments can always be clicked.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@setoverlay_touch=&lt;n|y|add|rem&gt;</code></pre>
+<h2>Specification</h2>
+<ul>
+<li>Only affects the sender's own overlay, and only while that overlay is the active one (see <a href="setoverlay.html">@setoverlay</a>) and has a texture.</li>
+<li>Opacity is tested with the texture's alpha mask (<code>getMask</code>), not with <a href="setoverlay_alpha.html">@setoverlay_alpha</a>.</li>
+<li>Can be sent before <code>@setoverlay=n</code>; the flag is picked up when the overlay is (re)created.</li>
+<li>The behaviour is not reference-counted (the handler never sets the count flag), so global "is anyone restricting touch" checks do not see it; it works only through the per-object lookup.</li>
+</ul>
+<h2>Caveats</h2>
+<ul><li>The user's table lists this as a force command. In the code it is registered only as a restriction (<code>=n</code>/<code>=y</code>); <code>@setoverlay_touch=force</code> is not recognised because <code>touch</code> is not one of the overlay's local modifiers.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setoverlay=n,setoverlay_touch=n");</code></pre>
+<h2>See also</h2>
+<ul><li><a href="setoverlay.html">@setoverlay</a>, <a href="setoverlay_texture.html">@setoverlay_texture</a>, <a href="touchall.html">@touchall</a></li></ul>
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourProcessor&lt;RLV_BHVR_SETOVERLAY_TOUCH&gt;("setoverlay_touch")</code>, <code>rlvhelper.cpp:236</code>; handler <code>rlvhandler.cpp:2144-2154</code>; refresh in <code>rlvhandler.cpp:2137</code>.</li>
+<li>Hit test <code>rlveffects.cpp:93-99</code>; pick filter <code>llviewerwindow.cpp:7635-7649</code>.</li>
+</ul>

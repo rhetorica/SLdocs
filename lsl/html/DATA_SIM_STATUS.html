@@ -1,0 +1,68 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "DATA_SIM_STATUS",
+  "kind": "constant",
+  "title": "DATA_SIM_STATUS",
+  "summary": "The integer constant DATA_SIM_STATUS has the value 6",
+  "aliases": [],
+  "categories": [],
+  "related": [
+    "llRequestSimulatorData"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "DATA SIM STATUS",
+      "revision": "2015-01-23T22:33:12Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "type": "integer",
+  "value": "6"
+}
+-->
+<p>The integer constant DATA_SIM_STATUS has the value 6</p>
+<p>Returns one of these strings.</p>
+<ul><li>"up": simulator currently up and running</li><li>"down": simulator currently down</li><li>"starting": simulator currently starting</li><li>"stopping": simulator currently stopping</li><li>"crashed": simulator has crashed</li><li>"unknown": simulator status unknown or unknown simulator</li></ul>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer DATA_SIM_STATUS = 6;</code></pre>
+<h2>Examples</h2>
+<pre><code class="language-lsl">key queryData;
+
+default
+{
+    // querry immediately for simulator data on current status of sim.
+    state_entry()
+    {
+        queryData = llRequestSimulatorData( llGetRegionName(), DATA_SIM_STATUS );
+    }
+    
+    // if another owner or the region changes where the script operates in reset script
+    changed( integer isChanged )
+    {
+        if( isChanged &amp; CHANGED_REGION )
+        {
+            llResetScript();
+        }
+        
+        if( isChanged &amp; CHANGED_OWNER )
+        {
+            llResetScript();
+        }
+    }
+    
+    // how to handle the query information.
+    dataserver( key queryID, string info )
+    {
+        if( queryID == queryData )
+        {
+            // output to upper case characters the current state of the sim. 
+            llOwnerSay( "This region is currently: " + llToUpper(info) );
+        }
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llRequestSimulatorData.html">llRequestSimulatorData</a></li></ul>

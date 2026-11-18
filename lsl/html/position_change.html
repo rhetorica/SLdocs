@@ -1,0 +1,89 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "position_change",
+  "kind": "event",
+  "title": "position_change",
+  "summary": "An event for avatar transitions from sitting to standing, standing to flying, etc.",
+  "aliases": [],
+  "categories": [],
+  "related": [
+    "DEBUG_CHANNEL",
+    "not_at_target",
+    "at_target"
+  ],
+  "status": [
+    "unimplemented"
+  ],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "Position change",
+      "revision": "2007-05-14T11:05:09Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "position_change()",
+  "params": [],
+  "event_id": null
+}
+-->
+<p><strong>LSL feature request.</strong> The described event does not exist. This article is a feature request.</p>
+<p>An event for avatar transitions from sitting to standing, standing to flying, etc.  Such events can be monitored with a timer event; however, that's murder on a server. Must call <a href="https://wiki.secondlife.com/wiki/LlTrackAvatarPositionChange">llTrackAvatarPositionChange</a> with permission <a href="https://wiki.secondlife.com/wiki/PERMISSION_TRACK_POSITION">PERMISSION_TRACK_POSITION</a>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">position_change()</code></pre>
+<h2>Caveats</h2>
+<ul><li>If <a href="https://wiki.secondlife.com/wiki/PERMISSION_TRACK_POSITION">PERMISSION_TRACK_POSITION</a> is not set when <a href="https://wiki.secondlife.com/wiki/LlTrackAvatarPositionChange">llTrackAvatarPositionChange</a> is not set then "Permissions do not allow to track avatars position change." is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li></ul>
+<h2>Notes</h2>
+<p>And this is different then using (<a href="not_at_target.html">not_</a>)<a href="at_target.html">at_target</a> how? --<a href="https://wiki.secondlife.com/wiki/User:Strife_Onizuka">Strife Onizuka</a> 18:58, 20 April 2007 (PDT)</p>
+<hr/>
+<p>"It registers a position with a range that triggers at_target and not_at_target events continuously until unregistered." - we're trying to avoid continuous events as they aren't very nice to the poor sim executing them --<a href="https://wiki.secondlife.com/wiki/User:Synack_Fitzgerald">Synack Fitzgerald</a> 12:25, 14 May 2007 (EDT)</p>
+<dl><dd>I guess I should have just spelled things out. You can emulate this with minimal hassle and load on the sim. The benefits do not out weight costs of developing and debugging. The benefits are marginal and it doesn't add anything to LSL that can't already be done; there is no valid reason to add this. See below. -- <a href="https://wiki.secondlife.com/wiki/User:Strife_Onizuka">Strife Onizuka</a> 04:05, 14 May 2007 (PDT)</dd></dl>
+<hr/>
+<pre><code class="language-text">integer target;
+
+default
+{
+    touch_start(integer a)
+    {
+        if(target)
+        {
+            llTargetRemove(target);
+            target = 0;
+        }
+        else
+            target = llTarget( llGetPos(), 0.001 );
+    }
+    not_at_target()
+    {
+        llTargetRemove(target);
+        target = llTarget( llGetPos(), 0.001 );
+    }
+}</code></pre>
+<pre><code class="language-text">//This version tells you the change. It will have problems on sim boundaries (tracking that requires extra work).
+integer target;
+vector pos;
+
+default
+{
+    touch_start(integer a)
+    {
+        if(target)
+        {
+            llTargetRemove(target);
+            target = 0;
+        }
+        else
+            target = llTarget( pos = llGetPos(), 0.001 );
+    }
+    not_at_target()
+    {
+        llTargetRemove(target);
+        vector new_pos = llGetPos();
+        target = llTarget( new_pos, 0.001 );
+
+        llSay(0,"change = "(string)(new_pos - pos));
+
+        pos = new_pos;
+    }
+}</code></pre>

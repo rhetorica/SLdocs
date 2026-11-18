@@ -1,0 +1,61 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "touchattach",
+  "kind": "behaviour",
+  "title": "@touchattach",
+  "summary": "Prevents touching any body attachment, the user's own or other avatars'; exceptions can name an attachment or a wearer.",
+  "aliases": [],
+  "categories": ["Touch", "Attachments"],
+  "related": ["touchattachself", "touchattachother", "touchhud", "touchall", "touchworld", "touchme"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["none", "uuid: exception (root prim of an attachment, or the key of an avatar whose attachments stay touchable)"],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "174"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "1816-1826"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "573-656"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@touchattach=n</code> stops the user from touching attachments worn on avatar bodies: both their own and other people's. HUD attachments are not affected (see <a href="touchhud.html">@touchhud</a>). Its exceptions also serve as the exceptions for <a href="touchattachself.html">@touchattachself</a> and <a href="touchattachother.html">@touchattachother</a>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@touchattach=&lt;n|y&gt;
+@touchattach:&lt;uuid&gt;=&lt;n|y&gt;     add/remove an exception</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var> (optional)</dt>
+<dd>For the user's own attachments: the root prim key of an attachment that stays touchable. For other avatars' attachments: either the attachment's root prim key, or the <strong>avatar's</strong> key, which exempts everything that avatar wears. Exceptions are not reference counted.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>Exceptions are matched permissively (any object's exception counts); there is no <code>_sec</code> form.</li>
+<li>For the user's own attachments, an exception applies to both <code>@touchattach</code> and <code>@touchattachself</code>. Avatar-key exceptions are only consulted for other avatars' attachments.</li>
+<li>For other avatars' attachments, a <code>@touchattach</code> exception also lifts <code>@touchattachother</code>, but never an avatar-specific <code>@touchattachother:&lt;avatar&gt;</code> block.</li>
+<li><a href="fartouch.html">@fartouch</a> applies to other avatars' attachments but <em>not</em> to the user's own.</li>
+<li>See <a href="touchall.html">@touchall</a> for the general touch rules (root-prim matching, what's blocked, <code>@touchme</code> override).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Can't touch attachments, except those worn by the keyholder
+key keyholder = "01234567-89ab-cdef-0123-456789abcdef";
+llOwnerSay("@touchattach=n");
+llOwnerSay("@touchattach:" + (string)keyholder + "=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="touchattachself.html">@touchattachself</a>, <a href="touchattachother.html">@touchattachother</a>, <a href="touchhud.html">@touchhud</a>, <a href="touchall.html">@touchall</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 174 – <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE_OR_EXCEPTION&gt;</code>.</li>
+<li>Others' attachments: <code>rlvactions.cpp</code> 627-637 (wearer = <code>pObj-&gt;getRoot()</code>, i.e. the avatar). Own attachments: 639-645. "Own" means <code>permYouOwner()</code> is true.</li>
+</ul>

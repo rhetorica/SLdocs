@@ -1,0 +1,96 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetSimulatorHostname",
+  "kind": "function",
+  "title": "llGetSimulatorHostname",
+  "summary": "Returns a string that is the hostname of the machine the script is running on (same as string in viewer Help dialog)",
+  "aliases": [],
+  "categories": [
+    "Region"
+  ],
+  "related": [
+    "string",
+    "llGetRegionFPS",
+    "llGetRegionTimeDilation",
+    "llGetEnv"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetSimulatorHostname",
+      "revision": "2015-05-17T20:53:15Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "string llGetSimulatorHostname();",
+  "params": [],
+  "return_type": "string",
+  "func_id": 283,
+  "sleep": 10.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">string llGetSimulatorHostname();</code></pre>
+<h2>Return value</h2>
+<p>Returns a <a href="string.html">string</a> that is the hostname of the machine the script is running on (same as string in viewer Help dialog)</p>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 10.0 seconds.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// The beginnings of a region-info script.
+string region;
+string sim;
+
+default
+{
+    state_entry()
+    {
+        llSetTimerEvent(1.0);
+    }
+    timer()
+    {
+        string here = llGetRegionName();
+        if(region != here)
+        {
+            sim = llGetSimulatorHostname();
+            region = here;
+        }
+        llSetText(
+                "   REGION NAME : " + region + 
+              "\n  SIM HOSTNAME : " + sim + 
+              "\nTIME DIALATION : " + (string)llGetRegionTimeDilation() +
+              "\n    REGION FPS : " + (string)llGetRegionFPS(),
+            &lt;0,1,0&gt;, 1.0);
+    }
+}</code></pre>
+<pre><code class="language-lsl">// llGetEnv now offers an equivalent function without the 10 second delay.
+SaySimulatorHostname()
+{ 
+    llOwnerSay("Simulator Hostname: " + llGetEnv("simulator_hostname") );
+}
+ 
+default
+{
+    on_rez(integer start_param)
+    {
+        SaySimulatorHostname();
+    }
+ 
+    changed(integer iChange)
+    {
+        if (iChange &amp; (CHANGED_REGION_START|CHANGED_REGION))
+            SaySimulatorHostname();
+    }
+ 
+    state_entry()
+    {
+        SaySimulatorHostname();
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetRegionFPS.html">llGetRegionFPS</a> – Gets the region FPS</li><li><a href="llGetRegionTimeDilation.html">llGetRegionTimeDilation</a> – Gets the region time dilation</li><li><a href="llGetEnv.html">llGetEnv</a>("simulator_hostname") – Equivalent function without the script delay</li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Simulator_IP_Addresses">Simulator IP Addresses</a></li></ul>

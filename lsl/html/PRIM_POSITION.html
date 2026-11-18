@@ -1,0 +1,80 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "PRIM_POSITION",
+  "kind": "constant",
+  "title": "PRIM_POSITION",
+  "summary": "The integer constant PRIM_POSITION has the value 6",
+  "aliases": [],
+  "categories": [
+    "Movement",
+    "PrimitiveParams",
+    "PrimitiveParams/Prim",
+    "Prim"
+  ],
+  "related": [
+    "llSetPrimitiveParams",
+    "vector",
+    "llSetLinkPrimitiveParams",
+    "llSetLinkPrimitiveParamsFast",
+    "llSetPos",
+    "LINK_SET",
+    "LINK_ROOT",
+    "llSitTarget",
+    "llGetNumberOfPrims",
+    "llGetPrimitiveParams",
+    "llGetLinkPrimitiveParams",
+    "PRIM_ROTATION",
+    "llGetPos",
+    "llGetLocalPos",
+    "llGetRootPosition",
+    "llGetObjectDetails"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "PRIM POSITION",
+      "revision": "2015-09-08T21:05:49Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "type": "integer",
+  "value": "6",
+  "comment": "Used to get/set the prim's position"
+}
+-->
+<p>The integer constant PRIM_POSITION has the value 6</p>
+<p>PRIM_POSITION is used to get or set the prim's position.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer PRIM_POSITION = 6;//Used to get/set the prim's position</code></pre>
+<h2>Usage</h2>
+<p><code><a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a>([ ..., <a href="PRIM_POSITION.html">PRIM_POSITION</a>, <a href="vector.html">vector</a> <var>position</var>, ... ]);</code></p>
+<table>
+<tr>
+<td>vector</td><td>position</td><td>position in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region</a> or <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Local">local coordinates</a> depending upon the situation</td></tr></table>
+<p>The same syntax applies to <a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a> and <a href="llSetLinkPrimitiveParamsFast.html">llSetLinkPrimitiveParamsFast</a> but with an additional prefixed <a href="https://wiki.secondlife.com/wiki/Category:LSL_Parameters/link">link</a> parameter in the function call.</p>
+<h4>Caveats</h4>
+<ul><li>Depending upon the situation <var>position</var> may need to be in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#local">local coordinates</a> or <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#region">region coordinates</a>, See <a href="llSetPos.html#Specification">llSetPos#Specification</a> for details.
+<ul><li>It is usually not a good idea to combine <a href="PRIM_POSITION.html">PRIM_POSITION</a> with <a href="LINK_SET.html">LINK_SET</a>. The root will treat the coordinates as world or attachment, while the children will treat them as local, yielding inconsistent results or failure. If you want to move the object as a unit, use <a href="LINK_ROOT.html">LINK_ROOT</a> instead.</li></ul></li><li>The range the prim can move is limited if it is an unattached root prim. The distance is capped to 10m per <a href="PRIM_POSITION.html">PRIM_POSITION</a> call. See <a href="https://wiki.secondlife.com/wiki/WarpPos">WarpPos</a>. This is a very special case. Do not rely on rule duplication of other flags - the results are undefined, and things <i>will</i> break in the future.</li><li>Moving <a href="https://wiki.secondlife.com/wiki/Avatar">avatars</a> with <a href="PRIM_POSITION.html">PRIM_POSITION</a>
+<ul><li>Moving the prim the avatar sat upon does not move the avatar.</li><li>Moving an avatar does not move the prim they sat upon.</li><li>Sit-target coordinates do not easily map to prim coordinates, use <a href="llSitTarget.html#Useful_Snippets">UpdateSitTarget</a>.</li><li>If you have explicitally set your object as "static obstacle" for pathfinding , the function will fail with the error in the debug channel : "Unable to set prim position or scale: object contributes to the navmesh."</li><li>If <var>position</var> is greater than 54 meters away from the center, the repositioning will silently fail.</li></ul></li></ul>
+<h4><a href="https://wiki.secondlife.com/wiki/Category:LSL_Avatar">Avatars</a></h4>
+<p>Avatars sitting on the object can be moved with <a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a> and <a href="PRIM_POSITION.html">PRIM_POSITION</a>. This was originally a mis-feature but according to <a href="http://jira.secondlife.com/browse/SVC-3408?focusedCommentId=88574#action_88574">Andrew Linden</a> LL has decided to support it.</p>
+<h4>Examples</h4>
+<p>The below example moves an avatar to x,y,z without moving the prim they are sitting on. If x,y,z is more than 54 meters away the call will silently fail. Remember x,y,z is in object relative coordinates just like any other linked prim in a set.</p>
+<p>Avatars are always the last prims in the set, so <a href="llGetNumberOfPrims.html">llGetNumberOfPrims</a> can be used for a single avatar sitting on a vehicle.</p><p>Example:</p><pre><code class="language-lsl">llSetLinkPrimitiveParams(llGetNumberOfPrims(), [PRIM_POSITION, &lt;x,y,z&gt;]);</code></pre>
+<p><code><a href="llGetPrimitiveParams.html">llGetPrimitiveParams</a>([ ..., <a href="PRIM_POSITION.html">PRIM_POSITION</a>, ... ]);</code></p>
+<p>Returns the list [ <a href="vector.html">vector</a> <var>position</var> ]</p>
+<table>
+<tr>
+<td>vector</td><td>position</td><td>position in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region coordinates</a></td></tr></table>
+<p>The same syntax applies to <a href="llGetLinkPrimitiveParams.html">llGetLinkPrimitiveParams</a>, but with an additional prefixed <a href="https://wiki.secondlife.com/wiki/Category:LSL_Parameters/link">link</a> parameter in the function call.</p>
+<h4>Caveats</h4>
+<ul><li><var>position</var> is always in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#region">region coordinates</a>, even if the prim is a child or the root prim of an <a href="https://wiki.secondlife.com/wiki/Attachment">attachment</a>.</li></ul>
+<h2>See also</h2>
+<h3>Constants</h3>
+<ul><li><a href="PRIM_ROTATION.html">PRIM_ROTATION</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetPrimitiveParams.html">llGetPrimitiveParams</a></li><li><a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a></li><li><a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a></li><li><a href="llGetPos.html">llGetPos</a></li><li><a href="llSetPos.html">llSetPos</a></li><li><a href="llGetLocalPos.html">llGetLocalPos</a></li><li><a href="llGetRootPosition.html">llGetRootPosition</a></li><li><a href="llGetObjectDetails.html">llGetObjectDetails</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/WarpPos">warpPos</a></li></ul>

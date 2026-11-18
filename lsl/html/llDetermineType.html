@@ -1,0 +1,179 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llDetermineType",
+  "kind": "function",
+  "title": "llDetermineType",
+  "summary": "start & end do not support negative indexes.",
+  "aliases": [],
+  "categories": [],
+  "related": [
+    "string",
+    "integer",
+    "TYPE_INTEGER",
+    "TYPE_FLOAT",
+    "float",
+    "TYPE_STRING",
+    "TYPE_KEY",
+    "key",
+    "TYPE_VECTOR",
+    "vector",
+    "TYPE_ROTATION",
+    "rotation",
+    "TYPE_INVALID"
+  ],
+  "status": [
+    "unimplemented"
+  ],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlDetermineType",
+      "revision": "2012-06-11T03:08:18Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "integer llDetermineType( string source, integer start, integer end );",
+  "params": [
+    {
+      "name": "source",
+      "type": "string",
+      "desc": "The string that you are determining the type of a part of."
+    },
+    {
+      "name": "start",
+      "type": "integer",
+      "desc": "The start point in the string of what you are determining."
+    },
+    {
+      "name": "end",
+      "type": "integer",
+      "desc": "The end point in the string of what you are determining."
+    }
+  ],
+  "return_type": "integer",
+  "func_id": null,
+  "sleep": 0.0,
+  "energy": 0.0
+}
+-->
+<p><strong>LSL feature request.</strong> The described function does not exist. This article is a feature request.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer llDetermineType( string source, integer start, integer end );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>source</var></dt>
+<dd>The string that you are determining the type of a part of.</dd>
+<dt><a href="integer.html">integer</a> <var>start</var></dt>
+<dd>The start point in the string of what you are determining.</dd>
+<dt><a href="integer.html">integer</a> <var>end</var></dt>
+<dd>The end point in the string of what you are determining.</dd>
+</dl>
+<p><var>start</var> &amp; <var>end</var> <i>do not</i> support <a href="https://wiki.secondlife.com/wiki/Category:LSL_Negative_Index">negative indexes</a>.</p>
+<h2>Return value</h2>
+<p>Returns an <a href="integer.html">integer</a> to represent the type of the part of the string.</p>
+<h2>Constants</h2>
+<table>
+<tr>
+<th>Type</th><th></th><th>Description</th></tr><tr>
+<td><a href="TYPE_INTEGER.html">TYPE_INTEGER</a></td><td>1</td><td><a href="integer.html">integer</a></td></tr><tr>
+<td><a href="TYPE_FLOAT.html">TYPE_FLOAT</a></td><td>2</td><td><a href="float.html">float</a></td></tr><tr>
+<td><a href="TYPE_STRING.html">TYPE_STRING</a></td><td>3</td><td><a href="string.html">string</a></td></tr><tr>
+<td><a href="TYPE_KEY.html">TYPE_KEY</a></td><td>4</td><td><a href="key.html">key</a></td></tr><tr>
+<td><a href="TYPE_VECTOR.html">TYPE_VECTOR</a></td><td>5</td><td><a href="vector.html">vector</a></td></tr><tr>
+<td><a href="TYPE_ROTATION.html">TYPE_ROTATION</a></td><td>6</td><td><a href="rotation.html">rotation</a></td></tr><tr>
+<td><a href="TYPE_INVALID.html">TYPE_INVALID</a></td><td>0</td><td>none</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>If either <var>start</var> or <var>end</var> are out of bounds  the script continues to execute without an error message.</li></ul>
+<h2>Examples</h2>
+<p>&lt;lsl&gt;
+default
+{</p>
+<pre><code class="language-text">
+   state_entry()
+   {
+       llListen(0,"",llGetOwner(),"");
+   }
+   listen(integer chan, string name, key id, string msg)
+   {
+       if(llDetermineType(msg,0,-1) == TYPE_INTEGER)
+       {
+           integer new_number = (integer)msg;
+           vector also = &lt;new_number,new_number*8,new_number/3&gt;;
+           llOwnerSay("The number you just said was "+(string)new_number+" and put in a vector, it is "+also+".");
+       }
+   }    
+</code></pre>
+<p>}
+&lt;/lsl&gt;</p>
+<h3>Useful snippets</h3>
+<p>&lt;lsl&gt;
+// Released into the public domain by Adam Wozniak and Doran Zemlja in 2010
+// Free for anyone to use for any purpose they like.
+//
+// LSL implementation of llDetermineType</p>
+<p>integer dzDetermineType(string s) {</p>
+<pre><code class="language-text">
+  integer n;
+</code></pre>
+<pre><code class="language-text">
+  // is it an integer?
+</code></pre>
+<pre><code class="language-text">
+  if ((string)((integer) s) == s) {
+     return TYPE_INTEGER;
+  }
+</code></pre>
+<pre><code class="language-text">
+  // is it a rotation or a vector?
+  list parsed = llParseString2List(s, [","], []);
+</code></pre>
+<pre><code class="language-text">
+  if (llSubStringIndex(s, "&lt;") == 0) {
+     // is it a vector?
+     if (llGetListLength(parsed) == 3) {
+        return TYPE_VECTOR;
+     }
+     // is it a rotation?
+     if (llGetListLength(parsed) == 4) {
+        return TYPE_ROTATION;
+     }
+  }
+</code></pre>
+<pre><code class="language-text">
+  // is it a key?
+  parsed = llParseString2List(s, ["-"], []);
+</code></pre>
+<pre><code class="language-text">
+  if (llStringLength(s) == 36 &amp;&amp; llGetListLength(parsed) == 5) {
+     return TYPE_KEY;
+  }
+</code></pre>
+<pre><code class="language-text">
+  // is it a float?
+  n = 0;
+  if (llSubStringIndex(s, "-") == 0) {
+     n = 1;
+  }
+  parsed = llParseStringKeepNulls(llGetSubString(s, n, -1), ["."], []);
+</code></pre>
+<pre><code class="language-text">
+  if (llGetListLength(parsed) == 2) {
+     string i = "1" + llList2String(parsed, 0);
+     string f = "1" + llList2String(parsed, 1);
+     if (((string)((integer) i) == i) &amp;&amp; ((string)((integer) f) == f)) {
+        return TYPE_FLOAT;
+     }
+  }
+</code></pre>
+<pre><code class="language-text">
+  // must be a string then
+  return TYPE_STRING;
+</code></pre>
+<p>}
+&lt;/lsl&gt;</p>
+<h2>Notes</h2>
+<p>Should make it easier for scripters to determine the types of parts of strings in order to get accurate results as opposed to manually deriving them from the string. Could anyone delete the unnecessary parts to this page? This is my first time editing and I can't find it :P</p>
+<h3>Comments</h3>
+<p>The trouble is, that when it comes to floats it's hard to tell them from integers if the decimal has been stripped. Or strings from keys... or strings that look like any of the other types. You can guess but you can't be sure; if you are building a function on top of logic that isn't perfect then you end up with something that isn't all that useful. -- <b><a href="https://wiki.secondlife.com/wiki/User:Strife_Onizuka">Strife</a></b> <sup>(<a href="https://wiki.secondlife.com/wiki/User_talk:Strife_Onizuka">talk</a>
+</sup></p>

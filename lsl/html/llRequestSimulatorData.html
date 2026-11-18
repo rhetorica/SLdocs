@@ -1,0 +1,139 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRequestSimulatorData",
+  "kind": "function",
+  "title": "llRequestSimulatorData",
+  "summary": "Requests data about region.",
+  "aliases": [],
+  "categories": [
+    "Dataserver",
+    "Region"
+  ],
+  "related": [
+    "dataserver",
+    "string",
+    "integer",
+    "key",
+    "DATA_SIM_POS",
+    "vector",
+    "DATA_SIM_STATUS",
+    "DATA_SIM_RATING",
+    "llGetEnv",
+    "llGetParcelDetails",
+    "llGetParcelFlags",
+    "llGetParcelMaxPrims",
+    "llGetParcelPrimCount"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRequestSimulatorData",
+      "revision": "2016-11-01T14:30:54Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "key llRequestSimulatorData( string region, integer data );",
+  "params": [
+    {
+      "name": "region",
+      "type": "string",
+      "desc": "Case sensitive region name."
+    },
+    {
+      "name": "data",
+      "type": "integer",
+      "desc": "DATA_* flag"
+    }
+  ],
+  "return_type": "key",
+  "return_subtype": "handle",
+  "func_id": 293,
+  "sleep": 1.0,
+  "energy": 10.0
+}
+-->
+<p>Requests <var>data</var> about <var>region</var>. When <var>data</var> is available the <a href="dataserver.html">dataserver</a> event will be raised.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">key llRequestSimulatorData( string region, integer data );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>region</var></dt>
+<dd>Case sensitive region name.</dd>
+<dt><a href="integer.html">integer</a> <var>data</var></dt>
+<dd>DATA_* flag</dd>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Key/handle">handle</a> (a <a href="key.html">key</a>) for a <a href="dataserver.html">dataserver</a> event response.</p>
+<h2>Constants</h2>
+<table>
+<tr>
+<th colspan="2"><var>data</var> Constant</th><th>Type</th><th colspan="4">Description</th></tr><tr>
+<td><a href="DATA_SIM_POS.html">DATA_SIM_POS</a></td><td>5</td><td>(<a href="vector.html">vector</a>)</td><td colspan="4">The regions <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Global">global position</a>.</td></tr><tr>
+<td rowspan="7"><a href="DATA_SIM_STATUS.html">DATA_SIM_STATUS</a></td><td rowspan="7">6</td><td rowspan="7"><a href="string.html">string</a></td><th>Value</th><th colspan="3">Description</th></tr><tr>
+<td>"up"</td><td colspan="3">region currently up and running</td></tr><tr>
+<td>"down"</td><td colspan="3">region currently down</td></tr><tr>
+<td>"starting"</td><td colspan="3">region currently starting</td></tr><tr>
+<td>"stopping"</td><td colspan="3">region currently stopping</td></tr><tr>
+<td>"crashed"</td><td colspan="3">region has crashed</td></tr><tr>
+<td>"unknown"</td><td colspan="3">region status unknown or unknown region</td></tr><tr>
+<td rowspan="5"><a href="DATA_SIM_RATING.html">DATA_SIM_RATING</a></td><td rowspan="5">7</td><td rowspan="5"><a href="string.html">string</a></td><th>Value</th><th colspan="3">Maturity rating</th></tr><tr>
+<td>"PG"</td><td colspan="3"></td></tr><tr>
+<td>"MATURE"</td><td colspan="3"></td></tr><tr>
+<td>"ADULT"</td><td colspan="3"></td></tr><tr>
+<td>"UNKNOWN"</td><td colspan="3">rating or region unknown</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 1.0 seconds.</li><li>There is no DATA_SIM_MAXPRIMS flag (but <code><a href="llGetEnv.html">llGetEnv</a>("region_product_name")</code> returns the region type). SVC-4921</li></ul>
+<h2>Examples</h2>
+<p>Hide objects in PG or unknown regions</p>
+<pre><code class="language-lsl">key         gRateingQuery       =   NULL_KEY        ;
+
+show()
+{
+    llSetLinkAlpha( LINK_SET, 1.0, ALL_SIDES );
+}//show
+
+hide()
+{
+     llSetLinkAlpha( LINK_SET, 0.0, ALL_SIDES );
+}//hide
+
+default
+{
+    on_rez(integer Setting)
+    {
+        llResetScript();
+    }//on_rez
+    
+    state_entry()
+    {
+        gRateingQuery = llRequestSimulatorData( llGetRegionName(), DATA_SIM_RATING );
+    }//state_entry
+   
+    changed(integer ItChanged)
+    {
+        if (ItChanged &amp; CHANGED_OWNER)      llResetScript();
+        if (ItChanged &amp; CHANGED_REGION)     llResetScript();
+    }//changed
+    
+    dataserver(key query_id, string data)
+    {
+        if (query_id == gRateingQuery)
+        {
+            if (data == "MATURE" || data == "ADULT")        show();
+            else if (data == "UNKNOWN" || data == "PG")     hide();
+        }//gRateingQuery
+    }//dataserver
+    
+}//default</code></pre>
+<h2>Notes</h2>
+<p>Global Position in meters</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetEnv.html">llGetEnv</a></li><li><a href="llGetParcelDetails.html">llGetParcelDetails</a></li><li><a href="llGetParcelFlags.html">llGetParcelFlags</a></li><li><a href="llGetParcelMaxPrims.html">llGetParcelMaxPrims</a></li><li><a href="llGetParcelPrimCount.html">llGetParcelPrimCount</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-2596">SVC-2596</a></li><li><a href="https://jira.secondlife.com/browse/SVC-4921">SVC-4921</a></li><li><a href="https://jira.secondlife.com/browse/BUG-5031">BUG-5031</a></li></ul>
+<h3>Tests</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/LlRequestSimulatorData_Test">llRequestSimulatorData Test</a></li></ul>

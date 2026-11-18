@@ -1,0 +1,92 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "state_entry",
+  "kind": "event",
+  "title": "state_entry",
+  "summary": "Triggered on any state transition and startup",
+  "aliases": [],
+  "categories": [
+    "Script",
+    "State"
+  ],
+  "related": [
+    "state_exit",
+    "llResetScript",
+    "llResetOtherScript",
+    "on_rez",
+    "llGetStartParameter",
+    "llRemoteLoadScriptPin"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "State entry",
+      "revision": "2015-01-22T08:08:52Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "state_entry()",
+  "params": [],
+  "event_id": 0
+}
+-->
+<p>Triggered on any state transition and startup</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">state_entry()</code></pre>
+<h2>Specification</h2>
+<h4>Triggered</h4>
+<ol><li>Script save or adding to object</li><li>State change
+<ul><li>A <a href="state_exit.html">state_exit</a> is triggered in the old state and the <a href="state_entry.html">state_entry</a> is triggered in the new state. All other events in the queue are lost as a result of the state change.</li></ul></li><li>On script reset, either by client or <a href="llResetScript.html">llResetScript</a>/<a href="llResetOtherScript.html">llResetOtherScript</a></li><li>When the object is rezzed <i>without</i> a saved script status
+<ul><li>If it was a copy taken from inworld</li><li>If the event had not been triggered due to no-script land.</li></ul></li></ol>
+<h4>Not Triggered</h4>
+<ol><li>When the object is rezzed <i>with</i> saved script status, not even on change of owner
+<ul><li>Use <a href="on_rez.html">on_rez</a> event in this situation</li></ul></li><li>When the task moves to another SIM, nor on SIM restart</li></ol>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        llSay(0,
+            "You either just saved the script after editing it"
+            + "\nand/or the script (re)entered the default state.");
+ 
+        llSetText("Click to change states", &lt;1.0, 1.0, 1.0&gt;, 1.0);
+    }
+ 
+    touch_end(integer num_detected)
+    {
+        // Note: NEVER do a state change from within a touch_start event -
+        // - that can lead to the next touch_start on return to this state to be missed.
+        // Here we do the state change safely, from within touch_end
+        state two;
+    }
+ 
+    state_exit()
+    {
+        llSay(0, "The script leaves the default state.");
+    }
+}
+ 
+state two
+{
+    state_entry()
+    {
+        llSay(0, "The script entered state 'two'");
+        state default;
+    }
+ 
+    state_exit()
+    {
+        llSay(0, "The script leaves state 'two'");
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="on_rez.html">on_rez</a> – Triggered when the object is rezzed</li><li><a href="state_exit.html">state_exit</a> – Triggered when the state is exited at state change</li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llResetScript.html">llResetScript</a> – Resets the script</li><li><a href="llResetOtherScript.html">llResetOtherScript</a> – Resets another script in the prim</li><li><a href="llGetStartParameter.html">llGetStartParameter</a> – The <a href="on_rez.html">on_rez</a> parameter (or <a href="llRemoteLoadScriptPin.html">llRemoteLoadScriptPin</a> parameter)</li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-3379">SVC-3379</a></li></ul>

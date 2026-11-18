@@ -1,0 +1,116 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "setoverlay",
+  "kind": "behaviour",
+  "title": "@setoverlay",
+  "summary": "Draws a full-screen texture over the world view, configured through its local modifiers.",
+  "aliases": [],
+  "categories": [
+    "Visual effects"
+  ],
+  "related": [
+    "setoverlay_alpha",
+    "setoverlay_texture",
+    "setoverlay_tint",
+    "setoverlay_touch",
+    "setoverlay_tween",
+    "setsphere"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y"
+  ],
+  "options": {
+    "type": "RLV_OPTION_NONE_OR_MODIFIER (local modifiers only)"
+  },
+  "flags": [],
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "231-237"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "436-458"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "519-548"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "664-715"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2103-2142"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlveffects.cpp",
+      "lines": "34-146"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llviewerdisplay.cpp",
+      "lines": "1643-1648"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llviewerwindow.cpp",
+      "lines": "7635-7649"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@setoverlay=n</code> creates a screen overlay for the sending object. Nothing is visible until a texture is set with <a href="setoverlay_texture.html">@setoverlay_texture</a>; the texture is then stretched over the whole 3D world view, optionally tinted (<a href="setoverlay_tint.html">@setoverlay_tint</a>), made translucent (<a href="setoverlay_alpha.html">@setoverlay_alpha</a>), animated (<a href="setoverlay_tween.html">@setoverlay_tween</a>), and made to block clicks (<a href="setoverlay_touch.html">@setoverlay_touch</a>).</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@setoverlay=&lt;n|y|add|rem&gt;
+@setoverlay_&lt;alpha|texture|tint&gt;[:&lt;value&gt;]=force</code></pre>
+
+<h2>Specification</h2>
+<ul>
+<li><strong>Drawing order:</strong> the overlay is drawn after the in-world UI elements and <em>before</em> HUD attachments, so HUDs stay visible and clickable on top of it.</li>
+<li><strong>Several overlays:</strong> each holder gets its own overlay, but only overlays belonging to <em>one linkset</em> are shown at a time: the linkset of the first already-enabled overlay, or of the first overlay in the list if none is enabled. Within that linkset, prims are layered by link number (lower link numbers get the higher priority, <code>256 − link</code>). Overlays from other objects stay inactive until the active linkset releases.</li>
+<li><strong>Defaults:</strong> no texture, alpha 1.0, tint white (1/1/1).</li>
+<li>An option on <code>=n</code> is not accepted (there is no global modifier): <code>RLV_RET_FAILED_OPTION</code>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setoverlay=n");
+llOwnerSay("@setoverlay_texture:" + (string)blindfold_tex + "=force");
+llOwnerSay("@setoverlay_alpha:0.8=force");
+llOwnerSay("@setoverlay_touch=n");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="setoverlay_alpha.html">@setoverlay_alpha</a>, <a href="setoverlay_texture.html">@setoverlay_texture</a>, <a href="setoverlay_tint.html">@setoverlay_tint</a>, <a href="setoverlay_touch.html">@setoverlay_touch</a>, <a href="setoverlay_tween.html">@setoverlay_tween</a>, <a href="setsphere.html">@setsphere</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourProcessor&lt;RLV_BHVR_SETOVERLAY&gt;("setoverlay")</code> with local modifiers <code>alpha</code> (float), <code>texture</code> (UUID), <code>tint</code> (vector3), <code>rlvhelper.cpp:231-235</code>.</li>
+<li>Handler (create/remove effect, pick active linkset, priorities): <code>rlvhandler.cpp:2103-2142</code>. Effect: <code>rlveffects.cpp:34-146</code>.</li>
+<li>Rendering: <code>llviewerdisplay.cpp:1643-1648</code>; click blocking: <code>llviewerwindow.cpp:7635-7649</code>.</li>
+<li>Code comments mark it "Checked: RLVa-2.2".</li>
+</ul>

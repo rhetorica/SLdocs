@@ -1,0 +1,106 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llScriptProfiler",
+  "kind": "function",
+  "title": "llScriptProfiler",
+  "summary": "Enables or disables the scripts profiling state.",
+  "aliases": [],
+  "categories": [
+    "Script",
+    "Memory",
+    "Script Profiler"
+  ],
+  "related": [
+    "integer",
+    "PROFILE_SCRIPT_MEMORY",
+    "PROFILE_NONE",
+    "llGetSPMaxMemory",
+    "llGetMemoryLimit",
+    "llSetMemoryLimit"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlScriptProfiler",
+      "revision": "2015-03-31T16:16:51Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llScriptProfiler( integer flags );",
+  "params": [
+    {
+      "name": "flags",
+      "type": "integer",
+      "desc": "PROFILE_* flags"
+    }
+  ],
+  "return_type": "void",
+  "func_id": "???",
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Enables or disables the scripts profiling state.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llScriptProfiler( integer flags );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>flags</var></dt>
+<dd>PROFILE_* flags</dd>
+</dl>
+<h2>Specification</h2>
+<p>This function's behavior is dependent upon the VM the script is using. Mono is the new VM, LSO is the old VM. The big difference between Mono and LSO is that Mono scripts run faster and can utilize four times more memory.</p>
+<h4>Mono</h4>
+<p>Use this function with <a href="PROFILE_SCRIPT_MEMORY.html">PROFILE_SCRIPT_MEMORY</a> to enable memory profiling at a severe script performance penalty. Use it with <a href="PROFILE_NONE.html">PROFILE_NONE</a> to disable profiling. During and after a profiling run <a href="llGetSPMaxMemory.html">llGetSPMaxMemory</a> will return the most memory used at any one time.</p>
+<h4>LSO</h4>
+<p>This function has no effect for scripts not compiled to Mono.</p>
+<h2>Constants</h2>
+<table>
+<tr>
+<th>Constant</th><th>Val</th><th>Description</th></tr><tr>
+<td><a href="PROFILE_NONE.html">PROFILE_NONE</a></td><td>0</td><td>Disables profiling</td></tr><tr>
+<td><a href="PROFILE_SCRIPT_MEMORY.html">PROFILE_SCRIPT_MEMORY</a></td><td>1</td><td>Enables memory profiling</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>Scripts compiled to LSO can not be profiled for memory use.</li><li>The profile state will reset to <a href="PROFILE_NONE.html">PROFILE_NONE</a> if:
+<ul><li>the object the script is in is de-rezed, rezed or changes regions (via region cross or teleport)</li><li>the region that object with the script is in shuts down or restarts</li><li>if the script is reset or taken to or from inventory</li></ul></li><li>There is up to 100x performance penalty to the script being profiled (but not the region).</li></ul>
+<h2>Examples</h2>
+<p>Calling llScriptProfiler can look like this:</p>
+<pre><code class="language-lsl">llScriptProfiler(PROFILE_SCRIPT_MEMORY);
+my_func();
+llScriptProfiler(PROFILE_NONE);
+llOwnerSay("This script used at most " + (string)llGetSPMaxMemory() + " bytes of memory during my_func.");</code></pre>
+<p>This is how it looks in a script as an example:</p>
+<pre><code class="language-lsl">// need to run something for the profile to register... 
+workerMethod()
+{
+    float mathNumber = 3 * PI + 3 * llSin( PI );
+    llSetText( "Answer: " + (string)mathNumber, &lt;1, 0, 0&gt;, 1.0 );
+}
+
+default
+{
+    state_entry()
+    {
+        llSetMemoryLimit( 5000 ); // set the memory limit
+        
+        // call up the profiler, execute a method, stop profiler
+        llScriptProfiler( PROFILE_SCRIPT_MEMORY );
+        workerMethod(); 
+        llScriptProfiler( PROFILE_NONE );
+        
+        // display memory usage...
+        llSay(0, "Memory used: " + (string)llGetSPMaxMemory() + " bytes, total memory: " + 
+            (string)llGetMemoryLimit() + " bytes." );
+    }
+}
+
+// outputs 
+// Object: Memory used: 4968 bytes, total memory: 5000 bytes.</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetSPMaxMemory.html">llGetSPMaxMemory</a></li><li><a href="llGetMemoryLimit.html">llGetMemoryLimit</a></li><li><a href="llSetMemoryLimit.html">llSetMemoryLimit</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<p>Date of Release  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/11#11.06.17.233176"> 17/06/2011 </a></p>

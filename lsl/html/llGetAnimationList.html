@@ -1,0 +1,114 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetAnimationList",
+  "kind": "function",
+  "title": "llGetAnimationList",
+  "summary": "Returns a list of keys of playing animations for avatar.",
+  "aliases": [],
+  "categories": [
+    "Avatar",
+    "Animation",
+    "Avatar/As A Parameter"
+  ],
+  "related": [
+    "key",
+    "list",
+    "llGetAgentInfo",
+    "llGetAnimation",
+    "llStartAnimation",
+    "llStopAnimation"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetAnimationList",
+      "revision": "2016-11-11T12:21:21Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "list llGetAnimationList( key avatar );",
+  "params": [
+    {
+      "name": "avatar",
+      "type": "key",
+      "desc": "avatar UUID that is in the same region"
+    }
+  ],
+  "return_type": "list",
+  "func_id": 266,
+  "sleep": 0.0,
+  "energy": 10.0,
+  "permissions": [
+    "PERMISSION_TRIGGER_ANIMATION"
+  ]
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">list llGetAnimationList( key avatar );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>avatar</var></dt>
+<dd>avatar  <a href="key.html">UUID</a> that is in the same <a href="https://wiki.secondlife.com/wiki/Region">region</a></dd>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="list.html">list</a> of keys of playing animations for <var>avatar</var>.</p>
+<h2>Caveats</h2>
+<ul><li>There is no internal mechanism to get the name of the animations playing.</li><li>Standard animations can be started and stopped by scripts, so the list returned may not accurately reflect the avatar's state. Use <a href="llGetAgentInfo.html">llGetAgentInfo</a> and <a href="llGetAnimation.html">llGetAnimation</a> when this matters.</li><li><a href="https://wiki.secondlife.com/wiki/Internal_Animations#Viewer-generated_motions">Some motions are local to the viewer</a> and cannot be detected by scripts.</li><li><a href="https://wiki.secondlife.com/wiki/Internal_Animations#User-playable_animations">Animations that are triggered by other animations are local to the viewer</a> and cannot be detected by scripts.</li></ul>
+<h2>Examples</h2>
+<p>This example is a bit involved but there aren't many applications for this function.</p>
+<pre><code class="language-lsl">//Simple Animation Override for Walk
+key old_anim = "6ed24bd8-91aa-4b12-ccc7-c97c857ab4e0";
+string new_anim="yoga_float";
+integer status;
+list check;
+key owner;
+
+default
+{
+    state_entry()
+    {
+        owner = llGetOwner();
+        llRequestPermissions(owner, PERMISSION_TRIGGER_ANIMATION);
+        check = [old_anim];
+    }
+    
+    run_time_permissions(integer p)
+    {
+        if(p &amp; PERMISSION_TRIGGER_ANIMATION)
+        {
+            llSetTimerEvent(0.2);
+        }
+    }
+
+    timer()
+    {
+        if(llGetAgentInfo(owner) &amp; AGENT_WALKING)
+        {
+            list anims = llGetAnimationList(owner);
+            if(~llListFindList(anims, check))
+            {
+                status = 1;
+                llStartAnimation(new_anim);
+                llStopAnimation(old_anim);
+            }
+        }
+        else if(status)
+        {
+            llStopAnimation(new_anim);
+            status = 0;
+        }
+    }
+
+    on_rez(integer p)
+    {
+        llResetScript();
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetAgentInfo.html">llGetAgentInfo</a> – Gets the avatar info</li><li><a href="llGetAnimation.html">llGetAnimation</a> – Get the avatar's base animation state</li><li><a href="llStartAnimation.html">llStartAnimation</a> – Start an animation on an avatar</li><li><a href="llStopAnimation.html">llStopAnimation</a> – Stop an animation playing on an avatar</li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/BUG-1731">BUG-1731</a></li></ul>

@@ -1,0 +1,171 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetBoundingBox",
+  "kind": "function",
+  "title": "llGetBoundingBox",
+  "summary": "The bounding box is for the entire link set, not just the requested prim.Returns an empty list ([]) if object is not found.",
+  "aliases": [],
+  "categories": [
+    "Physics",
+    "Avatar/As A Parameter"
+  ],
+  "related": [
+    "key",
+    "list",
+    "llVolumeDetect",
+    "llGetAgentSize"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetBoundingBox",
+      "revision": "2024-10-09T14:32:46Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "list llGetBoundingBox( key object );",
+  "params": [
+    {
+      "name": "object",
+      "type": "key",
+      "desc": "avatar or prim UUID that is in the same region"
+    }
+  ],
+  "return_type": "list",
+  "func_id": 277,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">list llGetBoundingBox( key object );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>object</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Category:LSL_Avatar">avatar</a> or <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> <a href="key.html">UUID</a> that is in the same <a href="https://wiki.secondlife.com/wiki/Region">region</a></dd>
+</dl>
+<p>The bounding box is for the entire link set, not just the requested prim.<br/>Returns an empty list (<code>[]</code>) if <var>object</var> is not found.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="list.html">list</a> that is the bounding box of <var>object</var> relative to its root prim, in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#local">local coordinates</a>.<br/>Format: <code>[ (vector) min_corner, (vector) max_corner ]</code></p>
+<h2>Specification</h2>
+<p>The physical representation of an object is made up of the shape of the prims and avatars seated upon it. The bounding box is the smallest possible cuboid which can contain the physical representation of the object and have its faces aligned to the object's local axes.</p>
+<h2>Caveats</h2>
+<ul><li>Regardless if <var>object</var> is a non-root prim, the bounding box of the object is returned.  This also applies if <var>object</var> is an agent sitting on an object - the bounding box of the sat-upon object (including the agent's shape) is returned.</li><li>The bounding box is determined by the physics models, not the visual representation.
+<ul><li>A child prim with its physics mode set to none will not affect the bounding box.</li><li><a href="https://wiki.secondlife.com/wiki/Phantom">Phantom</a> and <a href="llVolumeDetect.html">volume detect</a> objects do have physics interactions, which is why they still have bounding boxes.</li><li>Attachments have no bounding boxes of their own as they have no physics interaction, instead the bounding box of the avatar is returned.</li></ul></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default//An avatar bounding box ruler thingy
+{
+    state_entry()
+    {
+        llSetStatus(STATUS_PHANTOM, TRUE);
+    }
+    
+    touch_start(integer total_number)
+    {
+        key target = llDetectedKey(0);
+        list box = llGetBoundingBox(target);
+        vector center = llDetectedPos(0) + (llList2Vector(box, 0) + llList2Vector(box, 1)) * 0.5;
+        vector size = llList2Vector(box, 1) - llList2Vector(box, 0);
+        llSetPrimitiveParams([PRIM_POSITION, center, PRIM_SIZE, size]);
+        llSetText("Name: " + llDetectedName(0) + ", UUID: " + (string)target + 
+                "\nBounding Box Size: " + (string)size, &lt;1.0, 1.0, 1.0&gt;, 1.0);
+    }
+}</code></pre>
+<pre><code class="language-lsl">// Enclose a named object in the tightest possible box
+// that is aligned with the object's root prim axes.
+// Drop this script in a box near the object to enclose
+// (must be in a 10m range)
+
+string ObjectNameToEnclose = "SearchMe";
+key UUID;
+
+default
+{
+    state_entry()
+    {
+        llSensor(ObjectNameToEnclose, "", ACTIVE | PASSIVE, 10, PI);
+    }
+
+    sensor(integer n)
+    {
+        UUID = llDetectedKey(0);
+        llSetTimerEvent(1);
+    }
+
+    timer()
+    {
+        list info = llGetObjectDetails(UUID, [OBJECT_POS, OBJECT_ROT]) + llGetBoundingBox(UUID);
+        vector pos = llList2Vector(info, 0);
+        rotation rot = llList2Rot(info, 1);
+        vector corner1 = llList2Vector(info, 2) * rot + pos;
+        vector corner2 = llList2Vector(info, 3) * rot + pos;
+        vector size = llList2Vector(info, 3) - llList2Vector(info, 2);
+
+        llSetPos((corner1 + corner2) * 0.5); // Set position to the midpoint (average) of the corners
+        llSetRot(rot);
+        llSetScale(size);
+    }
+}</code></pre>
+<h3>Useful snippets</h3>
+<pre><code class="language-lsl">//(bool) isInPrim - determines whether a given vector position in the region is within the borders of a cuboid,
+// respecting the cuboid's rotation.
+integer isInPrim(vector vPos)
+{
+    list bb = llGetBoundingBox(llGetKey());
+    vector min = llList2Vector(bb, 0);
+    vector max = llList2Vector(bb, 1);
+    vPos = (vPos - llGetPos()) / llGetRot();
+    float fTemp;
+    if (min.x &gt; max.x)
+    {
+        fTemp = max.x;
+        max.x = min.x;
+        min.x = fTemp;
+    }
+    if (min.y &gt; max.y)
+    {
+        fTemp = max.y;
+        max.y = min.y;
+        min.y = fTemp;
+    }
+    if (min.z &gt; max.z)
+    {
+        fTemp = max.z;
+        max.z = min.z;
+        min.z = fTemp;
+    }
+    if (vPos.x &lt; min.x)
+    {
+        return FALSE;
+    }
+    if (vPos.y &lt; min.y)
+    {
+        return FALSE;
+    }
+    if (vPos.z &lt; min.z)
+    {
+        return FALSE;
+    }
+    if (vPos.x &gt; max.x)
+    {
+        return FALSE;
+    }
+    if (vPos.y &gt; max.y)
+    {
+        return FALSE;
+    }
+    if (vPos.z &gt; max.z)
+    {
+        return FALSE;
+    }
+    return TRUE;
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetAgentSize.html">llGetAgentSize</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<h4>Sitting in 1.36</h4>
+<p>Avatars historically when they sit upon an object have been treated as part of the object, like a prim, even being assigned a link number (which can be used to detect and manipulate them to some extent). Unrelated to this, requesting the bounding box for a child prim of an object would return the bounding box for the entire object (unless it was an attachment, which point it would return the bounding box for the avatar). The first is something of a misfeature, the latter is an honest to goodness feature; the combination of these two lead to something interesting: Prior to 1.36 requesting the bounding box of an attachment while seated returned the bounding box for the object sat upon. It got reported as a bug <a href="https://jira.secondlife.com/browse/SVC-1174">SVC-1174</a>, and the behavior was changed in 1.36. The bounding box for the object sat upon is unchanged by 1.36, the avatar still counts. However when the bounding box for the seated avatar is requested it does not fall through to the object being sat upon.</p>

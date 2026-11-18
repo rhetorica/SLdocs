@@ -1,0 +1,83 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRequestDisplayName",
+  "kind": "function",
+  "title": "llRequestDisplayName",
+  "summary": "Requests the Display Name of the agent identified by id.",
+  "aliases": [],
+  "categories": [
+    "Dataserver",
+    "Avatar",
+    "Avatar/Name",
+    "Display Name",
+    "Avatar/As A Parameter"
+  ],
+  "related": [
+    "dataserver",
+    "key",
+    "llGetDisplayName",
+    "llRequestUsername"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRequestDisplayName",
+      "revision": "2024-04-15T23:16:48Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "key llRequestDisplayName( key id );",
+  "params": [
+    {
+      "name": "id",
+      "type": "key",
+      "desc": "avatar UUID"
+    }
+  ],
+  "return_type": "key",
+  "return_subtype": "handle",
+  "func_id": 361,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Requests the <b><a href="https://wiki.secondlife.com/wiki/Display_Names">Display Name</a></b> of the agent identified by <b>id</b>. When the Display Name is available the <a href="dataserver.html">dataserver</a> event will be raised. The agent identified by <b>id</b> does not need to be in the same region or online at the time of the request.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">key llRequestDisplayName( key id );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>id</var></dt>
+<dd>avatar  <a href="key.html">UUID</a></dd>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Key/handle">handle</a> (a <a href="key.html">key</a>) that is used to identify the <a href="dataserver.html">dataserver</a> event when it is raised.</p>
+<h2>Caveats</h2>
+<ul><li>If the request fails for any reason, there will be no error notice or dataserver event. You may use a timer to check for stale requests.</li><li>If you merely wish to show the agent display name in the viewer window, it may be more straightforward to use <a href="https://wiki.secondlife.com/wiki/Viewer_URI_Name_Space">Viewer URI Name Space</a> and avoid a dataserver event, e.g.: <pre><code class="language-lsl">llSay(0, "secondlife:///app/agent/" + (string)id + "/displayname");</code></pre></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">key owner_key;
+key owner_name_query;
+string owner_display_name;
+
+default
+{
+    state_entry()
+    {
+        owner_key = llGetOwner();
+        owner_name_query = llRequestDisplayName(owner_key);
+    }
+    dataserver(key queryid, string data)
+    {
+        if ( owner_name_query == queryid )
+        {
+            owner_display_name = data;
+            llSay(0, "The display name of the owner of this script : " + owner_display_name );
+        }
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="dataserver.html">dataserver</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetDisplayName.html">llGetDisplayName</a></li><li><a href="llRequestUsername.html">llRequestUsername</a></li></ul>

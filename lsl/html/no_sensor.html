@@ -1,0 +1,76 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "no_sensor",
+  "kind": "event",
+  "title": "no_sensor",
+  "summary": "Result of a call to llSensor or llSensorRepeat.",
+  "aliases": [],
+  "categories": [
+    "Sensor"
+  ],
+  "related": [
+    "llSensor",
+    "llSensorRepeat",
+    "llGetObjectDetails",
+    "llGetAgentSize"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "No sensor",
+      "revision": "2015-01-22T08:15:26Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "no_sensor()",
+  "params": [],
+  "event_id": 14
+}
+-->
+<p>Result of a call to <a href="llSensor.html">llSensor</a> or <a href="llSensorRepeat.html">llSensorRepeat</a>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">no_sensor()</code></pre>
+<h2>Caveats</h2>
+<ul><li>sensor/no_sensor are not always the best solution:
+<ul><li>To determine if something is in/out of range is overkill. For this situation use: <a href="llGetObjectDetails.html">llGetObjectDetails</a> as you will see in the Useful Snippets section.</li><li>To determine if an avatar is in the region, try <a href="llGetAgentSize.html">llGetAgentSize</a></li></ul></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//List all avatars in range.
+default 
+{
+     on_rez(integer i) 
+     {
+          llSensor("", "", AGENT_BY_LEGACY_NAME, 96.0, PI);   // Detect any avatars within a 96 metre radius sphere
+     }
+     sensor(integer number_detected) 
+     {
+          integer i = 0;
+          do 
+          {
+               llOwnerSay(llDetectedName(i) + " is " + (string) llVecDist(llGetPos(), llDetectedPos(i) ) + "m away.");
+          }
+          while(++i &lt; number_detected);
+     }
+     no_sensor() 
+     {
+          llOwnerSay("No avatars in range.");
+     }
+}</code></pre>
+<h3>Useful snippets</h3>
+<pre><code class="language-lsl">//An alternative solution for find out if a user is not in range
+//No sensor is used so the above caveat doesn't apply.
+
+integer InRange(key uuid, float distance)
+{
+    list data = llGetObjectDetails(uuid, [OBJECT_POS]);
+    if(data == [])
+        return 0;
+    return llVecDist(llList2Vector(data, 0), llGetPos()) &lt;= distance;
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llSensor.html">llSensor</a></li><li><a href="llSensorRepeat.html">llSensorRepeat</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-2409">SVC-2409</a></li></ul>

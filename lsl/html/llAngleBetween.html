@@ -1,0 +1,96 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llAngleBetween",
+  "kind": "function",
+  "title": "llAngleBetween",
+  "summary": "Returns a float that is the angle in radians between rotation a and rotation b.",
+  "aliases": [],
+  "categories": [
+    "Math/3D"
+  ],
+  "related": [
+    "rotation",
+    "float",
+    "llRotBetween",
+    "llRot2Angle"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlAngleBetween",
+      "revision": "2015-01-22T06:20:21Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "float llAngleBetween( rotation a, rotation b );",
+  "params": [
+    {
+      "name": "a",
+      "type": "rotation",
+      "desc": "start rotation"
+    },
+    {
+      "name": "b",
+      "type": "rotation",
+      "desc": "end rotation"
+    }
+  ],
+  "return_type": "float",
+  "func_id": 174,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">float llAngleBetween( rotation a, rotation b );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="rotation.html">rotation</a> <var>a</var></dt>
+<dd>start rotation</dd>
+<dt><a href="rotation.html">rotation</a> <var>b</var></dt>
+<dd>end rotation</dd>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="float.html">float</a> that is the angle in radians between rotation <var>a</var> and rotation <var>b</var>.</p>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer num_detected)
+    {
+        rotation currentRootRotation = llGetRootRotation();
+        float angle = llAngleBetween(ZERO_ROTATION, currentRootRotation);
+
+        // PUBLIC_CHANNEL has the integer value 0
+        llSay(PUBLIC_CHANNEL,
+            "llAngleBetween(ZERO_ROTATION, " + (string)currentRootRotation + ") = " + (string)angle);
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llRotBetween.html">llRotBetween</a></li><li><a href="llRot2Angle.html">llRot2Angle</a> – Similar functionality used for the Axis-Angle format</li></ul>
+<h2>Deep notes</h2>
+<h4>Reference</h4>
+<pre><code class="language-lsl">float AngleBetween(rotation a, rotation b)//simple but turns out to not be very accurate.
+{
+    return 2.0 * llAcos( llFabs(a.x * b.x + a.y * b.y + a.z * b.z + a.s * b.s)
+                      / llSqrt((a.x * a.x + a.y * a.y + a.z * a.z + a.s * a.s)
+                             * (b.x * b.x + b.y * b.y + b.z * b.z + b.s * b.s)));
+}</code></pre>
+<pre><code class="language-lsl">float AngleBetween(rotation a, rotation b)//more complex implementation but more accurate, and reasonably fast.
+{
+    rotation r = b / a; // calculate the rotation between the two arguments as quaternion
+    float s2 = r.s * r.s; // square of the s-element
+    float v2 = r.x * r.x + r.y * r.y + r.z * r.z; // sum of the squares of the v-elements
+
+    if (s2 &lt; v2) // compare the s-component to the v-component
+        return 2.0 * llAcos(llSqrt(s2 / (s2 + v2))); // use arccos if the v-component is dominant
+    if (v2) // make sure the v-component is non-zero
+        return 2.0 * llAsin(llSqrt(v2 / (s2 + v2))); // use arcsin if the s-component is dominant
+
+    return 0.0; // one or both arguments are scaled too small to be meaningful, or the values are the same, so return zero
+}//Written by Moon Metty &amp; Miranda Umino. Minor optimizations by Strife Onizuka</code></pre>
+<p>Watch for developments on this function with <a href="https://jira.secondlife.com/browse/SVC-2424">SVC-2424</a></p>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-2424">SVC-2424</a></li></ul>

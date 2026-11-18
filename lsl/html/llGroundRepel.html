@@ -1,0 +1,89 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGroundRepel",
+  "kind": "function",
+  "title": "llGroundRepel",
+  "summary": "Critically damps to height if within height * 0.5 of ground or water level (which ever is higher).",
+  "aliases": [],
+  "categories": [
+    "Hover",
+    "Movement",
+    "Physics",
+    "Damping"
+  ],
+  "related": [
+    "float",
+    "integer",
+    "TRUE",
+    "llSetHoverHeight",
+    "STATUS_PHYSICS",
+    "llStopHover"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGroundRepel",
+      "revision": "2024-02-18T04:44:27Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llGroundRepel( float height, integer water, float tau );",
+  "params": [
+    {
+      "name": "height",
+      "type": "float",
+      "desc": "Distance above the ground"
+    },
+    {
+      "name": "water",
+      "type": "integer",
+      "desc": "boolean, if TRUE then hover above water too."
+    },
+    {
+      "name": "tau",
+      "type": "float",
+      "desc": "seconds to critically damp in"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 230,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Critically damps to <var>height</var> if within <code><var>height</var> * 0.5</code> of ground or water level (which ever is higher).</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llGroundRepel( float height, integer water, float tau );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="float.html">float</a> <var>height</var></dt>
+<dd>Distance above the ground</dd>
+<dt><a href="integer.html">integer</a> <var>water</var></dt>
+<dd>boolean, if <a href="TRUE.html">TRUE</a> then hover above water too.</dd>
+<dt><a href="float.html">float</a> <var>tau</var></dt>
+<dd>seconds to critically damp in</dd>
+</dl>
+<p>Do not use with vehicles.</p>
+<h2>Specification</h2>
+<p>Does not pull the object down if it is stuck higher than that, unlike the similar <a href="llSetHoverHeight.html">llSetHoverHeight</a>.</p>
+<p>To stop llGroundRepel, this seems to work: <code>llGroundRepel(0.0, FALSE, 0.0)</code></p>
+<h2>Caveats</h2>
+<ul><li>Only works in  <a href="STATUS_PHYSICS.html">physics-enabled</a> objects.</li><li>This is not a prim property; stopping or resetting the script stops llGroundRepel; same with the similar <a href="llSetHoverHeight.html">llSetHoverHeight</a></li><li>Crossing a sim border will cancel llGroundRepel, unlike <a href="llSetHoverHeight.html">llSetHoverHeight</a></li><li>A negative height value allows you to hover underwater, same as <a href="llSetHoverHeight.html">llSetHoverHeight</a></li><li>A previous version of this page suggested that <a href="llStopHover.html">llStopHover</a> will stop llGroundRepel, but it does not</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        llSetStatus(STATUS_PHYSICS, TRUE);
+        llGroundRepel(0.5, TRUE, 0.2); // In a 1/2 meter cube this is roughly the minimum height for any noticeable effect.
+        // to
+        llGroundRepel(4096.0, TRUE, 0.2); // There is no restrictive maximum.
+        // However as the prim reaches 4096 meters (bear in mind the prim height will be (float height + ground height))
+        // it will be too high to be allowed to exist.
+    }
+}// This is actually a remarkably fast way to go straight up!!</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llSetHoverHeight.html">llSetHoverHeight</a> – Similar to llGroundRepel, but also pulls down</li></ul>

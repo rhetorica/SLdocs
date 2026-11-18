@@ -1,0 +1,101 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "setsphere_valuemin",
+  "kind": "force",
+  "title": "@setsphere_valuemin",
+  "summary": "Sets the minimum value of the sender's @setsphere effect.",
+  "aliases": [],
+  "categories": [
+    "Visual effects"
+  ],
+  "related": [
+    "setsphere",
+    "setsphere_mode",
+    "setsphere_origin",
+    "setsphere_color"
+  ],
+  "status": [],
+  "forms": [
+    "=force"
+  ],
+  "options": {
+    "value": "float"
+  },
+  "flags": [],
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "240-251"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "436-458"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "519-548"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "664-715"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlveffects.cpp",
+      "lines": "152-297"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlveffects.cpp",
+      "lines": "299-332"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/app_settings/shaders/class1/deferred/rlvF.glsl",
+      "lines": "110-151"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@setsphere_valuemin:&lt;value&gt;=force</code> sets the <code>valuemin</code> modifier of the sender's <a href="setsphere.html">@setsphere</a> effect.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@setsphere_valuemin[:&lt;value&gt;]=force</code></pre>
+<h2>Parameters</h2>
+<dl><dt>value</dt><dd>float. Effect strength at <var>distmin</var> (for blend, 0 = no change, 1 = full colour). Default: <code>1</code>.</dd></dl>
+<h2>Specification</h2>
+<ul>
+<li>This is a <em>local modifier</em> of <a href="setsphere.html">@setsphere</a>, not a behaviour of its own. RLVa resolves <code>setsphere_&lt;x&gt;</code> only for <code>=force</code>, by splitting the name at the last <code>_</code> and looking <code>&lt;x&gt;</code> up in the <code>setsphere</code> modifier list. There are no <code>=n</code>/<code>=y</code> or reply forms.</li>
+<li>The sender must hold <code>@setsphere=n</code> itself, otherwise <code>RLV_RET_FAILED_UNHELDBEHAVIOUR</code>. Only the sender's own sphere changes.</li>
+<li>With a value the modifier is set (a value of the wrong type gives <code>RLV_RET_FAILED_OPTION</code>); with no option it is cleared and the default is restored.</li>
+<li>Values are dropped when the object releases <code>@setsphere</code>, so re-adding the restriction starts from defaults.</li>
+<li>If a tween duration has been set with <a href="setsphere_tween.html">@setsphere_tween</a>, the change is interpolated over that many seconds instead of applied instantly.</li>
+</ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setsphere=n,setsphere_valuemin:0=force");</code></pre>
+<h2>See also</h2>
+<ul><li><a href="setsphere.html">@setsphere</a> (full model and table of modifiers)</li></ul>
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered as a local modifier of <code>setsphere</code>, <code>rlvhelper.cpp:240-251</code>; resolved in <code>rlvhelper.cpp:446-453</code>; processed by <code>RlvBehaviourInfo::processModifier</code>, <code>rlvhelper.cpp:519-548</code>.</li>
+<li>Parsing (<code>std::stoi</code>/<code>std::stof</code>/<code>sscanf "%f/%f/..."</code>): <code>rlvhelper.cpp:664-715</code>.</li>
+<li>Effect callback: onValueMinChanged, rlveffects.cpp:271-283. Shader: <code>rlvF.glsl:110-151</code>.</li>
+</ul>

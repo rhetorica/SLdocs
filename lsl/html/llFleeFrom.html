@@ -1,0 +1,114 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llFleeFrom",
+  "kind": "function",
+  "title": "llFleeFrom",
+  "summary": "Directs a character to keep a specific distance from a specific position in the region or adjacent regions.",
+  "aliases": [],
+  "categories": [
+    "Pathfinding"
+  ],
+  "related": [
+    "vector",
+    "float",
+    "list",
+    "path_update",
+    "llEvade",
+    "llCreateCharacter",
+    "llDeleteCharacter",
+    "llExecCharacterCmd",
+    "llGetClosestNavPoint",
+    "llNavigateTo",
+    "llPatrolPoints",
+    "llPursue",
+    "llUpdateCharacter",
+    "llWanderWithin"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlFleeFrom",
+      "revision": "2022-04-17T19:01:21Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llFleeFrom( vector position, float distance, list options );",
+  "params": [
+    {
+      "name": "position",
+      "type": "vector",
+      "desc": "position in region coordinates from which to flee."
+    },
+    {
+      "name": "distance",
+      "type": "float",
+      "desc": "Distance in meters to flee from position."
+    },
+    {
+      "name": "options",
+      "type": "list",
+      "desc": "No options available at this time.",
+      "subtype": "instructions"
+    }
+  ],
+  "return_type": "void",
+  "func_id": null,
+  "sleep": null,
+  "energy": null
+}
+-->
+<p>Directs a character to keep a specific <var>distance</var> from a specific <var>position</var> in the region or adjacent regions.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llFleeFrom( vector position, float distance, list options );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="vector.html">vector</a> <var>position</var></dt>
+<dd>position in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region coordinates</a> from which to flee.</dd>
+<dt><a href="float.html">float</a> <var>distance</var></dt>
+<dd>Distance in meters to flee from <var>position</var>.</dd>
+<dt><a href="list.html">list</a> <var>options</var> (instructions)</dt>
+<dd>No options available at this time.</dd>
+</dl>
+<h2>Caveats</h2>
+<ul><li>Must use llCreateCharacter or script won't compile.</li><li>The <var>position</var> to flee from must be near the nav mesh; otherwise, this behavior will fail and trigger <a href="path_update.html">path update</a> with PU_FAILURE_INVALID_GOAL.</li><li>If you want to avoid an agent or object as per the example below, it's much more elegant and less sim resource intensive to use <a href="llEvade.html">llEvade</a> instead.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">vector last_touched_pos;
+key last_touched_key;
+
+default
+{
+    state_entry()
+    {
+        llCreateCharacter([CHARACTER_DESIRED_SPEED, 50.0]);
+    }
+
+    touch_start(integer total_number)
+    {
+	last_touched_key = llDetectedKey(0);
+	last_touched_pos = llDetectedPos(0);
+	llFleeFrom(last_touched_pos, 10, []);
+	llSetTimerEvent(0.2);
+    }
+	
+    timer()
+    {
+	vector last_touched_pos_now = llList2Vector(llGetObjectDetails(last_touched_key, [OBJECT_POS]), 0);
+	if ( llVecDist(last_touched_pos, last_touched_pos_now) &gt; 1 )
+	{
+	    last_touched_pos = last_touched_pos_now;
+	    llFleeFrom(last_touched_pos, 10, []);
+	}
+    }
+}</code></pre>
+<h2>Notes</h2>
+<p>The position vector can be set outside the current region by using extended range region coordinates: e.g., to avoid the SE corner of the region to the East of the current one, you could</p><pre><code class="language-lsl">llFleeFrom(&lt;0.0, 512.0, 0.0&gt;, 20.0, []);</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="path_update.html">path_update</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llCreateCharacter.html">llCreateCharacter</a></li><li><a href="llDeleteCharacter.html">llDeleteCharacter</a></li><li><a href="llEvade.html">llEvade</a></li><li><a href="llExecCharacterCmd.html">llExecCharacterCmd</a></li><li><a href="llGetClosestNavPoint.html">llGetClosestNavPoint</a></li><li><a href="llFleeFrom.html">llFleeFrom</a></li><li><a href="llNavigateTo.html">llNavigateTo</a></li><li><a href="llPatrolPoints.html">llPatrolPoints</a></li><li><a href="llPursue.html">llPursue</a></li><li><a href="llUpdateCharacter.html">llUpdateCharacter</a></li><li><a href="llWanderWithin.html">llWanderWithin</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<p>Date of Release  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/12#12.07.31.262785"> 31/07/2012 </a></p>

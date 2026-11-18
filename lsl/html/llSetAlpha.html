@@ -1,0 +1,112 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llSetAlpha",
+  "kind": "function",
+  "title": "llSetAlpha",
+  "summary": "Sets the Blinn-Phong alpha on face",
+  "aliases": [],
+  "categories": [
+    "Alpha"
+  ],
+  "related": [
+    "float",
+    "integer",
+    "ALL_SIDES",
+    "llSetLinkAlpha",
+    "changed",
+    "CHANGED_COLOR",
+    "llGetAlpha",
+    "llGetColor",
+    "llSetColor",
+    "llSetLinkColor",
+    "PRIM_COLOR",
+    "llSetPrimitiveParams",
+    "PRIM_GLTF_BASE_COLOR"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlSetAlpha",
+      "revision": "2024-12-11T23:19:44Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llSetAlpha( float alpha, integer face );",
+  "params": [
+    {
+      "name": "alpha",
+      "type": "float",
+      "desc": "from 0.0 (clear) to 1.0 (solid) (0.0 <= alpha <= 1.0)"
+    },
+    {
+      "name": "face",
+      "type": "integer",
+      "desc": "face number or ALL_SIDES"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 51,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Sets the <a href="https://wiki.secondlife.com/wiki/PBR_Materials#Nomenclature_changes">Blinn-Phong</a> <var>alpha</var> on <var>face</var></p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llSetAlpha( float alpha, integer face );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="float.html">float</a> <var>alpha</var></dt>
+<dd>from 0.0 (clear) to 1.0 (solid) (0.0 &lt;= <var>alpha</var> &lt;= 1.0)</dd>
+<dt><a href="integer.html">integer</a> <var>face</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Category:LSL_Face">face</a> number or <a href="ALL_SIDES.html">ALL_SIDES</a></dd>
+</dl>
+<p>If <var>face</var> is <a href="ALL_SIDES.html">ALL_SIDES</a> then the function works on all sides.</p>
+<h2>Caveats</h2>
+<ul><li>The function silently fails if its <var>face</var> value indicates a face that does not exist.</li><li>llSetAlpha will have no visible effect on faces with a PBR material. To work on faces both with and without a PBR material, use one of these snippets:
+<ul><li>invisible <pre><code class="language-lsl">llSetAlpha(0.0, ALL_SIDES);
+llSetLinkPrimitiveParamsFast(LINK_THIS, [PRIM_GLTF_BASE_COLOR, ALL_SIDES, "", "", "", "", "", 0.0, PRIM_GLTF_ALPHA_MODE_MASK, 1.0, ""]);</code></pre></li><li>visible <pre><code class="language-lsl">llSetAlpha(1.0, ALL_SIDES);
+llSetLinkPrimitiveParamsFast(LINK_THIS, [PRIM_GLTF_BASE_COLOR, ALL_SIDES, "", "", "", "", "", "", "", "", ""]);</code></pre></li></ul></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">float cloakSpeed = 0.1;
+
+default
+{
+    touch_end(integer total_number)
+    {
+        float alpha = 1.0;
+        while(alpha &gt; 0.0)
+        {
+            alpha -= 0.1;
+            llSetAlpha(alpha, ALL_SIDES);
+            llSleep(cloakSpeed);
+        }
+        state cloaked;
+    }
+}
+
+state cloaked
+{
+    touch_end(integer total_number)
+    {
+        float alpha;
+        while (alpha &lt; 1.0)
+        {
+            alpha += 0.1;
+            llSetAlpha(alpha, ALL_SIDES);
+            llSleep(cloakSpeed);
+        }
+        state default;
+    }
+}</code></pre>
+<h2>Notes</h2>
+<p>In practical terms, "alpha" means "transparency" or "visibility".</p>
+<p>To be clear, llSetAlpha will only affect the prim that the script it is in. It will not affect any linked prims. To set the alpha state for those, use <a href="llSetLinkAlpha.html">llSetLinkAlpha</a></p>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="changed.html">changed</a> – <a href="CHANGED_COLOR.html">CHANGED_COLOR</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetAlpha.html">llGetAlpha</a> – Gets the prim's alpha</li><li><a href="llGetColor.html">llGetColor</a> – Gets the prim's color</li><li><a href="llSetColor.html">llSetColor</a> – Sets the prim's color</li><li><a href="llSetLinkColor.html">llSetLinkColor</a> – Sets link's color</li><li><a href="llSetLinkAlpha.html">llSetLinkAlpha</a> – Sets link's alpha</li><li><a href="PRIM_COLOR.html">PRIM_COLOR</a> – The equivilant parameter for <a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a></li><li><a href="PRIM_GLTF_BASE_COLOR.html">PRIM_GLTF_BASE_COLOR</a> – The equivilant PBR parameter for <a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Alpha">Translucent Color</a></li></ul>

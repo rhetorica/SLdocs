@@ -1,0 +1,118 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llCSV2List",
+  "kind": "function",
+  "title": "llCSV2List",
+  "summary": "This function takes a string of values separated by commas, and turns it into a list.",
+  "aliases": [],
+  "categories": [
+    "List",
+    "String",
+    "Data Conversion",
+    "CSV"
+  ],
+  "related": [
+    "string",
+    "llList2CSV",
+    "list",
+    "vector",
+    "rotation",
+    "integer",
+    "llList2String",
+    "llList2Integer",
+    "float",
+    "llList2Float",
+    "key",
+    "llList2Key",
+    "llList2Vector",
+    "llList2Rot",
+    "llParseString2List",
+    "llDumpList2String",
+    "llParseStringKeepNulls"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlCSV2List",
+      "revision": "2022-07-04T11:15:27Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "list llCSV2List( string src );",
+  "params": [
+    {
+      "name": "src",
+      "type": "string",
+      "desc": ""
+    }
+  ],
+  "return_type": "list",
+  "func_id": 196,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>This function takes a string of values separated by commas, and turns it into a list.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">list llCSV2List( string src );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>src</var></dt>
+</dl>
+<p>To convert a list into a comma-separated string use <a href="llList2CSV.html">llList2CSV</a>.<br/>
+Do not confuse this function with the <a href="https://en.wikipedia.org/wiki/Comma-separated_values">CSV</a> format, it is <i>not</i> the CSV format.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="list.html">list</a> made by parsing <b>src</b>, a string of comma separated values.</p>
+<h2>Specification</h2>
+<h4>Vectors &amp; Rotations</h4>
+<p>Anything between "&lt;" and "&gt;" is considered a single value regardless of the existence of a comma between.</p>
+<p>This ensures that <a href="vector.html">vectors</a> and <a href="rotation.html">rotations</a> get treated as a single value, with no additional cleanup needed afterward.</p>
+<p>Note, though, that for every "&lt;" there needs to be a corresponding "&gt;" or it will consume the rest of the string. For example,</p>
+<table>
+<tr>
+<td></td><td><code>llCSV2List("&lt;&gt;,&gt;,a")</code></td><td>returns <code>["&lt;&gt;", "&gt;", "a"]</code> (Second "&gt;" is isolated)</td></tr><tr>
+<td></td><td><code>llCSV2List("&lt;&lt;&gt;,&gt;,a")</code></td><td>returns <code>["&lt;&lt;&gt;,&gt;", "a"]</code> (Regularly paired)</td></tr><tr>
+<td></td><td><code>llCSV2List("&lt;&lt;&lt;&gt;,&gt;,a")</code></td><td>returns <code>["&lt;&lt;&lt;&gt;,&gt;,a"]</code> (Third "&lt;" lost its opposite one)</td></tr></table>
+<h4>Types</h4>
+<p>The function makes no assumptions about what the list entry types should be, all elements in the resulting list will be strings. It is important to know that the llList2* functions implicit typecasts do not work the same as explicit typecast. The following table gives code examples for each type that will yield the best results.</p>
+<table>
+<tr>
+<th>Target</th><th>Code</th><th>Description</th></tr><tr>
+<td><a href="integer.html">integer</a></td><td><code>(integer)<a href="llList2String.html">llList2String</a>(mlist, mint)</code></td><td><a href="llList2Integer.html">llList2Integer</a> does not support the hex format</td></tr><tr>
+<td><a href="float.html">float</a></td><td><code>(float)<a href="llList2String.html">llList2String</a>(mlist, mint)</code></td><td><a href="llList2Float.html">llList2Float</a> does not support the scientific or hexadecimal notations</td></tr><tr>
+<td><a href="string.html">string</a></td><td><code><a href="llList2String.html">llList2String</a>(mlist, mint)</code></td><td>Always Safe</td></tr><tr>
+<td><a href="key.html">key</a></td><td><code><a href="llList2Key.html">llList2Key</a>(mlist, mint)</code></td><td>Always Safe</td></tr><tr>
+<td><a href="vector.html">vector</a></td><td><code>(vector)<a href="llList2String.html">llList2String</a>(mlist, mint)</code></td><td><a href="llList2Vector.html">llList2Vector</a> will return a zero vector</td></tr><tr>
+<td><a href="rotation.html">rotation</a></td><td><code>(rotation)<a href="llList2String.html">llList2String</a>(mlist, mint)</code></td><td><a href="llList2Rot.html">llList2Rot</a> will return a zero rotation</td></tr></table>
+<h4>Whitespace</h4>
+<p>llCSV2List consumes the first leading space from all values :</p>
+<pre><code class="language-lsl">list tmp = llCSV2List("first , second , third");
+//returns ["first ","second ","third"]
+//not ["first "," second "," third"]</code></pre>
+<h2>Caveats</h2>
+<ul><li>If a "&lt;" does not have a matching "&gt;", the remainder of the string will be a single value, even if the "&lt;" is in the middle of the value, see Vectors &amp; Rotations for further details.</li><li>All items in the returned list are strings.</li><li>If an empty string is parsed, the result will a list containing an empty string: [""] (not an empty list).</li><li>When used with lists that are generated based off assets in inventory, <a href="llCSV2List.html">llCSV2List</a> should not be used, as inventory assets can contain commas as part of their names.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        string csv = "first,second,third";
+        list my_list = llCSV2List(csv);
+        llOwnerSay("CSV: " + csv);
+        integer i;
+        integer num_list=llGetListLength(my_list);
+        for (i=0; i&lt;num_list; ++i)
+        {
+            llOwnerSay("my_list[" + (string)i + "]: " + llList2String(my_list,i));
+        }
+    }
+}</code></pre>
+<h2>Notes</h2>
+<p>To use separators other than commas (especially if you can't predict when a user might have sneaked a comma into data they supply the script), use <a href="llParseString2List.html">llParseString2List</a> instead, which allows you to specify separators other than commas. <a href="llParseString2List.html">llParseString2List</a> unfortunately does not support the special parsing required for handling rotations and vectors, nor does it consume leading and trailing whitespace.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llList2CSV.html">llList2CSV</a></li><li><a href="llDumpList2String.html">llDumpList2String</a></li><li><a href="llParseString2List.html">llParseString2List</a></li><li><a href="llParseStringKeepNulls.html">llParseStringKeepNulls</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Typecast">Typecast</a></li></ul>

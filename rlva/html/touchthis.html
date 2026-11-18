@@ -1,0 +1,57 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "touchthis",
+  "kind": "behaviour",
+  "title": "@touchthis",
+  "summary": "Prevents touching one specific object (identified by its root prim key), wherever it is: rezzed, worn or on the HUD.",
+  "aliases": [],
+  "categories": ["Touch", "World interaction"],
+  "related": ["touchall", "touchworld", "touchattach", "touchhud", "touchme"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["uuid (required): root prim key of the object"],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "180"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "1798-1813"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "613-617"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/llcommon/lluuid.cpp", "lines": "245-254"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@touchthis:&lt;uuid&gt;=n</code> stops the user from touching one object. It works for rezzed objects, attachments and HUDs alike.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@touchthis:&lt;uuid&gt;=&lt;n|y&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var></dt>
+<dd>The object's <strong>root prim</strong> key. Touches are matched by the clicked linkset's root, so a child prim key never matches. Stored internally as an "exception" entry, which acts as a block, and reference counted.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>An empty option is accepted (it parses as the null key). <code>@touchthis=n</code> therefore succeeds and appears in <code>@getstatus</code>, but blocks nothing.</li>
+<li>It is checked before all the category-specific rules, so no <code>@touchworld</code>/<code>@touchattach</code>/<code>@touchhud</code> exception can override it. Only <a href="touchme.html">@touchme</a> held by an object in that same linkset can.</li>
+<li>Matching is permissive (any object's entry blocks); there is no <code>_sec</code> form.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">key door = "01234567-89ab-cdef-0123-456789abcdef"; // root prim of the door
+llOwnerSay("@touchthis:" + (string)door + "=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="touchme.html">@touchme</a>, <a href="touchall.html">@touchall</a>, <a href="touchworld.html">@touchworld</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 180 – <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_EXCEPTION&gt;</code>.</li>
+<li>Check: <code>rlvactions.cpp</code> 617 – <code>(!hasBehaviour(RLV_BHVR_TOUCHTHIS)) || (!isException(RLV_BHVR_TOUCHTHIS, idRoot, Permissive))</code>.</li>
+</ul>

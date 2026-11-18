@@ -1,0 +1,54 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "temprun",
+  "kind": "behaviour",
+  "title": "@temprun",
+  "summary": "Stops the user running by double-tapping a movement key, and stops any running in progress.",
+  "aliases": [],
+  "categories": ["Movement"],
+  "related": ["alwaysrun", "fly"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "443"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "603-611"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewerinput.cpp", "lines": "160-171"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewerjoystick.cpp", "lines": "729"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llmoveview.cpp", "lines": "325-360"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1398-1409"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llviewerkeyboard.cpp", "lines": "103-115"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llviewerjoystick.cpp", "lines": "209"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "220-223"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@temprun=n</code> is in force, the user can't run by double-tapping a movement key, or by pushing the joystick fully forward. If the avatar is running when the restriction arrives, running is switched off, along with "always run".</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@temprun=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>To stop running altogether, combine this with <a href="alwaysrun.html">@alwaysrun</a>, which blocks the Ctrl-R "always run" toggle.</li>
+<li>In Marine's viewer, choosing "Run" in the movement-controls floater is also refused while <code>@temprun</code> is active.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@temprun=n,alwaysrun=n");   // walking only</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: cached in <code>mContainsRun</code> (RRInterface.cpp:443). When the restriction is added while running, <code>refreshCachedVariable</code> clears always-run and running and sends <code>sendWalkRun</code> (RRInterface.cpp:603-611).</li>
+<li>The double-tap handler sets running, then clears it again while restricted (llviewerinput.cpp:160-171). The joystick does the same (llviewerjoystick.cpp:729). The move floater refuses the Run mode under <code>@temprun</code> or <code>@alwaysrun</code> (llmoveview.cpp:325-360).</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>The effect is the same. CoolVL stops running in <code>add()</code> (mkrlinterface.cpp:1398-1409) rather than in the cached-variable refresh, and skips the double-tap logic entirely instead of setting and then clearing the run state (llviewerkeyboard.cpp:103-115).</p>
+
+<h2>See also</h2>
+<ul><li><a href="alwaysrun.html">@alwaysrun</a>, <a href="fly.html">@fly</a></li></ul>

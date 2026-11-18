@@ -1,0 +1,230 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llApplyImpulse",
+  "kind": "function",
+  "title": "llApplyImpulse",
+  "summary": "Applies impulse to object",
+  "aliases": [],
+  "categories": [
+    "Physics",
+    "Movement"
+  ],
+  "related": [
+    "vector",
+    "integer",
+    "TRUE",
+    "FALSE",
+    "llSetForce",
+    "llSetVelocity",
+    "STATUS_PHYSICS",
+    "llVecMag",
+    "llApplyRotationalImpulse",
+    "llGetMass",
+    "llGetMassMKS"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlApplyImpulse",
+      "revision": "2022-07-08T18:17:15Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llApplyImpulse( vector momentum, integer local );",
+  "params": [
+    {
+      "name": "momentum",
+      "type": "vector",
+      "desc": ""
+    },
+    {
+      "name": "local",
+      "type": "integer",
+      "desc": "boolean, if TRUE momentum is treated as a local directional vector, if FALSE momentum is treated as a region directional vector",
+      "subtype": "boolean"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 72,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Applies impulse to object</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llApplyImpulse( vector momentum, integer local );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="vector.html">vector</a> <var>momentum</var></dt>
+<dt><a href="integer.html">integer</a> <var>local</var> (boolean)</dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Boolean">boolean</a>,  if <a href="TRUE.html">TRUE</a> <var>momentum</var> is treated as a <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Local">local</a> directional vector, if <a href="FALSE.html">FALSE</a> <var>momentum</var> is treated as a <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region</a> directional vector</dd>
+</dl>
+<p>Instantaneous impulse. <a href="llSetForce.html">llSetForce</a> has continuous push. "Instantaneous" seems to mean a one second impulse.</p>
+<p>This function actually expects <var>momentum</var> to be expressed in <b>Lindograms * meters per second</b>.</p>
+<p>See below for an example script to accelerate an object to a specific velocity. (Alternately, use <a href="llSetVelocity.html">llSetVelocity</a>)</p>
+<h2>Caveats</h2>
+<ul><li>Only works in  <a href="STATUS_PHYSICS.html">physics-enabled</a> objects.</li><li>Sets an initial momentum on the object applied to the center of Mass . Momentum is the mass*velocity needed to get an initial movement of velocity if the object is not affected by other forces ( such as gravity )</li><li>The <a href="llVecMag.html">magnitude</a> of <var>momentum</var> may be scaled back by the object's available energy. For heavy objects , the cap of momentum will be momentum = 20000 . ( and not 20 as told previously ). For fast objects , the velocity will be capped to 202 meters/second ( and so the momentum will reflect this cap )</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//This script will apply an impulse to reach a target velocity value, regardless of object mass.
+vector start;
+rotation startRot;
+
+float Velocity = 13.0; //meters / second.
+
+default
+{
+    touch_start(integer total_number)
+    {
+        llSay(0, "Launching!");
+        start = llGetPos();
+        startRot = llGetRot();
+        llSetStatus(STATUS_PHYSICS, TRUE);     // Make sure prim has physics enabled
+        //vector targetVelo = &lt;0,0,Velocity&gt;*llGetMassMKS(); //Factor object mass into velocity calculation. Kg*m/s
+        //vector adjVelo = targetVelo/100; //Convert targetVelo back to Lindograms (Lg), as momentum uses Lg*m/s and not Kg*m/s. (Without this, the object will ping off at 100* the speed! llGetVel will also report that instead of having an initial velocity of ~13 m/s, it will have an initial velocity of ~113 m/s).
+
+        vector adjVelo = &lt;0,0,Velocity&gt;*llGetMass(); //Factor object mass (in Lindograms) into velocity calc. Lg*m/s. This replaces the above calculation.
+
+        llApplyImpulse(adjVelo,TRUE);
+        llSetTimerEvent(0.1);
+    }
+    
+    land_collision_start(vector start)
+    {
+        llSetLinkPrimitiveParamsFast(LINK_ROOT,[PRIM_PHYSICS,FALSE,PRIM_POSITION,start,PRIM_ROTATION,startRot]);
+        llSetTimerEvent(0);
+    }
+    
+    timer()
+    {
+        llOwnerSay((string)llGetVel()); //Report velocity value back to owner.
+    }
+} //Jenna Huntsman</code></pre>
+<pre><code class="language-lsl">//  Rez an object, and drop this script in it.
+//  This will launch it at the owner.
+
+default
+{
+    state_entry()
+    {
+        key ownerKey = llGetOwner();
+        vector ownerPosition = llList2Vector(llGetObjectDetails(ownerKey, [OBJECT_POS]), 0);
+
+//  if the owner is not in the sim, stop fooling around
+        if (llGetAgentSize(ownerKey) == ZERO_VECTOR)
+            return;
+
+//  else
+        llSetStatus(STATUS_PHYSICS, TRUE);
+
+        vector objectPosition = llGetPos();
+        vector direction = llVecNorm(ownerPosition - objectPosition);
+
+        llApplyImpulse(direction * llGetMass(), 0);
+    }
+}</code></pre>
+<p>Make yourself a beer can, drop this script into it, and have some target practice.</p>
+<pre><code class="language-lsl">vector gHome;
+integer gHit;
+
+default
+{
+    collision_start(integer num)
+    {
+        if (!gHit)
+        {
+            llSetTimerEvent(15.0);
+            gHome = llGetPos();
+            gHit = TRUE;
+        }
+        llSetStatus(STATUS_PHYSICS, TRUE);
+        llTriggerSound("b90ed62a-2737-b911-bb53-6b9228bbc933",1.0);
+        llApplyImpulse(llGetMass()*&lt;0,0,5.0&gt;,TRUE);
+        llApplyRotationalImpulse(llGetMass()*&lt;llFrand(1.0),llFrand(1.0),llFrand(1.0)&gt;,TRUE);
+        llResetTime();
+    }
+    
+    land_collision(vector where)
+    {
+        if (llGetTime() &lt; 0.5)
+        {
+            llResetTime();
+            llApplyImpulse(llGetMass()*&lt;0,0,llFrand(1.0)&gt;,TRUE);
+            llApplyRotationalImpulse(llGetMass()*&lt;llFrand(1.0),llFrand(1.0),llFrand(1.0)&gt;,TRUE);
+        }
+    }
+    
+    timer()
+    {
+        llSetStatus(STATUS_PHYSICS,FALSE);
+        gHit = FALSE;
+        llSetRegionPos(gHome);  // Send the can home, even if more than 10m away
+        llSetRot(ZERO_ROTATION);
+        llSetTimerEvent(0.0);
+    }
+}</code></pre>
+<pre><code class="language-lsl">// Useless script , just to demo that 
+// the parameter is a momentum not a force
+// the initial velocity * mass = momentum when there are no other forces ( collisions, gravity )
+// the momentum is not capped to 20
+// momentum may be capped nevertheless because velocity is capped around 200 meters/second ; in this case it will be capped to 200m/s * mass
+
+ integer tid;
+ vector initPos;
+ vector Impulse;
+default
+{
+    state_entry()
+    {
+        llSetPhysicsMaterial(GRAVITY_MULTIPLIER,0,0,0,0);
+        llSetStatus(STATUS_PHANTOM, TRUE);      
+        llSetStatus(STATUS_PHYSICS, TRUE);
+
+    }
+    
+    touch_end(integer n)
+    {
+        tid=llTarget(initPos=llGetPos(),30);
+        llSetStatus(STATUS_PHYSICS, TRUE);
+        Impulse = llGetMass()*&lt;0,0,25&gt;;
+         llOwnerSay(llList2Json(JSON_ARRAY, [ "Setup a Momentum=", Impulse  ]));
+        llApplyImpulse( Impulse , FALSE);
+    }
+    moving_start()
+    {
+        llOwnerSay(llList2Json(JSON_ARRAY, [ "Velocity= ", llGetVel(), "Force=",llGetMass()*llGetAccel(), "Momentum=", llGetVel()*llGetMass()]));
+    } 
+    not_at_target()
+    {
+        llSetTimerEvent(0.0);
+        llTargetRemove(tid);
+        llSetStatus(STATUS_PHYSICS, FALSE);
+        llSetRegionPos(initPos);
+       
+    } 
+
+}
+
+// Example of results
+//  ["Setup a Momentum=","&lt;0.000000, 0.000000, 183.181381&gt;"]
+//  [10:19] Object: ["Velocity=","&lt;0.000000, 0.000000, 25.000002&gt;","Force=","&lt;0.000000, 0.000000, -0.171902&gt;","Momentum=","&lt;0.000000, 0.000000, 183.181396&gt;"]
+
+// And for an heavy object, the cap is 20000
+//  ["Setup a Momentum=","&lt;0.000000, 0.000000, 28244.332031&gt;"]
+//  [11:01] Object: ["Velocity=","&lt;0.000000, 0.000000, 17.702671&gt;","Force=","&lt;0.000000, 0.000000, -28.363781&gt;","Momentum=","&lt;0.000000, 0.000000, 20000.005859&gt;</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llApplyRotationalImpulse.html">llApplyRotationalImpulse</a></li><li><a href="llSetForce.html">llSetForce</a> – Set continuous force</li><li><a href="llSetVelocity.html">llSetVelocity</a> – Set instantaneous velocity. Spiritual successor to <a href="llApplyImpulse.html">llApplyImpulse</a></li><li><a href="llGetMass.html">llGetMass</a> – Get the mass of an object (in Lindograms)</li><li><a href="llGetMassMKS.html">llGetMassMKS</a> – Get the mass of an object (in Kilograms)</li></ul>
+<h2>Deep notes</h2>
+<h4>Unpredictability</h4>
+<p>Taken from <a href="https://wiki.secondlife.com/wiki/Simulator_User_Group/Transcripts/2012.10.05">Simulator User Group/Transcripts/2012.10.05</a></p>
+<blockquote>
+<p>[16:24] <b>Andrew Linden</b>: the llApplyImpulse() is even more unpredictable<br/>
+[16:24] <b>Andrew Linden</b>: because it uses the legacy script "energy budget"<br/>
+[16:25] <b>Andrew Linden</b>: which will attenuate the results if the scripted object doesn't have enough "energy" to execute the impulse that it wants<br/>
+[16:25] <b>Andrew Linden</b>: also, that llApplyImpulse() has great griefing potential<br/>
+[16:25] <b>Andrew Linden</b>: so we hobbled it a long time ago with a very high energy consumption rate</p>
+</blockquote>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-8227">SVC-8227</a></li></ul>

@@ -1,0 +1,79 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "collision",
+  "kind": "event",
+  "title": "collision",
+  "summary": "Triggered while task is colliding with another task.",
+  "aliases": [],
+  "categories": [
+    "Collision",
+    "Detected",
+    "Collision Events",
+    "Passable"
+  ],
+  "related": [
+    "integer",
+    "land_collision",
+    "changed",
+    "llVolumeDetect",
+    "TRUE",
+    "collision_start",
+    "collision_end",
+    "llPassCollisions",
+    "llCollisionFilter",
+    "llCollisionSound",
+    "llCollisionSprite"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "Collision",
+      "revision": "2022-08-24T22:29:19Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "collision( integer num_detected )",
+  "params": [
+    {
+      "name": "num_detected",
+      "type": "integer",
+      "desc": ""
+    }
+  ],
+  "event_id": 6
+}
+-->
+<p>Triggered while task is <a href="https://wiki.secondlife.com/wiki/Colliding">colliding</a> with another task.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">collision( integer num_detected )</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>num_detected</var></dt>
+</dl>
+<h2>Caveats</h2>
+<ul><li>Max number detected is 8.</li><li>Smallest repeat rate is approximatively 0.13 seconds.</li><li>Will not detect collisions with <a href="https://wiki.secondlife.com/wiki/Ground">ground</a>; use <a href="land_collision.html">land_collision</a> instead.</li><li>Will not detect collisions between an avatar sitting on the task and the task itself (avatars are linked to objects they sit on so there is no collision, use the <a href="changed.html">changed</a> event to detect sits).</li><li>Phantom objects can never receive trigger collision events.</li><li><code><a href="llVolumeDetect.html">llVolumeDetect</a>(<a href="TRUE.html">TRUE</a>)</code> objects get trigger <a href="collision_start.html">collision_start</a> and <a href="collision_end.html">collision_end</a> but not <a href="collision.html">collision</a>() events.</li><li>A collision with a hovering avatar does not trigger collisions, unless the avatar turns or moves.</li><li>A collision with a physical object or avatar resting on object does not continuously trigger collisions but for a few times, unless there is movement.</li><li>Only a physical object will get collision events from colliding with a non-physical object.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//Will turn phantom when someone bumps into it if on the list
+
+list access_list = ["Governor Linden"];
+
+default
+{
+    collision(integer num_detected)
+    {
+        if(~llListFindList(access_list, (list)llDetectedName(0)))
+        {
+            llSetStatus(STATUS_PHANTOM, TRUE);
+        }
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="collision_start.html">collision_start</a></li><li><a href="collision_end.html">collision_end</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llPassCollisions.html">llPassCollisions</a></li><li><a href="llCollisionFilter.html">llCollisionFilter</a></li><li><a href="llCollisionSound.html">llCollisionSound</a></li><li><a href="llCollisionSprite.html">llCollisionSprite</a></li><li><a href="llVolumeDetect.html">llVolumeDetect</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-3306">SVC-3306</a></li></ul>

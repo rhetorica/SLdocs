@@ -1,0 +1,149 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRezObjectWithParams",
+  "kind": "function",
+  "title": "llRezObjectWithParams",
+  "summary": "Instantiate inventory object at pos with an initial set of parameters specified in params.",
+  "aliases": [],
+  "categories": [
+    "Rez",
+    "Object",
+    "Inventory"
+  ],
+  "related": [
+    "string",
+    "list",
+    "key",
+    "DEBUG_CHANNEL",
+    "llRezObject",
+    "attach",
+    "llGetPos",
+    "object_rez",
+    "PRIM_TEMP_ON_REZ",
+    "llRezAtRoot",
+    "llGetStartParameter",
+    "llGodLikeRezObject",
+    "llGetParcelFlags"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRezObjectWithParams",
+      "revision": "2024-10-19T05:50:48Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "key llRezObjectWithParams( string inventory, list params );",
+  "params": [
+    {
+      "name": "inventory",
+      "type": "string",
+      "desc": "an object in the inventory of the prim this script is in"
+    },
+    {
+      "name": "params",
+      "type": "list",
+      "desc": ""
+    }
+  ],
+  "return_type": "key",
+  "func_id": null,
+  "sleep": 0.1,
+  "energy": 200.0,
+  "permissions": [
+    "PERMISSION_TAKE_CONTROLS"
+  ]
+}
+-->
+<p>Instantiate <var>inventory</var> object at <var>pos</var> with an initial set of parameters specified in <var>params</var>.</p>
+<p><var>pos</var> will default to the position of the object containing the script, unless REZ_POS is specified. (see below)</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">key llRezObjectWithParams( string inventory, list params );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>inventory</var></dt>
+<dd>an object in the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Inventory">inventory</a> of the prim this script is in</dd>
+<dt><a href="list.html">list</a> <var>params</var></dt>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="key.html">key</a> which will be the key of the object when it is successfully rezzed in the world.</p>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 0.1 seconds.</li><li>If <var>inventory</var> is missing from the prim's inventory   or it is not an object then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>Silently fails to rez <var>inventory</var> if REZ_POS is too far from the geometric center of the object trying to rez <var>inventory</var> (generally 10 meters; see <a href="llRezObject.html">llRezObject</a>).</li><li>When scripting attachments meant to rez objects, remember that when used in the root of an (<a href="attach.html">attached</a>) <a href="https://wiki.secondlife.com/wiki/Attachment">attachment</a> <code><a href="llGetPos.html">llGetPos</a></code> doesn't return the position of the attachment but instead returns the position of the avatar's bounding box geometric center. Read <a href="llGetPos.html">llGetPos</a> and <a href="https://wiki.secondlife.com/wiki/LlParticleSystem#Caveats"> llParticleSystem Caveats</a> for more information.</li><li>If the object is unattached and the owner of the object does not have copy permission  on <var>inventory</var>, the object will no longer be present in inventory after it is rezzed (so another attempt to rez (the same object) will fail); if the owner does have copy permission, then a copy is rezzed, and the original <var>inventory</var> remains in inventory.</li><li>If the object is attached and the owner of the object does not have copy permission  on <var>inventory</var>, an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>: "Cannot rez no copy objects from an attached object."</li><li>Silently fails if you don't have offline building rights on the land. To have the right, your objects needs to <i>either</i>:
+<ul><li>Be on land you own yourself.</li><li>Be on land where anyone is allowed to build, e.g. a sandbox.</li><li>Be deeded to the group that owns the land.</li><li>Be set to the same group that owns the land and the land have the parcel flag 'allow group to build' set.</li><li>The group role "Always allow 'Create Objects'" will only work to override this when you are online, in the region, or have a child agent in the region. See SVC-3145 in the Issues subsection of Deep Notes for more information.</li></ul></li><li>See <a href="object_rez.html">object_rez</a> for examples on how to establish communications between the rezzing object and the new prim.</li></ul>
+<h2>Examples</h2>
+<p>The list of parameters is entirely optional. If you want to rez an object exactly where the rezzer is, you may call the function with an empty list.</p>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer total_number)
+    {
+        llRezObjectWithParams("Object", []);
+    }
+}</code></pre>
+<p>The below example rezzes an object slightly above the rezzer, slowly spinning and with automatic cleanup. See <a href="https://wiki.secondlife.com/wiki/Category:LSL_Temporary">Temporary</a></p>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer total_number)
+    {
+        llRezObjectWithParams("Object", [
+            REZ_FLAGS, REZ_FLAG_TEMP | REZ_FLAG_PHANTOM,
+            REZ_POS, &lt;0,0,1&gt;, TRUE, TRUE,
+            REZ_OMEGA, &lt;0,0,1&gt;, TRUE, 0.5, PI
+        ]);
+    }
+}</code></pre>
+<p>The below is a basic example of firing a typical bullet from a worn attachment. The bullet is fired with a left-click during <a href="https://wiki.secondlife.com/wiki/Mouselook">mouselook</a>.</p>
+<pre><code class="language-lsl">default
+{
+    control(key id, integer level, integer edge)
+    {
+        integer click = level &amp; edge;
+
+        if (click &amp; CONTROL_ML_LBUTTON) {
+            llRezObjectWithParams("Bullet", [
+                REZ_POS, &lt;2,0,0&gt;, TRUE, TRUE, // Relative offset 2 meters forward
+                REZ_ROT, ZERO_ROTATION, TRUE, // Relative rotation
+                REZ_VEL, &lt;100,0,0&gt;, TRUE, FALSE, // Relative velocity 100m/s forward
+                REZ_DAMAGE, 40,
+                REZ_LOCK_AXES, &lt;1,1,1&gt;, // Disable all rotation
+                REZ_FLAGS, 0
+                | REZ_FLAG_PHYSICAL
+                | REZ_FLAG_TEMP
+                | REZ_FLAG_DIE_ON_COLLIDE
+                | REZ_FLAG_DIE_ON_NOENTRY
+                | REZ_FLAG_NO_COLLIDE_OWNER
+                | REZ_FLAG_NO_COLLIDE_FAMILY
+                | REZ_FLAG_BLOCK_GRAB_OBJECT
+            ]);
+        }
+    }
+
+    run_time_permissions(integer perm)
+    {
+        if (perm) {
+            llTakeControls(CONTROL_ML_LBUTTON, TRUE, FALSE);
+        }
+    }
+
+    attach(key id)
+    {
+        if (id) {
+            llRequestPermissions(llGetOwner(), PERMISSION_TAKE_CONTROLS);
+        }
+    }
+
+    state_entry()
+    {
+        if (llGetAttached()) {
+            llRequestPermissions(llGetOwner(), PERMISSION_TAKE_CONTROLS);
+        }
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Constants</h3>
+<ul><li><a href="PRIM_TEMP_ON_REZ.html">PRIM_TEMP_ON_REZ</a></li></ul>
+<h3>Events</h3>
+<ul><li><a href="object_rez.html">object_rez</a> – triggered when this object rezzes an object from inventory</li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llRezAtRoot.html">llRezAtRoot</a> – Rezzes the object at the requested position</li><li><a href="llRezObject.html">llRezObject</a> – Rezzes the object at the requested position</li><li><a href="llGetStartParameter.html">llGetStartParameter</a></li><li><a href="llGodLikeRezObject.html">llGodLikeRezObject</a></li><li><a href="llGetParcelFlags.html#Examples">LlGetParcelFlags#Examples</a> – Test if the parcel allows this script to rez</li></ul>

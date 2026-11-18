@@ -1,0 +1,169 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRequestAgentData",
+  "kind": "function",
+  "title": "llRequestAgentData",
+  "summary": "Requests data about agent id.",
+  "aliases": [],
+  "categories": [
+    "Dataserver",
+    "Avatar",
+    "Avatar/Name",
+    "Avatar/As A Parameter"
+  ],
+  "related": [
+    "dataserver",
+    "key",
+    "integer",
+    "DATA_ONLINE",
+    "DATA_NAME",
+    "string",
+    "DATA_BORN",
+    "DATA_RATING",
+    "llCSV2List",
+    "DATA_PAYINFO",
+    "PAYMENT_INFO_ON_FILE",
+    "PAYMENT_INFO_USED",
+    "llGetAgentInfo"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRequestAgentData",
+      "revision": "2023-10-14T03:17:08Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "key llRequestAgentData( key id, integer data );",
+  "params": [
+    {
+      "name": "id",
+      "type": "key",
+      "desc": "avatar UUID"
+    },
+    {
+      "name": "data",
+      "type": "integer",
+      "desc": "DATA_* flag"
+    }
+  ],
+  "return_type": "key",
+  "return_subtype": "handle",
+  "func_id": 155,
+  "sleep": 0.1,
+  "energy": 10.0
+}
+-->
+<p>Requests <var>data</var> about agent <var>id</var>. When <var>data</var> is available the <a href="dataserver.html">dataserver</a> event will be raised</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">key llRequestAgentData( key id, integer data );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>id</var></dt>
+<dd>avatar  <a href="key.html">UUID</a></dd>
+<dt><a href="integer.html">integer</a> <var>data</var></dt>
+<dd>DATA_* flag</dd>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Key/handle">handle</a> (a <a href="key.html">key</a>) for the <a href="dataserver.html">dataserver</a> event when it is raised.</p>
+<h2>Constants</h2>
+<table>
+<tr>
+<th colspan="2"><var>data</var> Constant</th><th>Type</th><th colspan="4">Description</th></tr><tr>
+<td><a href="DATA_ONLINE.html">DATA_ONLINE</a></td><td>1</td><td>(<a href="integer.html">integer</a>) boolean</td><td colspan="4">If the requested agent is online</td></tr><tr>
+<td><a href="DATA_NAME.html">DATA_NAME</a></td><td>2</td><td><a href="string.html">string</a></td><td colspan="4">The requested agent's <a href="https://wiki.secondlife.com/wiki/Category:LSL_Avatar/Name">legacy name</a></td></tr><tr>
+<td><a href="DATA_BORN.html">DATA_BORN</a></td><td>3</td><td><a href="string.html">string</a></td><td colspan="4">The account creation/"born on" date as a string in an ISO 8601 format of YYYY-MM-DD.</td></tr><tr>
+<td><a href="DATA_RATING.html">DATA_RATING</a></td><td>4</td><td><a href="llCSV2List.html">llCSV2List</a>()</td><td colspan="4"><b>Deprecated</b>: Returns [0, 0, 0, 0, 0, 0]<br/>Used to return: [pos_behavior, neg_behavior, pos_appearance, neg_appearance, pos_building, neg_building]</td></tr><tr>
+<td rowspan="3"><a href="DATA_PAYINFO.html">DATA_PAYINFO</a></td><td rowspan="3">8</td><td rowspan="3">(<a href="integer.html">integer</a>) mask</td><th colspan="3">Flag</th><th>Description</th></tr><tr>
+<td colspan="2"><a href="PAYMENT_INFO_ON_FILE.html">PAYMENT_INFO_ON_FILE</a></td><td>0x1</td><td>If payment info is on file.</td></tr><tr>
+<td colspan="2"><a href="PAYMENT_INFO_USED.html">PAYMENT_INFO_USED</a></td><td>0x2</td><td>If payment info has been used.</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 0.1 seconds.</li><li><a href="DATA_BORN.html">DATA_BORN</a> is not UTC. It is Pacific Time based.</li><li>It's worth restating: if the requested data does not exist - or if the key given is not for an agent - then <a href="dataserver.html">dataserver</a> will <b>not</b> be raised.</li></ul>
+<h2>Examples</h2>
+<p><b>DATA_NAME</b></p><pre><code class="language-lsl">key owner_key;
+key owner_name_query;
+string owner_name;
+
+default
+{
+    state_entry()
+    {
+        owner_key = llGetOwner();
+        owner_name_query = llRequestAgentData(owner_key, DATA_NAME);
+    }
+    dataserver(key queryid, string data)
+    {
+        if ( owner_name_query == queryid )
+        {
+            owner_name = data;
+            llSay(0, "The owner of this script is called : " + owner_name );
+        }
+    }
+}//Anylyn Hax 06:19, 23 July 2007 (PDT)</code></pre><p><b>DATA_ONLINE</b></p><pre><code class="language-lsl">/*
+    Server friendly online status example by Daemonika Nightfire.
+    
+    It is not a big load for the server to check every 2 minutes if there is an avatar in the region.
+    But it is nonsense to trigger a dataserver event for online status when nobody is in the region.
+    For this purpose, the script checks the number of avatars in the region on each pass.
+*/
+
+key owner;
+float repeat = 120.0; // 60 - 120 sec. Recommended, faster than 60 seconds and LL will kick your XXX.
+
+key status_request;
+Status()
+{
+    integer agent_count = llGetRegionAgentCount();
+    if(agent_count &gt; 0) // skip the request if nobody is in the region
+    {
+        status_request = llRequestAgentData(owner, DATA_ONLINE);
+    }
+}
+
+default
+{
+    state_entry()
+    {
+        owner = llGetOwner();
+        llSetTimerEvent(repeat);
+        Status();
+    }
+
+    timer()
+    {
+        Status();
+    }
+    
+    dataserver(key queryid, string data)
+    {
+        if(queryid == status_request) 
+        {
+            // requested data contains the string "0" or "1" for DATA_ONLINE
+            // i convert it to an integer and use the boolean as index
+            
+            //list index = [   0,       1,     2(0+2), 3(1+2)  ]
+            list status = ["OFFLINE","ONLINE",&lt;1,0,0&gt;,&lt;0,1,0&gt;];
+            
+            string text = llList2String(status,(integer)data);    // boolean/index = 0   or 1
+            vector color = llList2Vector(status,(integer)data+2); // boolean/index = 0+2 or 1+2
+            
+            llSetText(text, color, 1.0);
+        }
+    }
+    
+    on_rez(integer Dae)
+    {
+        llResetScript();
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="dataserver.html">dataserver</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetAgentInfo.html">llGetAgentInfo</a></li></ul>
+<h2>Deep notes</h2>
+<p>If you merely wish to show avatar name information in the viewer window, it may be more straightforward to avoid a DATA_NAME dataserver event and simply output:</p><pre><code class="language-lsl">llSay(0, "secondlife:///app/agent/" + (string)id + "/about");</code></pre>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-215">SVC-215</a></li><li><a href="https://jira.secondlife.com/browse/SVC-6831">SVC-6831</a></li></ul>

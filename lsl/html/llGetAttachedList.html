@@ -1,0 +1,89 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetAttachedList",
+  "kind": "function",
+  "title": "llGetAttachedList",
+  "summary": "By design HUD attachment keys are not reported by this function.",
+  "aliases": [],
+  "categories": [
+    "Attachment",
+    "Avatar",
+    "Avatar/As A Parameter"
+  ],
+  "related": [
+    "key",
+    "list",
+    "attach",
+    "llGetAttached",
+    "llGetAttachedListFiltered",
+    "llAttachToAvatar",
+    "llDetachFromAvatar",
+    "llGetObjectDetails",
+    "OBJECT_ATTACHED_POINT"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetAttachedList",
+      "revision": "2025-01-21T00:17:38Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "list llGetAttachedList( key avatar );",
+  "params": [
+    {
+      "name": "avatar",
+      "type": "key",
+      "desc": "avatar UUID that is in the same region"
+    }
+  ],
+  "return_type": "list",
+  "func_id": "?",
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">list llGetAttachedList( key avatar );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>avatar</var></dt>
+<dd>avatar  <a href="key.html">UUID</a> that is in the same <a href="https://wiki.secondlife.com/wiki/Region">region</a></dd>
+</dl>
+<p>By design HUD attachment keys are not reported by this function.<br/> <br/>
+If avatar is a child agent, ["NOT ON REGION"] is returned.<br/>
+If avatar is not a main agent and not a child agent or not an agent at all, ["NOT FOUND"] is returned.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="list.html">list</a> of object keys corresponding to public attachments worn by an <var>avatar</var> in the order they were attached.</p>
+<h2>Caveats</h2>
+<p><br/>
+When an avatar first arrives in a region, there is a brief period when their attachments are not yet fully rezzed or added.  During this time, those attachments will not appear in the results.</p>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Touch to list all attachments
+
+default
+{
+    touch_start(integer total_number)
+    {
+        list AttachedNames;
+        list AttachedUUIDs = llGetAttachedList(llDetectedKey(0));
+        integer i;
+        while (i &lt; llGetListLength(AttachedUUIDs) )
+        {
+            list temp = llGetObjectDetails(llList2Key(AttachedUUIDs,i),[OBJECT_NAME]);
+            AttachedNames += [llList2String(temp,0)];
+            ++i;
+        }
+        llSay(PUBLIC_CHANNEL,"\n" + llDumpList2String(AttachedNames,"\n"));
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="attach.html">attach</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetAttached.html">llGetAttached</a></li><li><a href="llGetAttachedListFiltered.html">llGetAttachedListFiltered</a></li><li><a href="llAttachToAvatar.html">llAttachToAvatar</a></li><li><a href="llDetachFromAvatar.html">llDetachFromAvatar</a></li><li><a href="llAttachToAvatar.html">llAttachToAvatar</a></li><li><a href="llGetObjectDetails.html">llGetObjectDetails</a> – <a href="OBJECT_ATTACHED_POINT.html">OBJECT_ATTACHED_POINT</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<ul><li>20/Dec/08 <a href="https://jira.secondlife.com/browse/SVC-3560">SVC-3560</a> – llQueryAvatarAttachments Suggested</li><li>30/Apr/13 <a href="https://jira.secondlife.com/browse/BUG-2467">BUG-2467</a> – llGetAttachedList Suggested</li><li>14/Jul/15 <a href="https://jira.secondlife.com/browse/BUG-9683">BUG-9683</a> – llGetAttachedList Suggested again</li></ul>

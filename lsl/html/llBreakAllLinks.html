@@ -1,0 +1,80 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llBreakAllLinks",
+  "kind": "function",
+  "title": "llBreakAllLinks",
+  "summary": "Delinks all prims in the link set.",
+  "aliases": [],
+  "categories": [
+    "Link",
+    "Link/Management",
+    "Requires Permissions"
+  ],
+  "related": [
+    "PERMISSION_CHANGE_LINKS",
+    "llRequestPermissions",
+    "run_time_permissions",
+    "DEBUG_CHANNEL",
+    "changed",
+    "CHANGED_LINK",
+    "llGetPermissions",
+    "llGetPermissionsKey",
+    "llBreakLink",
+    "llCreateLink"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlBreakAllLinks",
+      "revision": "2015-01-22T07:08:43Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llBreakAllLinks();",
+  "params": [],
+  "return_type": "void",
+  "func_id": 143,
+  "sleep": 0.0,
+  "energy": 10.0,
+  "permissions": [
+    "PERMISSION_CHANGE_LINKS"
+  ]
+}
+-->
+<p>Delinks all prims in the link set.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llBreakAllLinks();</code></pre>
+<p>To run this function the script must request the <a href="PERMISSION_CHANGE_LINKS.html">PERMISSION_CHANGE_LINKS</a>  permission with <a href="llRequestPermissions.html">llRequestPermissions</a> and it must be granted by the owner.</p>
+<h2>Caveats</h2>
+<p>|</p><ul><li>Do not depend upon the auto-grant status of permissions. <b>Always</b> use the <a href="run_time_permissions.html">run_time_permissions</a> event.</li><li>If the script lacks the permission <a href="PERMISSION_CHANGE_LINKS.html">PERMISSION_CHANGE_LINKS</a>, the script will shout an error on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> and the operation fails (but the script continues to run).* If <a href="PERMISSION_CHANGE_LINKS.html">PERMISSION_CHANGE_LINKS</a>  is granted by anyone other than the owner, then when the function is called an error will be shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>Once the <a href="PERMISSION_CHANGE_LINKS.html">PERMISSION_CHANGE_LINKS</a> permission is granted there is no way to revoke it except from inside the script (for example, with a new <a href="llRequestPermissions.html">llRequestPermissions</a> call) or the script is reset or deleted.</li></ul> <h4>Permissions</h4>
+<li>This function fails if the owner does not have edit permissions on the object containing the script, the system message "<i>Delink failed because you do not have edit permission</i>" is received by the owner.</li>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//-- requests permission to change linkes, then breaks all links on touch.
+default{
+  state_entry(){
+    llRequestPermissions( llGetOwner(), PERMISSION_CHANGE_LINKS );
+  }
+
+  run_time_permissions( integer vBitPermissions ){
+    if (PERMISSION_CHANGE_LINKS &amp; vBitPermissions){
+      state sMain;
+    }else{
+      llResetScript();
+    }
+  }
+}
+
+state sMain{
+  touch_start( integer vIntTouched ){
+    llBreakAllLinks();
+  }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="run_time_permissions.html">run_time_permissions</a> – Permission receiving event</li><li><a href="changed.html">changed</a> – <a href="CHANGED_LINK.html">CHANGED_LINK</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetPermissions.html">llGetPermissions</a> – Get the permissions granted</li><li><a href="llGetPermissionsKey.html">llGetPermissionsKey</a> – Get the agent who granted permissions</li><li><a href="llRequestPermissions.html">llRequestPermissions</a> – Request permissions</li><li><a href="llBreakLink.html">llBreakLink</a> – Break a link</li><li><a href="llCreateLink.html">llCreateLink</a> – Link to another object</li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Script">Script permissions</a></li></ul>

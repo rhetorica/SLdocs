@@ -1,0 +1,87 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llListRandomize",
+  "kind": "function",
+  "title": "llListRandomize",
+  "summary": "This function supports Strided Lists.",
+  "aliases": [],
+  "categories": [
+    "List"
+  ],
+  "related": [
+    "list",
+    "integer",
+    "llListSort",
+    "llFrand"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlListRandomize",
+      "revision": "2015-01-22T19:15:55Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "list llListRandomize( list src, integer stride );",
+  "params": [
+    {
+      "name": "src",
+      "type": "list",
+      "desc": "A list you want to randomize."
+    },
+    {
+      "name": "stride",
+      "type": "integer",
+      "desc": "number of entries per stride, if less than 1 it is assumed to be 1"
+    }
+  ],
+  "return_type": "list",
+  "func_id": 197,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">list llListRandomize( list src, integer stride );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="list.html">list</a> <var>src</var></dt>
+<dd>A list you want to randomize.</dd>
+<dt><a href="integer.html">integer</a> <var>stride</var></dt>
+<dd>number of entries per stride, if less than 1 it is assumed to be 1</dd>
+</dl>
+<p>This function supports <a href="list.html#Strided_lists">Strided Lists</a>.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="list.html">list</a> which is a randomized permutation of <var>src</var>.</p>
+<h2>Specification</h2>
+<p>When you want to randomize the position of every list element, specify a stride of 1. This is perhaps the setting most used.</p>
+<p>If the stride is not a factor of the list length, the <var>src</var> list is returned. In other words, <code>llGetListLength(<var>src</var>) % stride</code> must be 0.</p>
+<p>Conceptually, the algorithm selects <code>llGetListLength(<var>src</var>) / stride</code> buckets, and then for each bucket swaps in the contents with another bucket.</p>
+<h2>Examples</h2>
+<pre><code class="language-lsl">list dice = ["2", "4", "1", "6", "3", "5"];
+
+default
+{
+    touch_start(integer num_detected) {
+        list shuffled = llListRandomize(dice, 1);
+        llOwnerSay(llList2CSV(shuffled));
+    }
+}</code></pre>
+<pre><code class="language-lsl">list list01 = ["Cold", "pizza", "in", "the", "early", "morning"];
+
+list list_random = llListRandomize(list01, 2);</code></pre>
+<p><code>list_random</code> could be:</p>
+<ol><li>["Cold", "pizza", "in", "the", "early", "morning"]</li><li>["Cold", "pizza", "early", "morning", "in", "the"]</li><li>["in", "the", "Cold", "pizza", "early", "morning"]</li><li>["in", "the", "early", "morning", "Cold", "pizza"]</li><li>["early", "morning", "Cold", "pizza", "in", "the"]</li><li>["early", "morning", "in", "the", "Cold", "pizza"]</li></ol>
+<p>Notice that two adjacent elements from the original list are always kept together, because the stride of 2 was specified.</p>
+<pre><code class="language-lsl">list list_random = llListRandomize(list01, 6);</code></pre>
+<p>list_random in this instance is the original list, exactly in the order it already was, because we told it to keep every set of six elements together, and there are only six elements in the list.</p>
+<h2>Notes</h2>
+<p>Bear in mind that the source list will remain unchanged. Instead, a new list will be produced. So, it's important that you capture this with a variable (unless you are acting directly on the results.)</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llListSort.html">llListSort</a></li><li><a href="llFrand.html">llFrand</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Source</h3>
+<p>lsa_randomize(): 'linden\indra\lscript\lscript_library\lscript_alloc.cpp'</p>

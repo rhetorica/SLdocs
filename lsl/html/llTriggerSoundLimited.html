@@ -1,0 +1,160 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llTriggerSoundLimited",
+  "kind": "function",
+  "title": "llTriggerSoundLimited",
+  "summary": "Plays sound at volume, centered at but not attached to the object, limited to the box defined by vectors top_north_east and bottom_south_west",
+  "aliases": [],
+  "categories": [
+    "Sound",
+    "History/Added/0.4.0"
+  ],
+  "related": [
+    "string",
+    "key",
+    "float",
+    "vector",
+    "llPlaySound",
+    "DEBUG_CHANNEL",
+    "llTriggerSound"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlTriggerSoundLimited",
+      "revision": "2024-05-24T15:03:38Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llTriggerSoundLimited( string sound, float volume, vector top_north_east, vector bottom_south_west );",
+  "params": [
+    {
+      "name": "sound",
+      "type": "string",
+      "desc": "a sound in the inventory of the prim this script is in or a UUID of a sound"
+    },
+    {
+      "name": "volume",
+      "type": "float",
+      "desc": "between 0.0 (silent) and 1.0 (loud) (0.0 <= volume <= 1.0)"
+    },
+    {
+      "name": "top_north_east",
+      "type": "vector",
+      "desc": "position in region coordinates"
+    },
+    {
+      "name": "bottom_south_west",
+      "type": "vector",
+      "desc": "position in region coordinates"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 212,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Plays <var>sound</var> at <var>volume</var>, centered at but not attached to the object, limited to the box defined by vectors <var>top_north_east</var> and <var>bottom_south_west</var></p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llTriggerSoundLimited( string sound, float volume, vector top_north_east, vector bottom_south_west );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>sound</var></dt>
+<dd>a sound in the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Inventory">inventory</a> of the prim this script is in or a <a href="key.html">UUID</a> of a sound</dd>
+<dt><a href="float.html">float</a> <var>volume</var></dt>
+<dd>between 0.0 (silent) and 1.0 (loud) (<code>0.0 &lt;= <var>volume</var> &lt;= 1.0</code>)</dd>
+<dt><a href="vector.html">vector</a> <var>top_north_east</var></dt>
+<dd>position in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region coordinates</a></dd>
+<dt><a href="vector.html">vector</a> <var>bottom_south_west</var></dt>
+<dd>position in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region coordinates</a></dd>
+</dl>
+<p>If the object moves the sound does not move with it.<br/>Use <a href="llPlaySound.html">llPlaySound</a> to play a sound attached to the object.</p>
+<h2>Caveats</h2>
+<ul><li>If <var>sound</var> is missing from the prim's inventory  and it is not a <a href="key.html">UUID</a> or it is not a sound then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.* If <var>sound</var> is a <a href="key.html">UUID</a> then there are no new <a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Asset">asset permissions</a> consequences for the object.
+<ul><li>The resulting object develops no new usage restrictions that might have occurred if the asset had been placed in the prims inventory.</li></ul></li><li>Unlike <a href="https://wiki.secondlife.com/wiki/LlSetSoundRadius">llSetSoundRadius</a>, the sound audibility is determined by <b>avatar</b> position and not camera position.</li><li>If the script is attached and the parcel has avatar sounds turned off, an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>: "Too many sound triggers."</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">/*
+    Single Prim llTriggerSoundLimited Helper by Daemonika Nightfire.
+ 
+    Just use this script in a single prim and make the prim as big as your room.
+    If you then click on the prim, the sound will only be triggered inside and you will get a message with a finished LSL code.
+    You can simply copy this code to the clipboard and use it in your actual script.
+    
+    Important:
+    You cannot rotate the prim, the code needs global coordinates.
+*/
+
+string sound = "c704dbd8-53b1-246d-e197-b486e92da45b"; // use here your own sound uuid
+
+////////// nothing to do below this line \\\\\\\\\\
+default
+{
+    state_entry()
+    {
+        llSetStatus(STATUS_PHANTOM, TRUE);
+        llSetRot(ZERO_ROTATION);
+    }
+
+    touch_start(integer total_number)
+    {
+        llSetRot(ZERO_ROTATION);
+        vector my_pos = llGetPos();
+        vector my_scale = llGetScale();
+        
+        float _X = my_scale.x/2;
+        float _Y = my_scale.y/2;
+        float _Z = my_scale.z/2;
+        
+        vector bottom_south_west = &lt;my_pos.x - _X, my_pos.y - _Y, my_pos.z - _Z&gt;;
+        vector top_north_east    = &lt;my_pos.x + _X, my_pos.y + _Y, my_pos.z + _Z&gt;;
+        
+        llTriggerSoundLimited(sound, 1.0, top_north_east, bottom_south_west);
+        
+        llOwnerSay("\nllTriggerSoundLimited(\"" + sound + "\", 1.0, " + (string)top_north_east + ", " + (string)bottom_south_west + ");");
+    }
+    
+    on_rez(integer Dae)
+    {
+        llResetScript();
+    }
+}</code></pre>
+<h4>Secret Collision Sound</h4>
+<p>This will play a sound on collision, only to the person who collided with it.
+It can be used for haunted houses where you want to add confusion, since others wont hear!</p>
+<pre><code class="language-lsl">string sound = "a9da4612-5d4b-662a-050a-c821c394991f"; // squeaky toy
+
+playSoundAt(key avatar, string sound, float volume)
+{
+    if (llGetAgentSize(avatar)) // Make sure theyre actually present
+    {
+        vector pos = (vector)llList2String(llGetObjectDetails(avatar, [OBJECT_POS]),0); // Their position
+        list scale = llGetBoundingBox(avatar); // The corners of their bounding box
+        vector corner2 = pos+llList2Vector(scale,1); // Top northeast corner of their bounding box
+        vector corner1 = pos+llList2Vector(scale,0); // Bottom southwest corner of their bounding box
+        llTriggerSoundLimited(sound, volume, corner2, corner1); // Play sound in their location only
+    }
+}
+default
+{
+    collision_start(integer n)
+    {
+        key bumper = llDetectedKey(0);
+        float volume = 1.0; // Volume is affected by distance like llPlaySound!
+        playSoundAt(bumper, sound, volume);
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llPlaySound.html">llPlaySound</a></li><li><a href="llTriggerSound.html">llTriggerSound</a></li><li><a href="https://wiki.secondlife.com/wiki/LlSetSoundRadius">llSetSoundRadius</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-4897">SVC-4897</a></li></ul>
+<h3>History</h3>
+<ul><li><a href="llTriggerSoundLimited.html">llTriggerSoundLimited</a> Added in <a href="http://secondlife.wikia.com/wiki/Version_0.4.0">SL 0.4.0</a><sup>[1]</sup></li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>Early release notes were not very accurate or thorough, they sometimes included information about features added in previous releases or failed to include information about features added in that release.</li>
+</ol>

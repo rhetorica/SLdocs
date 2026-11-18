@@ -1,0 +1,167 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRequestSecureURL",
+  "kind": "function",
+  "title": "llRequestSecureURL",
+  "summary": "Requests one HTTPS:// (SSL) URL for use by this object.",
+  "aliases": [],
+  "categories": [
+    "HTTP",
+    "HTTP/Server"
+  ],
+  "related": [
+    "http_request",
+    "key",
+    "CHANGED_REGION_START",
+    "llRequestURL",
+    "llGetFreeURLs",
+    "llReleaseURL",
+    "llHTTPResponse",
+    "llGetHTTPHeader"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRequestSecureURL",
+      "revision": "2023-02-24T10:55:44Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "key llRequestSecureURL();",
+  "params": [],
+  "return_type": "key",
+  "return_subtype": "handle",
+  "func_id": 346,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Requests one <code>HTTPS://</code> (<a href="https://en.wikipedia.org/wiki/SSL">SSL</a>) <a href="https://en.wikipedia.org/wiki/URL">URL</a> for use by this <a href="https://wiki.secondlife.com/wiki/Object">object</a>. The <a href="http_request.html">http_request</a> <a href="https://wiki.secondlife.com/wiki/Event">event</a> is triggered with result of the request. <a href="https://wiki.secondlife.com/wiki/LSL_HTTP_server#Introduction">HTTPS-in</a> uses port <code>12043</code>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">key llRequestSecureURL();</code></pre>
+<h2>Return value</h2>
+<p>Returns a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Key/handle">handle</a> (a <a href="key.html">key</a>) used for identifying the result of the request in the <a href="http_request.html">http_request</a> <a href="https://wiki.secondlife.com/wiki/Event">event</a>.</p>
+<h2>Caveats</h2>
+<ul><li>HTTPS-in uses port <code>12043</code> (that port is in the URL returned by this method).</li><li>When a <a href="https://wiki.secondlife.com/wiki/Region">region</a> is (re)started all <a href="http_request.html">HTTP server</a> URLs are automatically released and invalidated.
+<ul><li>Use <a href="CHANGED_REGION_START.html">CHANGED_REGION_START</a> to detect this so a new URL can be requested.</li></ul></li><li>The <a href="https://en.wikipedia.org/wiki/Public_key_certificate">server certificate</a> is <a href="https://en.wikipedia.org/wiki/Self-signed_certificate">signed</a> by our own Linden Lab <a href="https://en.wikipedia.org/wiki/Certificate_Authority">Certificate Authority</a>. In order for your <a href="https://wiki.secondlife.com/wiki/Second_Life_Viewer">client</a> to validate the server certificate, you will need to download and install our CA certificate and add it to the CA store on your system: you can download it from <a href="https://raw.githubusercontent.com/secondlife/llca/master/LindenLab.crt">https://raw.githubusercontent.com/secondlife/llca/master/LindenLab.crt</a><sup>[1]</sup></li></ul>
+<h2>Examples</h2>
+<blockquote>Never ever forget to release a URL again which you have requested! URLs are region resources just like prims. If you take them all you can get into big trouble with the <a href="https://wiki.secondlife.com/wiki/Private_Region">region owner</a> and/or <a href="https://wiki.secondlife.com/wiki/Estate_Manager">estate managers</a>.</blockquote>
+<p>Requesting a secure URL:</p>
+<pre><code class="language-lsl">string secureUrl;
+key urlRequestId;
+key selfCheckRequestId;
+ 
+request_secure_url()
+{
+    llReleaseURL(secureUrl);
+    secureUrl = "";
+ 
+    urlRequestId = llRequestSecureURL();
+}
+ 
+throw_exception(string inputString)
+{
+    key owner = llGetOwner();
+    llInstantMessage(owner, inputString);
+ 
+    // yeah, bad way to handle exceptions by restarting.
+    // However this is just a demo script...
+ 
+    llResetScript();
+}
+ 
+default
+{
+    on_rez(integer start_param)
+    {
+        llResetScript();
+    }
+ 
+    changed(integer change)
+    {
+        if (change &amp; (CHANGED_OWNER | CHANGED_INVENTORY))
+        {
+            llReleaseURL(secureUrl);
+            secureUrl = "";
+ 
+            llResetScript();
+        }
+ 
+        if (change &amp; (CHANGED_REGION | CHANGED_REGION_START | CHANGED_TELEPORT))
+            request_secure_url();
+    }
+ 
+    state_entry()
+    {
+        request_secure_url();
+    }
+ 
+    http_request(key id, string method, string body)
+    {
+        integer responseStatus = 400;
+        string responseBody = "Unsupported method";
+ 
+        if (method == URL_REQUEST_DENIED)
+            throw_exception("The following error occurred while attempting to get a free URL for this device:\n \n" + body);
+ 
+        else if (method == URL_REQUEST_GRANTED)
+        {
+            secureUrl = body;
+            key owner = llGetOwner();
+            llLoadURL(owner, "Click to visit my URL!", secureUrl);
+ 
+            // check every 5 mins for dropped URL
+            llSetTimerEvent(300.0);
+        }
+        else if (method == "GET")
+        {
+            responseStatus = 200;
+            responseBody = "Hello world!";
+        }
+        // else if (method == "POST") ...;
+        // else if (method == "PUT") ...;
+        // else if (method == "DELETE") { responseStatus = 403; responseBody = "forbidden"; }
+ 
+        llHTTPResponse(id, responseStatus, responseBody);
+    }
+ 
+    http_response(key id, integer status, list metaData, string body)
+    {
+        if (id == selfCheckRequestId)
+        {
+            // If you're not usually doing this,
+            // now is a good time to get used to doing it!
+            selfCheckRequestId = NULL_KEY;
+ 
+            if (status != 200)
+                request_secure_url();
+        }
+ 
+        else if (id == NULL_KEY)
+            throw_exception("Too many HTTP requests too fast!");
+    }
+ 
+    timer()
+    {
+        selfCheckRequestId = llHTTPRequest(secureUrl,
+                                [HTTP_METHOD, "GET",
+                                    HTTP_VERBOSE_THROTTLE, FALSE,
+                                    HTTP_BODY_MAXLENGTH, 16384],
+                                "");
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llRequestURL.html">llRequestURL</a></li><li><a href="llGetFreeURLs.html">llGetFreeURLs</a></li><li><a href="llReleaseURL.html">llReleaseURL</a></li><li><a href="llHTTPResponse.html">llHTTPResponse</a></li><li><a href="llGetHTTPHeader.html">llGetHTTPHeader</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/LSL_http_server">LSL http server</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<ul><li>1836</li></ul>
+<blockquote><a href="llRequestSecureURL.html">llRequestSecureURL</a> uses a self-issued certificate, which can cause all kinds of spurious errors. If you are encountering issues, check that your remote is configured to recognize the Linden Lab Certificate Authority. Check the Caveats section below for details.</blockquote>
+<h2>Footnotes</h2>
+<ol>
+<li>Note that Linden Lab has moved from the old BitBucket repository to GitHub; the link is to the <a href="https://github.com/secondlife/llca">new official repository</a>.</li>
+</ol>

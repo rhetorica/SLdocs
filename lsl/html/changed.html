@@ -1,0 +1,194 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "changed",
+  "kind": "event",
+  "title": "changed",
+  "summary": "Various changes to the object/prim trigger this event.",
+  "aliases": [],
+  "categories": [
+    "Inventory",
+    "Script",
+    "Color",
+    "Alpha",
+    "Texture",
+    "Link",
+    "Sit",
+    "Link/Management",
+    "Region",
+    "Owner",
+    "Prim"
+  ],
+  "related": [
+    "integer",
+    "operators",
+    "CHANGED_INVENTORY",
+    "CHANGED_COLOR",
+    "CHANGED_SHAPE",
+    "CHANGED_SCALE",
+    "CHANGED_TEXTURE",
+    "CHANGED_LINK",
+    "CHANGED_ALLOWED_DROP",
+    "CHANGED_OWNER",
+    "CHANGED_REGION",
+    "CHANGED_TELEPORT",
+    "attach",
+    "CHANGED_REGION_START",
+    "CHANGED_MEDIA",
+    "CHANGED_RENDER_MATERIAL",
+    "state",
+    "llGetOwner",
+    "CHANGED_PERMISSIONS",
+    "llAllowInventoryDrop"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "Changed",
+      "revision": "2024-04-30T16:41:41Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "changed( integer change )",
+  "params": [
+    {
+      "name": "change",
+      "type": "integer",
+      "desc": "bit field of CHANGED_* flags",
+      "subtype": "bit_field"
+    }
+  ],
+  "event_id": 30
+}
+-->
+<p>Various changes to the <a href="https://wiki.secondlife.com/wiki/Object">object</a>/<a href="https://wiki.secondlife.com/wiki/Prim">prim</a> trigger this event.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">changed( integer change )</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>change</var> (bit_field)</dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Bit_field">bit field</a> of CHANGED_* flags</dd>
+</dl>
+<p>Multiple changes can be represented in a single event, so use <a href="operators.html#_De_Morgan.27s_laws">bitwise arithmetic</a>.</p>
+<h2>Constants</h2>
+<table>
+<tr>
+<th>Flag</th><th></th><th>Description</th><th>Scope</th></tr><tr>
+<td><a href="CHANGED_INVENTORY.html">CHANGED_INVENTORY</a></td><td>0x001</td><td>Prim inventory has changed<sup>[1]</sup>.</td><td>prim</td></tr><tr>
+<td><a href="CHANGED_COLOR.html">CHANGED_COLOR</a></td><td>0x002</td><td>Prim color or alpha parameters have changed.</td><td>prim</td></tr><tr>
+<td><a href="CHANGED_SHAPE.html">CHANGED_SHAPE</a></td><td>0x004</td><td>Prim shape has changed.</td><td>prim</td></tr><tr>
+<td><a href="CHANGED_SCALE.html">CHANGED_SCALE</a></td><td>0x008</td><td>Prim scale has changed.</td><td>prim</td></tr><tr>
+<td><a href="CHANGED_TEXTURE.html">CHANGED_TEXTURE</a></td><td>0x010</td><td>Prim texture parameters have changed.</td><td>prim</td></tr><tr>
+<td><a href="CHANGED_LINK.html">CHANGED_LINK</a></td><td>0x020</td><td>The number of prims making up the object or avatars seated on the object have changed.</td><td>object</td></tr><tr>
+<td><a href="CHANGED_ALLOWED_DROP.html">CHANGED_ALLOWED_DROP</a></td><td>0x040</td><td>A user other than the owner (or the owner if the object is no-mod) has added inventory to the prim.</td><td>prim</td></tr><tr>
+<td><a href="CHANGED_OWNER.html">CHANGED_OWNER</a></td><td>0x080</td><td>The object has changed owners.</td><td>object</td></tr><tr>
+<td><a href="CHANGED_REGION.html">CHANGED_REGION</a></td><td>0x100</td><td>The object has changed region.</td><td>object</td></tr><tr>
+<td><a href="CHANGED_TELEPORT.html">CHANGED_TELEPORT</a></td><td>0x200</td><td>The avatar to whom this object is <a href="attach.html">attached</a> has teleported.</td><td>object</td></tr><tr>
+<td><a href="CHANGED_REGION_START.html">CHANGED_REGION_START</a></td><td>0x400</td><td>The region this object is in has just come online.</td><td>region</td></tr><tr>
+<td><a href="CHANGED_MEDIA.html">CHANGED_MEDIA</a></td><td>0x800</td><td><a href="https://wiki.secondlife.com/wiki/Category:LSL_Prim_Media">Prim Media</a> has changed.</td><td>prim</td></tr><tr>
+<td><a href="CHANGED_RENDER_MATERIAL.html">CHANGED_RENDER_MATERIAL</a></td><td>0x1000</td><td><a href="https://wiki.secondlife.com/wiki/Category:GlTF">Render Material</a> has changed.</td><td>prim</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>This <a href="https://wiki.secondlife.com/wiki/Event">event</a> will trigger in any <a href="https://wiki.secondlife.com/wiki/Script">script</a> using it (in its current running <a href="state.html">state</a>) whether the script be in a <a href="https://wiki.secondlife.com/wiki/Child_prim">child</a> or <a href="https://wiki.secondlife.com/wiki/Root_prim">root prim</a> of a <a href="https://wiki.secondlife.com/wiki/Link_set">link_set</a>, e. g., a changed event in a script in the wheel (child prim) of a car will trigger when any avatar sits on or stands from the seat (root prim) of that car.</li><li><code>CHANGED_SCALE</code> will fire when the scale of at least one prim in the linked object has changed. Only the root prim will receive this event.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    changed(integer change)
+    {
+        // note that it's &amp; and not &amp;&amp;... it's bitwise!
+        if (change &amp; CHANGED_INVENTORY)         
+        {
+            llOwnerSay("The inventory has changed.");
+        }
+        if (change &amp; CHANGED_COLOR) 
+        {
+            llOwnerSay("The color or alpha changed.");
+        }
+        if (change &amp; CHANGED_SHAPE) 
+        {
+            llOwnerSay("The prims shape has changed.");
+        }
+        if (change &amp; CHANGED_SCALE) 
+        {
+            llOwnerSay("The prims size has changed.");
+        }
+        if (change &amp; CHANGED_TEXTURE) 
+        {
+            llOwnerSay("The prims texture or texture attributes have changed.");
+        }
+        if (change &amp; CHANGED_LINK) 
+        {
+            llOwnerSay("The number of links have changed.");
+        }
+        if (change &amp; CHANGED_ALLOWED_DROP) 
+        {
+            llOwnerSay("The inventory has changed as a result of a user without mod permissions "+
+                       "dropping an item on the prim and it being allowed by the script.");
+        }
+        if (change &amp; CHANGED_OWNER) 
+        {
+            llOwnerSay("The owner of the object has changed.");
+        }
+        if (change &amp; CHANGED_REGION) 
+        {
+            llOwnerSay("The region the object is in has changed.");
+        }
+        if (change &amp; CHANGED_TELEPORT) 
+        {
+            llOwnerSay("The object has been teleported while attached.");
+        }
+        if (change &amp; CHANGED_REGION_START) 
+        {
+            llOwnerSay("The regions has just restarted.");
+        }
+    }
+}</code></pre>
+<p>For the same action to be called for multiple changes we can use the following syntax:</p>
+<pre><code class="language-lsl">default
+{
+    changed(integer change)
+    {
+        if(change &amp; (CHANGED_OWNER | CHANGED_INVENTORY)) // Either of the changes will return true.
+            llResetScript();
+    }
+}</code></pre>
+<h2>Notes</h2>
+<ul><li>Always test the value of <var>change</var> for the specific <code>CHANGED_*</code> flags you are interested in, unless you want your script to act upon any change that can cause a changed event to trigger.
+<ul><li>New <code>CHANGED_*</code> flags, bugs and bug fixes could conceivably be added by LL at any time. Scripts should be written under the assumption that they will receive <i>changed</i> events not expected at the time or place of writing. For future proof scripts, use bitwise conditions as in the examples.</li></ul></li><li>See <a href="llGetOwner.html">llGetOwner</a> for a full discussion on <code>(change &amp; CHANGED_OWNER)</code></li><li><a href="CHANGED_INVENTORY.html">CHANGED_INVENTORY</a> will also trigger when inventory permissions are changed, a new feature request for a <a href="CHANGED_PERMISSIONS.html">CHANGED_PERMISSIONS</a> flag to trigger when the object permissions are changed can be voted for at <a href="https://jira.secondlife.com/browse/SCR-411">SCR-411</a><sup>[2]</sup></li><li>If leaving a <a href="state.html">state</a> from within a <a href="changed.html">changed</a> event that registers a change just before the <a href="state.html">state</a> change, on return to that state, the changed event will trigger. For example —</li></ul>
+<pre><code class="language-lsl">default
+{
+    changed(integer change)
+    {
+        if(change &amp; CHANGED_LINK)
+        {
+            integer links = 0;
+            if(llGetObjectPrimCount(llGetKey()) &lt; (links = llGetNumberOfPrims()))
+            {
+                llUnSit(llGetLinkKey(links));
+                state whatever;
+            }
+            else
+            llOwnerSay("Some kind of linking or unlinking has changed me but, I am not being sat on.");
+            // This will be chatted after returning to the default state.
+        }
+    }
+}
+state whatever
+{
+    state_entry()
+    {
+        llSetTimerEvent(10.0);
+    }
+    timer()
+    {
+        state default;
+    }
+}</code></pre>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SCR-411">SCR-411</a></li><li><a href="https://jira.secondlife.com/browse/SVC-2549">SVC-2549</a></li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li><a href="CHANGED_INVENTORY.html">CHANGED_INVENTORY</a> won't be triggered if the inventory change was caused by a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Inventory">script function</a> or a user taking advantage of <a href="llAllowInventoryDrop.html">llAllowInventoryDrop</a></li>
+<li>Remember, as of 2024, this may be an archived vote.</li>
+</ol>

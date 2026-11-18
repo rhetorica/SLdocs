@@ -1,0 +1,99 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llAtan2",
+  "kind": "function",
+  "title": "llAtan2",
+  "summary": "Similar to the arctangent(y/x) except it utilizes the signs of x & y to determine the quadrant and avoids division by zero.",
+  "aliases": [],
+  "categories": [
+    "Math/Trigonometry"
+  ],
+  "related": [
+    "float",
+    "PI",
+    "llSin",
+    "llAsin",
+    "llCos",
+    "llAcos",
+    "llTan"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlAtan2",
+      "revision": "2016-06-15T15:32:35Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "float llAtan2( float y, float x );",
+  "params": [
+    {
+      "name": "y",
+      "type": "float",
+      "desc": ""
+    },
+    {
+      "name": "x",
+      "type": "float",
+      "desc": ""
+    }
+  ],
+  "return_type": "float",
+  "func_id": 3,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">float llAtan2( float y, float x );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="float.html">float</a> <var>y</var></dt>
+<dt><a href="float.html">float</a> <var>x</var></dt>
+</dl>
+<p>Similar to the <a href="https://en.wikipedia.org/wiki/Inverse_trigonometric_functions">arctangent</a>(<var>y</var>/<var>x</var>) except it utilizes the signs of <var>x</var> &amp; <var>y</var> to determine the quadrant and avoids  division by zero.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="float.html">float</a> that is the <a href="https://en.wikipedia.org/wiki/Atan2">arctangent2</a> of <var>y</var>, <var>x</var>.</p>
+<h2>Specification</h2>
+<p>If <var>x</var> is positive zero and...</p>
+<ul><li><var>y</var> is zero, <b>zero</b> is returned.</li><li><var>y</var> is positive, <b>PI/2</b> is returned.</li><li><var>y</var> is negative, <b>-PI/2</b> is returned.</li></ul>
+<p>If <var>x</var> is negative zero and...</p>
+<ul><li><var>y</var> is positive zero, <b>PI</b> is returned.</li><li><var>y</var> is negative zero, <b>-PI</b> is returned.</li><li><var>y</var> is positive, <b>PI/2</b> is returned.</li><li><var>y</var> is negative, <b>-PI/2</b> is returned.</li></ul>
+<p>Or</p>
+<pre><code class="language-lsl">if((string)x != (string)0.0 &amp;&amp; y == 0.0)//negative zero
+    return PI * ~-2*((string)y != (string)0.0));
+return ((y &gt; 0) - (y &lt; 0)) * PI_BY_TWO;</code></pre>
+<p>The returned value is in the range return (≥ -<a href="PI.html">PI</a>, ≤ PI).</p>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+  state_entry()
+  {
+    float num1 = llFrand(100.0);
+    float num2 = llFrand(100.0);
+
+    llOwnerSay("y = " + (string)num1);
+    llOwnerSay("x = " + (string)num2);
+
+    llOwnerSay("The arctangent of y divided by x is " + (string)llAtan2(num1, num2));
+  }
+}</code></pre><pre><code class="language-lsl">//Function with input of a vector determining the position of a target and returning
+//a string with the literal compass-direction of that target towards your position
+//by Ramana Sweetwater 2009/01, any use allowed license :-)
+//corrected by Patrick Muggins
+
+string compass (vector target) 
+{
+    vector source = llGetPos();
+    list DIRS =["W","NW","N","NE","E","SE","S","SW","W"];
+    integer index = llCeil(3.5 - (4 * llAtan2(target.y - source.y, target.x - source.x) / PI));
+    return llList2String(DIRS, index);
+}</code></pre>
+<p><a href="https://wiki.secondlife.com/wiki//Compass_QA">/Compass QA</a></p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llSin.html">llSin</a> <a href="llAsin.html">llAsin</a> – sine &amp; inverse Sine</li><li><a href="llCos.html">llCos</a> <a href="llAcos.html">llAcos</a> – cosine &amp; inverse cosine</li><li><a href="llTan.html">llTan</a> – tangent</li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://en.wikipedia.org/wiki/Atan2">Atan2</a></li><li><a href="https://en.wikipedia.org/wiki/Inverse_trigonometric_function">Inverse trigonometric function</a></li></ul>

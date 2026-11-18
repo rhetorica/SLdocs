@@ -1,0 +1,56 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "LIST_STAT_STD_DEV",
+  "kind": "constant",
+  "title": "LIST_STAT_STD_DEV",
+  "summary": "The integer constant LIST_STAT_STD_DEV has the value 5",
+  "aliases": [],
+  "categories": [],
+  "related": [
+    "llListStatistics"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LIST STAT STD DEV",
+      "revision": "2015-01-23T23:00:07Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "type": "integer",
+  "value": "5"
+}
+-->
+<p>The integer constant LIST_STAT_STD_DEV has the value 5</p>
+<p>Calculates the <i>sample</i> standard deviation of a list of numbers.</p>
+<pre><code class="language-lsl">float sample_standard_deviation = llListStatistics( LIST_STAT_STD_DEV, numList );</code></pre>
+<p>Standard deviation is a measure of how spread out the values are, and is defined as the square root of the average of the squares of the numbers:</p>
+<pre><code class="language-lsl">integer count = (integer)llListStatistics( LIST_STAT_NUM_COUNT, numList );
+float standard_deviation = llSqrt( llListStatistics( LIST_STAT_SUM_SQUARES , numList ) ) / count;</code></pre>
+<p>The sample standard deviation is used when the list doesn't (or can't) include the <i>entire</i> set of numbers, like the mass of <i>every</i> prim in SL. The true standard deviation is therefore estimated by using the sample standard deviation, which is defined by,</p>
+<pre><code class="language-lsl">integer count = (integer)llListStatistics( LIST_STAT_NUM_COUNT, numList );
+float sample_standard_deviation = llSqrt( llListStatistics( LIST_STAT_SUM_SQUARES , numList ) ) / (count - 1);</code></pre>
+<p>Another way to calculate the sample standard deviation is</p>
+<pre><code class="language-lsl">    list numList = [1,1,1,2,1000,1000,1000];
+    integer count = llGetListLength( numList );
+    float sum = 0;
+    float mean = llListStatistics( LIST_STAT_MEAN, numList );
+    integer i = 0;
+    for (; i&lt;count; ++i) {
+        float val = llList2Float( numList, i );
+        float diff = val - mean;
+        sum += ( diff * diff );
+    }
+    float sample_stdev = llSqrt( sum / (count - 1) ); 
+    float true_stdev = llSqrt( sum / count ); 
+    llOwnerSay((string)true_stdev);
+    llOwnerSay((string)sample_stdev);
+    llOwnerSay((string)llListStatistics( LIST_STAT_STD_DEV, numList ));
+}</code></pre>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer LIST_STAT_STD_DEV = 5;</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llListStatistics.html">llListStatistics</a></li></ul>

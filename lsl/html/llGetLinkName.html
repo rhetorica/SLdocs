@@ -1,0 +1,144 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetLinkName",
+  "kind": "function",
+  "title": "llGetLinkName",
+  "summary": "Returns a string that is the name of link in link set",
+  "aliases": [],
+  "categories": [
+    "Link",
+    "Link/Get"
+  ],
+  "related": [
+    "integer",
+    "string",
+    "LINK_ROOT",
+    "LINK_THIS",
+    "llGetLinkNumber",
+    "LINK_SET",
+    "LINK_ALL_CHILDREN",
+    "LINK_ALL_OTHERS",
+    "llUnSit",
+    "llGetNumberOfPrims",
+    "llGetObjectPrimCount",
+    "llGetKey",
+    "llGetObjectName",
+    "llSetObjectName",
+    "llGetObjectDesc",
+    "llSetObjectDesc",
+    "llGetObjectDetails"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetLinkName",
+      "revision": "2017-11-23T17:39:28Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "string llGetLinkName( integer link );",
+  "params": [
+    {
+      "name": "link",
+      "type": "integer",
+      "desc": "Link number (0: unlinked, 1: root prim, >1: child prims and seated avatars) or a LINK_* flag",
+      "subtype": "link"
+    }
+  ],
+  "return_type": "string",
+  "func_id": 145,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">string llGetLinkName( integer link );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>link</var> (link)</dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Link">Link</a> number (0: unlinked, 1: <a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a> prim, &gt;1: child prims and seated avatars) or a <code>LINK_*</code> <a href="https://wiki.secondlife.com/wiki/Flag">flag</a></dd>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="string.html">string</a> that is the name of <var>link</var> in link set</p>
+<h2>Constants</h2>
+<table>
+<tr>
+<td><table>
+<tr>
+<th colspan="2">Flag</th><th>Description</th></tr><tr>
+<td><a href="LINK_ROOT.html">LINK_ROOT</a></td><td>1</td><td>refers to the <a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a> prim in a multi-prim linked set<sup>[1]</sup></td></tr></table></td><td><table>
+<tr>
+<th colspan="2">Flag</th><th>Description</th></tr><tr>
+<td><a href="LINK_THIS.html">LINK_THIS</a></td><td>-4</td><td>refers to the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> the <a href="https://wiki.secondlife.com/wiki/Script">script</a> is in</td></tr></table></td></tr></table>
+<h2>Caveats</h2>
+<ul><li><var>link</var> needs to be either an actual <a href="llGetLinkNumber.html">link number</a> or a link constants that equate to a single prim, such as <a href="LINK_ROOT.html">LINK_ROOT</a> and <a href="LINK_THIS.html">LINK_THIS</a>.
+<ul><li><a href="LINK_SET.html">LINK_SET</a>, <a href="LINK_ALL_CHILDREN.html">LINK_ALL_CHILDREN</a> and <a href="LINK_ALL_OTHERS.html">LINK_ALL_OTHERS</a> will not work.</li></ul></li><li>If <b>link</b> is out of bounds, NULL_KEY is returned.</li><li>The prim name attribute is limited to 63 bytes, any string longer then that will be truncated. This truncation does not always happen when the attribute is set or read.</li><li>There is no corresponding <b>llSetLinkName</b>, use <code>llSetLinkPrimitiveParamsFast(link, [PRIM_NAME, name]);</code> instead.</li></ul>
+<h2>Examples</h2>
+<p>Listen on channel 10 for a name; check if a prim with that name is part of this object</p>
+<pre><code class="language-lsl">integer check_for_prim(string name)
+{
+    integer i = llGetNumberOfPrims();
+    for (; i &gt;= 0; --i)
+    {
+        if (llGetLinkName(i) == name)
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+default
+{
+    state_entry()
+    {
+        llListen(10, "", llGetOwner(), "");
+    }
+    listen(integer chan, string obj, key id, string msg)
+    {
+        if (check_for_prim(msg))
+        {
+            llOwnerSay("found a linked prim named \"" + msg + "\"");
+        }
+        else
+        {
+            llOwnerSay("this object does not have any linked prims named \"" + msg + "\"");
+        }
+    }
+}</code></pre>
+<h3>Useful snippets</h3>
+<pre><code class="language-lsl">integer getLinkWithName(string name) {
+    integer i = llGetLinkNumber() != 0;   // Start at zero (single prim) or 1 (two or more prims)
+    integer x = llGetNumberOfPrims() + i; // [0, 1) or [1, llGetNumberOfPrims()]
+    for (; i &lt; x; ++i)
+        if (llGetLinkName(i) == name) 
+            return i; // Found it! Exit loop early with result
+    return -1; // No prim with that name, return -1.
+}</code></pre>
+<h2>Notes</h2>
+<h4>Link Numbers</h4>
+<p>Each prim that makes up an <a href="https://wiki.secondlife.com/wiki/Object">object</a> has an address, a link number. To access a specific <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> in the <a href="https://wiki.secondlife.com/wiki/Object">object</a>, the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a>'s link number must be known. In addition to <a href="https://wiki.secondlife.com/wiki/Prim">prims</a> having link numbers, avatars seated upon the <a href="https://wiki.secondlife.com/wiki/Object">object</a> do as well.</p>
+<ul><li>If an <a href="https://wiki.secondlife.com/wiki/Object">object</a> consists of only one <a href="https://wiki.secondlife.com/wiki/Prim">prim</a>, and there are no avatars seated upon it, the (<a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a>) <a href="https://wiki.secondlife.com/wiki/Prim">prim</a>'s link number is zero.</li><li>However, if the <a href="https://wiki.secondlife.com/wiki/Object">object</a> is made up of multiple prims or there is an avatar seated upon the <a href="https://wiki.secondlife.com/wiki/Object">object</a>, the <a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a> <a href="https://wiki.secondlife.com/wiki/Prim">prim</a>'s link number is one.</li></ul>
+<p>When an avatar sits on an <a href="https://wiki.secondlife.com/wiki/Object">object</a>, it is added to the end of the link set and will have the largest link number. In addition to this, while an avatar is seated upon an object, the object is unable to link or unlink prims without <a href="llUnSit.html">unseating</a> all avatars first.</p>
+<h4>Counting Prims &amp; Avatars</h4>
+<p>There are two functions of interest when trying to find the number of prims and avatars on an object.</p>
+<ul><li><code><a href="llGetNumberOfPrims.html">llGetNumberOfPrims</a>()</code> - Returns the number of <a href="https://wiki.secondlife.com/wiki/Prim">prims</a> and seated avatars.</li><li><code><a href="llGetObjectPrimCount.html">llGetObjectPrimCount</a>(<a href="llGetKey.html">llGetKey</a>())</code> - Returns only the number of <a href="https://wiki.secondlife.com/wiki/Prim">prims</a> in the <a href="https://wiki.secondlife.com/wiki/Object">object</a> but will return zero for attachments.</li></ul>
+<pre><code class="language-lsl">integer GetPrimCount() { //always returns only the number of prims
+    if(llGetAttached())//Is it attached?
+        return llGetNumberOfPrims();//returns avatars and prims but attachments can't be sat on.
+    return llGetObjectPrimCount(llGetKey());//returns only prims but won't work on attachments.
+}</code></pre><p>See <a href="llGetNumberOfPrims.html">llGetNumberOfPrims</a> for more about counting prims and avatars.</p><h4>Errata</h4>
+<p>If a script located in a <a href="https://wiki.secondlife.com/wiki/Link#Child_Prim">child</a> prim erroneously attempts to access link 0, it will get or set the property of the linkset's <a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a> prim.  This bug (<a href="https://jira.secondlife.com/browse/BUG-5049">BUG-5049</a>) is preserved for broken legacy scripts.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetLinkNumber.html">llGetLinkNumber</a> – Returns the link number of the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> the script is in.</li><li><a href="https://wiki.secondlife.com/wiki/LlGetLinkKey">llGetLinkKey</a> – Gets the instance UUID of the link</li><li><a href="llGetObjectName.html">llGetObjectName</a> – Get the prims name</li><li><a href="llSetObjectName.html">llSetObjectName</a> – Set the prims name</li><li><a href="llGetObjectDesc.html">llGetObjectDesc</a> – Get the prims description</li><li><a href="llSetObjectDesc.html">llSetObjectDesc</a> – Set the prims description</li><li><a href="llGetObjectDetails.html">llGetObjectDetails</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Limits">Limits</a> – SL limits and constrictions</li><li><a href="https://wiki.secondlife.com/wiki/Prim_Attribute_Overloading">Prim Attribute Overloading</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-600">SVC-600</a></li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>LINK_ROOT does not work on single <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> <a href="https://wiki.secondlife.com/wiki/Object">objects</a>. Unless there is an avatar sitting on the <a href="https://wiki.secondlife.com/wiki/Object">object</a>.</li>
+</ol>

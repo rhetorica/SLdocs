@@ -1,0 +1,169 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRotBetween",
+  "kind": "function",
+  "title": "llRotBetween",
+  "summary": "Returns a rotation that is the shortest rotation between the direction start and the direction end",
+  "aliases": [],
+  "categories": [
+    "Math/3D",
+    "Rotation"
+  ],
+  "related": [
+    "vector",
+    "rotation",
+    "llAngleBetween",
+    "llRot2Fwd",
+    "llRot2Left",
+    "llRot2Up",
+    "llVecNorm"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRotBetween",
+      "revision": "2022-11-17T22:11:54Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "rotation llRotBetween( vector start, vector end );",
+  "params": [
+    {
+      "name": "start",
+      "type": "vector",
+      "desc": ""
+    },
+    {
+      "name": "end",
+      "type": "vector",
+      "desc": ""
+    }
+  ],
+  "return_type": "rotation",
+  "func_id": 21,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">rotation llRotBetween( vector start, vector end );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="vector.html">vector</a> <var>start</var></dt>
+<dt><a href="vector.html">vector</a> <var>end</var></dt>
+</dl>
+<h2>Return value</h2>
+<p>Returns a <a href="rotation.html">rotation</a> that is the shortest rotation between the <i>direction</i> <b>start</b> and the <i>direction</i> <b>end</b></p>
+<h2>Specification</h2>
+<p><b>start</b> and <b>end</b> are <i>directions</i> and are relative to the origin &lt;0.0, 0.0, 0.0&gt;. If you have coordinates relative to a different origin, subtract that origin from the input vectors.</p>
+<p><b>Note that the input vectors are </b><i>directions</i><b>, NOT position coordinates.</b></p>
+<p>Feeding position coordinates will <b>not</b> work, or at minimum be very inaccurate and / or inconsistent.</p>
+<h2>Caveats</h2>
+<ul><li><code>start * llRotBetween(start, end) == end</code> is only true if <b>start</b> and <b>end</b> have the same magnitude and neither have a magnitude of zero (see #Useful Snippets for a workaround).
+<ul><li>This of course is ignoring floating point precision errors.</li></ul></li><li>The above is true because of vector magnitudes and not a shortcoming of this function. The <b>rotation</b> returned is <b>correct</b> regardless of magnitudes</li><li>Rotations are from -PI to +PI around each axis.</li></ul>
+<h2>Examples</h2>
+<p>Drop the below script into a prim. This script will cause the object to orient it's positive X axis towards it's owner's avatar when touched.</p>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer total_number)
+    {
+        list lTemp = llGetObjectDetails(llGetOwner(),[OBJECT_POS]); //Get the owner's position (region coordinates)
+        vector start = llRot2Fwd(ZERO_ROTATION); //Object's X axis is forward. (Can be substituted with llRot2Left (Y axis) or llRot2Up (Z axis). Negative values (-llRot2Fwd) can be used to spin the prim 180 degrees)
+        //start = llRot2Fwd( llAxisAngle2Rot(&lt;0,0,1&gt;,45*DEG_TO_RAD) ); //Uncommenting this line will cause the prim to point one of it's corners towards the avatar, instead of the forward face.
+        vector end = llVecNorm(llList2Vector(lTemp,0) - llGetPos()); //Convert the owner's position into a normalized direction vector (relative to the prim).
+        llSetLinkPrimitiveParamsFast(LINK_THIS,[PRIM_ROTATION,llRotBetween(start,end)]); //Set the prim's rotation accordingly.
+    }
+    //llRot2Fwd(ZERO_ROTATION) is equivalent to &lt;1,0,0&gt; , llRot2Left would be &lt;0,1,0&gt; and llRot2Up would be &lt;0,0,1&gt;. Negative values ( -llRot2Fwd(ZERO_ROTATION) ) would be &lt;-1,0,0&gt;, -llRot2Left would be &lt;0,-1,0&gt; and -llRot2Up would be &lt;0,0,-1&gt;
+    //Note that a value other than ZERO_ROTATION may cause unexpected results. Unless you know the exact offset you need for your object, then leave this as-is.
+} //Jenna Huntsman</code></pre>
+<pre><code class="language-lsl">llRotBetween(&lt;1.0, 0.0, 0.0&gt;, &lt;0.0, -1.0, 0.0&gt;)
+// will return &lt;0.00000, 0.00000, -0.70711, 0.70711&gt; (which represents -90 degrees on the z axis)
+
+llRotBetween(&lt;0.0, 0.0, 0.0&gt;, &lt;0.0, -1.0, 0.0&gt;)
+// will return &lt;0.00000, 0.00000, 0.00000, 1.00000&gt; (which represents a zero angle on all axis)
+// because &lt;0.0, 0.0, 0.0&gt; does not convey a direction.</code></pre>
+<h3>Useful snippets</h3>
+<p>This function adjusts the magnitude of the quaternion so <code>start * llRotBetween(start, end) == end</code> is true as long as neither have a magnitude really close to zero. They do not have to have the same magnitude. (If either is too close to zero than this will return an unadjusted quaternion). While this is mathematically correct, it won't help with floating point rounding errors, so it's more accurate to say <code>start * return ≈ end</code>.</p>
+<pre><code class="language-lsl">rotation RotBetween(vector start, vector end) //adjusts quaternion magnitude so (start * return == end) 
+{//Authors note: I have never had a use for this but it's good to know how to do it if I did.
+    rotation rot = llRotBetween(start, end);
+    float d = start * start;
+    if(d)//is 'start' zero?
+        if((d = llPow(end * end / d, 0.25)))//is 'end' zero?
+            return &lt;rot.x * d, rot.y * d, rot.z * d, rot.s * d&gt;;
+    return rot;
+}//Strife Onizuka</code></pre>
+<h2>Notes</h2>
+<p>Vectors that are near opposite each other in direction may lead to erroneous results.</p>
+<pre><code class="language-lsl">// First Vector is due north second vector is ALMOST due south.
+rotation lRotation = llRotBetween( &lt;0., 1., 0.&gt;, &lt;-0.001, -.1, 0.&gt; );
+llSay(0, lRotation );
+// Provides a result of &lt;1.00000, 0.00000, 0.00000, 0.00000&gt;.</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llAngleBetween.html">llAngleBetween</a></li><li><a href="llRot2Fwd.html">llRot2Fwd</a></li><li><a href="llRot2Left.html">llRot2Left</a></li><li><a href="llRot2Up.html">llRot2Up</a></li><li><a href="llVecNorm.html">llVecNorm</a></li></ul>
+<h2>Deep notes</h2>
+<h4>Replacement</h4>
+<p>Due to the annoying quirks of this function <a href="https://wiki.secondlife.com/wiki/User:Moon_Metty">Moon Metty</a> wrote a drop in replacement. - <a href="https://jira.secondlife.com/browse/SCR-309">SCR-309</a>.
+The maximum error is reported to be 2.7e-7 @ 2.2 radians.</p>
+<pre><code class="language-lsl">rotation RotBetween(vector a, vector b)
+{
+    float aabb = llSqrt((a * a) * (b * b)); // product of the lengths of the arguments
+    if (aabb)
+    {
+        float ab = (a * b) / aabb; // normalized dotproduct of the arguments (cosine)
+        vector c = &lt;(a.y * b.z - a.z * b.y) / aabb,
+                    (a.z * b.x - a.x * b.z) / aabb,
+                    (a.x * b.y - a.y * b.x) / aabb &gt;; // normalized crossproduct of the arguments
+        float cc = c * c; // squared length of the normalized crossproduct (sine)
+        if (cc) // test if the arguments are not (anti)parallel
+        {
+            float s;
+            if (ab &gt; -0.707107)
+                s = 1 + ab; // use the cosine to adjust the s-element
+            else 
+                s = cc / (1 + llSqrt(1 - cc)); // use the sine to adjust the s-element
+            float m = llSqrt(cc + s * s); // the magnitude of the quaternion
+            return &lt;c.x / m, c.y / m, c.z / m, s / m&gt;; // return the normalized quaternion
+        }
+        if (ab &gt; 0) 
+            return ZERO_ROTATION; // the arguments are parallel, or anti-parallel if not true:
+        float m = llSqrt(a.x * a.x + a.y * a.y); // the length of one argument projected on the XY-plane
+        if (m) 
+            return &lt;a.y / m, -a.x / m, 0, 0&gt;; // return a rotation with the axis in the XY-plane
+        return &lt;1, 0, 0, 0&gt;; // the arguments are parallel to the Z-axis, rotate around the X-axis
+    }
+    return ZERO_ROTATION; // the arguments are too small, return zero rotation
+}//Written by Moon Metty, optimized by Strife Onizuka
+ 
+// This version keeps the axis in the XY-plane, in case of anti-parallel vectors (unlike the current LL implementation). -- Moon Metty</code></pre>
+<h4>Bad Reference Implementation</h4>
+<pre><code class="language-lsl">//Loosely based on SL source code, like SL's version, it's not very accurate. You want to use the above version.
+rotation llRotBetween(vector start, vector end) {
+    vector v1 = llVecNorm(start);
+    vector v2 = llVecNorm(end);
+    float dot = v1 * v2;
+    vector axis = v1 % v2;
+    if (dot &lt; -0.9999999) {
+        // 180 degrees or there abouts
+        vector ortho_axis = llVecNorm(&lt;1.f, 0.f, 0.f&gt; - (v1 * (v1.x / (v1 * v1))));
+        if (ortho_axis)
+            return &lt; ortho_axis.x, ortho_axis.y, ortho_axis.z, 0.f&gt;;
+        return &lt;0.0, 0.0, 1.0, 0.0&gt;;
+    }
+    else if(dot &gt; 0.9999999) {
+        //parallel
+        return ZERO_ROTATION;
+    }
+    dot = dot + 1.0;
+    float m = llPow((axis * axis) + (dot * dot), -0.5);
+    return &lt;axis.x * m, axis.y * m, axis.z * m, dot * m&gt;;
+}</code></pre>
+<h4>llRotBetween alternatives</h4>
+<p><a href="https://wiki.secondlife.com/wiki/User:Dora_Gustafson/llRotBetween_alternatives#llRotBetween.2C_some_alternatives_and_considerations">Alternatives and considerations</a></p>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-4415">SVC-4415</a></li><li><a href="https://jira.secondlife.com/browse/SCR-309">SCR-309</a></li></ul>
+<h3>Source</h3>
+<p>viewer indra/llmath/llquaternion.cpp</p>

@@ -1,0 +1,154 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llCreateLink",
+  "kind": "function",
+  "title": "llCreateLink",
+  "summary": "Attempt to link the script's object with target.",
+  "aliases": [],
+  "categories": [
+    "Link",
+    "Link/Management",
+    "Requires Permissions"
+  ],
+  "related": [
+    "key",
+    "integer",
+    "FALSE",
+    "TRUE",
+    "PERMISSION_CHANGE_LINKS",
+    "llRequestPermissions",
+    "run_time_permissions",
+    "DEBUG_CHANNEL",
+    "changed",
+    "CHANGED_LINK",
+    "llGetPermissions",
+    "llGetPermissionsKey",
+    "llBreakLink",
+    "llBreakAllLinks"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlCreateLink",
+      "revision": "2023-11-21T21:01:31Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llCreateLink( key target, integer parent );",
+  "params": [
+    {
+      "name": "target",
+      "type": "key",
+      "desc": "prim UUID that is in the same region"
+    },
+    {
+      "name": "parent",
+      "type": "integer",
+      "desc": "If FALSE, then target becomes the root. If TRUE, then the script's object becomes the root."
+    }
+  ],
+  "return_type": "void",
+  "func_id": 141,
+  "sleep": 0.1,
+  "energy": 10.0,
+  "permissions": [
+    "PERMISSION_CHANGE_LINKS"
+  ]
+}
+-->
+<p>Attempt to link the script's object with <var>target</var>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llCreateLink( key target, integer parent );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>target</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Prim">prim</a> <a href="key.html">UUID</a> that is in the same <a href="https://wiki.secondlife.com/wiki/Region">region</a></dd>
+<dt><a href="integer.html">integer</a> <var>parent</var></dt>
+<dd>If <a href="FALSE.html">FALSE</a>, then <var>target</var> becomes the root. If <a href="TRUE.html">TRUE</a>, then the script's object becomes the root.</dd>
+</dl>
+<p>To run this function the script must request the <a href="PERMISSION_CHANGE_LINKS.html">PERMISSION_CHANGE_LINKS</a>  permission with <a href="llRequestPermissions.html">llRequestPermissions</a> and it must be granted by the owner.</p>
+<p><var>target</var> must be modifiable and have the same owner.<br/>
+This object must also be modifiable.</p>
+<h2>Specification</h2>
+<p>The prims for the child object (<var>target</var> if <var>parent</var> is <a href="TRUE.html">TRUE</a>, script's object if <var>parent</var> is <a href="FALSE.html">FALSE</a>) are inserted into the parent object's link set starting at link number 2. For example, if the link order for the parent object is A1, A2, A3 and the link order of the child object is B1, B2, B3, then the link order of the resulting object will be A1, B1, B2, B3, A2, A3.</p>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 0.1 seconds.</li></ul><p>|</p><ul><li>Do not depend upon the auto-grant status of permissions. <b>Always</b> use the <a href="run_time_permissions.html">run_time_permissions</a> event.</li><li>If the script lacks the permission <a href="PERMISSION_CHANGE_LINKS.html">PERMISSION_CHANGE_LINKS</a>, the script will shout an error on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> and the operation fails (but the script continues to run).* If <a href="PERMISSION_CHANGE_LINKS.html">PERMISSION_CHANGE_LINKS</a>  is granted by anyone other than the owner, then when the function is called an error will be shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>Once the <a href="PERMISSION_CHANGE_LINKS.html">PERMISSION_CHANGE_LINKS</a> permission is granted there is no way to revoke it except from inside the script (for example, with a new <a href="llRequestPermissions.html">llRequestPermissions</a> call) or the script is reset or deleted.</li></ul> <h4>Permissions</h4>
+<li>If <var>target</var> is not in the region, not a prim, or is attached to an avatar, an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>If either the object or the <var>target</var> are not modifiable or of different owners, then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>If the the parent object and <var>target</var> are too far apart they will fail to link.
+<ul><li>The maximum distance is further explained here: <a href="https://wiki.secondlife.com/wiki/Linkability_Rules">Linkability Rules</a></li></ul></li><li>This function silently fails if called from a script inside an attachment.</li>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Rez an object and link it as a child prim.
+string ObjectName = "Object Name Here";
+// NOTE: must be a name of an object in this object's inventory.
+
+default
+{
+    touch_start(integer count)
+    {
+        // When the object is touched, make sure we can do this before trying.
+        llRequestPermissions(llGetOwner(), PERMISSION_CHANGE_LINKS);
+    }
+    run_time_permissions(integer perm)
+    {
+        // Only bother rezzing the object if will be able to link it.
+        if (perm &amp; PERMISSION_CHANGE_LINKS)
+            llRezObject(ObjectName, llGetPos() + &lt;0,0,0.5&gt;, ZERO_VECTOR, llGetRot(), 0);
+        else
+            llOwnerSay("Sorry, we can't link.");
+    }
+    object_rez(key id)
+    {
+        // NOTE: under some conditions, this could fail to work.
+        // This is the parent object.  Create a link to the newly-created child.
+        llCreateLink(id, TRUE);
+    }
+}</code></pre>
+<h3>Useful snippets</h3>
+<pre><code class="language-lsl">// child prim key
+key kChild = NULL_KEY;
+integer bLink = TRUE;       // we suppose this script is on a linked object
+default
+{
+    
+    state_entry()
+    {
+        // get the permission to change the link
+        llRequestPermissions(llGetOwner(), PERMISSION_CHANGE_LINKS);
+                
+        // get the child key
+        kChild = llGetLinkKey(2);
+    }
+    
+    
+    touch_start(integer nTotalCliquor)
+    {
+        if (bLink)
+        {
+            // break all my links, wait 1.5 sec
+            llBreakAllLinks();
+            llSleep(1.5);
+            
+            // i'm unlinked
+            llSay(0, "Unlinked, click to link");
+            bLink = FALSE;
+        }
+        else
+        {
+            // redo my link
+            llCreateLink(kChild, TRUE);   
+            llSleep(1.5);
+            
+            // i'm linked
+            llSay(0, "Linked, click to unlink");
+            bLink = TRUE;
+        }
+    }
+}               </code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="run_time_permissions.html">run_time_permissions</a> – Permission receiving event</li><li><a href="changed.html">changed</a> – <a href="CHANGED_LINK.html">CHANGED_LINK</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetPermissions.html">llGetPermissions</a> – Get the permissions granted</li><li><a href="llGetPermissionsKey.html">llGetPermissionsKey</a> – Get the agent who granted permissions</li><li><a href="llRequestPermissions.html">llRequestPermissions</a> – Request permissions</li><li><a href="llBreakLink.html">llBreakLink</a> – Break a link</li><li><a href="llBreakAllLinks.html">llBreakAllLinks</a> – Break all links</li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Script">Script permissions</a></li><li><a href="https://wiki.secondlife.com/wiki/Linkability_Rules">Linkability Rules</a></li></ul>

@@ -1,0 +1,202 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetParcelPrimCount",
+  "kind": "function",
+  "title": "llGetParcelPrimCount",
+  "summary": "Returns an integer that is the total land impact of objects on the parcel at pos of the given category",
+  "aliases": [],
+  "categories": [
+    "Parcel",
+    "Parcel/Prim Count"
+  ],
+  "related": [
+    "vector",
+    "integer",
+    "TRUE",
+    "FALSE",
+    "PARCEL_COUNT_TOTAL",
+    "PARCEL_COUNT_OWNER",
+    "PARCEL_COUNT_GROUP",
+    "PARCEL_COUNT_OTHER",
+    "PARCEL_COUNT_SELECTED",
+    "PARCEL_COUNT_TEMP",
+    "llGetParcelMaxPrims"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetParcelPrimCount",
+      "revision": "2023-10-03T17:48:50Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "integer llGetParcelPrimCount( vector pos, integer category, integer sim_wide );",
+  "params": [
+    {
+      "name": "pos",
+      "type": "vector",
+      "desc": "position in region coordinates (z component is ignored)"
+    },
+    {
+      "name": "category",
+      "type": "integer",
+      "desc": "a PARCEL_COUNT_* flag"
+    },
+    {
+      "name": "sim_wide",
+      "type": "integer",
+      "desc": "boolean, TRUE[1] searches parcels in the region with the same owner as the targeted parcel, FALSE searches only the targeted parcel",
+      "subtype": "boolean"
+    }
+  ],
+  "return_type": "integer",
+  "func_id": 325,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer llGetParcelPrimCount( vector pos, integer category, integer sim_wide );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="vector.html">vector</a> <var>pos</var></dt>
+<dd>position in <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region coordinates</a> (z component is ignored)</dd>
+<dt><a href="integer.html">integer</a> <var>category</var></dt>
+<dd>a PARCEL_COUNT_* flag</dd>
+<dt><a href="integer.html">integer</a> <var>sim_wide</var> (boolean)</dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Boolean">boolean</a>,   <a href="TRUE.html">TRUE</a><sup>[1]</sup> searches parcels in the region with the same owner as the targeted parcel,  <a href="FALSE.html">FALSE</a> searches only the targeted parcel</dd>
+</dl>
+<h2>Return value</h2>
+<p>Returns an <a href="integer.html">integer</a> that is the total <a href="http://community.secondlife.com/t5/English-Knowledge-Base/Calculating-land-impact/ta-p/974163">land impact</a> of objects on the parcel at <var>pos</var> of the given <var>category</var></p>
+<h2>Specification</h2>
+<p>If <var>sim_wide</var> is...</p>
+<ul><li><a href="TRUE.html">TRUE</a> then the return is the combined object land impact used on all parcels in the sim owned by the specified parcel's owner of the category requested.<sup>[1]</sup></li><li><a href="FALSE.html">FALSE</a> then the return is the object land impact used of the category requested on the parcel specified.</li></ul>
+<h2>Constants</h2>
+<table>
+<tr>
+<th>Category</th><th></th><th>Description</th></tr><tr>
+<td><a href="PARCEL_COUNT_TOTAL.html">PARCEL_COUNT_TOTAL</a></td><td>0</td><td>All objects on the parcel(s). Does not include temp on rez objects.</td></tr><tr>
+<td><a href="PARCEL_COUNT_OWNER.html">PARCEL_COUNT_OWNER</a></td><td>1</td><td>Objects owned by the parcel owner.</td></tr><tr>
+<td><a href="PARCEL_COUNT_GROUP.html">PARCEL_COUNT_GROUP</a></td><td>2</td><td>Objects not owned by the owner, but set to or owned by the group of the parcel.</td></tr><tr>
+<td><a href="PARCEL_COUNT_OTHER.html">PARCEL_COUNT_OTHER</a></td><td>3</td><td>Objects not set to group or owned by the owner.</td></tr><tr>
+<td><a href="PARCEL_COUNT_SELECTED.html">PARCEL_COUNT_SELECTED</a></td><td>4</td><td>All objects selected or sat on.</td></tr><tr>
+<td><a href="PARCEL_COUNT_TEMP.html">PARCEL_COUNT_TEMP</a></td><td>5</td><td>All temp on rez objects.</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>Temp mesh is not included in totals for PARCEL_COUNT_TEMP</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//  gives prim usage information when touched
+
+string primCountThisParcel(integer flag)
+{
+    vector currentPosition = llGetPos();
+
+    return
+        (string)llGetParcelPrimCount(currentPosition, flag, FALSE);
+}
+
+default
+{
+    touch_start(integer total_number)
+    {
+        llSay(PUBLIC_CHANNEL,
+            "The total land impact of objects on this parcel is " + primCountThisParcel(PARCEL_COUNT_TOTAL) + ".");
+
+        llSay(PUBLIC_CHANNEL,
+            primCountThisParcel(PARCEL_COUNT_OWNER) + " LI for objects owned by the parcel owner.");
+
+        llSay(PUBLIC_CHANNEL,
+            primCountThisParcel(PARCEL_COUNT_GROUP) + " LI for objects set to or owned by the parcel's group.");
+
+        llSay(PUBLIC_CHANNEL,
+            primCountThisParcel(PARCEL_COUNT_OTHER) + " LI for objects not set to the parcel group or owned by the parcel owner.");
+
+        llSay(PUBLIC_CHANNEL,
+            primCountThisParcel(PARCEL_COUNT_SELECTED) + " LI for selected objects.");
+
+        llSay(PUBLIC_CHANNEL,
+            primCountThisParcel(PARCEL_COUNT_TEMP) + " LI for temp-on-rez objects.");
+    }
+}</code></pre>
+<pre><code class="language-lsl">//Sim-wide scanner to count prim use in each parcel
+list gPrclID;
+integer gTotPrims;
+float gX;
+float gY;
+string gObjName;
+integer gNUM;
+
+default
+{
+    state_entry()
+    {
+        gObjName = llGetObjectName();
+        gPrclID = [];
+        gTotPrims = 0;
+        // Begin scanning at the SW &lt;0.0,0.0,0.0&gt; corner of the sim
+        gX = 4.0;
+        gY = 4.0;
+    }
+    
+    on_rez(integer start)
+    {
+        llSetPos(llGetPos() + &lt;0.0,0.0,0.5&gt;);
+        llSetText("Touch to start scan",&lt;1.0,1.0,0.0&gt;,1.0);
+    }
+
+    touch_start(integer total_number)
+    {
+        llSetText("Scanning ....",&lt;1.0,1.0,0.0&gt;,1.0);
+        gNUM = 0;
+        llRegionSayTo(llGetOwner(),0,"Scan started on " + llGetRegionName());
+        llSetTimerEvent(0.1);
+    }
+        
+    timer()
+    {
+        //Grab the parcel's ID and name at position &lt;gX, gY, 100.0&gt;
+        list parcel = llGetParcelDetails(&lt;gX,gY,100.0&gt;,[PARCEL_DETAILS_ID,PARCEL_DETAILS_NAME]);
+        key temp = llList2Key(parcel,0);
+        string parcel_name = llList2String(parcel,1);
+        if (parcel_name == "")
+        {
+            parcel_name = "(no name)";
+        }
+        if (!~llListFindList(gPrclID,[temp]))   //Scan at this location if this parcel was not scanned earlier
+        {
+            ++gNUM;
+            llSetObjectName((string)gNUM);
+            integer Count = llGetParcelPrimCount(&lt;gX,gY,100&gt;,PARCEL_COUNT_TOTAL,FALSE); //Do not include other parcels owned by llGetOwner()
+            gTotPrims += Count;
+            llRegionSayTo(llGetOwner(),0, "/me "+ parcel_name + " @ &lt;"+(string)gX+","+(string)gY+",Z&gt;  = " + (string)Count);
+            gPrclID += [temp];  //Add this parcel to the "previously scanned" list
+        }
+        // Increment X and Y in successive scans to look at the entire sim in 8m square blocks
+        if (gX &lt; 256.0)
+        {
+            gX +=8.0;
+        }
+        if (gX &gt; 256.0)
+        {
+            gY += 8.0;
+            gX = 4.0;
+        }
+        if (gY &gt; 256.0) // Reached NE corner
+        {
+            llSetObjectName(gObjName);
+            llRegionSayTo(llGetOwner(),0,"Scan finished.  Total land impact = " + (string)gTotPrims + " in " + (string)llGetListLength(gPrclID) + " parcels (not counting temp rez prims).");
+            llSetText("Touch to start scan",&lt;1.0,1.0,0.0&gt;,1.0);
+            llResetScript();
+        }
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetParcelMaxPrims.html">llGetParcelMaxPrims</a></li></ul>
+<h3>Articles</h3>
+<p>For a detailed explanation on how the land impact is calculated, see also <a href="https://community.secondlife.com/forums/topic/83294-prims-prim-equivalent-land-impact-a-too-long-guide/">Jenni Darkwatch's post</a> from late 2011.</p>
+<h2>Footnotes</h2>
+<ol>
+<li>Any value that is not zero/<a href="FALSE.html">FALSE</a> is treated the same as <a href="TRUE.html">TRUE</a>. This behavior should not be depended upon.</li>
+</ol>

@@ -1,0 +1,77 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "not_at_target",
+  "kind": "event",
+  "title": "not_at_target",
+  "summary": "Triggered if an object has not yet reached the target set by the call to llTarget.",
+  "aliases": [],
+  "categories": [
+    "Target",
+    "Physics",
+    "At Target"
+  ],
+  "related": [
+    "llTarget",
+    "at_target",
+    "at_rot_target",
+    "not_at_rot_target",
+    "llTargetRemove",
+    "llRotTarget",
+    "llRotTargetRemove"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "Not at target",
+      "revision": "2016-02-21T22:20:22Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "not_at_target()",
+  "params": [],
+  "event_id": 17
+}
+-->
+<p>Triggered if an object has not yet reached the target set by the call to <a href="llTarget.html">llTarget</a>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">not_at_target()</code></pre>
+<p>This event may be triggered multiple times if the target has not been reached.</p>
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer target_id;
+vector target_pos;
+
+default
+{
+    state_entry()
+    {
+        target_pos = llGetPos() + &lt;5.0, 0.0, 0.0&gt;;
+        target_id = llTarget(target_pos, 0.5);
+        llSetStatus(STATUS_PHYSICS, TRUE);
+        llMoveToTarget(target_pos, 0.4);
+    }
+    at_target(integer tnum, vector targetpos, vector ourpos)
+    {
+        if (tnum == target_id)
+        {
+            llOwnerSay("object is within range of target");
+            llOwnerSay("target position: " + (string)targetpos + ", object is now at: " + (string)ourpos);
+            llOwnerSay("this is " + (string)llVecDist(targetpos, ourpos) + " meters from the target");
+            llTargetRemove(target_id);
+        }
+    }
+    not_at_target()
+    {
+        llOwnerSay(
+            "not there yet - object is at " + (string)llGetPos() + 
+            ", which is " + (string)llVecDist(target_pos, llGetPos()) + 
+            " meters from the target (" + (string)target_pos + ")"
+        );
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="at_target.html">at_target</a></li><li><a href="at_rot_target.html">at_rot_target</a></li><li><a href="not_at_rot_target.html">not_at_rot_target</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llTarget.html">llTarget</a> – Setup a target position</li><li><a href="llTargetRemove.html">llTargetRemove</a> – Stop a target position</li><li><a href="llRotTarget.html">llRotTarget</a> – Setup a target rotation</li><li><a href="llRotTargetRemove.html">llRotTargetRemove</a> – Stop a target rotation</li></ul>

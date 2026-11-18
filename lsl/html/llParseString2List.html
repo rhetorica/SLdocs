@@ -1,0 +1,146 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llParseString2List",
+  "kind": "function",
+  "title": "llParseString2List",
+  "summary": "In most situations llParseStringKeepNulls should be used instead.",
+  "aliases": [],
+  "categories": [
+    "List",
+    "String",
+    "Data Conversion",
+    "History/Added/0.6.0"
+  ],
+  "related": [
+    "string",
+    "list",
+    "llParseStringKeepNulls",
+    "llDumpList2String",
+    "llCSV2List",
+    "llList2CSV"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlParseString2List",
+      "revision": "2015-01-22T21:08:59Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "list llParseString2List( string src, list separators, list spacers );",
+  "params": [
+    {
+      "name": "src",
+      "type": "string",
+      "desc": "source string"
+    },
+    {
+      "name": "separators",
+      "type": "list",
+      "desc": "separators to be discarded"
+    },
+    {
+      "name": "spacers",
+      "type": "list",
+      "desc": "spacers to be kept"
+    }
+  ],
+  "return_type": "list",
+  "func_id": 214,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">list llParseString2List( string src, list separators, list spacers );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>src</var></dt>
+<dd>source string</dd>
+<dt><a href="list.html">list</a> <var>separators</var></dt>
+<dd>separators to be discarded</dd>
+<dt><a href="list.html">list</a> <var>spacers</var></dt>
+<dd>spacers to be kept</dd>
+</dl>
+<p>In most situations <a href="llParseStringKeepNulls.html">llParseStringKeepNulls</a> should be used instead. Discarding null values is rarely desired.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="list.html">list</a> that is <var>src</var> broken into a list of strings, discarding <var>separators</var>, keeping <var>spacers</var>, discards any null (empty string) values generated.</p>
+<h2>Caveats</h2>
+<ul><li>All empty strings (that would arise from a spacer or separator being adjacent to each other or the ends) are removed;
+<ul><li>If you want them (to keep the order of a list, for example) use <a href="llParseStringKeepNulls.html">llParseStringKeepNulls</a> instead;</li></ul></li><li>Only the first 8 separators and first 8 spacers supplied will be used. Any beyond that will be ignored. To work around this see #Useful Snippets section below. The only limit on the number of items in the output is available script memory.</li><li>All separators and spacers must be strings. All other types will be ignored;</li><li>Separators take precedent over spacers. The string is parsed from start to finish. Each position is compared against the separators then spacers before moving onto the next position;</li><li>Duplicate separators and spacers have no ill effects;</li><li>All elements in the list returned by llParseString2List are strings, and must be explicitly typecast if they are to be used as other types. Do not rely upon the implicit typecasting of the other llList2* functions (as they typically return a default value);</li><li>Remember to capture the result of the operation with a variable, unless you are planning to act directly on the results.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        // This will say:
+        // &lt;A&gt;&lt;crazy&gt;&lt;fox&gt;&lt;.&gt;&lt;Saw&gt;&lt;the&gt;&lt;moon&gt;&lt;.&gt;&lt;.&gt;
+        string my_string = "A crazy fox.  Saw the moon..";
+        list my_list = llParseString2List(my_string,[" "],["."]);
+        llOwnerSay("&lt;" + llDumpList2String(my_list,"&gt;&lt;") + "&gt;");
+        
+        // This will say:
+        //  &lt;A&gt;&lt;crazy&gt;&lt;fox&gt;&lt;.&gt;&lt;&gt;&lt;&gt;&lt;Saw&gt;&lt;the&gt;&lt;moon&gt;&lt;.&gt;&lt;&gt;&lt;.&gt;&lt;&gt;
+        my_list = llParseStringKeepNulls(my_string,[" "],["."]);
+        llOwnerSay("&lt;" + llDumpList2String(my_list,"&gt;&lt;") + "&gt;");
+    }
+}</code></pre>
+<p>While LSL does not support lists-in-lists, you can emulate lists-in-lists by making successive calls or you could use <a href="https://wiki.secondlife.com/wiki/Category:LSL_JSON">JSON</a>.</p>
+<p>In this example some items have additional information supplied.</p>
+<pre><code class="language-lsl">   
+string shoppinglist = "macaroni::pepperoni::bread#wheat::sausage#italian::coffee::syrup::apple::ice cream#strawberry#chocolate#vanilla";
+
+default
+{
+    state_entry()
+    {
+        list items = llParseString2List(shoppinglist, ["::"], []);
+        integer i = 0;
+        integer j = llGetListLength(items);
+        for(;i &lt; j; ++i)
+        {
+            list desc = llParseString2List(llList2String(items, i), ["#"], []);
+            if(llGetListLength(desc) &gt; 1)
+            {
+                list types = llDeleteSubList(desc,0,0);
+                llOwnerSay("Item: "+ llList2String(desc, 0) + "  Type: " + llList2CSV(llDeleteSubList(types,-2,-1) + llDumpList2String(llList2List(types,-2,-1), " &amp; ")));
+            } else {
+                llOwnerSay("Item: "+ (string)desc);
+            }
+        }
+    }
+}</code></pre>
+<h3>Useful snippets</h3>
+<p><b>Examples of processing more than 8 spacers or separators:</b></p>
+<table>
+<tr>
+<td></td><td><a href="https://wiki.secondlife.com/wiki/ParseString2List">ParseString2List</a></td><td>Functions exactly the same as <a href="llParseString2List.html">llParseString2List</a> and <a href="llParseStringKeepNulls.html">llParseStringKeepNulls</a>.</td></tr><tr>
+<td></td><td><a href="https://wiki.secondlife.com/wiki/Separate_Words">separateWords</a></td><td>Functions exactly the same as <a href="llParseString2List.html">llParseString2List</a> unless you violate it's additional preconditions.
+<p>Appears to be correct at a glance.</p></td></tr></table>
+<h2>Notes</h2>
+<p>If you indicate some items as separators, it will split the string where it finds the indicated separators, and strip out the separators.</p>
+<p>If instead you indicate some items as spacers, it will split the string where it finds the spacers, but leave the spacers there, including them as separate entries in the result list.</p>
+<pre><code class="language-lsl">string myString = "What Are You Looking At?";
+
+llSay(0, llList2CSV( llParseString2List(myString,  ["W", "A", "Y", "L"], [] ) ) );
+//returns:  hat , re , ou , ooking , t?
+    
+llSay(0, llList2CSV( llParseString2List(myString, [], ["W", "A", "Y", "L"] ) ) );
+//returns: W, hat , A, re , Y, ou , L, ooking , A, t?</code></pre>
+<p>Using " " as a separator will parse a sentence into words.</p>
+<p>If there is no spacer you care about, just use <code>[]</code> as the spacer.</p>
+<p>If an empty string is used as a separator or a spacer, it will have no effect.</p>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llParseStringKeepNulls.html">llParseStringKeepNulls</a></li><li><a href="llDumpList2String.html">llDumpList2String</a></li><li><a href="llCSV2List.html">llCSV2List</a></li><li><a href="llList2CSV.html">llList2CSV</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Separate_Words">Separate Words</a></li><li><a href="https://wiki.secondlife.com/wiki/LSL-Editor/Bugs">LSL-Editor/Bugs</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<ul><li><a href="llParseString2List.html">llParseString2List</a> Added in <a href="http://secondlife.wikia.com/wiki/Version_0.6.0">SL 0.6.0</a><sup>[1]</sup></li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>Early release notes were not very accurate or thorough, they sometimes included information about features added in previous releases or failed to include information about features added in that release.</li>
+</ol>

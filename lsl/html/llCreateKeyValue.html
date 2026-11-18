@@ -1,0 +1,123 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llCreateKeyValue",
+  "kind": "function",
+  "title": "llCreateKeyValue",
+  "summary": "Start an asynchronous transaction to create a key-value pair associated with the script's Experience using the given key (k) and value (v).",
+  "aliases": [],
+  "categories": [
+    "Experience",
+    "Experience/Data",
+    "Dataserver",
+    "Experience Tools"
+  ],
+  "related": [
+    "string",
+    "dataserver",
+    "key",
+    "integer",
+    "llDumpList2String",
+    "llKeysKeyValue",
+    "llGetExperienceErrorMessage",
+    "llReadKeyValue",
+    "llUpdateKeyValue",
+    "llDeleteKeyValue",
+    "llDataSizeKeyValue",
+    "llKeyCountKeyValue"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlCreateKeyValue",
+      "revision": "2022-04-06T23:05:15Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "key llCreateKeyValue( string k, string v );",
+  "params": [
+    {
+      "name": "k",
+      "type": "string",
+      "desc": "The key for the key-value pair"
+    },
+    {
+      "name": "v",
+      "type": "string",
+      "desc": "The value for the key-value pair. Maximum 2047 characters, or 4095 if using Mono."
+    }
+  ],
+  "return_type": "key",
+  "return_subtype": "handle",
+  "func_id": null,
+  "sleep": null,
+  "energy": null
+}
+-->
+<p>Start an asynchronous transaction to create a key-value pair associated with the script's <a href="https://wiki.secondlife.com/wiki/Category:LSL_Experience">Experience</a> using the given key (<var>k</var>) and value (<var>v</var>).</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">key llCreateKeyValue( string k, string v );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>k</var></dt>
+<dd>The key for the key-value pair</dd>
+<dt><a href="string.html">string</a> <var>v</var></dt>
+<dd>The value for the key-value pair.  Maximum 2047 characters, or 4095 if using Mono.</dd>
+</dl>
+<p>If the key already exists the <a href="dataserver.html">dataserver</a> will return a failure along with the error <a href="https://wiki.secondlife.com/wiki/XP_ERROR_STORAGE_EXCEPTION">XP_ERROR_STORAGE_EXCEPTION</a>.<br/>
+<br/>
+As of Jan 1, 2016 maximum bytes is 1011 for key and 4095 for value for both LSO and Mono scripts.</p>
+<p>For this function to work, the script must be compiled into an <a href="https://wiki.secondlife.com/wiki/Category:LSL_Experience">Experience</a>.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Key/handle">handle</a> (a <a href="key.html">key</a>) that can be used to identify the corresponding <a href="dataserver.html">dataserver</a> event to determine if this command succeeded or failed.</p>
+<h2>Specification</h2>
+<h4>Dataserver</h4>
+<p>The <a href="dataserver.html">dataserver</a> callback parameters are:</p>
+<ul><li>A key containing the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Key/handle">handle</a> returned from <a href="llCreateKeyValue.html">llCreateKeyValue</a></li><li>A string containing a comma-delimited list (<var>cdl</var>). <code>llDumpList2String([ <a href="integer.html">integer</a> <var>success</var> ] + <var>components</var>);</code>
+<ul><li><var>components</var> vary depending upon success or failure of request.</li><li>Failure: <code><var>cdl</var> = <a href="llDumpList2String.html">llDumpList2String</a>([ 0, <a href="integer.html">integer</a> <var>error</var>],",")</code></li><li>Success: <code><var>cdl</var> = <a href="llDumpList2String.html">llDumpList2String</a>([ 1, <a href="string.html">string</a> <var>value</var> ],",")</code></li></ul></li></ul>
+<h4>String Components</h4>
+<table>
+<tr>
+<td>integer</td><td><a href="https://wiki.secondlife.com/wiki/Category:LSL_Integer/boolean">success</a></td><td>A boolean specifying if the transaction succeeded (1) or not (0).</td></tr><tr>
+<td>integer</td><td><a href="https://wiki.secondlife.com/wiki/Category:LSL_Integer/experience_error">error</a></td><td>An <a href="https://wiki.secondlife.com/wiki/Category:LSL_Integer/experience_error">XP_ERROR_*</a> flag that describes why the operation failed.</td></tr><tr>
+<td>string</td><td>value</td><td>The value for the key-value pair.  Maximum 2047 characters, or 4095 if using Mono. Note! This value may contain commas.</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>If you recompile a script that was previously associated with an Experience but do so with a client that lacks the ability to compile scripts into an experience the script will lose the associated Experience.</li><li>It is recommended that keys do not contain commas due to <a href="llKeysKeyValue.html">llKeysKeyValue</a> returning keys in CSV format.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">key trans;
+default
+{
+    touch_start(integer total_number)
+    {
+        trans = llCreateKeyValue("FOO", "BAR");
+    }
+
+    dataserver(key t, string value)
+    {
+        if (t == trans)
+        {
+            // our llCreateKeyValue transaction is done
+            integer result = (integer)llGetSubString(value, 0, 0);
+            if (result == 1)
+            {
+                // the key-value pair was successfully created
+                llSay(0, "New key-value pair was created");
+            }
+            else
+            {
+                // the key-value pair was not created
+                integer error = (integer)(llGetSubString(value, 2, -1));
+                llSay(0, "Key-value failed to create: " + llGetExperienceErrorMessage(error));
+            }
+        }
+    } 
+}</code></pre>
+<h2>Notes</h2>
+<h4>Compiling</h4>
+<p>For a script to be associated with an <a href="https://wiki.secondlife.com/wiki/Category:LSL_Experience">Experience</a>...</p>
+<ul><li>It must be compiled with a client that is Experience aware,</li><li>The "Use Experience" checkbox must be checked,</li><li>And one of the users Experience keys selected.</li></ul>
+<blockquote>Not all <a href="https://wiki.secondlife.com/wiki/TPV">TPVs</a> have this functionality.</blockquote>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetExperienceErrorMessage.html">llGetExperienceErrorMessage</a></li><li><a href="llReadKeyValue.html">llReadKeyValue</a></li><li><a href="llUpdateKeyValue.html">llUpdateKeyValue</a></li><li><a href="llDeleteKeyValue.html">llDeleteKeyValue</a></li><li><a href="llDataSizeKeyValue.html">llDataSizeKeyValue</a></li><li><a href="llKeyCountKeyValue.html">llKeyCountKeyValue</a></li><li><a href="llKeysKeyValue.html">llKeysKeyValue</a></li></ul>

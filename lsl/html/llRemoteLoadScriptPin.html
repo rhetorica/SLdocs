@@ -1,0 +1,270 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRemoteLoadScriptPin",
+  "kind": "function",
+  "title": "llRemoteLoadScriptPin",
+  "summary": "Copy script name into target and set to running with a start_param only if target's pin matches pin",
+  "aliases": [],
+  "categories": [
+    "Script",
+    "Inventory"
+  ],
+  "related": [
+    "llSetRemoteScriptAccessPin",
+    "key",
+    "string",
+    "integer",
+    "TRUE",
+    "FALSE",
+    "llGetStartParameter",
+    "DEBUG_CHANNEL",
+    "llGetKey",
+    "llSetScriptState",
+    "state_entry",
+    "llResetOtherScript"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRemoteLoadScriptPin",
+      "revision": "2019-04-02T03:55:12Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llRemoteLoadScriptPin( key target, string name, integer pin, integer running, integer start_param );",
+  "params": [
+    {
+      "name": "target",
+      "type": "key",
+      "desc": "prim UUID that is in the same region"
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "desc": "a script in the inventory of the prim this script is in"
+    },
+    {
+      "name": "pin",
+      "type": "integer",
+      "desc": "Must match pin set by llSetRemoteScriptAccessPin"
+    },
+    {
+      "name": "running",
+      "type": "integer",
+      "desc": "boolean, if TRUE[1] the script is set as running, if FALSE the script is not set as running",
+      "subtype": "boolean"
+    },
+    {
+      "name": "start_param",
+      "type": "integer",
+      "desc": "value returned by llGetStartParameter in the target script."
+    }
+  ],
+  "return_type": "void",
+  "func_id": 253,
+  "sleep": 3.0,
+  "energy": 10.0
+}
+-->
+<p>Copy script <var>name</var> into <var>target</var> and set to <var>running</var> with a <var>start_param</var> only if <var>target</var>'s <a href="llSetRemoteScriptAccessPin.html">pin</a> matches <var>pin</var></p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llRemoteLoadScriptPin( key target, string name, integer pin, integer running, integer start_param );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>target</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Prim">prim</a> <a href="key.html">UUID</a> that is in the same <a href="https://wiki.secondlife.com/wiki/Region">region</a></dd>
+<dt><a href="string.html">string</a> <var>name</var></dt>
+<dd>a script in the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Inventory">inventory</a> of the prim this script is in</dd>
+<dt><a href="integer.html">integer</a> <var>pin</var></dt>
+<dd>Must match pin set by <a href="llSetRemoteScriptAccessPin.html">llSetRemoteScriptAccessPin</a></dd>
+<dt><a href="integer.html">integer</a> <var>running</var> (boolean)</dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Boolean">boolean</a>,  if <a href="TRUE.html">TRUE</a><sup>[1]</sup> the script is set as running, if <a href="FALSE.html">FALSE</a> the script is not set as running</dd>
+<dt><a href="integer.html">integer</a> <var>start_param</var></dt>
+<dd>value returned by <a href="llGetStartParameter.html">llGetStartParameter</a> in the target script.</dd>
+</dl>
+<p>Only works if the <a href="https://wiki.secondlife.com/wiki/LSL_Glossary#script_owner">script owner</a> can modify <var>target</var>.</p>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 3.0 seconds.</li><li>If <b><var>target</var></b> is not owned by the same person,  and <b><var>name</var></b> does not have transfer permissions, an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>If <b><var>name</var></b> permissions do not allow copy, the transfer fails and an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.* If <b><var>target</var></b>  is not in the same region an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>When scripts are copied or moved between inventories, their state does not survive the transfer. Memory, event queue and execution position are all discarded.</li><li>If <var>name</var> is missing from the prim's inventory   or it is not a script then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>If <var>name</var> is present in the <var>target</var> prim's inventory then it is silently replaced.</li><li><var>start_param</var> only lasts until the script is reset.</li><li>Only the owner of an <a href="https://wiki.secondlife.com/wiki/Category:LSL_Attachment">attachment</a> can modify it while it is being worn.
+<ul><li>If <var>target</var> is an <a href="https://wiki.secondlife.com/wiki/Category:LSL_Attachment">attachment</a> owned by a different user, regardless of object modify rights granted, this function will silently fail.</li></ul></li><li>If <var>target</var> is owned by a different user and modify permission has been granted to the script owner via <a href="http://community.secondlife.com/t5/tkb/articleprintpage/tkb-id/English_KB@tkb/article-id/215">Edit, delete, or take my objects</a>, the script owner must be connected to the sim for this function to succeed.</li><li>If <var>pin</var> fails to match, the error "Task ~Prim~ trying to illegally load script onto task ~Other_Prim~!" is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>. "~Prim~" and "~Other_Prim~" are substituted with the applicable prim names.</li><li>If <var>target</var> is the script's parent (<code><var>target</var> == <a href="llGetKey.html">llGetKey</a>()</code>) then "Unable to add item!" is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>If the object containing this script is deeded to a group, then script <var>name</var> needs transfer permissions; even if <var>target</var> is deeded to the same group.</li><li>When the script is set to run (with <var>running</var>, the running checkbox or <a href="llSetScriptState.html">llSetScriptState</a>) <a href="state_entry.html">state_entry</a> will be queued.</li></ul>
+<h2>Examples</h2>
+<h4>Basic Example</h4>
+<h4>Script copier</h4>
+<pre><code class="language-lsl">//Copy a script to the second prim
+integer PIN=1341134;
+
+default {
+    state_entry() {
+        llRemoteLoadScriptPin( llGetLinkKey(2), "some script", PIN, TRUE, 0xBEEEEEEF );
+    }
+}</code></pre>
+<h4>Pin setter</h4>
+<p>Simple script used for setting the pin for a prim, so you can later send scripts to it with llRemoteLoadScriptPin.</p>
+<pre><code class="language-lsl">//Child Prim PIN setter
+integer PIN=1341134;
+
+default {
+    state_entry() {
+        llOwnerSay(llGetObjectName()+" : "+(string)llGetKey()+" is ready to accept a describer script using the agreed upon PIN.");
+        llSetRemoteScriptAccessPin(PIN);
+    }
+}</code></pre>
+<h4>Rez and copy a file from a control object</h4>
+<p>Notes: There is currently no signing on the starting messages only the owner is checked.</p>
+<p>this example rezs a prim from inventory that has a basic control file inside of it and does a basic handshake to setup the
+pin and transfer the script.</p>
+<p>after the transfert the helper script in the rezzed prim deletes itself.</p>
+<h4>Control prim</h4>
+<pre><code class="language-lsl">integer controlchan = 0;
+integer controlid = -1;
+start()
+{
+    llSetTimerEvent(0);
+    talkingto = NULL_KEY;
+    integer a = (integer)llFrand(43);
+    controlchan = a * a;
+    controlchan -= controlchan * 3;
+    controlid = llListen(controlchan,"","","set-connect");
+    llRezObject("card",llGetPos()+&lt;0,0,0.1&gt;,&lt;0,0,0&gt;,ZERO_ROTATION,a);
+    llSetTimerEvent(60);
+}
+key talkingto = NULL_KEY;
+integer busy = FALSE;
+integer accesspin = 0;
+default
+{
+    timer()
+    {
+        llSetTimerEvent(0);
+        llOwnerSay("Lost connection!");
+        llListenRemove(controlid);
+        busy = FALSE;
+    }
+    listen(integer chan,string name,key id,string message)
+    {
+        if(chan == controlchan)
+        {
+            if(llGetOwnerKey(id) == llGetOwner())
+            {
+                if(talkingto == NULL_KEY)
+                {
+                    if(message == "set-connect")
+                    {
+                        llSetTimerEvent(0);
+                        talkingto = id;
+                        llListenRemove(controlid);
+                        controlid = llListen(controlchan,"",talkingto,"ready");
+                        llRegionSayTo(id,controlchan,"auto-connect");
+                        llSetTimerEvent(60);
+                    }
+                }   
+                else if(id == talkingto)
+                {
+                    if(message == "ready")
+                    {
+                        llSetTimerEvent(0);
+                        accesspin = (integer)llFrand(2345)+213;
+                        llListenRemove(controlid);
+                        controlid = llListen(controlchan,"",talkingto,"pinset");
+                        llSleep(1);
+                        llRegionSayTo(talkingto,controlchan,(string)accesspin);
+                        llSetTimerEvent(60);
+                    }
+                    else if(message == "pinset")
+                    {
+                        llSetTimerEvent(0);
+                        llListenRemove(controlid);
+                        llRemoteLoadScriptPin(talkingto,"demo.lsl",accesspin,1,0);
+                        llSleep(3);
+                        llRegionSayTo(talkingto,controlchan,"finished");
+                        llOwnerSay("Transfer of file finished - control file should have auto deleted itself!");
+                        busy = FALSE;
+                    }
+                } 
+            }   
+        }
+    }
+    touch_end(integer a)
+    {
+        if(busy == FALSE)
+        {
+            busy = TRUE;
+            if(llGetOwner() == llDetectedKey(0))
+            {
+                start();
+            }
+        }
+    }
+}</code></pre>
+<h4>rezzed prim</h4>
+<pre><code class="language-lsl">integer listen_id = -1;
+integer listen_chan = -1;
+key details_from = NULL_KEY;
+default
+{
+    on_rez(integer a)
+    {
+        if(a == 0)
+        {
+            llOwnerSay("- Direct rez -");
+        }
+        else
+        {
+            llOwnerSay("- Awaiting config connection -");
+            listen_chan = a * a;
+            listen_chan -= listen_chan * 3;
+            listen_id = llListen(listen_chan,"","","auto-connect");
+            llWhisper(listen_chan,"set-connect");
+            llSetTimerEvent(30);
+        }
+    }
+    timer()
+    {
+        llOwnerSay("Failed to connect to rezzer deleting myself!");
+        llSetTimerEvent(0);
+        llDie();
+    }
+    listen(integer chan,string name,key id,string message)
+    {
+        if(llGetOwnerKey(id) == llGetOwner())
+        {
+            if(message == "auto-connect")
+            {
+                llSetTimerEvent(0);
+                llListenRemove(listen_id);
+                listen_id = llListen(listen_chan,"",id,"");
+                llRegionSayTo(id,listen_chan,"ready");
+                details_from = id;
+                llSetTimerEvent(30);                 
+            }
+            else if(details_from != NULL_KEY)
+            {
+                llSetTimerEvent(0);  
+                if(message == "finished")
+                {
+                    llSetRemoteScriptAccessPin((integer)message);
+                    llRemoveInventory(llGetScriptName());         
+                }
+                else
+                {
+                    llSetRemoteScriptAccessPin((integer)message);
+                    llRegionSayTo(id,listen_chan,"pinset");
+                } 
+                llSetTimerEvent(30);  
+            }
+        }
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llSetRemoteScriptAccessPin.html">llSetRemoteScriptAccessPin</a> – Used to setup a prim for remote loading</li><li><a href="llSetScriptState.html">llSetScriptState</a> – Set a scripts running state</li><li><a href="llResetOtherScript.html">llResetOtherScript</a> – Reset another script in the prim</li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-3321">SVC-3321</a></li></ul>
+<h3>History</h3>
+<ul><li>Added in 1.2.6</li><li>In SL 1.25.4 this function will not copy/move any script into an attachment unless the script is full perm. (<a href="https://jira.secondlife.com/browse/SVC-3725">SVC-3725</a>)</li><li>SL 1.25.5 will allow this function to copy/move a script into an attachment so long as the target has matching (or more restrictive) copy and transfer permissions. (<a href="https://jira.secondlife.com/browse/SVC-3738">SVC-3738</a>)</li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>Any value that is not zero/<a href="FALSE.html">FALSE</a> is treated the same as <a href="TRUE.html">TRUE</a>. This behavior should not be depended upon.</li>
+</ol>

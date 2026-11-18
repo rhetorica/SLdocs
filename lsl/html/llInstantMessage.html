@@ -1,0 +1,98 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llInstantMessage",
+  "kind": "function",
+  "title": "llInstantMessage",
+  "summary": "Sends an Instant Message specified in the string message to the user specified by user.",
+  "aliases": [],
+  "categories": [
+    "Communications",
+    "Instant Message",
+    "Avatar/As A Parameter"
+  ],
+  "related": [
+    "string",
+    "key",
+    "llRegionSayTo",
+    "llOwnerSay",
+    "llRegionSay",
+    "llWhisper",
+    "llSay",
+    "llShout"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlInstantMessage",
+      "revision": "2022-04-30T19:52:50Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llInstantMessage( key user, string message );",
+  "params": [
+    {
+      "name": "user",
+      "type": "key",
+      "desc": "avatar UUID"
+    },
+    {
+      "name": "message",
+      "type": "string",
+      "desc": "message to be transmitted"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 118,
+  "sleep": 2.0,
+  "energy": 10.0
+}
+-->
+<p>Sends an Instant Message specified in the <a href="string.html">string</a> <var>message</var> to the user specified by <var>user</var>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llInstantMessage( key user, string message );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>user</var></dt>
+<dd>avatar  <a href="key.html">UUID</a></dd>
+<dt><a href="string.html">string</a> <var>message</var></dt>
+<dd>message to be transmitted</dd>
+</dl>
+<p>To send a message directly to an <a href="https://wiki.secondlife.com/wiki/Object">object</a>, use <a href="llRegionSayTo.html">llRegionSayTo</a>.</p>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 2.0 seconds.</li><li>All <a href="https://wiki.secondlife.com/wiki/Object">object</a> IMs are throttled at a maximum of 2500 per 30mins, per owner, per <a href="https://wiki.secondlife.com/wiki/Region">region</a>, in a rolling window. This includes IMs sent after the throttle is in place.
+<ul><li>Throttled IMs are dropped. for implementation see <a href="llInstantMessage.html#Notes">notes</a> below.</li></ul></li><li>Messages longer than 1023 bytes will be truncated to 1023 bytes<sup>[1]</sup>. This can convey 1023 ASCII characters, or fewer<sup>[2]</sup> if non-ASCII characters are present.</li></ul>
+<ul><li>If the specified user is logged in, <var>message</var> will appear in the chat window and will not logged by the InstantMessage logging facility.</li><li>If the specified user is not signed in, the messages will be delivered to their email just like a regular instant message, if the user has enabled email for their account.
+<ul><li>If messages are sent to the same user by the same object within about 65 seconds, they will be bundled together in a single email.</li></ul></li></ul>
+<h2>Examples</h2>
+<p>Tell the owner somebody touched the object:</p>
+<pre><code class="language-lsl">default
+{
+    touch_start( integer total_num )
+    {        
+        llInstantMessage( llGetOwner(), "Someone touched me" );
+    }
+}</code></pre>
+<p>Send an IM to a detected avatar only</p>
+<pre><code class="language-lsl">default
+{
+    touch_start( integer total_num )
+    {
+        llInstantMessage( llDetectedKey(0), "Hands Off!");
+    }
+}</code></pre>
+<h2>Notes</h2>
+<ul><li><a href="llRegionSayTo.html">llRegionSayTo</a> may be a better choice if the target is in the same region as the object sending the message, as it has no built-in delay and can communicate directly with objects, as well as with avatars and their attachments.</li><li>Instant Messaging allows communication from an object to an avatar anywhere on the Grid. However, an object cannot receive an Instant Message.</li><li>Using <a href="llInstantMessage.html">llInstantMessage</a> from one or more child scripts will avoid delays in the main script. Child scripts will still be subject to delays, <a href="https://wiki.secondlife.com/wiki/LSL_Event_Queue">message queue</a> limits, and region throttles.</li><li>Throttling Implementation (Kelly Linden):
+<ul><li>The throttle is on all IMs from the object owner. It does not disable all IMs in the region, but does disable all IMs from the owner of the object.</li><li>The throttle is not per object, but per owner. Splitting the spamming object into multiple objects will not help unless owned by different people. This also means that owning multiple almost too spammy objects will cause you to hit the limit.</li><li>2500 IMs in 30 minutes will trigger the block.</li><li>IMs that are blocked continue to count against the throttle. The IM count must drop below 2500 before any IMs will be delivered.</li><li>The IM count of the previous window is used to approximate the rolling window. If it is 20% into the current window the IM count will be the current count + 80% of the previous count. This allows us to approximate a rolling average, however it has the behavior that a flood of IMs can have an effect on the throttle for double the window length. This is why in practice the throttle behaves more like 5k in 1hr than 2.5k in 30min.</li></ul></li></ul>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llOwnerSay.html">llOwnerSay</a> – Sends chat region wide to owner</li><li><a href="llRegionSay.html">llRegionSay</a> – Sends chat region wide</li><li><a href="llRegionSayTo.html">llRegionSayTo</a> – Sends chat region wide to a specific prim/avatar</li><li><a href="llWhisper.html">llWhisper</a> – Sends chat limited to 10 meters</li><li><a href="llSay.html">llSay</a> – Sends chat limited to 20 meters</li><li><a href="llShout.html">llShout</a> – Sends chat limited to 100 meters</li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-92">SVC-92</a></li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>As of Feb 26th, 2013, in all sims, instant messages are now truncated to 1023 bytes to prevent certain types of delivery failure. (See <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/13#13.02.15.270481">Release Notes for Second Life Server 13.02.15.270481</a>).</li>
+<li>Around 512 UTF-8 characters such as <b>á</b>.</li>
+</ol>

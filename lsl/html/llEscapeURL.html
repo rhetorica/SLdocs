@@ -1,0 +1,94 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llEscapeURL",
+  "kind": "function",
+  "title": "llEscapeURL",
+  "summary": "To clarify, numbers and ASCII7 alphabetical characters are NOT escaped.",
+  "aliases": [],
+  "categories": [
+    "Encoding",
+    "String",
+    "Encoding/URL"
+  ],
+  "related": [
+    "string",
+    "llSetText",
+    "llUnescapeURL"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlEscapeURL",
+      "revision": "2022-11-22T18:06:33Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "string llEscapeURL( string url );",
+  "params": [
+    {
+      "name": "url",
+      "type": "string",
+      "desc": "A (preferably valid and unescaped URL) string."
+    }
+  ],
+  "return_type": "string",
+  "func_id": 307,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">string llEscapeURL( string url );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>url</var></dt>
+<dd>A (preferably valid and unescaped URL) string.</dd>
+</dl>
+<p>To clarify, numbers and ASCII7 alphabetical characters are NOT escaped. If a character requires more then one byte in <a href="https://en.wikipedia.org/wiki/UTF-8">UTF-8</a> <a href="https://en.wikipedia.org/wiki/Byte">byte</a> form then it returns multiple <code>"%xx"</code> sequences chained together.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="string.html">string</a> that is the escaped/encoded version of <var>url</var>, replacing spaces with <code>"%20"</code> etc. The function will escape any character not in [a-zA-Z0-9] to <code>"%xx"</code> where <code>"xx"</code> is the <a href="https://en.wikipedia.org/wiki/Hexadecimal">hexadecimal</a> value of the character in <a href="https://en.wikipedia.org/wiki/UTF-8">UTF-8</a> <a href="https://en.wikipedia.org/wiki/Byte">byte</a> form.</p>
+<h2>Caveats</h2>
+<p>The function is not appropriate for escaping a <var>url</var> all at once, because the <code>":"</code> after the protocol, and all of the <code>"/"</code> characters delimiting the various parts, will be escaped. Instead, build the <var>url</var> in parts; escaping parts of the path and query string arguments as needed.</p>
+<p>Sample URL: <a href="https://sim3015.aditi.lindenlab.com:12043/cap/a7717681-2c04-e4ac-35e3-1f01c9861322/foo/bar?arg=gra">?</a></p>
+<table>
+<tr><th>URL part</th><th>example</th></tr><tr>
+<td>base URL</td><td>https://sim3015.aditi.lindenlab.com:12043/cap/a7717681-2c04-e4ac-35e3-1f01c9861322</td></tr><tr>
+<td>trailing path</td><td>/foo/bar</td></tr><tr>
+<td>query string past the first "?" in the URL</td><td>arg=gra</td></tr></table>
+<h2>Examples</h2>
+<pre><code class="language-lsl">string str = "http://wiki.secondlife.com/wiki/LSL Portal";
+ 
+default
+{
+    state_entry()
+    {
+        llOwnerSay("Plain string:\n\t" + str);
+        // output: "http://wiki.secondlife.com/wiki/LSL Portal"
+ 
+        llOwnerSay("Escaped string:\n\t" + llEscapeURL(str));
+        // output: "http%3A%2F%2Fwiki%2Esecondlife%2Ecom%2Fwiki%2FLSL%20Portal"
+ 
+        llOwnerSay("Escaped string unescaped again:\n\t" + llUnescapeURL( llEscapeURL(str) ));
+        // output: "http://wiki.secondlife.com/wiki/LSL Portal"
+ 
+        // because escaping and unescaping are exact opposite
+        // and unescaping an escaped string returns the original
+ 
+ 
+        //  For readability's sake it would make more sense to do:
+        llOwnerSay("For readability's sake:\n\t" + "http://wiki.secondlife.com/wiki/" + llEscapeURL("LSL Portal"));
+        // output: "http://wiki.secondlife.com/wiki/LSL%20Portal"
+    }
+}</code></pre>
+<h2>Notes</h2>
+<ul><li>The SL viewer pretty prints URLs when converting them to clickable links in chat and dialogs. To confirm that a URL was escaped as intended, right-click the URL and copy, then paste to inspect it in the chat bar; or wrap it between "&lt;nolink&gt;...&lt;/nolink&gt;"; or examine your chat log in an external editor; or display the string with an alternative function like <a href="llSetText.html">llSetText</a>.</li></ul>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llUnescapeURL.html">llUnescapeURL</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/UTF-8">UTF-8</a></li><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Base64">Base64</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<ul><li>Prior to SL versions 1.19.1.81992, this function was limited to returning a maximum of 254 characters. <a href="https://jira.secondlife.com/browse/SVC-470">SVC-470</a></li></ul>

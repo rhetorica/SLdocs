@@ -1,0 +1,99 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetPermissionsKey",
+  "kind": "function",
+  "title": "llGetPermissionsKey",
+  "summary": "Returns an avatar (a key) of the avatar that last granted or declined permissions to the script.",
+  "aliases": [],
+  "categories": [
+    "Permissions/Script"
+  ],
+  "related": [
+    "key",
+    "NULL_KEY",
+    "run_time_permissions",
+    "llGetPermissions",
+    "llRequestPermissions"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetPermissionsKey",
+      "revision": "2015-09-23T21:54:45Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "key llGetPermissionsKey();",
+  "params": [],
+  "return_type": "key",
+  "return_subtype": "avatar",
+  "func_id": 137,
+  "sleep": 0.0,
+  "energy": 10.0,
+  "permissions": [
+    "PERMISSION_ATTACH"
+  ]
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">key llGetPermissionsKey();</code></pre>
+<h2>Return value</h2>
+<p>Returns an <a href="https://wiki.secondlife.com/wiki/Category:LSL_Key/avatar">avatar</a> (a <a href="key.html">key</a>) of the avatar that last granted or declined permissions to the script.</p>
+<p>Returns <a href="NULL_KEY.html">NULL_KEY</a> if permissions were neither granted nor declined (e.g., the permissions dialog was cancelled or otherwise ignored).</p>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// 1. rez a cube
+// 2. create a new script and paste this
+// 3. save script
+// 4. right-click the prim and choose attach
+// 5. touch the prim
+
+announce_permissions_key()
+{
+    key permissionsKey = llGetPermissionsKey();
+
+    llSay(0, "key llGetPermissionsKey() = '" + (string)permissionsKey + "'");
+}
+
+default
+{
+    state_entry()
+    {
+        announce_permissions_key();
+
+        key owner = llGetOwner();
+        llRequestPermissions(owner, PERMISSION_ATTACH);
+    }
+
+    touch_start(integer num_detected)
+    {
+        key id = llDetectedKey(0);
+        key owner = llGetOwner();
+        key permissionsKey = llGetPermissionsKey();
+
+        if (id == owner)
+        {
+            if (permissionsKey == owner)
+                llDetachFromAvatar();
+            else
+                llSay(0, "Can't detach from you, you have not granted ATTACH perms.");
+        }
+        else
+            llSay(0, "Sorry, you're not the owner!");
+    }
+
+    run_time_permissions(integer perm)
+    {
+        if (perm &amp; PERMISSION_ATTACH)
+            announce_permissions_key();
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="run_time_permissions.html">run_time_permissions</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetPermissions.html">llGetPermissions</a></li><li><a href="llRequestPermissions.html">llRequestPermissions</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-4862">SVC-4862</a></li></ul>

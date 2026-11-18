@@ -1,0 +1,102 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llLoadURL",
+  "kind": "function",
+  "title": "llLoadURL",
+  "summary": "Shows dialog to avatar offering to load web page at url with message.If user clicks yes, launches the page in their web browser, starting the browser if required.",
+  "aliases": [],
+  "categories": [
+    "Dialog",
+    "Avatar/As A Parameter",
+    "Communications"
+  ],
+  "related": [
+    "key",
+    "string"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlLoadURL",
+      "revision": "2024-01-28T08:42:26Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llLoadURL( key avatar, string message, string url );",
+  "params": [
+    {
+      "name": "avatar",
+      "type": "key",
+      "desc": "avatar UUID that is in the same region"
+    },
+    {
+      "name": "message",
+      "type": "string",
+      "desc": "message to be displayed in the dialog box"
+    },
+    {
+      "name": "url",
+      "type": "string",
+      "desc": ""
+    }
+  ],
+  "return_type": "void",
+  "func_id": 297,
+  "sleep": 0.1,
+  "energy": 10.0
+}
+-->
+<p>Shows dialog to <var>avatar</var> offering to load web page at <var>url</var> with <var>message</var>.<br/>If user clicks yes, launches the page in their web browser, starting the browser if required.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llLoadURL( key avatar, string message, string url );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>avatar</var></dt>
+<dd>avatar  <a href="key.html">UUID</a> that is in the same <a href="https://wiki.secondlife.com/wiki/Region">region</a></dd>
+<dt><a href="string.html">string</a> <var>message</var></dt>
+<dd>message to be displayed in the dialog box</dd>
+<dt><a href="string.html">string</a> <var>url</var></dt>
+</dl>
+<p>The <var>url</var> is truncated to 255 characters and <var>message</var> is truncated to 254 characters.<br/>The protocol for the <var>url</var> must be specified, currently only "https://" and "http://" are supported.<br/>The URL should be 1738 compliant with proper escapes.</p>
+<h2>Caveats</h2>
+<ul><li>This function causes the script to sleep for 0.1 seconds.</li><li>This function should not be called from group deeded objects<sup>[1]</sup>, it will silently fail.</li><li>This function silently fails for an avatar that has muted itself.<sup>[2]</sup></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer num_detected)
+    {
+        key id = llDetectedKey(0);
+        string info = "Visit the Second Life website!";
+        
+        // must start with either "http://..." or "https://..."
+        string url = "http://www.secondlife.com/";
+        
+        integer avatarInSameRegion = (llGetAgentSize(id) != ZERO_VECTOR); // TRUE or FALSE
+
+        if (avatarInSameRegion)
+        {
+            llLoadURL(id, info, url);
+        }
+        else
+        {
+            // if the agent is not in the same region, send a message instead
+            // the viewer will turn the URL clickable
+            llInstantMessage(id, info + " " + url);
+        }
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Limits">Limits</a> – SL limits and constrictions</li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<ul><li>Introduced in version 1.6, no support for group deeded objects.</li><li>As of version ~1.9, support for group deeded objects was added (possibly by accident).</li><li>In the server upgrade released on 2007-03-14, support for group deeded objects was removed.</li></ul>
+<h3>Tests</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/LlLoadURL_Test">llLoadURL Test</a></li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>This was not always the case, see History for details</li>
+<li>This can be extremely bewildering to debug because there's no easy way for a user to self-mute. Apparently it "just happens."</li>
+</ol>

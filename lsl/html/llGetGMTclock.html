@@ -1,0 +1,92 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetGMTclock",
+  "kind": "function",
+  "title": "llGetGMTclock",
+  "summary": "Returns a float that is the time in seconds since midnight GMT.",
+  "aliases": [],
+  "categories": [
+    "Time"
+  ],
+  "related": [
+    "float",
+    "llGetWallclock"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetGMTclock",
+      "revision": "2015-01-22T08:55:31Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "float llGetGMTclock();",
+  "params": [],
+  "return_type": "float",
+  "func_id": 282,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">float llGetGMTclock();</code></pre>
+<h2>Return value</h2>
+<p>Returns a <a href="float.html">float</a> that is the time in seconds since midnight GMT.  Value appears to be truncated to the second.</p>
+<p>For SL time, which is the same as California time, use <a href="llGetWallclock.html">llGetWallclock</a></p>
+<h2>Examples</h2>
+<pre><code class="language-lsl">//--// GMT function with local offsets in 12hr format //--//
+ 
+integer gIntMinute = 60;    //-- 1 minute in seconds
+integer gIntHour   = 3600;  //-- 1 hour in seconds
+integer gInt12Hr   = 43200; //-- 12hrs in seconds
+integer gIntDay    = 86400; //-- 1 day in seconds
+ 
+string fStrGMTwOffset( integer vIntLocalOffset ){
+   //-- get the correct time in seconds for the given offset
+  integer vIntBaseTime = ((integer)llGetGMTclock() + gIntDay + vIntLocalOffset * gIntHour) % gIntDay;
+  string vStrReturn;
+ 
+   //-- store morning or night and reduce to 12hour format if needed
+  if (vIntBaseTime &lt; gInt12Hr){
+    vStrReturn = " AM";
+  }else{
+    vStrReturn = " PM";
+    vIntBaseTime = vIntBaseTime % gInt12Hr;
+  }
+ 
+   //-- get and format minutes
+  integer vIntMinutes = (vIntBaseTime % gIntHour) / gIntMinute;
+  vStrReturn = (string)vIntMinutes + vStrReturn;
+  if (10 &gt; vIntMinutes){
+    vStrReturn = "0" + vStrReturn;
+  }
+ 
+   //-- add in the correct hour, force 0 to 12
+  if (vIntBaseTime &lt; gIntHour){
+    vStrReturn = "12:" + vStrReturn;
+  }else{
+    vStrReturn = (string)(vIntBaseTime / gIntHour) + ":" + vStrReturn;
+  }
+  return vStrReturn;
+}
+ 
+default{
+  touch_start( integer vIntTouched ){
+     //-- '-8' is california time, no adjustment for DST
+    llSay( 0, "The time is now " + fStrGMTwOffset( -8 ) );
+  }
+}</code></pre>
+<pre><code class="language-lsl">// Gets the number of milliseconds since midnight UTC.
+integer GetGMTmsclock()
+{
+    string stamp = llGetTimestamp();
+    return
+        (integer) llGetSubString(stamp, 11, 12) * 3600000 +
+        (integer) llGetSubString(stamp, 14, 15) * 60000 +
+        llRound((float) llGetSubString(stamp, 17, -2) * 1000.0);
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetWallclock.html">llGetWallclock</a> – Seconds since midnight SLT (i.e. PST or PDT)</li></ul>

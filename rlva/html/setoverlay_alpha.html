@@ -1,0 +1,93 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "setoverlay_alpha",
+  "kind": "force",
+  "title": "@setoverlay_alpha",
+  "summary": "Sets the opacity of the sender's screen overlay.",
+  "aliases": [],
+  "categories": [
+    "Visual effects"
+  ],
+  "related": [
+    "setoverlay",
+    "setoverlay_tween"
+  ],
+  "status": [],
+  "forms": [
+    "=force"
+  ],
+  "options": {
+    "value": "float"
+  },
+  "flags": [],
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "231-237"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "436-458"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "519-548"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "664-715"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1856-1892"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlveffects.cpp",
+      "lines": "51-111"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@setoverlay_alpha:&lt;value&gt;=force</code> sets the alpha of the overlay created by <a href="setoverlay.html">@setoverlay</a>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@setoverlay_alpha[:&lt;value&gt;]=force</code></pre>
+<h2>Parameters</h2>
+<dl><dt>value</dt><dd>Opacity multiplier applied on top of the texture's own alpha channel. Clamped to 0…1 when drawn. Default: 1.0.</dd></dl>
+<h2>Specification</h2>
+<ul>
+<li>This is a <em>local modifier</em> of <a href="setoverlay.html">@setoverlay</a>, not a behaviour of its own. RLVa resolves <code>setoverlay_&lt;x&gt;</code> only for <code>=force</code>: it splits the name at the last <code>_</code>, finds the <code>setoverlay</code> restriction and looks up <code>&lt;x&gt;</code> in its modifier list. <code>=n</code>/<code>=y</code> and <code>=&lt;channel&gt;</code> forms do not exist.</li>
+<li>The sending object must itself hold <code>@setoverlay=n</code>, otherwise the command fails with <code>RLV_RET_FAILED_UNHELDBEHAVIOUR</code>. It only affects that object's own overlay.</li>
+<li>With a value the modifier is set (a value of the wrong type gives <code>RLV_RET_FAILED_OPTION</code>); with no option it is cleared and the effect returns to the default.</li>
+<li>Values are remembered per object and dropped when the object releases <code>@setoverlay</code> (all of its local modifiers for that behaviour are cleared on <code>=y</code>), so re-adding <code>@setoverlay=n</code> starts from defaults.</li>
+</ul>
+<h2>Caveats</h2>
+<ul><li>The change is immediate; use <a href="setoverlay_tween.html">@setoverlay_tween</a> to animate alpha or tint.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setoverlay=n,setoverlay_alpha:0.5=force");</code></pre>
+<h2>See also</h2>
+<ul><li><a href="setoverlay.html">@setoverlay</a>, <a href="setoverlay_tween.html">@setoverlay_tween</a></li></ul>
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered as a local modifier of <code>setoverlay</code>, <code>rlvhelper.cpp:232</code>; resolved by <code>RlvBehaviourDictionary::getBehaviourInfo</code>, <code>rlvhelper.cpp:446-453</code>; processed by <code>RlvBehaviourInfo::processModifier</code>, <code>rlvhelper.cpp:519-548</code>, via <code>rlvhandler.cpp:1865-1869</code>.</li>
+<li>Value parsing <code>rlvhelper.cpp:664-715</code>; effect callback onAlphaValueChanged, rlveffects.cpp:51-59.</li>
+</ul>

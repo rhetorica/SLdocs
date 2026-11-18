@@ -1,0 +1,104 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetCameraAspect",
+  "kind": "function",
+  "title": "llGetCameraAspect",
+  "summary": "Returns a float value for the current camera's aspect ratio (e.g.",
+  "aliases": [],
+  "categories": [
+    "Camera",
+    "Requires Permissions"
+  ],
+  "related": [
+    "float",
+    "PERMISSION_TRACK_CAMERA",
+    "llRequestPermissions",
+    "run_time_permissions",
+    "DEBUG_CHANNEL",
+    "llGetPermissions",
+    "llGetPermissionsKey",
+    "llGetCameraFOV",
+    "llGetCameraPos",
+    "llGetCameraRot",
+    "llSetCameraParams",
+    "llSetCameraAtOffset",
+    "llSetCameraEyeOffset"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetCameraAspect",
+      "revision": "2024-12-28T13:40:49Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "float llGetCameraAspect();",
+  "params": [],
+  "return_type": "float",
+  "func_id": 545,
+  "sleep": 0.0,
+  "energy": 10.0,
+  "permissions": [
+    "PERMISSION_TRACK_CAMERA"
+  ]
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">float llGetCameraAspect();</code></pre>
+<h2>Return value</h2>
+<p>Returns a <a href="float.html">float</a> value for the current camera's aspect ratio (e.g. width/height) of the agent for which the task has permissions.</p>
+<p>To run this function the script must request the <a href="PERMISSION_TRACK_CAMERA.html">PERMISSION_TRACK_CAMERA</a>  permission with <a href="llRequestPermissions.html">llRequestPermissions</a>.</p>
+<h2>Caveats</h2>
+<p>|</p><ul><li>Do not depend upon the auto-grant status of permissions. <b>Always</b> use the <a href="run_time_permissions.html">run_time_permissions</a> event.</li><li>If the script lacks the permission <a href="PERMISSION_TRACK_CAMERA.html">PERMISSION_TRACK_CAMERA</a>, the script will shout an error on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> and the operation fails (but the script continues to run).</li><li>Once the <a href="PERMISSION_TRACK_CAMERA.html">PERMISSION_TRACK_CAMERA</a> permission is granted there is no way to revoke it except from inside the script (for example, with a new <a href="llRequestPermissions.html">llRequestPermissions</a> call) or the script is reset or deleted.</li></ul> <h4>Permissions</h4>
+<p>Returns zero when permissions have not been granted.</p>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// say the camera aspect ratio and field of view (FOV)
+integer has_perms = FALSE;
+default
+{
+    on_rez(integer a)
+    {
+        llResetScript();
+    }
+    state_entry()
+    {
+        llRequestPermissions(llGetOwner(), PERMISSION_TRACK_CAMERA);
+    }
+    run_time_permissions(integer permission)
+    {
+        has_perms = (permission == PERMISSION_TRACK_CAMERA);
+    }
+    touch_start(integer num_touches)
+    {
+        if (has_perms)
+        {
+            float aspect = llGetCameraAspect();
+            float fov = llGetCameraFOV();
+            llOwnerSay("aspect = " + (string)aspect + "  FOV = " + (string)fov);
+        }
+        else
+        {
+            llRequestPermissions(llGetOwner(), PERMISSION_TRACK_CAMERA);
+        }
+    }
+}</code></pre>
+<pre><code class="language-lsl">// Scale an object to fit the aspect ratio of the viewer.
+fit_to_screen()
+{
+    // The X axis from the left to  the right edge of the screen is 0.0 to width value.
+    // The Y axis is always 1.
+    float x = llGetCameraAspect();
+    float y = 1;
+    llSetLinkPrimitiveParamsFast(LINK_THIS, [PRIM_SIZE, &lt;0, x, y&gt;]);
+}</code></pre>
+<h2>Notes</h2>
+<p>The reported aspect ratio is based on values provided by the viewer to the simulator. This may cause visual oddities if there's a discrepancy between the viewer's reported camera and what the viewer actually displays to the user. For example: entering mouselook may cause portions of the viewer interface to disappear, which alters the amount of space available to the HUD, which can lead to misaligned positioning or slightly-off aspect ratio. (This is currently considered a viewer-bug.)</p>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="run_time_permissions.html">run_time_permissions</a> – Permission receiving event</li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetPermissions.html">llGetPermissions</a> – Get the permissions granted</li><li><a href="llGetPermissionsKey.html">llGetPermissionsKey</a> – Get the agent who granted permissions</li><li><a href="llRequestPermissions.html">llRequestPermissions</a> – Request permissions</li><li><a href="llGetCameraFOV.html">llGetCameraFOV</a></li><li><a href="llGetCameraPos.html">llGetCameraPos</a></li><li><a href="llGetCameraRot.html">llGetCameraRot</a></li><li><a href="llSetCameraParams.html">llSetCameraParams</a></li><li><a href="llSetCameraAtOffset.html">llSetCameraAtOffset</a></li><li><a href="llSetCameraEyeOffset.html">llSetCameraEyeOffset</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Script">Script permissions</a></li></ul>

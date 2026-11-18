@@ -1,0 +1,127 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "link_message",
+  "kind": "event",
+  "title": "link_message",
+  "summary": "Triggered when the script receives a link message that was sent by a call to llMessageLinked.",
+  "aliases": [],
+  "categories": [
+    "Link",
+    "Communications",
+    "Link Message"
+  ],
+  "related": [
+    "llMessageLinked",
+    "integer",
+    "string",
+    "key",
+    "llGetLinkNumber"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "Link message",
+      "revision": "2023-01-06T00:59:47Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "link_message( integer sender_num, integer num, string str, key id )",
+  "params": [
+    {
+      "name": "sender_num",
+      "type": "integer",
+      "desc": "The link number of the prim that contained the script that called llMessageLinked.",
+      "subtype": "link"
+    },
+    {
+      "name": "num",
+      "type": "integer",
+      "desc": "Second parameter of the llMessageLinked call."
+    },
+    {
+      "name": "str",
+      "type": "string",
+      "desc": "The message that was sent from the script that called llMessageLinked."
+    },
+    {
+      "name": "id",
+      "type": "key",
+      "desc": "Fourth parameter of the llMessageLinked call."
+    }
+  ],
+  "event_id": 29
+}
+-->
+<p>Triggered when the script receives a link message that was sent by a call to <a href="llMessageLinked.html">llMessageLinked</a>. llMessageLinked is used to send messages from one script to another.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">link_message( integer sender_num, integer num, string str, key id )</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>sender_num</var> (link)</dt>
+<dd>The link number of the prim that contained the script that called <a href="llMessageLinked.html">llMessageLinked</a>.</dd>
+<dt><a href="integer.html">integer</a> <var>num</var></dt>
+<dd>Second parameter of the llMessageLinked call.</dd>
+<dt><a href="string.html">string</a> <var>str</var></dt>
+<dd>The message that was sent from the script that called <a href="llMessageLinked.html">llMessageLinked</a>.</dd>
+<dt><a href="key.html">key</a> <var>id</var></dt>
+<dd>Fourth parameter of the llMessageLinked call.</dd>
+</dl>
+<p><var>id</var> is often used as a second string field (in LSL the <a href="key.html">key</a> type is implemented as a <a href="string.html">string</a> with just custom operators). <a href="https://wiki.secondlife.com/wiki/Typecast">Typecasting</a> between <a href="string.html">string</a> and <a href="key.html">key</a> types has no effect on the data contained. The sizes of <var>str</var> and <var>id</var> are only limited by available script memory.</p>
+<h2>Caveats</h2>
+<ul><li>64 link_message events can queue, past that, they are silently dropped!  Don't do too much in the event if they might be coming in fast.</li><li><var>sender_num</var> does not reflect how a message was sent, there is no way to know if it was sent with a LINK_* flag or the <a href="llGetLinkNumber.html">specific link number</a>.</li><li>If <var>str</var> and <var>id</var> are bigger than available memory the script will crash with a Stack-Heap Collision.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// This is just an example script, you shouldn't handle touches within a single script this way.
+
+default
+{
+    touch_start(integer num_detected)
+    {
+        llMessageLinked(LINK_THIS, 0, llDetectedName(0), llDetectedKey(0));
+    }
+
+    link_message(integer source, integer num, string str, key id)
+    {
+        llWhisper(0, str + " (" + (string)id + ") touched me!");
+    }
+}</code></pre>
+<h3>Useful snippets</h3>
+<h4>Sending Lists</h4>
+<pre><code class="language-lsl">// This is just an example script, you shouldn't handle link messages within a single script this way.
+
+default
+{
+    // To propagate an unlimited number of arguments of any type, as long as you don't run out of memory.
+    // For low-latency operations, it is more efficient to concatenate the parameters into a string manually all at once, which avoids the comparatively slower llDumpList2String call but is not as flexible.
+    // The separator string cannot be used in any source string, or the resulting list will be incorrectly parsed.
+    // It is possible to design your own custom escape sequence for any instances of the separator string or use a rarer character, though that is outside the scope of this snippet.
+
+    state_entry()
+    {
+        list my_list = [1, 2.0, "a string", &lt;1, 2, 3&gt;, &lt;1, 2, 3, 4&gt;, llGetOwner()];
+        string list_parameter = llDumpList2String(my_list, "|");	// Produce a | delimited string from the list
+        llMessageLinked(LINK_THIS, 0, list_parameter, NULL_KEY);
+    }
+
+    link_message(integer sender_num, integer num, string list_argument, key id) 
+    {
+        if (list_argument != "")
+        {
+            list re_list = llParseStringKeepNulls(list_argument, ["|"], [""]);	// Convert the string back to a list
+            // llParseStringKeepNulls is used here in lieu of llParseString2List to accommodate any elements of my_list that were empty strings, which would otherwise be deleted.
+            // Note that re_list will be a list of strings no matter what my_list contained, so only llList2String can be used on it, not llList2Integer, llList2Vector, etc.
+        }
+        else
+        {
+            // my_list was an empty list (or a list that contained only one empty string), so llParseStringKeepNulls is not necessary because it would potentially incorrectly return a list with a single blank string.
+            // It is not possible to distinguish between the two, so it would be wise to check which is the case before sending if possible.
+        }
+    }
+}</code></pre>
+<h2>Notes</h2>
+<blockquote>A script can hear its own link messages.</blockquote>
+<ul><li><var>sender_num</var> can be compared to <a href="llGetLinkNumber.html">llGetLinkNumber</a> to determine whether the message was sent by the same prim, regardless of whether the prim is unlinked, a root, or a child.</li></ul>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llMessageLinked.html">llMessageLinked</a></li></ul>

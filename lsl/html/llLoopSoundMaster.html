@@ -1,0 +1,136 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llLoopSoundMaster",
+  "kind": "function",
+  "title": "llLoopSoundMaster",
+  "summary": "Plays attached sound looping at volume, declares it a sync master.",
+  "aliases": [],
+  "categories": [
+    "Sound"
+  ],
+  "related": [
+    "string",
+    "key",
+    "float",
+    "DEBUG_CHANNEL",
+    "llLoopSound",
+    "llLoopSoundSlave",
+    "llPlaySoundSlave"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlLoopSoundMaster",
+      "revision": "2022-04-22T22:51:56Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llLoopSoundMaster( string sound, float volume );",
+  "params": [
+    {
+      "name": "sound",
+      "type": "string",
+      "desc": "a sound in the inventory of the prim this script is in or a UUID of a sound"
+    },
+    {
+      "name": "volume",
+      "type": "float",
+      "desc": "between 0.0 (silent) and 1.0 (loud) (0.0 <= volume <= 1.0)"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 88,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Plays attached <var>sound</var> looping at <var>volume</var>, declares it a sync master.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llLoopSoundMaster( string sound, float volume );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>sound</var></dt>
+<dd>a sound in the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Inventory">inventory</a> of the prim this script is in or a <a href="key.html">UUID</a> of a sound</dd>
+<dt><a href="float.html">float</a> <var>volume</var></dt>
+<dd>between 0.0 (silent) and 1.0 (loud) (<code>0.0 &lt;= <var>volume</var> &lt;= 1.0</code>)</dd>
+</dl>
+<h2>Caveats</h2>
+<ul><li>If <var>sound</var> is missing from the prim's inventory  and it is not a <a href="key.html">UUID</a> or it is not a sound then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.* If <var>sound</var> is a <a href="key.html">UUID</a> then there are no new <a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Asset">asset permissions</a> consequences for the object.
+<ul><li>The resulting object develops no new usage restrictions that might have occurred if the asset had been placed in the prims inventory.</li></ul></li><li>This function is affected by the <a href="https://wiki.secondlife.com/wiki/LlSetSoundQueueing">Sound Queueing</a> property of the parent prim - this means it's possible to queue a slave sound prior to starting a master, without having to use more than one prim as an emitter. (See below).</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// for an uploaded .wav file called "MasterLoop" in inventory
+llLoopSoundMaster("MasterLoop", 1.0);</code></pre>
+<p>The script below is an example of how using <a href="https://wiki.secondlife.com/wiki/LlSetSoundQueueing">llSetSoundQueueing</a> affects the interaction between master and slave sounds. In the example, it is used to run a car engine.</p>
+<pre><code class="language-lsl">integer playState; //see LUT below.
+
+list lut = ["Engine start, idle.","Accelerate, speed loop.","Decelerate, idle.", "Idle, stop"];
+
+default
+{
+    state_entry()
+    {
+        llSetSoundQueueing(TRUE); //Set this so the we don't skip the 1st 'slave' sound.
+    }
+
+    touch_start(integer total_number)
+    {
+        llWhisper(0, "Sound: " + llList2String(lut,playState));
+        if(!playState) //start engine.
+        {
+            llPlaySoundSlave("engine start",1); //This sound is skipped if Sound Queueing is not set.
+            llLoopSoundMaster("idle",1);
+        }
+        else if(playState == 1) //accelerate, then play driving loop
+        {
+            llPlaySoundSlave("accelerate",1);
+            llLoopSoundMaster("speed",1);
+        }
+        else if(playState == 2) //decelerate to idle.
+        {
+            llPlaySoundSlave("decelerate",1);
+            llLoopSoundMaster("idle",1);
+        }
+        else //stop the engine.
+        {
+            llPlaySoundSlave("engine stop",1);
+            llSleep(2); //Wait until the above sound completes.
+            llStopSound(); //Call this to prevent the master loop from restarting randomly (e.g. upon script reset or region change).
+            playState = -1; //This actually resets to 0, as it's incremented below.
+        }
+        ++playState; //increment playState.
+    }
+}</code></pre>
+<p>The script below can be added to an object, to toggle a SoundMaster on and off. Note that the script requires a sound in inventory called MasterLoop, or you need to change the argument in the function for it to work.</p>
+<pre><code class="language-lsl">//This integer (actually a boolean) will be used to manage the toggle effect.
+integer soundState = FALSE;
+//Change MasterLoop to the sound clip you want to use.
+string soundClip = "MasterLoop";
+default {
+    state_entry()
+    {
+        //Displays red "OFF" as floating text above the prim
+        llSetText("OFF", &lt;1,0,0&gt;, 1.0);
+    }
+    touch_start(integer num_detected)
+    {
+        //When touched, soundState inverts its current boolean value. 1 becomes 0, 0 becomes 1. 
+        soundState = !soundState;
+        if(soundState)
+        {
+            //Run this code when entering soundState 'on'
+            //Displays green "ON" as floating text above the prim
+            llSetText("ON", &lt;0,1,0&gt;, 1.0);
+            llLoopSoundMaster(soundClip, 1.0);
+        }else
+        {   //Run this code when entering soundState 'off'
+            //When touched, stop sound &amp; display red "OFF" as floating text.
+            llSetText("OFF", &lt;1,0,0&gt;, 1.0);
+            llStopSound();
+        }
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llLoopSound.html">llLoopSound</a> – Plays a sound attached indefinitely.</li><li><a href="llLoopSoundSlave.html">llLoopSoundSlave</a> – Plays a sound attached indefinitely, and declares it as a sync slave.</li><li><a href="llPlaySoundSlave.html">llPlaySoundSlave</a> – Plays a sound attached once.</li><li><a href="https://wiki.secondlife.com/wiki/LlSetSoundQueueing">llSetSoundQueueing</a> – Enables the ability to queue sounds.</li></ul>

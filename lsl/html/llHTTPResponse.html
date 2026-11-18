@@ -1,0 +1,150 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llHTTPResponse",
+  "kind": "function",
+  "title": "llHTTPResponse",
+  "summary": "Responds to request_id with status and body.",
+  "aliases": [],
+  "categories": [
+    "HTTP",
+    "HTTP/Server"
+  ],
+  "related": [
+    "key",
+    "integer",
+    "string",
+    "http_request",
+    "llHTTPRequest",
+    "llSetContentType",
+    "CONTENT_TYPE_TEXT",
+    "CONTENT_TYPE_HTML",
+    "CONTENT_TYPE_XML",
+    "CONTENT_TYPE_XHTML",
+    "CONTENT_TYPE_ATOM",
+    "CONTENT_TYPE_JSON",
+    "CONTENT_TYPE_LLSD",
+    "CONTENT_TYPE_FORM",
+    "CONTENT_TYPE_RSS",
+    "http_response",
+    "llGetFreeURLs",
+    "llRequestURL",
+    "llRequestSecureURL",
+    "llReleaseURL",
+    "llGetHTTPHeader"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlHTTPResponse",
+      "revision": "2015-01-22T18:30:03Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llHTTPResponse( key request_id, integer status, string body );",
+  "params": [
+    {
+      "name": "request_id",
+      "type": "key",
+      "desc": "A valid HTTP request key.",
+      "subtype": "handle"
+    },
+    {
+      "name": "status",
+      "type": "integer",
+      "desc": "HTTP Status (200, 400, 404, etc)"
+    },
+    {
+      "name": "body",
+      "type": "string",
+      "desc": "Contents of the response."
+    }
+  ],
+  "return_type": "void",
+  "func_id": 348,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Responds to <var>request_id</var> with <var>status</var> and <var>body</var>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llHTTPResponse( key request_id, integer status, string body );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>request_id</var> (handle)</dt>
+<dd>A valid HTTP request key.</dd>
+<dt><a href="integer.html">integer</a> <var>status</var></dt>
+<dd><a href="https://en.wikipedia.org/wiki/List_of_HTTP_status_codes">HTTP Status</a> (200, 400, 404, etc)</dd>
+<dt><a href="string.html">string</a> <var>body</var></dt>
+<dd>Contents of the response.</dd>
+</dl>
+<p>The response need not be made inside the <a href="http_request.html">http_request</a> event but if it does not happen in a timely fashion the request will time out (within 25 seconds).</p>
+<h2>Caveats</h2>
+<ul><li>This call must be made by the script containing the <a href="http_request.html">http_request</a> event where the <var>request_id</var> was received.</li><li>There is no limit, other than script size, to the amount of data that can be sent by this function.
+<ul><li><a href="llHTTPRequest.html">llHTTPRequest</a> can truncate the response length in <i>receiving</i> scripts. Be aware when using them together for prim-to-prim communications.</li></ul></li><li>The response by default has <code>content-type: text/plain</code>. Use <a href="llSetContentType.html">llSetContentType</a> to optionally return a different type, like <code>text/html</code>.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">string url;
+
+default
+{
+    changed(integer change)
+    {
+        if (change &amp; (CHANGED_REGION_START | CHANGED_REGION | CHANGED_TELEPORT))
+            llResetScript();
+    }
+
+    state_entry()
+    {
+        llRequestURL();
+    }
+
+    touch_start(integer num_detected)
+    {
+    //  PUBLIC_CHANNEL has the integer value 0
+        if (url != "")
+            llSay(PUBLIC_CHANNEL, "URL: " + url);
+    }
+
+    http_request(key id, string method, string body)
+    {
+    //  http://en.wikipedia.org/wiki/Create,_read,_update_and_delete
+        list CRUDmethods = ["GET", "POST", "PUT", "DELETE"];
+    //  it's bit-wise NOT ( ~ ) !!!
+        integer isAllowedMethod = ~llListFindList(CRUDmethods, [method]);
+
+        if (isAllowedMethod)
+        {
+            llHTTPResponse(id, 200, "Body of request below:\n" + body);
+        }
+        else if (method == URL_REQUEST_GRANTED)
+        {
+        //  don't forget the trailing slash
+            url = body + "/";
+
+            llOwnerSay("URL: " + url);
+        }
+        else if (method == URL_REQUEST_DENIED)
+        {
+            llOwnerSay("Something went wrong, no URL.\n" + body);
+        }
+        else
+        {
+            llOwnerSay("Ummm... I have no idea what SL just did. Method=\""+method+"\"\n" + body);
+        }
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Constants</h3>
+<ul><li><a href="CONTENT_TYPE_TEXT.html">CONTENT_TYPE_TEXT</a></li><li><a href="CONTENT_TYPE_HTML.html">CONTENT_TYPE_HTML</a></li><li><a href="CONTENT_TYPE_XML.html">CONTENT_TYPE_XML</a></li><li><a href="CONTENT_TYPE_XHTML.html">CONTENT_TYPE_XHTML</a></li><li><a href="CONTENT_TYPE_ATOM.html">CONTENT_TYPE_ATOM</a></li><li><a href="CONTENT_TYPE_JSON.html">CONTENT_TYPE_JSON</a></li><li><a href="CONTENT_TYPE_LLSD.html">CONTENT_TYPE_LLSD</a></li><li><a href="CONTENT_TYPE_FORM.html">CONTENT_TYPE_FORM</a></li><li><a href="CONTENT_TYPE_RSS.html">CONTENT_TYPE_RSS</a></li></ul>
+<h3>Events</h3>
+<ul><li><a href="http_request.html">http_request</a></li><li><a href="http_response.html">http_response</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetFreeURLs.html">llGetFreeURLs</a></li><li><a href="llRequestURL.html">llRequestURL</a></li><li><a href="llRequestSecureURL.html">llRequestSecureURL</a></li><li><a href="llReleaseURL.html">llReleaseURL</a></li><li><a href="llGetHTTPHeader.html">llGetHTTPHeader</a></li><li><a href="llSetContentType.html">llSetContentType</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/LSL_http_server">LSL http server</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SCR-396">SCR-396</a></li></ul>
+<h3>History</h3>
+<ul><li>1836</li></ul>

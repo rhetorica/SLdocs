@@ -1,0 +1,71 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetRot",
+  "kind": "function",
+  "title": "llGetRot",
+  "summary": "Returns a rotation that is the prim's rotation relative to the region's axes.",
+  "aliases": [],
+  "categories": [
+    "Movement",
+    "Rotation",
+    "Prim"
+  ],
+  "related": [
+    "rotation",
+    "llGetLocalRot",
+    "ATTACH_AVATAR_CENTER",
+    "ZERO_ROTATION",
+    "llGetRootRotation",
+    "llGetPrimitiveParams",
+    "llSetRot",
+    "llSetLocalRot",
+    "llSetPrimitiveParams",
+    "llSetLinkPrimitiveParams",
+    "llSetLinkPrimitiveParamsFast"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetRot",
+      "revision": "2015-07-01T17:41:45Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "rotation llGetRot();",
+  "params": [],
+  "return_type": "rotation",
+  "func_id": 62,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">rotation llGetRot();</code></pre>
+<h2>Return value</h2>
+<p>Returns a <a href="rotation.html">rotation</a> that is the prim's rotation relative to the <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region</a>'s axes.</p>
+<h2>Caveats</h2>
+<ul><li><a href="llGetRot.html">llGetRot</a> incorrectly reports the avatars rotation when called from the root of an attached object, use <a href="llGetLocalRot.html">llGetLocalRot</a> for root prims, instead
+<ul><li><a href="llGetRot.html">llGetRot</a> will return an accurate facing for Avatars seated or in mouselook, but only a rough direction otherwise when called from an attached prim.</li><li>When called in an attachment's child prim, the reported rotation will only be visually correct if the object's root is attached to <a href="ATTACH_AVATAR_CENTER.html">ATTACH_AVATAR_CENTER</a>, at <a href="ZERO_ROTATION.html">ZERO_ROTATION</a>. Moving the attachment's root or changing the attachment point will not affect the reported rotation. Avatar animation is invisible to the simulator, so it also does not affect the reported rotation. Also see <a href="rotation.html#Single_or_Root_Prims_vs_Linked_Prims_vs_Attachments">Single or Root Prims vs Linked Prims vs Attachments</a>.</li></ul></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl"> //-- rotates an object to face the nearest cardinal direction (N,E,S,W)
+ //-- assumes build is aligned to root object facing
+
+default{
+  state_entry()
+  {
+    llSay( 0, "Rotate me in edit, then touch to make me face the nearest compass point" );
+  }
+
+  touch_start( integer vIntTouches )
+  {
+     //-- convert our rotation to x/y/z radians
+    vector vRadBase = llRot2Euler( llGetRot() );
+     //-- round the z-axis to the nearest 90deg (PI_BY_TWO = 90deg in radians)
+    llSetRot( llEuler2Rot( &lt;0.0, 0.0, llRound( vRadBase.z / PI_BY_TWO ) * PI_BY_TWO &gt; ) );
+  }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetLocalRot.html">llGetLocalRot</a></li><li><a href="llGetRootRotation.html">llGetRootRotation</a></li><li><a href="llGetPrimitiveParams.html">llGetPrimitiveParams</a></li><li><a href="llSetRot.html">llSetRot</a></li><li><a href="llSetLocalRot.html">llSetLocalRot</a></li><li><a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a></li><li><a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a></li><li><a href="llSetLinkPrimitiveParamsFast.html">llSetLinkPrimitiveParamsFast</a></li></ul>

@@ -1,0 +1,130 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "on_damage",
+  "kind": "event",
+  "title": "on_damage",
+  "summary": "This event is triggered when damage has been inflicted on an avatar or task in the world but before damage has been applied or distributed.",
+  "aliases": [],
+  "categories": [
+    "Script",
+    "Combat2"
+  ],
+  "related": [
+    "llDetectedDamage",
+    "llAdjustDamage",
+    "integer",
+    "llGetEnv",
+    "on_death",
+    "final_damage",
+    "llDamage"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "On damage",
+      "revision": "2025-02-01T12:24:40Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "on_damage( integer num_detected )",
+  "params": [
+    {
+      "name": "num_detected",
+      "type": "integer",
+      "desc": "The number of damage events pending against the avatar or task."
+    }
+  ],
+  "event_id": null
+}
+-->
+<p>This event is triggered when damage has been inflicted on an avatar or task in the world but before damage has been applied or distributed.</p>
+<p>All llDetected* functions that are normally available within a collision event are available while processing this event. Additionally the <a href="llDetectedDamage.html">llDetectedDamage</a> and <a href="llAdjustDamage.html">llAdjustDamage</a> methods may be called while processing this event.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">on_damage( integer num_detected )</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>num_detected</var></dt>
+<dd>The number of damage events pending against the avatar or task.</dd>
+</dl>
+<h2>Caveats</h2>
+<ul><li>Requires the region to <a href="llGetEnv.html">allow damage adjustment</a> for the event to run</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">string damageType2String(integer type)
+{
+    if (type == DAMAGE_TYPE_GENERIC)
+        return "generic";
+    else if (type == DAMAGE_TYPE_ACID)
+        return "acid";
+    else if (type == DAMAGE_TYPE_BLUDGEONING)
+        return "bludgeoning";
+    else if (type == DAMAGE_TYPE_COLD)
+        return "cold";
+    else if (type == DAMAGE_TYPE_ELECTRIC)
+        return "electric";
+    else if (type == DAMAGE_TYPE_FIRE)
+        return "fire";
+    else if (type == DAMAGE_TYPE_FORCE)
+        return "force";
+    else if (type == DAMAGE_TYPE_NECROTIC)
+        return "necrotic";
+    else if (type == DAMAGE_TYPE_PIERCING)
+        return "piercing";
+    else if (type == DAMAGE_TYPE_POISON)
+        return "poison";
+    else if (type == DAMAGE_TYPE_PSYCHIC)
+        return "psychic";
+    else if (type == DAMAGE_TYPE_RADIANT)
+        return "radiant";
+    else if (type == DAMAGE_TYPE_SLASHING)
+        return "slashing";
+    else if (type == DAMAGE_TYPE_SONIC)
+        return "sonic";
+    else if (type == DAMAGE_TYPE_EMOTIONAL)
+        return "emotional";
+
+    return "type " + (string)type;
+}
+
+default
+{
+    on_death()
+    {
+        llSay(0, "I'll be back!");
+    }
+    
+    on_damage(integer count)
+    {
+        integer index;
+        for (index = 0; index &lt; count; ++index)
+        {
+            key object = llDetectedKey(index);
+            string object_name = llDetectedName(index);
+            key owner = llDetectedOwner(index);
+            key rezzer = llDetectedRezzer(index);
+            list damage = llDetectedDamage(index);
+            
+            string owner_name = llKey2Name(owner);
+            string rezzer_name = llKey2Name(rezzer);
+            
+            llSay(0, "I was struck by " + object_name + "{" + (string)object + "} owned by " +        
+                owner_name + "{" + (string)owner + "} rezzed by " +
+                rezzer_name + "{" + (string)rezzer + "} for " +
+                (string)llList2Float(damage, 0) + " points of " + damageType2String(llList2Integer(damage, 1)) +
+                " damage (originally " + (string)llList2Float(damage, 2));
+            
+            float new_damage = llList2Float(damage, 0) / 2.0;
+            
+            llSay(0, "Reducing damage by 50% to " + (string)new_damage);
+            llAdjustDamage(index, new_damage);
+            llSay(0, "llDetectDamage = [" + llDumpList2String(llDetectedDamage(index), ", ") + "]");
+        }
+        
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="on_death.html">on_death</a></li><li><a href="final_damage.html">final_damage</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llDetectedDamage.html">llDetectedDamage</a></li><li><a href="llAdjustDamage.html">llAdjustDamage</a></li><li><a href="llDamage.html">llDamage</a></li></ul>

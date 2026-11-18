@@ -1,0 +1,129 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llSetPayPrice",
+  "kind": "function",
+  "title": "llSetPayPrice",
+  "summary": "Suggest default amounts for the pay text field and pay buttons of the appearing dialog when someone chooses to pay this object.",
+  "aliases": [],
+  "categories": [
+    "Money",
+    "Prim",
+    "Dialog"
+  ],
+  "related": [
+    "integer",
+    "list",
+    "PAY_HIDE",
+    "PAY_DEFAULT",
+    "money",
+    "llGiveMoney"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlSetPayPrice",
+      "revision": "2023-08-11T11:10:08Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llSetPayPrice( integer price, list quick_pay_buttons );",
+  "params": [
+    {
+      "name": "price",
+      "type": "integer",
+      "desc": "PAY_* constant or positive value (including zero)"
+    },
+    {
+      "name": "quick_pay_buttons",
+      "type": "list",
+      "desc": "Four PAY_* constants and/or positive integer values (zero is not shown)"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 302,
+  "sleep": 0.0,
+  "energy": 10.0,
+  "permissions": [
+    "PERMISSION_DEBIT"
+  ]
+}
+-->
+<p>Suggest default amounts for the pay text field and pay buttons of the appearing dialog when someone chooses to pay this object.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llSetPayPrice( integer price, list quick_pay_buttons );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>price</var></dt>
+<dd>PAY_* constant or positive value (including zero)</dd>
+<dt><a href="list.html">list</a> <var>quick_pay_buttons</var></dt>
+<dd>Four PAY_* constants and/or positive integer values (zero is not shown)</dd>
+</dl>
+<h2>Constants</h2>
+<table>
+<tr><td><table>
+<tr>
+<th colspan="2">Constant</th><th>Alt</th><th>Description</th></tr><tr>
+<td><a href="PAY_HIDE.html">PAY_HIDE</a></td><td>-1</td><td>0</td><td>Hides this quick pay button.</td></tr><tr>
+<td><a href="PAY_DEFAULT.html">PAY_DEFAULT</a></td><td>-2</td><td></td><td>Use the default value for this quick pay button.</td></tr></table></td><td><table>
+<tr>
+<th colspan="2">Button Order</th></tr><tr>
+<td>1</td><td>2</td></tr><tr>
+<td>3</td><td>4</td></tr></table></td><td><table>
+<tr>
+<th colspan="2">Defaults</th></tr><tr>
+<td>$1</td><td>$5</td></tr><tr>
+<td>$10</td><td>$20</td></tr></table></td></tr></table>
+<h2>Caveats</h2>
+<ul><li>This function should not be trusted to limit the values of money payable to the object; <i>always</i> verify the amount paid is the amount expected.</li><li>Use only one call to this function in all the scripts on an object to prevent confusion about which values are used.   You still need to check in the money event that the amount is as expected.</li><li>This function only works when called from the root prim of an object. Its effect applies to all the prims in the object. Calling it from a child prim has no effect.</li><li>Payment to a prim can be blocked by the llSetPayPrice() setting in the prim, which persists even if the script with llSetPayPrice() is removed.</li><li><b>Caution:</b> Calling this function will enable payment on the prim (or the whole object if it is the root prim) for the current state, even when this state has no money event.</li><li>Otherwise, the pay option will only be shown in prims having a running script with a <a href="money.html">money</a> event (or in all the prims of the object if the root has a running script with a money event).</li><li>The effect seems to persist even if the script is recompiled with out the <a href="llSetPayPrice.html">llSetPayPrice</a> function, even if the script is replaced with another one which includes a <a href="money.html">money</a> event, but not <a href="llSetPayPrice.html">llSetPayPrice</a>.</li><li>Money cannot be paid to an attachment; "Pay" will go directly to the wearer instead.</li><li>If <b>quick_pay_buttons</b> contains a negative value or zero, the button will not be shown at all.
+<ul><li>However, zero is allowed for <b>price</b>, which is used to set the custom text field's value within the Pay window.</li></ul></li></ul>
+<h2>Examples</h2>
+<p>This will give the user a dialog box without the <b>price</b> field and only one button with a value of 150.</p>
+<pre><code class="language-lsl">llSetPayPrice(PAY_HIDE, [150,PAY_HIDE,PAY_HIDE,PAY_HIDE])</code></pre>
+<pre><code class="language-lsl">integer price = 10;
+
+default
+{
+    state_entry()
+    {
+        llSetPayPrice(PAY_HIDE, [PAY_HIDE ,PAY_HIDE, PAY_HIDE, PAY_HIDE]);
+        llRequestPermissions(llGetOwner(), PERMISSION_DEBIT);
+    }
+    run_time_permissions(integer perm)
+    {
+        if(perm &amp; PERMISSION_DEBIT)
+            state cash;
+    }
+}
+
+state cash
+{
+    state_entry()
+    {
+        llSetPayPrice(price, [price ,PAY_HIDE, PAY_HIDE, PAY_HIDE]);
+    }
+    money(key id, integer amount)
+    {
+        if(amount != price)
+        {
+            llGiveMoney(id, amount);
+            llInstantMessage(id, "You paid "+(string)amount+", which is the wrong price, the price is: "+(string)price);
+        }
+        else
+        {
+            //insert your give code here.
+            llInstantMessage(id, "You paid the right price");
+        }
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="money.html">money</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGiveMoney.html">llGiveMoney</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/VWR-3048">VWR-3048</a></li><li><a href="https://jira.secondlife.com/browse/VWR-8744">VWR-8744</a></li></ul>
+<h3>Tests</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/LlSetPayPrice_Test">llSetPayPrice Test</a></li></ul>

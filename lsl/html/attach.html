@@ -1,0 +1,94 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "attach",
+  "kind": "event",
+  "title": "attach",
+  "summary": "Triggered in an object when the object attaches or detaches from agent.",
+  "aliases": [],
+  "categories": [
+    "Attachment"
+  ],
+  "related": [
+    "key",
+    "NULL_KEY",
+    "CHANGED_TELEPORT",
+    "CHANGED_REGION",
+    "llAttachToAvatarTemp",
+    "llGetAttached",
+    "on_rez",
+    "llGetObjectPrimCount",
+    "llGetKey",
+    "if",
+    "llAttachToAvatar",
+    "llDetachFromAvatar"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "Attach",
+      "revision": "2023-10-12T16:11:10Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "attach( key id )",
+  "params": [
+    {
+      "name": "id",
+      "type": "key",
+      "desc": "the avatar if attached, if not attached NULL_KEY."
+    }
+  ],
+  "event_id": 23
+}
+-->
+<p>Triggered in an object when the object <a href="https://wiki.secondlife.com/wiki/Attachment">attaches</a> or detaches from agent.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">attach( key id )</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>id</var></dt>
+<dd>the avatar if attached, if not attached <a href="NULL_KEY.html">NULL_KEY</a>.</dd>
+</dl>
+<h2>Specification</h2>
+<h4>Triggered</h4>
+<ol><li>When the object is attached to an avatar
+<ul><li>From the ground</li><li>From inventory</li><li>When the avatar wearing the object logs in</li></ul></li><li>When object is detached (<b>id</b> == <a href="NULL_KEY.html">NULL_KEY</a>)
+<ul><li>Dropped to the ground</li><li>Derezzed to inventory</li><li>When the avatar wearing the object logs out <i>(does not occur with current versions, but scripters should anticipate the possibility)</i></li></ul></li></ol>
+<h4>Not Triggered</h4>
+<ol><li>When the avatar wearing the object teleports
+<ul><li>Use <a href="CHANGED_TELEPORT.html">CHANGED_TELEPORT</a> to detect when the avatar teleports</li></ul></li><li>When the avatar wearing the object moves from one region to another
+<ul><li>Use <a href="CHANGED_REGION.html">CHANGED_REGION</a> to detect when the avatar changes region</li></ul></li><li>When the attachment is detached after being attached with <a href="llAttachToAvatarTemp.html">llAttachToAvatarTemp</a>.
+<ul><li>There is no way to detect this at this moment.</li></ul></li></ol>
+<h2>Caveats</h2>
+<ul><li>When detached to inventory, an object is only given limited time to execute its attach events. If these events are active when the script derezzes but have not completed, execution will finish when the object is next rezzed. <sup><a href="http://forums-archive.secondlife.com/54/8b/65518/1.html#post689314">http://forums-archive.secondlife.com/54/8b/65518/1.html#post689314</a></sup> If the script is busy handling a <i>different</i> event at detach time, an attach event with id=NULL_KEY can happen on the next rez, followed by one with the wearer's key. To verify a real detach, check that id == NULL_KEY <i>AND</i> llGetAttached() == 0.</li><li>If the script is busy with a complex event handler before it is taken to inventory, the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Events">event queue</a> can overflow, leaving no room to capture new events. The queue is preserved, so attach and on_rez may not be triggered the next time the object is rezzed. To guard against this possibility, <a href="llGetAttached.html">llGetAttached</a> can be checked in other events.</li><li>When detaching an object, <a href="llGetAttached.html">llGetAttached</a>() returns 0, but the same happens when dropping an object from an attachment point to the ground. No other indicative event is triggered in the latter case; in particular, the <a href="on_rez.html">on_rez</a> event is not triggered for attachment drops. If you need to distinguish a drop from a detach, a possible hack is to check <a href="llGetObjectPrimCount.html">llGetObjectPrimCount</a>(<a href="llGetKey.html">llGetKey</a>()). If it's zero, it can be assumed that the object is being detached; otherwise, that it is being dropped.</li><li>There is a bug when an attach event is in a script in a child prim.  When the object is attached, a detached event is first triggered, and then an attached event is triggered.  When the object is detached, no event is triggered.</li></ul>
+<h2>Examples</h2>
+<p>The following is a simplified example of the attach event. The variable id will be the key of the avatar the scripted object is attached to otherwise it will take on the value of <a href="NULL_KEY.html">NULL_KEY</a>. The conditional <a href="if.html">if</a> statement is used to determine the value of the variable id.</p>
+<pre><code class="language-lsl">default
+{
+    attach(key id)
+    {
+        if (id)     // is a valid key and not NULL_KEY
+        {
+            llSay(0, "I have been attached!");
+        }
+        else
+        {
+            llSay(0, "I have been detached!");
+        }
+    }
+}</code></pre>
+<h2>Notes</h2>
+<h4><a href="on_rez.html">on_rez</a> &amp; <a href="attach.html">attach</a></h4>
+<p><a href="on_rez.html">on_rez</a> will be triggered prior to <a href="attach.html">attach</a> when attaching from inventory or during login.</p>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="on_rez.html">on_rez</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llAttachToAvatar.html">llAttachToAvatar</a></li><li><a href="llDetachFromAvatar.html">llDetachFromAvatar</a></li><li><a href="llGetAttached.html">llGetAttached</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Attachment">Attachment</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-6687">SVC-6687</a></li></ul>

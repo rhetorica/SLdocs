@@ -1,0 +1,93 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llDetachFromAvatar",
+  "kind": "function",
+  "title": "llDetachFromAvatar",
+  "summary": "Detach object from avatar.",
+  "aliases": [],
+  "categories": [
+    "Attachment",
+    "Avatar",
+    "Stop",
+    "Cleanup",
+    "Requires Permissions"
+  ],
+  "related": [
+    "PERMISSION_ATTACH",
+    "llRequestPermissions",
+    "llRezObject",
+    "run_time_permissions",
+    "DEBUG_CHANNEL",
+    "llAttachToAvatarTemp",
+    "attach",
+    "llGetPermissions",
+    "llGetPermissionsKey",
+    "llAttachToAvatar",
+    "llGetAttached"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlDetachFromAvatar",
+      "revision": "2023-03-16T23:50:00Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llDetachFromAvatar();",
+  "params": [],
+  "return_type": "void",
+  "func_id": 114,
+  "sleep": 0.0,
+  "energy": 10.0,
+  "permissions": [
+    "PERMISSION_ATTACH"
+  ]
+}
+-->
+<p>Detach object from avatar.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llDetachFromAvatar();</code></pre>
+<p>To run this function the script must request the <a href="PERMISSION_ATTACH.html">PERMISSION_ATTACH</a>  permission with <a href="llRequestPermissions.html">llRequestPermissions</a> and it must be granted by the owner.</p>
+<p>The detached object is no longer present in the sim. There is no lsl equivilent of the "Drop" command that moves an attachment onto the ground. Use <a href="llRezObject.html">llRezObject</a> if you need similar behavior</p>
+<h2>Caveats</h2>
+<p>|</p><ul><li>Do not depend upon the auto-grant status of permissions. <b>Always</b> use the <a href="run_time_permissions.html">run_time_permissions</a> event.</li><li>If the script lacks the permission <a href="PERMISSION_ATTACH.html">PERMISSION_ATTACH</a>, the script will shout an error on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a> and the operation fails (but the script continues to run).* If <a href="PERMISSION_ATTACH.html">PERMISSION_ATTACH</a>  is granted by anyone other than the owner, then when the function is called an error will be shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>Once the <a href="PERMISSION_ATTACH.html">PERMISSION_ATTACH</a> permission is granted there is no way to revoke it except from inside the script (for example, with a new <a href="llRequestPermissions.html">llRequestPermissions</a> call) or the script is reset or deleted.</li></ul> <h4>Permissions</h4>
+<li>Only works in the root prim of the attachment; calling it from a script in a child prim will cause it to fail silently.</li><li>If the attachment was attached using <a href="llAttachToAvatarTemp.html">llAttachToAvatarTemp</a>, the <a href="attach.html">attach</a>() <a href="https://wiki.secondlife.com/wiki/Event">event</a> will <i>not</i> be called because the object will be destroyed before the event gets processed.</li>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    attach(key AvatarKey)
+    {//give instructions for use and prevent item from being attached to avatar
+        if(AvatarKey)
+        {//event is called on both attach and detatch, but Key is only valid on attach
+            llOwnerSay ("
+            We hope you will enjoy your purchase, 
+            but if you really want to use this item properly, you should: 
+            1) drag it from your inventory to the ground 
+            2) Right click on it and select \"open\"
+            3) copy its contents to inventory.");
+
+            llRequestPermissions(AvatarKey, PERMISSION_ATTACH );
+        }
+    }
+    run_time_permissions(integer perm)
+    {
+        if(perm &amp; PERMISSION_ATTACH)
+        {
+            llDetachFromAvatar( );
+        }
+    }
+}</code></pre>
+<h2>Notes</h2>
+<p>There is no way to delete an attachment with a script or to drop it to the ground.</p>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="run_time_permissions.html">run_time_permissions</a> – Permission receiving event</li><li><a href="attach.html">attach</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetPermissions.html">llGetPermissions</a> – Get the permissions granted</li><li><a href="llGetPermissionsKey.html">llGetPermissionsKey</a> – Get the agent who granted permissions</li><li><a href="llRequestPermissions.html">llRequestPermissions</a> – Request permissions</li><li><a href="llAttachToAvatar.html">llAttachToAvatar</a></li><li><a href="llGetAttached.html">llGetAttached</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Script">Script permissions</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/VWR-12525">VWR-12525</a></li><li><a href="https://jira.secondlife.com/browse/VWR-16294">VWR-16294</a></li></ul>

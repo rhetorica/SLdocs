@@ -607,7 +607,7 @@ class Expander:
         if src is None:
             return self.unknown_template(short, Call(self, args, frame))
         if title not in self.tree_cache:
-            self.tree_cache[title] = parse_tree(strip_raw(for_transclusion(src)))
+            self.tree_cache[title] = parse_tree(strip_raw(for_transclusion(src.rstrip())))
         return self.expand(self.tree_cache[title], Frame(title, args, frame))
 
     def unknown_template(self, name, call):
@@ -965,6 +965,26 @@ def tpl_box(ex, a):
     if title:
         out += "<h3>%s</h3>\n" % title
     return out + content + "\n"
+
+
+@override("SpecialBox")
+def tpl_specialbox(ex, a):
+    head = a.s(1)
+    body = a.s(3)
+    out = "\n"
+    if head:
+        out += "<p><code>%s</code></p>\n" % head
+    return out + body + "\n"
+
+
+@override("GetSet")
+def tpl_getset(ex, a):
+    v = a.s(1)
+    if v == "get":
+        return a.s(2)
+    if v == "set":
+        return a.s(3)
+    return a.s(2) + (a.s(4) or "/") + a.s(3)
 
 
 @override("User")
@@ -1622,7 +1642,7 @@ class Renderer:
                 out.append(p)
                 continue
             c = (p.split("\x02") + ["", "", "", ""])[:4]
-            c = [x.strip() for x in c]
+            c = [re.sub(r"^(?:\s|&nbsp;|&#160;|&#32;|\xa0)+|(?:\s|&nbsp;|&#160;|&#32;|\xa0)+$", "", x) for x in c]
             desc = " ".join(x for x in (c[2], c[3]) if x)
             if depth and not force_list:
                 out.append("\n|-\n| %s\n| %s\n| %s\n" % (c[0], c[1], desc))
@@ -1632,8 +1652,10 @@ class Renderer:
                     item = (item + " – " + desc) if item else desc
                 item = item.replace("\n", " ")
                 if item.strip():
-                    out.append("\n* " + item + "\n")
-        return "".join(out)
+                    out.append("\n* \x03" + item + "\n")
+        res = "".join(out)
+        res = re.sub(r"\n[ \t\n]*\n(?=\* \x03)", "\n", res)
+        return res.replace("\x03", "")
 
     # ---- block levels -------------------------------------------------------
     OPEN_RE = re.compile(r"<(?:table|h[1-6]|tr|p|ul|ol|dl|li|caption)\b|</(?:tr|td|th)>", re.I)
@@ -1927,6 +1949,12 @@ def sanitize(h, mode="section"):
                     changed = True
                     break
     # empty paragraphs / list items
+    for p in soup.find_all(["dd", "dt", "li"]):
+        if not p.get_text(strip=True) and not p.find(["code", "a", "pre", "table", "hr", "ul", "ol", "dl"]):
+            p.decompose()
+    for p in soup.find_all(["dl", "ul", "ol"]):
+        if not p.find(["li", "dd", "dt"]):
+            p.decompose()
     for p in soup.find_all(["p", "blockquote"]):
         if not p.get_text(strip=True) and not p.find(["code", "a", "pre", "table", "hr"]):
             p.decompose()
@@ -1938,6 +1966,17 @@ def sanitize(h, mode="section"):
             nxt = nxt.next_sibling
         if nxt is None and par is not None and par.name in ("p", "li", "dd", "td", "th", "[document]"):
             br.decompose()
+    for tr in soup.find_all("tr"):
+        if not tr.find(["td", "th"]):
+            tr.decompose()
+    for tbl in soup.find_all("table"):
+        if not tbl.find("tr"):
+            tbl.decompose()
+    for t in soup.find_all(["p", "li", "dt", "dd", "td", "th", "h2", "h3", "h4"]):
+        if t.contents and isinstance(t.contents[0], NavigableString):
+            t.contents[0].replace_with(t.contents[0].lstrip())
+        if t.contents and isinstance(t.contents[-1], NavigableString):
+            t.contents[-1].replace_with(t.contents[-1].rstrip())
     # wrap loose top-level inline content
     top = list(soup.contents)
     run = []
@@ -1967,7 +2006,7 @@ def sanitize(h, mode="section"):
 
 
 def plain(h):
-    return re.sub(r"\s+", " ", BeautifulSoup(h, "html.parser").get_text(" ")).strip()
+    return re.sub(r"\s+", " ", BeautifulSoup(h, "html.parser").get_text("")).strip()
 
 
 def first_sentence(text):
@@ -1977,3 +2016,662 @@ def first_sentence(text):
     if len(s) > 400:
         s = s[:397].rstrip() + "..."
     return s
+
+
+# --------------------------------------------------------------------------
+# Page assembly
+# --------------------------------------------------------------------------
+
+NOISE_CATS = re.compile(r"^(FixMe|Needs Example.*|Keywords/All|Keywords/Pre-release|Functions|Events|Constants|"
+                        r"topics with.*|Functions/ID|Functions/Without IDs|Events/ID|Articles .*|Parameters/.*|"
+                        r"Functions/Returns.*|Unhelpful.*|Templates.*|Injection.*|Needs.*)$", re.I)
+
+
+def clean_cat(c):
+    c = html.unescape(c).replace("_", " ").strip()
+    c = re.sub(r"\s+", " ", c)
+    if c.lower().startswith("lsl "):
+        c = c[4:]
+    elif c.lower() == "lsl":
+        return ""
+    return c
+
+
+STATUS_LETTERS = {"g": "god-mode", "d": "deprecated", "f": "pre-release", "r": "unimplemented", "p": "pre-release"}
+
+
+class Page:
+    def __init__(self, conv, item):
+        self.conv = conv
+        self.item = item
+        self.parts = []
+
+    def h2(self, t):
+        self.parts.append("<h2>%s</h2>" % t)
+
+    def h3(self, t):
+        self.parts.append("<h3>%s</h3>" % t)
+
+    def add(self, html_):
+        if html_ and html_.strip():
+            self.parts.append(html_)
+
+    def html(self):
+        # drop headings that have no content after them
+        out = []
+        for i, p in enumerate(self.parts):
+            m = re.fullmatch(r"<h([234])>.*</h\1>", p)
+            if m:
+                lv = int(m.group(1))
+                nxt = self.parts[i + 1] if i + 1 < len(self.parts) else None
+                nm = re.fullmatch(r"<h([234])>.*</h\1>", nxt) if nxt else None
+                if nxt is None or (nm and int(nm.group(1)) <= lv):
+                    continue
+            out.append(p)
+        # repeat once more for cascaded empties
+        res = []
+        for i, p in enumerate(out):
+            m = re.fullmatch(r"<h([234])>.*</h\1>", p)
+            if m:
+                nxt = out[i + 1] if i + 1 < len(out) else None
+                nm = re.fullmatch(r"<h([234])>.*</h\1>", nxt) if nxt else None
+                if nxt is None or (nm and int(nm.group(1)) <= int(m.group(1))):
+                    continue
+            res.append(p)
+        return sanitize("\n".join(res), "none")
+
+
+def nonempty(*xs):
+    return any(x and re.sub(r"\x01ROW\x02[\x02\s]*\x01", "", x).strip() for x in xs)
+
+
+def signature_for(head, kind):
+    ps = ", ".join("%s %s" % (p["type"], p["name"]) for p in head["params"])
+    if kind == "event":
+        sig = "%s(%s)" % (head["func"], " " + ps + " " if ps else "")
+    else:
+        sig = "%s %s(%s);" % (head.get("return_type") or "void", head["func"], " " + ps + " " if ps else "")
+    if head.get("signature_extra"):
+        sig += "\n" + head["signature_extra"]
+    return sig
+
+
+def params_dl(R, params):
+    out = ["<dl>"]
+    for p in params:
+        sub = (" (%s)" % html.escape(p["subtype"])) if p.get("subtype") else ""
+        ty = '<a href="%s">%s</a>' % (html.escape(R.resolve(p["type"]) or ""), html.escape(p["type"])) if p["type"] else ""
+        out.append("<dt>%s <var>%s</var>%s</dt>" % (ty, html.escape(p["name"]), sub))
+        d = R.render(p["desc"], "inline") if p["desc"].strip() else ""
+        d = re.sub(r"^<p>(.*)</p>$", r"\1", d, flags=re.S)
+        if d:
+            out.append("<dd>%s</dd>" % d)
+    out.append("</dl>")
+    return "\n".join(out)
+
+
+def see_also(pg, R, ex, groups, header="", footer=""):
+    blocks = []
+    if header.strip():
+        blocks.append(R.render(header))
+    for title, txt in groups:
+        if nonempty(txt):
+            h = R.render(txt, force_list=True)
+            if h:
+                blocks.append("<h3>%s</h3>\n%s" % (title, h))
+    if footer.strip():
+        blocks.append(R.render(footer))
+    if blocks:
+        pg.h2("See also")
+        for b in blocks:
+            pg.add(b)
+
+
+def deep_notes(pg, R, ex, deepnotes="", issues_var="", mono="", lso="", history="", tests="", location="",
+               messaging="", bugs=""):
+    blocks = []
+    if deepnotes.strip():
+        blocks.append(R.render(deepnotes))
+    issue_items = ["* [https://jira.secondlife.com/browse/%s %s]%s" % (i, i, (" – " + t) if t else "") for i, t in ex.issues]
+    if issue_items or nonempty(issues_var) or nonempty(bugs):
+        h = R.render("\n".join(issue_items) + "\n" + (issues_var or "") + "\n" + (bugs or ""), force_list=True)
+        if h:
+            blocks.append("<h3>Issues</h3>\n" + h)
+    for t, v in (("Mono VM notes", mono), ("LSO VM notes", lso), ("History", history)):
+        if v.strip():
+            blocks.append("<h3>%s</h3>\n%s" % (t, R.render(v, force_list=t == "History" and "\x01ROW" in v)))
+    if nonempty(tests):
+        blocks.append("<h3>Tests</h3>\n" + R.render(tests, force_list=True))
+    for t, v in (("Source", location), ("Messaging", messaging)):
+        if v.strip():
+            blocks.append("<h3>%s</h3>\n%s" % (t, R.render(v)))
+    if blocks:
+        pg.h2("Deep notes")
+        for b in blocks:
+            pg.add(b)
+
+
+def footnotes_section(pg, R, ex):
+    if any(ex.footnotes):
+        items = []
+        for i, f in enumerate(ex.footnotes):
+            items.append("<li>%s</li>" % re.sub(r"^<p>(.*)</p>$", r"\1", R.render(f, "inline"), flags=re.S))
+        pg.h2("Footnotes")
+        pg.add("<ol>\n%s\n</ol>" % "\n".join(items))
+
+
+def notice_html(R, ex, kind_word):
+    out = []
+    moded = ex.V("moded")
+    if ex.V("_notice").strip():
+        out.append(R.render(ex.V("_notice")))
+    if "g" in moded:
+        out.append("<p><strong>Requires God Mode.</strong> This %s can only be executed in God Mode.</p>" % kind_word)
+    if "r" in moded:
+        out.append("<p><strong>LSL feature request.</strong> The described %s does not exist. This article is a feature request.</p>" % kind_word)
+    if "d" in moded:
+        out.append("<p><strong>Deprecated.</strong></p>")
+    return "\n".join(out)
+
+
+def statuses(ex):
+    st = []
+    for ch in ex.V("moded"):
+        s = STATUS_LETTERS.get(ch)
+        if s and s not in st:
+            st.append(s)
+    return st
+
+
+def head_block(pg, R, head, kind, multi):
+    """Syntax / Parameters / Return value for one head."""
+    lvl = "h3" if not multi else "h4"
+    if multi:
+        pg.h3(html.escape(head["func"]))
+        if head.get("desc", "").strip():
+            pg.add(R.render(head["desc"]))
+        pg.add('<pre><code class="language-lsl">%s</code></pre>' % html.escape(signature_for(head, kind)))
+        if head["params"]:
+            pg.add("<h4>Parameters</h4>")
+            pg.add(params_dl(R, head["params"]))
+        if head.get("return_sentence"):
+            pg.add("<h4>Return value</h4>")
+            pg.add(R.render(head["return_sentence"]))
+        if head.get("footnote", "").strip():
+            pg.add(R.render(head["footnote"]))
+        if head.get("caveats", "").strip():
+            pg.add("<h4>Caveats</h4>")
+            pg.add(R.render(head["caveats"]))
+        return
+    pg.h2("Syntax")
+    pg.add('<pre><code class="language-lsl">%s</code></pre>' % html.escape(signature_for(head, kind)))
+    if head["params"]:
+        pg.h2("Parameters")
+        pg.add(params_dl(R, head["params"]))
+    fn = head.get("footnote", "")
+    if head["params"] and fn.strip():
+        pg.add(R.render(fn))
+    if head.get("return_sentence"):
+        pg.h2("Return value")
+        pg.add(R.render(head["return_sentence"]))
+    if not head["params"] and fn.strip():
+        pg.add(R.render(fn))
+
+
+def assemble_function(conv, item, ex, R, leftover):
+    doc = ex.doc
+    pg = Page(conv, item)
+    heads = doc["heads"]
+    multi = len(heads) > 1
+    kind_word = doc["kind"]
+    pg.add(notice_html(R, ex, kind_word))
+    if multi:
+        desc_src = doc.get("summary_text", "")
+        main = next((h for h in heads if h["func"] == item["name"]), heads[0])
+    else:
+        main = heads[0]
+        desc_src = main.get("desc", "")
+    pg.add(R.render(desc_src))
+    if doc["kind"] == "function" and len(heads) == 1 and not multi and doc.get("summary_text", "").strip():
+        pg.add(R.render(doc["summary_text"]))
+    newbie = doc.get("newbie") or (item["title"] + "/Newbie Notes")
+    if conv.snap.exists(newbie):
+        src = conv.snap.text(newbie)
+        nb = ex.expand_text(strip_raw(for_transclusion(src)))
+        if nb.strip():
+            pg.h2("Newbie notes")
+            pg.add(R.render(nb))
+    if multi:
+        pg.h2("Syntax")
+        for h in heads:
+            head_block(pg, R, h, doc["kind"], True)
+    else:
+        head_block(pg, R, main, doc["kind"], False)
+    if ex.V("spec").strip():
+        pg.h2("Specification")
+        pg.add(R.render(ex.V("spec")))
+    cons = ex.V("constants_nb") + "\n" + ex.V("constants")
+    if nonempty(cons):
+        pg.h2("Constants")
+        pg.add(R.render(cons))
+    cav = ex.V("caveats")
+    if doc["kind"] == "event" or True:
+        pass
+    if nonempty(cav, ex.V("bugs")):
+        pg.h2("Caveats")
+        pg.add(R.render(cav))
+        if nonempty(ex.V("bugs")):
+            pg.add("<h3>Important issues</h3>")
+            pg.add(R.render(ex.V("bugs"), force_list=True))
+    ex_ = ex.V("examples")
+    if nonempty(ex_, ex.V("simple-examples"), ex.V("complex-examples"), ex.V("helpers")):
+        pg.h2("Examples")
+        pg.add(R.render(ex_))
+        if nonempty(ex.V("simple-examples")):
+            pg.h3("Simple examples")
+            pg.add(R.render("{|\n" + ex.V("simple-examples") + "\n|}"))
+        if nonempty(ex.V("complex-examples")):
+            pg.h3("Complex examples")
+            pg.add(R.render("{|\n" + ex.V("complex-examples") + "\n|}"))
+        if nonempty(ex.V("helpers")):
+            pg.h3("Useful snippets")
+            pg.add(R.render(ex.V("helpers")))
+    if nonempty(ex.V("notes"), doc.get("comments", "")):
+        pg.h2("Notes")
+        pg.add(R.render(ex.V("notes")))
+        if nonempty(doc.get("comments", "")):
+            pg.h3("Comments")
+            pg.add(R.render(doc["comments"]))
+    see_also(pg, R, ex, [("Constants", ex.V("also_constants")), ("Events", ex.V("also_events")),
+                         ("Functions", ex.V("also_functions")), ("Articles", ex.V("also_articles")),
+                         ("Libraries and examples", ex.V("also_library"))],
+             ex.V("also_header"), ex.V("also_footer"))
+    deep_notes(pg, R, ex, ex.V("deepnotes"), ex.V("issues"), ex.V("mono"), ex.V("lso"), ex.V("history"),
+               ex.V("also_tests"), ex.V("location"), ex.V("messaging"))
+    if leftover.strip():
+        pg.add(R.render(leftover))
+    footnotes_section(pg, R, ex)
+    return pg
+
+
+def assemble_constant(conv, item, ex, R, leftover):
+    d = ex.doc
+    pg = Page(conv, item)
+    pg.add(notice_html(R, ex, "constant"))
+    sub = ("[[:Category:LSL %s/%s|%s]] " % (ucfirst(d["type"]), d["subtype"], d["subtype"])) if d["subtype"] else ""
+    pg.add(R.render("The %s%s constant %s has the value %s" % (sub, d["type"], d["name"], d["value"])))
+    if d["desc"].strip():
+        pg.add(R.render(d["desc"]))
+    if d["float"].strip():
+        pg.add(R.render(d["float"]))
+    pg.h2("Syntax")
+    val = plain(R.render(d["hvalue"] or d["value"], "inline")) if (d["hvalue"] or d["value"]).strip() else ""
+    sig = "%s %s%s;" % (d["type"], d["name"], (" = " + val) if val else "")
+    if d["comment"]:
+        sig += "//" + plain(R.render(d["comment"], "inline"))
+    if d["signature_extra"]:
+        sig += "\n" + d["signature_extra"]
+    pg.add('<pre><code class="language-lsl">%s</code></pre>' % html.escape(sig))
+    if d["blocks"]:
+        pg.h2("Usage")
+        for b in d["blocks"]:
+            pg.add(R.render(b))
+    if nonempty(d["caveats"], d["bugs"]):
+        pg.h2("Caveats")
+        pg.add(R.render(d["caveats"]))
+        if nonempty(d["bugs"]):
+            pg.add(R.render(d["bugs"], force_list=True))
+    if nonempty(d["examples"], d["helpers"]):
+        pg.h2("Examples")
+        pg.add(R.render(d["examples"]))
+        if nonempty(d["helpers"]):
+            pg.h3("Useful snippets")
+            pg.add(R.render(d["helpers"]))
+    if nonempty(d["notes"]):
+        pg.h2("Notes")
+        pg.add(R.render(d["notes"]))
+    see_also(pg, R, ex, [("Constants", d["also_constants"]), ("Functions", d["also_functions"]),
+                         ("Events", d["also_events"]), ("Articles", d["also_articles"])])
+    deep_notes(pg, R, ex, d["deepnotes"], ex.V("issues"), history=d["history"], tests=ex.V("also_tests"),
+               location=d["location"])
+    if leftover.strip():
+        pg.add(R.render(leftover))
+    footnotes_section(pg, R, ex)
+    return pg
+
+
+def assemble_generic(conv, item, ex, R, leftover):
+    pg = Page(conv, item)
+    pg.add(notice_html(R, ex, item["kind"]))
+    if leftover.strip():
+        pg.add(R.render(leftover))
+    title = ex.V("alt_title") or ex.V("header_title")
+    if title.strip():
+        pg.h2("Syntax")
+        pg.add('<pre><code class="language-lsl">%s</code></pre>' % html.escape(plain(R.render(title, "inline"))))
+    if nonempty(ex.V("header_text")):
+        pg.add(R.render(ex.V("header_text")))
+    if nonempty(ex.V("constants_nb"), ex.V("constants")):
+        pg.add(R.render(ex.V("constants_nb") + "\n" + ex.V("constants")))
+    if nonempty(ex.V("spec")):
+        pg.h2("Specification")
+        pg.add(R.render(ex.V("spec")))
+    if nonempty(ex.V("caveats"), ex.V("bugs")):
+        pg.h2("Caveats")
+        pg.add(R.render(ex.V("caveats")))
+        if nonempty(ex.V("bugs")):
+            pg.add(R.render(ex.V("bugs"), force_list=True))
+    if nonempty(ex.V("examples"), ex.V("helpers")):
+        pg.h2("Examples")
+        pg.add(R.render(ex.V("examples")))
+        if nonempty(ex.V("helpers")):
+            pg.h3("Useful snippets")
+            pg.add(R.render(ex.V("helpers")))
+    if nonempty(ex.V("notes"), ex.V("comments")):
+        pg.h2("Notes")
+        pg.add(R.render(ex.V("notes")))
+        if nonempty(ex.V("comments")):
+            pg.h3("Comments")
+            pg.add(R.render(ex.V("comments")))
+    see_also(pg, R, ex, [("Events", ex.V("also_events")), ("Functions", ex.V("also_functions")),
+                         ("Articles", ex.V("also_articles"))], ex.V("also_header"), ex.V("also_footer"))
+    deep_notes(pg, R, ex, ex.V("deepnotes"), ex.V("issues"), ex.V("mono"), ex.V("lso"), ex.V("history"),
+               ex.V("also_tests"), ex.V("location"), ex.V("messaging"))
+    footnotes_section(pg, R, ex)
+    return pg
+
+
+def assemble_freeform(conv, item, ex, R, text):
+    pg = Page(conv, item)
+    pg.add(R.render(text, "freeform"))
+    footnotes_section(pg, R, ex)
+    return pg
+
+
+# --------------------------------------------------------------------------
+# Selection
+# --------------------------------------------------------------------------
+
+EXPLICIT = [
+    # name, kind, source title, title, aliases, extra link titles
+    ("integer", "type", "Category:LSL Integer", "integer", [], ["Integer"]),
+    ("float", "type", "Category:LSL Float", "float", [], ["Float"]),
+    ("string", "type", "Category:LSL String", "string", [], ["String"]),
+    ("key", "type", "Category:LSL Key", "key", [], ["Key", "UUID"]),
+    ("list", "type", "Category:LSL List", "list", [], ["List"]),
+    ("vector", "type", "Category:LSL Vector", "vector", [], ["Vector"]),
+    ("rotation", "type", "Rotation", "rotation", [], ["Category:LSL Rotation"]),
+    ("quaternion", "type", "Quaternion", "quaternion", [], []),
+    ("state", "flow-control", "State", "state", ["default"], ["Default"]),
+    ("jump", "flow-control", "Jump", "jump", [], []),
+    ("return", "flow-control", "Return", "return", [], []),
+    ("if", "flow-control", "If", "if", ["else"], ["Else"]),
+    ("for", "flow-control", "For", "for", [], []),
+    ("while", "flow-control", "While", "while", [], []),
+    ("do", "flow-control", "Do while", "do-while", ["do-while"], []),
+    ("print", "keyword", "Print", "print", [], []),
+    ("operators", "operator", "LSL Operators", "Operators", [], ["Category:LSL Operators"]),
+]
+
+KIND_ORDER = {"type": 0, "flow-control": 1, "keyword": 1, "operator": 1, "function": 2, "event": 3, "constant": 4}
+
+
+def tpl_name(t):
+    return norm_title(str(t.name).strip())
+
+
+def select(snap):
+    items = []
+    seen_names = {}
+    for nt, info in sorted(snap.pages.items()):
+        path = info["path"]
+        if not path.startswith("Main/") or path.count("/") != 1:
+            continue
+        text = snap.text(nt)
+        try:
+            code = mwparserfromhell.parse(text)
+        except Exception:
+            continue
+        tops = [t for t in code.filter_templates(recursive=False)]
+        names = [tpl_name(t) for t in tops]
+
+        def param(t, k):
+            return str(t.get(k).value).strip() if t.has(k) else ""
+
+        it = None
+        for t, n in zip(tops, names):
+            if n in ("LSL Function", "LSL Function/Headless"):
+                func = param(t, "func")
+                mode = param(t, "mode")
+                if mode == "user" or not func.startswith("ll") or "{" in func:
+                    break
+                it = dict(name=func, kind="function", title=info["title"], norm=nt, tpl=n, heads=[])
+                if n == "LSL Function/Headless":
+                    hv = t.get("head").value if t.has("head") else mwparserfromhell.parse("")
+                    for h in hv.filter_templates(recursive=False):
+                        if tpl_name(h) == "LSL Function/Head":
+                            hf = param(h, "func")
+                            if hf:
+                                it["heads"].append(hf)
+                break
+            if n == "LSL Event":
+                it = dict(name=param(t, "event"), kind="event", title=info["title"], norm=nt, tpl=n)
+                break
+            if n == "LSL Constant":
+                nm = param(t, "name")
+                if "{" in nm or not nm:
+                    nm = info["title"].replace(" ", "_")
+                it = dict(name=nm, kind="constant", title=info["title"], norm=nt, tpl=n)
+                break
+        if it and it["name"]:
+            items.append(it)
+    for name, kind, src, title, aliases, extra in EXPLICIT:
+        nt = norm_title(src)
+        if nt in snap.pages:
+            items.append(dict(name=name, kind=kind, title=snap.pages[nt]["title"], norm=nt, tpl=None,
+                              display=title, aliases=aliases, extra_links=extra))
+    # secondary heads of headless function pages become their own pages
+    have = {i["name"] for i in items}
+    extra_items = []
+    for it in items:
+        for hf in it.get("heads", []):
+            if hf != it["name"] and hf not in have:
+                have.add(hf)
+                extra_items.append(dict(name=hf, kind="function", title=it["title"], norm=it["norm"], tpl=it["tpl"],
+                                        heads=it["heads"], secondary_of=it["name"]))
+    items += extra_items
+    # filenames, case-insensitive collisions
+    groups = collections.defaultdict(list)
+    for it in items:
+        groups[it["name"].lower()].append(it)
+    collisions = []
+    for k, g in groups.items():
+        g.sort(key=lambda i: (KIND_ORDER.get(i["kind"], 9), i["name"]))
+        for j, it in enumerate(g):
+            fn = it["name"]
+            if j > 0:
+                fn = "%s~%s" % (it["name"], it["kind"])
+                if any(x.get("file") == fn + ".html" for x in g[:j]):
+                    fn = "%s~%s%d" % (it["name"], it["kind"], j)
+            it["file"] = re.sub(r'[/\\:*?"<>|%]', lambda m: "%%%02X" % ord(m.group(0)), fn) + ".html"
+        if len(g) > 1:
+            collisions.append([(i["name"], i["kind"], i["file"]) for i in g])
+    return items, collisions
+
+
+# --------------------------------------------------------------------------
+# Converter
+# --------------------------------------------------------------------------
+
+class Converter:
+    def __init__(self, src, out):
+        self.snap = Snapshot(src)
+        self.out = out
+        self.unknown = collections.Counter()
+        self.items, self.collisions = select(self.snap)
+        self.local = {}
+        for it in self.items:
+            if it.get("secondary_of"):
+                self.local.setdefault(norm_title(it["name"]), it["file"])
+                continue
+            self.local[it["norm"]] = it["file"]
+            self.local.setdefault(norm_title(it["name"]), it["file"])
+            for x in it.get("extra_links", []):
+                self.local[norm_title(x)] = it["file"]
+        self.problems = []
+
+    def convert(self, it):
+        snap = self.snap
+        ex = Expander(snap, it["title"])
+        R = Renderer(self.local, it["file"], ex)
+        src = snap.text(it["norm"])
+        text = strip_raw(for_view(src))
+        tree = parse_tree(text)
+        leftover = ex.expand(tree, Frame(ex.page_title))
+        # drop stray whitespace / category-only leftovers
+        lo = re.sub(r"\[\[\s*Category\s*:[^\]]*\]\]", lambda m: R.ilink(re.match(r"\[\[([^\[\]|]*)(?:\|([^\]]*))?\]\]()", m.group(0))), leftover)
+        lo = re.sub(r"__[A-Z]+__", "", lo)
+        doc = ex.doc
+        kind = it["kind"]
+        if doc and doc["kind"] in ("function", "event"):
+            if it.get("secondary_of") or len(doc["heads"]) > 1:
+                pass
+            pg = assemble_function(self, it, ex, R, lo)
+        elif doc and doc["kind"] == "constant":
+            pg = assemble_constant(self, it, ex, R, lo)
+        elif doc and doc["kind"] == "generic":
+            pg = assemble_generic(self, it, ex, R, lo)
+        else:
+            pg = assemble_freeform(self, it, ex, R, lo)
+        body = pg.html()
+        hidden = ex.V("hidden-text")
+        if hidden:
+            R.render(hidden)
+        self.unknown.update(ex.unknown)
+        meta = self.metadata(it, ex, R, body)
+        return meta, body
+
+    def metadata(self, it, ex, R, body):
+        doc = ex.doc or {}
+        cats = []
+        for c in list(doc.get("cats", [])) + R.categories:
+            c = clean_cat(c)
+            if c and not NOISE_CATS.match(c) and c not in cats:
+                cats.append(c)
+        related = []
+        for f in R.links:
+            n = f[:-5]
+            if f != it["file"] and n not in related:
+                related.append(n)
+        # summary
+        summary = ""
+        sb = BeautifulSoup(body, "html.parser")
+        for p in sb.find_all("p", recursive=False):
+            t = re.sub(r"\s+", " ", p.get_text("")).strip()
+            if t and not t.startswith("Requires God Mode") and not t.startswith("Deprecated.") and not t.startswith("LSL feature request"):
+                summary = first_sentence(t)
+                break
+        st = statuses(ex)
+        if any(c.lower() == "deprecated" for c in cats) and "deprecated" not in st:
+            st.append("deprecated")
+        info = self.snap.pages[it["norm"]]
+        meta = collections.OrderedDict(
+            project="lsl", name=it["name"], kind=it["kind"], title=it.get("display", it["name"]),
+            summary=summary, aliases=list(it.get("aliases", [])), categories=cats, related=related, status=st,
+            sources=[dict(type="wiki", ref=info["title"], revision=info["rev"])], generated=GENERATED)
+        if doc.get("kind") in ("function", "event"):
+            heads = doc["heads"]
+            h = next((x for x in heads if x["func"] == it["name"]), heads[0] if heads else None)
+            if h:
+                ps = [dict(name=p["name"], type=p["type"], desc=plain(R.render(p["desc"], "inline")) if p["desc"].strip() else "")
+                      for p in h["params"]]
+                for p, q in zip(ps, h["params"]):
+                    if q.get("subtype"):
+                        p["subtype"] = q["subtype"]
+                meta["signature"] = signature_for(h, doc["kind"]).split("\n")[0]
+                meta["params"] = ps
+                if doc["kind"] == "function":
+                    meta["return_type"] = h.get("return_type") or "void"
+                    if h.get("return_subtype"):
+                        meta["return_subtype"] = h["return_subtype"]
+                    fid = h.get("func_id") or ""
+                    meta["func_id"] = int(fid) if fid.isdigit() else (fid or None)
+                    meta["sleep"] = _num(h.get("sleep") or "") if h.get("sleep") else None
+                    if h.get("sleep_frame"):
+                        meta["sleep_frames"] = _num(h["sleep_frame"])
+                    meta["energy"] = _num(h.get("energy") or "") if h.get("energy") else None
+                    if len(heads) > 1:
+                        meta["shared_page"] = [x["func"] for x in heads]
+                else:
+                    eid = h.get("event_id") or ""
+                    meta["event_id"] = int(eid) if eid.lstrip("-").isdigit() else (eid or None)
+                    if h.get("delay"):
+                        meta["delay"] = _num(h["delay"]) if _num(h["delay"]) is not None else h["delay"]
+            perms = sorted(set(re.findall(r"\bPERMISSION_[A-Z_]+", body)))
+            if perms and doc["kind"] == "function":
+                meta["permissions"] = perms
+        elif doc.get("kind") == "constant":
+            meta["type"] = doc["type"]
+            if doc["subtype"]:
+                meta["subtype"] = doc["subtype"]
+            v = plain(R.render(doc["value"], "inline")) if doc["value"].strip() else ""
+            meta["value"] = v
+            if doc["hvalue"]:
+                meta["value_hex"] = plain(R.render(doc["hvalue"], "inline"))
+                if doc["cvalue"]:
+                    meta["value_dec"] = doc["cvalue"]
+            if doc["comment"]:
+                meta["comment"] = plain(R.render(doc["comment"], "inline"))
+        if it.get("secondary_of"):
+            meta["shares_page_with"] = it["secondary_of"]
+        return meta
+
+    def write(self, it, meta, body):
+        js = json.dumps(meta, indent=2, ensure_ascii=False).replace("--", "\\u002d\\u002d")
+        txt = "<!--sldocs\n" + js + "\n-->\n" + body.strip() + "\n"
+        with open(os.path.join(self.out, it["file"]), "w", encoding="utf-8", newline="\n") as f:
+            f.write(txt)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    here = os.path.dirname(os.path.abspath(__file__))
+    repo = os.path.dirname(os.path.dirname(here))
+    ap.add_argument("--src", default=os.path.join(repo, "lsl", "wiki-2025-02-25"))
+    ap.add_argument("--out", default=os.path.join(repo, "lsl", "html"))
+    ap.add_argument("--only", default="", help="comma-separated names to convert")
+    ap.add_argument("--report", default="", help="write a JSON report (counts, unknown templates, collisions)")
+    args = ap.parse_args()
+    os.makedirs(args.out, exist_ok=True)
+    conv = Converter(args.src, args.out)
+    only = set(x for x in args.only.split(",") if x)
+    counts = collections.Counter()
+    failures = []
+    for it in conv.items:
+        if only and it["name"] not in only:
+            continue
+        try:
+            meta, body = conv.convert(it)
+        except Exception as e:  # keep going; report at the end
+            import traceback
+            failures.append((it["name"], repr(e)))
+            traceback.print_exc()
+            continue
+        conv.write(it, meta, body)
+        counts[it["kind"]] += 1
+    print("converted:", dict(counts), "total", sum(counts.values()))
+    if failures:
+        print("FAILURES:", failures)
+    print("collisions:", conv.collisions)
+    print("unknown templates:")
+    for k, v in conv.unknown.most_common():
+        print("  %5d  %s" % (v, k))
+    if args.report:
+        with open(args.report, "w") as f:
+            json.dump(dict(counts=counts, unknown=conv.unknown.most_common(), collisions=conv.collisions,
+                           failures=failures), f, indent=1)
+
+
+if __name__ == "__main__":
+    sys.setrecursionlimit(10000)
+    main()

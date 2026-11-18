@@ -1,0 +1,86 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRequestUsername",
+  "kind": "function",
+  "title": "llRequestUsername",
+  "summary": "Requests the Username of the agent identified by id.",
+  "aliases": [],
+  "categories": [
+    "Dataserver",
+    "Avatar",
+    "Avatar/Name",
+    "Username",
+    "Avatar/As A Parameter"
+  ],
+  "related": [
+    "dataserver",
+    "key",
+    "DEBUG_CHANNEL",
+    "llGetUsername",
+    "llRequestUserKey"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRequestUsername",
+      "revision": "2020-02-27T22:00:17Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "key llRequestUsername( key id );",
+  "params": [
+    {
+      "name": "id",
+      "type": "key",
+      "desc": "avatar UUID"
+    }
+  ],
+  "return_type": "key",
+  "return_subtype": "handle",
+  "func_id": 359,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Requests the <b><a href="https://wiki.secondlife.com/wiki/Usernames">Username</a></b> of the agent identified by <var>id</var>. When the <b><a href="https://wiki.secondlife.com/wiki/Usernames">Username</a></b> is available the <a href="dataserver.html">dataserver</a> event will be raised. The agent identified by <var>id</var> does not need to be in the same region or online at the time of the request.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">key llRequestUsername( key id );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="key.html">key</a> <var>id</var></dt>
+<dd>avatar  <a href="key.html">UUID</a></dd>
+</dl>
+<p>If the name has been changed some time in the past, this provides only the current name.</p>
+<h2>Return value</h2>
+<p>Returns a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Key/handle">handle</a> (a <a href="key.html">key</a>) that is used to identify the <a href="dataserver.html">dataserver</a> event when it is raised.
+If <var>id</var> is not the UUID of an avatar, the <a href="dataserver.html">dataserver</a> event is not raised.</p>
+<h2>Caveats</h2>
+<ul><li>If you merely wish to show the agent username in the viewer window, it may be more straightforward to use <a href="https://wiki.secondlife.com/wiki/Viewer_URI_Name_Space">Viewer URI Name Space</a> and avoid a dataserver event, e.g.:<pre><code class="language-lsl">llSay(0, "secondlife:///app/agent/" + (string)id + "/username");</code></pre></li><li>This function is throttled. The throttle is undocumented, but as of October 2018 the function appears to support bursts of up to 20 requests and sustained use at an average rate of 1.9 requests per second per owner, per region. (Meaning the throttle applies to all objects in the region with the same owner.) Once tripped, the function fails and says "Too many llRequestUsername requests.  Throttled until average falls." on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">key owner_name_query;
+ 
+default
+{
+    state_entry()
+    {
+        owner_name_query = llRequestUsername(llGetOwner());
+    }
+
+    dataserver(key queryid, string data)
+    {
+        if ( owner_name_query == queryid )
+        {
+            llSay(0, "The username of the owner of this script : " + data);
+        }
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="dataserver.html">dataserver</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llGetUsername.html">llGetUsername</a> – works only for avatars that are present</li><li><a href="llRequestUserKey.html">llRequestUserKey</a> – general way to translate a name to a key</li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SCR-388">SCR-388</a></li></ul>

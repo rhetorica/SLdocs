@@ -1,0 +1,51 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "startimto",
+  "kind": "behaviour",
+  "title": "@startimto",
+  "summary": "Stops the user opening a new IM session with one particular avatar.",
+  "aliases": [],
+  "categories": ["Instant messages"],
+  "related": ["startim", "sendimto", "recvimfrom"],
+  "status": [],
+  "forms": [":<uuid>=n/y"],
+  "options": ["<uuid> (avatar the user may not start an IM with)"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimview.cpp", "lines": "3526-3543"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "646-680"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7239-7244"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llimmgr.cpp", "lines": "1055-1075"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "553-556"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@startimto:&lt;uuid&gt;=n</code> stops the user starting a new IM session with the avatar whose key is given. Sessions already open with that avatar are unaffected. It is the targeted counterpart of <a href="startim.html">@startim</a>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@startimto:&lt;uuid&gt;=&lt;n|y&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>uuid</var></dt><dd>Key of the avatar. It must be written exactly as the viewer stores it (lowercase with hyphens), because the comparison is an exact string match. The viewer lowercases the whole command line on receipt, so case in the script doesn't matter.</dd></dl>
+
+<h2>Caveats</h2>
+<ul>
+<li><code>@startim</code> exceptions don't override <code>@startimto</code>. The two are checked independently, and either one blocks.</li>
+<li>Same scope limits as <a href="startim.html">@startim</a>: only sessions the user starts, and only if no session window exists yet.</li>
+<li>The <code>@stopim</code> IM command (see <a href="startim.html">@startim</a>) also closes the session when the sender is covered by <code>@startimto</code>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@startimto:" + (string)rival + "=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<p>Marine checks <code>contains("startimto:"+id)</code> in <code>LLIMMgr::addSession</code> (llimview.cpp:3526-3543) and in the <code>@stopim</code> handler (llimprocessing.cpp:646-680). CoolVL does the same in <code>canStartIM()</code> (mkrlinterface.cpp:7239-7244).</p>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL, beyond the session-creation details described on <a href="startim.html">@startim</a>.</p>
+
+<h2>See also</h2>
+<ul><li><a href="startim.html">@startim</a>, <a href="sendimto.html">@sendimto</a>, <a href="recvimfrom.html">@recvimfrom</a></li></ul>

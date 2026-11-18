@@ -1,0 +1,98 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llHash",
+  "kind": "function",
+  "title": "llHash",
+  "summary": "Returns a 32bit hash for the provided string.",
+  "aliases": [],
+  "categories": [],
+  "related": [
+    "string",
+    "integer",
+    "llOrd",
+    "llChar"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlHash",
+      "revision": "2021-05-21T16:42:40Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "integer llHash( string val );",
+  "params": [
+    {
+      "name": "val",
+      "type": "string",
+      "desc": "String to hash."
+    }
+  ],
+  "return_type": "integer",
+  "func_id": null,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Returns a 32bit hash for the provided string.  Returns 0 if the input string is empty.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer llHash( string val );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>val</var></dt>
+<dd>String to hash.</dd>
+</dl>
+<h2>Return value</h2>
+<p>Returns an <a href="integer.html">integer</a></p>
+<h2>Specification</h2>
+<p>The SDBM algorithm provides a good general purpose hash function with a fairly even distribution across the 32 bit space in the general case. 
+The characters fed into the hash function are 32bit wide.</p>
+<pre><code class="language-cpp">U32 SDBMHash(const std::wstring &amp;val)
+{
+    U32 hash(0);
+
+    for(const wchar_t &amp;c: val)
+    {
+        hash = c + (hash &lt;&lt; 6) + (hash &lt;&lt; 16) - hash;
+    }
+    return hash;
+}</code></pre>
+<p>In LSL:</p>
+<pre><code class="language-lsl">integer llSDBMHash(string value)
+{
+    integer hash = 0;
+    integer index = 0;
+    for (index = 0; index &lt; llStringLength(value); ++index)
+    {
+        hash = llOrd(value, index) + (hash &lt;&lt; 6) + (hash &lt;&lt; 16) - hash;
+    }
+    
+    return hash;
+}</code></pre>
+<h2>Caveats</h2>
+<p>This hash value is not cryptographically secure and should not be used as part of any security protocol. 
+SDBM provides a good distribution of hash values across its range, however with only 
+32 bits the chance of a collision is unacceptably high.(with 1000 entries, the odds for a collision are about 1 in 10000.)</p>
+<h2>Examples</h2>
+<p>Given the combination of the object name and the owner's key generate a unique number.  This number could be used for things
+like selecting a chat channel that has a low probability of colliding with another object.</p>
+<pre><code class="language-lsl">integer pickIDForObject()
+{
+    /* Generate an arbitrary integer ID for the combination of the
+     * object name and the ower's key.  This value could be used 
+     * for selecting a chat/listen channel. 
+     */
+    string obj_name = llGetObjectName();
+    key obj_owner = llGetOwner();
+    
+    integer hash = llHash(obj_name + (string)obj_owner);
+    
+    return hash;
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llOrd.html">llOrd</a> Convert a character into an ordinal</li><li><a href="llChar.html">llChar</a> Convert an ordinal into a character</li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://en.wikipedia.org/wiki/List_of_hash_functions">List of hash functions</a></li><li><a href="https://preshing.com/20110504/hash-collision-probabilities/">Hash Collision Probabilities</a></li></ul>

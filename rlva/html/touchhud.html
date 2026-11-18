@@ -1,0 +1,60 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "touchhud",
+  "kind": "behaviour",
+  "title": "@touchhud",
+  "summary": "Prevents touching the user's own HUD attachments, with optional per-HUD exceptions.",
+  "aliases": [],
+  "categories": ["Touch", "HUD", "Attachments"],
+  "related": ["touchall", "touchattach", "touchthis", "touchme", "showhovertexthud"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["none", "uuid: exception (root prim of a HUD that stays touchable)"],
+  "flags": ["extended"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "178"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "646-650"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@touchhud=n</code> stops the user from clicking their own HUD attachments. <code>@touchhud:&lt;uuid&gt;=n</code> keeps one HUD usable; give the HUD's root prim key.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@touchhud=&lt;n|y&gt;
+@touchhud:&lt;uuid&gt;=&lt;n|y&gt;     add/remove an exception</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var> (optional)</dt>
+<dd>Root prim key of the HUD to exempt. Exceptions are not reference counted and are matched permissively.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>HUDs are exempt from <a href="touchall.html">@touchall</a>, so this is the only behaviour that blocks HUD touches in general. <a href="touchthis.html">@touchthis</a> can still block a specific HUD, and <a href="touchme.html">@touchme</a> can make one touchable again.</li>
+<li>Locking out all HUDs can lock the user out of their own restraint HUDs. Exempting the controlling HUD, or having it hold <code>@touchme</code>, avoids that.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Called from a HUD: block every other HUD
+llOwnerSay("@touchhud=n,touchme=n");</code></pre>
+
+<h2>Notes</h2>
+<ul>
+<li>Flagged <code>BHVR_EXTENDED</code> (part of RLVa's extended set); the flag has no runtime effect in this tree.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="touchall.html">@touchall</a>, <a href="touchme.html">@touchme</a>, <a href="showhovertexthud.html">@showhovertexthud</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 178 – <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE_OR_EXCEPTION&gt;("touchhud", RLV_BHVR_TOUCHHUD, BHVR_EXTENDED)</code>.</li>
+<li>Check: <code>rlvactions.cpp</code> 646-650.</li>
+</ul>

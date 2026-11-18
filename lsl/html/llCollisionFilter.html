@@ -1,0 +1,117 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llCollisionFilter",
+  "kind": "function",
+  "title": "llCollisionFilter",
+  "summary": "Sets the collision filter, exclusively or inclusively.",
+  "aliases": [],
+  "categories": [
+    "Collision",
+    "Legacy Name/As A Parameter",
+    "Avatar/As A Parameter"
+  ],
+  "related": [
+    "string",
+    "key",
+    "integer",
+    "TRUE",
+    "FALSE",
+    "NULL_KEY",
+    "llVolumeDetect",
+    "touch_start",
+    "touch_end",
+    "llSetDamage",
+    "collision_start",
+    "collision",
+    "collision_end",
+    "llPassCollisions"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlCollisionFilter",
+      "revision": "2020-05-22T02:26:18Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llCollisionFilter( string name, key id, integer accept );",
+  "params": [
+    {
+      "name": "name",
+      "type": "string",
+      "desc": "filter for specific object name or avatar legacy name"
+    },
+    {
+      "name": "id",
+      "type": "key",
+      "desc": "filter by group, avatar or object UUID"
+    },
+    {
+      "name": "accept",
+      "type": "integer",
+      "desc": "TRUE only process collisions that match, FALSE instead excludes matches",
+      "subtype": "boolean"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 110,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Sets the collision filter, exclusively or inclusively.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llCollisionFilter( string name, key id, integer accept );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>name</var></dt>
+<dd>filter for specific object name or avatar <a href="https://wiki.secondlife.com/wiki/Category:LSL_Avatar/Name">legacy name</a></dd>
+<dt><a href="key.html">key</a> <var>id</var></dt>
+<dd>filter by <a href="https://wiki.secondlife.com/wiki/Category:LSL_Group">group</a>, <a href="https://wiki.secondlife.com/wiki/Category:LSL_Avatar">avatar</a> or <a href="https://wiki.secondlife.com/wiki/Object">object</a> <a href="key.html">UUID</a></dd>
+<dt><a href="integer.html">integer</a> <var>accept</var> (boolean)</dt>
+<dd><a href="TRUE.html">TRUE</a> only process collisions that match,  <a href="FALSE.html">FALSE</a> instead excludes matches</dd>
+</dl>
+<p>If <var>accept</var> == <a href="TRUE.html">TRUE</a>, only accept collisions with objects <var>name</var> AND <var>id</var> (either is optional), otherwise with objects not <var>name</var> AND <var>id</var><br/>
+If <var>name</var> or <var>id</var> are blank they are not used to filter incoming messages (or you could say they match everything).
+If <var>id</var> is an invalid key or a <a href="NULL_KEY.html">null key</a>, it is considered blank.</p>
+<h2>Caveats</h2>
+<ul><li>Any call of llCollisionFilter in the same event as <a href="llVolumeDetect.html">llVolumeDetect</a> changing (not just being called, but actually moving from <a href="FALSE.html">FALSE</a> to <a href="TRUE.html">TRUE</a> or vice versa) will be disregarded (before or after), <b>if</b> the event handler previously called a user-defined function. See #SVC-2490
+<ul><li>You can get around this by calling them in separate events, such as <a href="touch_start.html">touch_start</a> and <a href="touch_end.html">touch_end</a>.</li></ul></li><li>Damage caused by <a href="llSetDamage.html">llSetDamage</a> will still apply to a filtered avatar.
+<ul><li>Consequently, the object will immediately die on collision with the avatar. (And kill the avatar their health reaches 0.)</li></ul></li></ul>
+<h2>Examples</h2>
+<p>Stop filtering:</p>
+<pre><code class="language-lsl">llCollisionFilter("", NULL_KEY, TRUE);</code></pre>
+<p>Filter out all collisions:</p>
+<pre><code class="language-lsl">llCollisionFilter("", NULL_KEY, FALSE);</code></pre>
+<p>This script, placed in a wearable object, detects a collision when the person wearing it collides with an object named "Post":</p>
+<ul><li>1st instance :</li></ul>
+<p>an object named "Post" has several child prims named "Object" .
+The prim named "Post" hits the scripted object or scripted prim , the collision will be detected</p>
+<ul><li>2nd instance :</li></ul>
+<p>an object named "Post" has several child prims named "Object" .
+A child prim named "Object" hits the scripted object or scripted prim, the collision will be detected</p>
+<ul><li>3rd instance :</li></ul>
+<p>an object named "Object" has several child prims named "Post" .
+A prim named "Post" hits the scripted object or scripted prim, the collision will not be detected</p>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        llCollisionFilter("Post","",TRUE);
+    }
+
+    collision_start(integer total_number)
+    {
+        llSay(0, "OUCH!");
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Events</h3>
+<ul><li><a href="collision_start.html">collision_start</a></li><li><a href="collision.html">collision</a></li><li><a href="collision_end.html">collision_end</a></li></ul>
+<h3>Functions</h3>
+<ul><li><a href="llPassCollisions.html">llPassCollisions</a></li><li><a href="llVolumeDetect.html">llVolumeDetect</a></li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-2490">SVC-2490</a></li></ul>

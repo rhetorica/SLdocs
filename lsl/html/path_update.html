@@ -1,0 +1,172 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "path_update",
+  "kind": "event",
+  "title": "path_update",
+  "summary": "Event description goes here.",
+  "aliases": [],
+  "categories": [
+    "Pathfinding"
+  ],
+  "related": [
+    "integer",
+    "list",
+    "llNavigateTo",
+    "FORCE_DIRECT_PATH",
+    "llCreateCharacter",
+    "llDeleteCharacter",
+    "llEvade",
+    "llExecCharacterCmd",
+    "llGetClosestNavPoint",
+    "llFleeFrom",
+    "llPatrolPoints",
+    "llPursue",
+    "llUpdateCharacter",
+    "llWanderWithin"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "Path update",
+      "revision": "2024-10-06T15:58:29Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "path_update( integer type, list reserved )",
+  "params": [
+    {
+      "name": "type",
+      "type": "integer",
+      "desc": "A PU_*, it's the path event type"
+    },
+    {
+      "name": "reserved",
+      "type": "list",
+      "desc": "Reserved; not currently used."
+    }
+  ],
+  "event_id": null
+}
+-->
+<p>Event description goes here.</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">path_update( integer type, list reserved )</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="integer.html">integer</a> <var>type</var></dt>
+<dd>A <code>PU_*</code>, it's the path event type</dd>
+<dt><a href="list.html">list</a> <var>reserved</var></dt>
+<dd>Reserved; not currently used.</dd>
+</dl>
+<h2>Constants</h2>
+<table>
+<tr>
+<th>Constants</th><th>Value</th><th>Description</th></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_SLOWDOWN_DISTANCE_REACHED">PU_SLOWDOWN_DISTANCE_REACHED</a></td><td>0x00</td><td>Character is near current goal.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_GOAL_REACHED">PU_GOAL_REACHED</a></td><td>0x01</td><td>Character has reached the goal and will stop or choose a new goal (if wandering).</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_INVALID_START">PU_FAILURE_INVALID_START</a></td><td>0x02</td><td>Character cannot navigate from the current location - e.g., the character is off the navmesh or too high above it.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_INVALID_GOAL">PU_FAILURE_INVALID_GOAL</a></td><td>0x03</td><td>Goal is not on the navmesh and cannot be reached.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_UNREACHABLE">PU_FAILURE_UNREACHABLE</a></td><td>0x04</td><td>Goal is no longer reachable for some reason - e.g., an obstacle blocks the path.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_TARGET_GONE">PU_FAILURE_TARGET_GONE</a></td><td>0x05</td><td>Target (for llPursue or llEvade) can no longer be tracked - e.g., it left the region or is an avatar that is now more than about 30m outside the region.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_NO_VALID_DESTINATION">PU_FAILURE_NO_VALID_DESTINATION</a></td><td>0x06</td><td>There's no good place for the character to go - e.g., it is patrolling and all the patrol points are now unreachable.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_EVADE_HIDDEN">PU_EVADE_HIDDEN</a></td><td>0x07</td><td>Triggered when an llEvade character thinks it has hidden from its pursuer.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_EVADE_SPOTTED">PU_EVADE_SPOTTED</a></td><td>0x08</td><td>Triggered when an llEvade character switches from hiding to running</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_NO_NAVMESH">PU_FAILURE_NO_NAVMESH</a></td><td>0x09</td><td>This is a fatal error reported to a character when there is no navmesh for the region. This usually indicates a server failure and users should file a bug report and include the time and region in which they received this message.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_DYNAMIC_PATHFINDING_DISABLED">PU_FAILURE_DYNAMIC_PATHFINDING_DISABLED</a></td><td>0x0A</td><td>Triggered when a character enters a region with dynamic pathfinding disabled.  Dynamic pathfinding can be toggled by estate managers via the 'dynamic_pathfinding' option in the Region Debug Console.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_PARCEL_UNREACHABLE">PU_FAILURE_PARCEL_UNREACHABLE</a></td><td>0x0B</td><td>Triggered when a character failed to enter a parcel because it is not allowed to enter, e.g. because the parcel is already full or because object entry was disabled after the navmesh was baked.</td></tr><tr>
+<td><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_OTHER">PU_FAILURE_OTHER</a></td><td>0xF4240</td><td>Other failure.</td></tr></table>
+<h2>Caveats</h2>
+<ul><li>Note that if wandering, the "stop" (<code><a href="https://wiki.secondlife.com/wiki/PU_GOAL_REACHED">PU_GOAL_REACHED</a></code>) type may never occur as a new goal may be chosen when near (<code><a href="https://wiki.secondlife.com/wiki/PU_SLOWDOWN_DISTANCE_REACHED">PU_SLOWDOWN_DISTANCE_REACHED</a></code>) the previous goal.</li><li>When the character cannot navigate from the current position (<code><a href="https://wiki.secondlife.com/wiki/PU_FAILURE_INVALID_START">PU_FAILURE_INVALID_START</a></code>) <a href="llNavigateTo.html">llNavigateTo</a> with the <code><a href="FORCE_DIRECT_PATH.html">FORCE_DIRECT_PATH</a></code> option may be helpful.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">create_wandering_character()
+{
+//  Clear any previous character behaviors
+    llDeleteCharacter();
+
+//  MAX_SPEED is @ 20 by default
+    llCreateCharacter([
+        CHARACTER_MAX_SPEED, 25.0,
+        CHARACTER_DESIRED_SPEED, 15.0]);
+
+    llWanderWithin(llGetPos(), &lt;10.0, 10.0,  2.0&gt;, []);
+}
+
+list get_pathupdate_failure_info(integer type)
+{
+    if (type == PU_SLOWDOWN_DISTANCE_REACHED)
+        return ["Near", FALSE];
+    
+    if (type == PU_GOAL_REACHED)
+        return ["Stopping", FALSE];
+    
+    if (type == PU_FAILURE_INVALID_START)
+        return ["Cannot path find from current location! Attempting "
+                + "to go to the center of the region.", TRUE];
+
+    if (type == PU_FAILURE_INVALID_GOAL)
+        return ["Goal not on navmesh!", FALSE];
+    
+    if (type == PU_FAILURE_UNREACHABLE)
+        return ["Goal unreachable!", FALSE];
+    
+    if (type == PU_FAILURE_TARGET_GONE)
+        return ["Target gone!", FALSE];
+    
+    if (type == PU_FAILURE_NO_VALID_DESTINATION)
+        return ["No place to go!", FALSE];
+    
+    if (type ==  PU_EVADE_HIDDEN)
+        return ["Hiding from pursuer...", FALSE];
+    
+    if (type == PU_EVADE_SPOTTED)
+        return ["Switched from hiding to running...", FALSE];
+    
+    if (type ==  PU_FAILURE_NO_NAVMESH)
+        return ["Region has no nav mesh..", FALSE];
+    
+    if (type == PU_FAILURE_DYNAMIC_PATHFINDING_DISABLED)
+        return ["Dynamic pathfinding is disabled in this region.", FALSE];
+
+    if (type == PU_FAILURE_PARCEL_UNREACHABLE)
+        return ["Parcel entry problem (is the parcel full?).", FALSE];
+
+    if (type == PU_FAILURE_OTHER)
+        return ["Hit an unspecified failure", FALSE];
+
+    return ["Unknown failure", FALSE];
+}
+
+default
+{
+    on_rez(integer start_param)
+    {
+        llResetScript();
+    }
+
+    state_entry()
+    {
+        create_wandering_character();
+    }
+ 
+    path_update(integer type, list reserved)
+    {
+        list params = get_pathupdate_failure_info(type);
+        string info = llList2String(params, 0);
+        integer /* boolean */ hasToMove = llList2Integer(params, 1);
+
+        llRegionSayTo(llGetOwner(), 0, info);
+        if (hasToMove)
+        {
+            vector currentPosition = llGetPos();
+            llNavigateTo(&lt;128.0, 128.0, llGround(&lt;128.0, 128.0, 0.0&gt; - currentPosition)&gt;, [FORCE_DIRECT_PATH, TRUE]);
+        }
+    }
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llCreateCharacter.html">llCreateCharacter</a></li><li><a href="llDeleteCharacter.html">llDeleteCharacter</a></li><li><a href="llEvade.html">llEvade</a></li><li><a href="llExecCharacterCmd.html">llExecCharacterCmd</a></li><li><a href="llGetClosestNavPoint.html">llGetClosestNavPoint</a></li><li><a href="llFleeFrom.html">llFleeFrom</a></li><li><a href="llNavigateTo.html">llNavigateTo</a></li><li><a href="llPatrolPoints.html">llPatrolPoints</a></li><li><a href="llPursue.html">llPursue</a></li><li><a href="llUpdateCharacter.html">llUpdateCharacter</a></li><li><a href="llWanderWithin.html">llWanderWithin</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<p>Date of Release  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/12#12.07.31.262785"> 31/07/2012 </a></p>

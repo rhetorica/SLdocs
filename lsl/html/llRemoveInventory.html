@@ -1,0 +1,87 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llRemoveInventory",
+  "kind": "function",
+  "title": "llRemoveInventory",
+  "summary": "Remove the named inventory item",
+  "aliases": [],
+  "categories": [
+    "Inventory"
+  ],
+  "related": [
+    "string",
+    "DEBUG_CHANNEL"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlRemoveInventory",
+      "revision": "2015-04-06T21:00:39Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llRemoveInventory( string item );",
+  "params": [
+    {
+      "name": "item",
+      "type": "string",
+      "desc": "an item in the inventory of the prim this script is in"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 151,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Remove the named inventory <var>item</var></p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llRemoveInventory( string item );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>item</var></dt>
+<dd>an item in the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Inventory">inventory</a> of the prim this script is in</dd>
+</dl>
+<h2>Caveats</h2>
+<ul><li>If <var>item</var> is missing from the prim's inventory    then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>If the current script is removed it will continue to run for a short period of time after this call.</li><li>With multiple executions an llSleep(0.1) after llRemoveInventory will allow edit window contents to refresh correctly and avoid errors on phantom contents.</li><li>llRemoveInventory will not trigger a changed event.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Remove the current script from the object
+
+default
+{
+    state_entry()
+    {
+        llRemoveInventory(llGetScriptName());
+    }
+}</code></pre>
+<pre><code class="language-lsl">// user-function to include in your script
+// deletes all other contents of any type except the script itself
+delete_all_other_contents()
+{
+    string thisScript = llGetScriptName();
+    string inventoryItemName;
+
+    integer index = llGetInventoryNumber(INVENTORY_ALL);
+    while (index)
+    {
+        --index;        // (faster than index--;)
+
+        inventoryItemName = llGetInventoryName(INVENTORY_ALL, index);
+
+        if (inventoryItemName != thisScript)   
+            llRemoveInventory(inventoryItemName);     
+    }
+}
+
+default
+{
+    state_entry()
+    {
+        delete_all_other_contents();
+    }
+}</code></pre>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-304">SVC-304</a></li></ul>

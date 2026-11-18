@@ -1,0 +1,233 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llSetText",
+  "kind": "function",
+  "title": "llSetText",
+  "summary": "Displays text that hovers over the prim with specific color and translucency (specified with alpha).",
+  "aliases": [],
+  "categories": [
+    "Effects",
+    "Prim",
+    "Stop",
+    "Floating Text",
+    "Color",
+    "Alpha"
+  ],
+  "related": [
+    "string",
+    "vector",
+    "float",
+    "llSetPrimitiveParams",
+    "PRIM_TEXT",
+    "llGetObjectPermMask"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlSetText",
+      "revision": "2024-05-26T21:19:29Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "void llSetText( string text, vector color, float alpha );",
+  "params": [
+    {
+      "name": "text",
+      "type": "string",
+      "desc": "floating text to display"
+    },
+    {
+      "name": "color",
+      "type": "vector",
+      "desc": "color in RGB <R, G, B> (<0.0, 0.0, 0.0> = black, <1.0, 1.0, 1.0> = white)"
+    },
+    {
+      "name": "alpha",
+      "type": "float",
+      "desc": "from 0.0 (clear) to 1.0 (solid) (0.0 <= alpha <= 1.0)"
+    }
+  ],
+  "return_type": "void",
+  "func_id": 152,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<p>Displays <var>text</var> that hovers over the prim with specific <var>color</var> and translucency (specified with <var>alpha</var>).</p>
+<h2>Syntax</h2>
+<pre><code class="language-lsl">void llSetText( string text, vector color, float alpha );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="string.html">string</a> <var>text</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Category:LSL_Floating_Text">floating text</a> to display</dd>
+<dt><a href="vector.html">vector</a> <var>color</var></dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Category:LSL_Color">color</a> in RGB &lt;R, G, B&gt; (&lt;0.0, 0.0, 0.0&gt; = black, &lt;1.0, 1.0, 1.0&gt; = white)</dd>
+<dt><a href="float.html">float</a> <var>alpha</var></dt>
+<dd>from 0.0 (clear) to 1.0 (solid) (0.0 &lt;= <var>alpha</var> &lt;= 1.0)</dd>
+</dl>
+<h2>Caveats</h2>
+<ul><li>Do not rely on <a href="https://wiki.secondlife.com/wiki/Category:LSL_Floating_Text">Floating Text</a> as a storage medium; it is neither secure nor finalized.
+<ul><li>Floating text has been altered in past server updates, breaking existing content; future changes may occur.</li><li>Even "invisible"<sup>[1]</sup> floating text is transmitted to the client.
+<ul><li>It can be viewed by anyone with a client that is capable of rendering text that is supposed to be invisible.</li><li>The network packets that contain the text can be sniffed and the text read.</li></ul></li></ul></li><li>If more than one <a href="llSetText.html">llSetText</a> is called (By reset,interaction or script state) within a prim the latest call will take priority over the previous.</li><li><var>text</var> is limited to 254 <a href="https://wiki.secondlife.com/wiki/Bytes">bytes</a> (compare <a href="https://wiki.secondlife.com/wiki/Limits#Building">Limits#Building</a>) in UTF-8 encoding. If the <a href="string.html">string</a> is longer it will be truncated to 254 <a href="https://wiki.secondlife.com/wiki/Bytes">bytes</a>, and any multibyte characters getting split will be removed entirely.</li><li>An unbroken line of text of a great length may be broken automatically into two lines (one above the other).</li><li><var>text</var> can be seen through walls and other object. Be considerate of neighbors in malls and apartment buildings.
+<ul><li>Visibility distance increases with prim size.</li></ul></li><li>Removing the script or deactivating it <b>will not remove</b> a prim's <var>text</var> property. Floating <var>text</var> is not dependent on a script for its continued existence but only when wanting to change it.</li><li>To remove a prim's <var>text</var>, use the following:</li></ul>
+<table>
+<tr>
+<th><b>Preferred method to remove a prim's floating <var>text</var></b></th><th><b>Second method does the same effect-wise.</b></th></tr><tr>
+<td><pre><code class="language-lsl">//  empty string &amp; black &amp; transparent
+    llSetText("", ZERO_VECTOR, 0);</code></pre></td><td><pre><code class="language-lsl">//  empty string &amp; black &amp; transparent
+    llSetText("", &lt;0.0, 0.0, 0.0&gt;, 0.0);</code></pre></td></tr></table>
+<ul><li>Vertical whitespace is removed from the end of the <var>text</var> string, so if you want vertical whitespace put any character (like a space) on the last line.</li><li>Multiple linebreaks with empty lines are converted to a single linebreak, so add a whitespace character on every line you want to skip:</li></ul>
+<table>
+<tr>
+<th><b>Good</b></th><th><b>Bad</b></th></tr><tr>
+<td><pre><code class="language-lsl">    vector COLOR_WHITE = &lt;1.0, 1.0, 1.0&gt;;
+    float  OPAQUE      = 1.0;
+
+    llSetText("Monkeys\n \n \n \n \n ", COLOR_WHITE, OPAQUE);</code></pre></td><td><pre><code class="language-lsl">    vector COLOR_WHITE = &lt;1.0, 1.0, 1.0&gt;;
+    float  OPAQUE      = 1.0;
+
+    llSetText("Monkeys\n\n\n\n\n", COLOR_WHITE, OPAQUE);</code></pre></td></tr></table>
+<ul><li><b>Measurements showed a high impact of process time when doing numerous iterations in a while loop</b>. For approx. 65 thousand iterations the process times are ca. 5 seconds without floating text, 24 seconds with <a href="llSetText.html">llSetText</a> and 96 seconds when using <a href="llSetPrimitiveParams.html#llSetLinkPrimitiveParamsFast">llSetPrimitiveParams#llSetLinkPrimitiveParamsFast</a> in combination with <a href="PRIM_TEXT.html">PRIM_TEXT</a>. Thats why you are <b>not advised</b> to make excessive use of changing a prim's <var>text</var> within such iterations.</li></ul>
+<h2>Examples</h2>
+<p>Example of how <a href="llSetText.html">llSetText</a> could be used to show prim's name in green <var>text</var>:</p>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        vector COLOR_GREEN = &lt;0.0, 1.0, 0.0&gt;;
+        float  OPAQUE      = 1.0;
+
+//      prim's name (not necessarily object's)
+        llSetText(llGetObjectName(), COLOR_GREEN, OPAQUE );
+
+//      delete the script as we only needed it to change the floating text property
+        llRemoveInventory(llGetScriptName());
+    }
+}</code></pre>
+<p>By default the floating <var>text</var> will appear on a single line. However, it can be spread over multiple lines by using a line break <code>"\n"</code> (read <a href="https://wiki.secondlife.com/wiki/SplitLine">SplitLine</a> in section 'See Also').</p>
+<h4>String escape codes:</h4>
+<p>LSL has four <a href="string.html#Escape_Codes">string escape codes</a>:</p>
+<ul><li><code>\n</code> for a new line</li><li><code>\\</code> for a backslash</li><li><code>\t</code> for a tab</li><li><code>\"</code> for a double-quote</li></ul>
+<h4>Color &amp; Alpha</h4>
+<table>
+<tr>
+<th>Color</th><th>Code</th></tr><tr>
+<td>NAVY</td><td><code>&lt;0.000, 0.122, 0.247&gt;</code></td></tr><tr>
+<td>BLUE</td><td><code>&lt;0.000, 0.455, 0.851&gt;</code></td></tr><tr>
+<td>AQUA</td><td><code>&lt;0.498, 0.859, 1.000&gt;</code></td></tr><tr>
+<td>TEAL</td><td><code>&lt;0.224, 0.800, 0.800&gt;</code></td></tr><tr>
+<td>OLIVE</td><td><code>&lt;0.239, 0.600, 0.439&gt;</code></td></tr><tr>
+<td>GREEN</td><td><code>&lt;0.180, 0.800, 0.251&gt;</code></td></tr><tr>
+<td>LIME</td><td><code>&lt;0.004, 1.000, 0.439&gt;</code></td></tr><tr>
+<td>YELLOW</td><td><code>&lt;1.000, 0.863, 0.000&gt;</code></td></tr><tr>
+<td>ORANGE</td><td><code>&lt;1.000, 0.522, 0.106&gt;</code></td></tr><tr>
+<td>RED</td><td><code>&lt;1.000, 0.255, 0.212&gt;</code></td></tr><tr>
+<td>MAROON</td><td><code>&lt;0.522, 0.078, 0.294&gt;</code></td></tr><tr>
+<td>FUCHSIA</td><td><code>&lt;0.941, 0.071, 0.745&gt;</code></td></tr><tr>
+<td>PURPLE</td><td><code>&lt;0.694, 0.051, 0.788&gt;</code></td></tr><tr>
+<td>WHITE</td><td><code>&lt;1.000, 1.000, 1.000&gt;</code></td></tr><tr>
+<td>SILVER</td><td><code>&lt;0.867, 0.867, 0.867&gt;</code></td></tr><tr>
+<td>GRAY</td><td><code>&lt;0.667, 0.667, 0.667&gt;</code></td></tr><tr>
+<td>BLACK</td><td><code>&lt;0.000, 0.000, 0.000&gt;</code></td></tr></table>
+<p>The x, y &amp; z <a href="vector.html#Components">components of the vector</a> are used to represent red, green, and blue respectively. The range is different from traditional RGB, instead of being 0 -&gt; 255, LSL uses 0 -&gt; 1. <code>&lt;1.0, 1.0, 1.0&gt;</code> represents "white" and <code>&lt;0.0, 0.0, 0.0&gt;</code> represents "black":</p>
+<pre><code class="language-lsl">//  white &amp; opaque
+    llSetText("I am white", &lt;1.0, 1.0, 1.0&gt;, 1.0);</code></pre>
+<pre><code class="language-lsl">    vector myColor;// defaults to ZERO_VECTOR or &lt;0.0, 0.0, 0.0&gt; which is black
+
+    llSetText("I am black and 30% transparent.", myColor, 0.7);
+
+    llSleep(7.5);   // before: &lt;0.0, 0.0, 0.0&gt; black
+    myColor.x = 1.0;// now:    &lt;1.0, 0.0, 0.0&gt; red
+
+    llSetText("I am now red and 10% transparent.", myColor, 0.9);</code></pre>
+<p>If <var>alpha</var> is 1.0 it means the <var>text</var> is fully opaque (alpha), 0.0 would make it completely transparent (invisible):</p>
+<pre><code class="language-lsl">    llSetText("green text with alpha 0.7", &lt;0.0, 1.0, 0.0&gt;, 0.7);
+
+    llSetText("white text with alpha 0.4\n60% transparent", &lt;1.0, 1.0, 1.0&gt;, 0.4);
+    llSetText("white text with alpha 1.0\nfully opaque", &lt;1.0, 1.0, 1.0&gt;, 1.0);
+
+//  next to lines have the same effect
+    llSetText("invisible black text with alpha 0.0\nfully transparent", ZERO_VECTOR, 0);
+    llSetText("invisible black text with alpha 0.0\nfully transparent", &lt;0.0, 0.0, 0.0&gt;, 0.0);</code></pre>
+<h4>Multiple lines</h4>
+<pre><code class="language-lsl">//  two lines of orange text
+
+    llSetText("I am\non two lines!", &lt;1.0, 0.4, 0.0&gt;, 1.0);</code></pre>
+<h3>Useful snippets</h3>
+<p>Drag this script out of inventory onto an object to erase its set text:</p>
+<pre><code class="language-lsl">// http://wiki.secondlife.com/wiki/llSetText
+
+default
+{
+    state_entry()
+    {
+//      remove floating text (empty string &amp; black &amp; 100% transparent)
+        llSetText("", ZERO_VECTOR, 0.0);
+
+//      delete the script as we only needed it to change the floating text property
+        llRemoveInventory(llGetScriptName());
+    }
+}</code></pre>
+<p>Code to easily specify appearance of hovertext:</p>
+<pre><code class="language-lsl">vector NAVY    = &lt;0,     0.122, 0.247&gt;;
+vector BLUE    = &lt;0,     0.455, 0.851&gt;;
+vector AQUA    = &lt;0.498, 0.859, 1    &gt;;
+vector TEAL    = &lt;0.224, 0.8,   0.8  &gt;;
+vector OLIVE   = &lt;0.239, 0.6,   0.439&gt;;
+vector GREEN   = &lt;0.18,  0.8,   0.251&gt;;
+vector LIME    = &lt;0.004, 1    , 0.439&gt;;
+vector YELLOW  = &lt;1    , 0.863, 0    &gt;;
+vector ORANGE  = &lt;1    , 0.522, 0.106&gt;;
+vector RED     = &lt;1    , 0.255, 0.212&gt;;
+vector MAROON  = &lt;0.522, 0.078, 0.294&gt;;
+vector FUCHSIA = &lt;0.941, 0.071, 0.745&gt;;
+vector PURPLE  = &lt;0.694, 0.051, 0.788&gt;;
+vector WHITE   = &lt;1    , 1    , 1    &gt;;
+vector SILVER  = &lt;0.867, 0.867, 0.867&gt;;
+vector GRAY    = &lt;0.667, 0.667, 0.667&gt;;
+vector BLACK   = &lt;0.000, 0.000, 0.000&gt;;
+
+string  hoverText   = "TEXT GOES HERE";
+vector  hoverColor  = LIME;//  set predefined color or any RGB color vector in float form
+float   hoverAlpha  = 1.0; // Sets the text's transparency, 1.0 being opaque, while 0.0 would be transparent
+
+default
+{
+    state_entry()
+    {
+        llSetText(hoverText, hoverColor, hoverAlpha);
+    }
+}</code></pre>
+<p>To make hovertext when using linked prims you can use this simple function:</p>
+<pre><code class="language-lsl">mySetLinkText(integer linknum, string text, vector color, float alpha) {
+    llSetLinkPrimitiveParamsFast(linknum, [PRIM_TEXT, text, color, alpha]);
+}
+
+// For example:
+
+default
+{
+    touch_start(integer total_number)
+    {
+        mySetLinkText(LINK_SET, "TEST", &lt;0, 1, 0&gt;, 0.5);
+    }
+}</code></pre>
+<h2>Notes</h2>
+<p>To actually display text on a prim, see <a href="https://wiki.secondlife.com/wiki/XyzzyText">XyzzyText</a>, or consider using parcel prim <a href="https://wiki.secondlife.com/wiki/Category:LSL_Media">Media</a> options (useful only if you have control over the land's media settings.)</p>
+<hr/>
+<p>The function displays <var>text</var> that hover over the prim's center, the prim position. The height over the center is proportional to the prim's Z-dimension exclusively</p>
+<ul><li>It doesn't matter how the prim is rotated, so if Z is smaller than X and Y the <var>text</var> may be seen <var>on</var> the prim</li></ul>
+<h2>See also</h2>
+<h3>Constants</h3>
+<ul><li><a href="PRIM_TEXT.html">PRIM_TEXT</a></li></ul>
+<h3>Articles</h3>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Limits">Limits</a> – SL limits and constrictions</li><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Color">Color in LSL</a></li><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Alpha">Translucent Color</a></li><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Examples">Examples</a>: <a href="https://wiki.secondlife.com/wiki/SplitLine">SplitLine</a> – Insert 'new line' escape codes at certain positions of a string</li><li>Useful snippet: <a href="llGetObjectPermMask.html">llGetObjectPermMask</a> – Label an object with text and newlines to give away or sell</li><li><a href="https://wiki.secondlife.com/wiki/Escape_codes">escape codes</a> – for details on how and when they work</li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-4539">SVC-4539</a></li><li><a href="https://jira.secondlife.com/browse/BUG-11077">BUG-11077</a></li></ul>
+<h2>Footnotes</h2>
+<ol>
+<li>Floating text with an <var>alpha</var> set to 0.0 is rendered "invisible"</li>
+</ol>

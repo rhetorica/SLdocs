@@ -1,0 +1,80 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetSPMaxMemory",
+  "kind": "function",
+  "title": "llGetSPMaxMemory",
+  "summary": "Returns an integer of the most bytes used while LlScriptProfiler was last active.",
+  "aliases": [],
+  "categories": [
+    "Script",
+    "Memory",
+    "Script Profiler"
+  ],
+  "related": [
+    "integer",
+    "llScriptProfiler",
+    "llGetFreeMemory",
+    "llGetUsedMemory",
+    "llGetMemoryLimit",
+    "llSetMemoryLimit"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetSPMaxMemory",
+      "revision": "2015-01-22T09:53:35Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "integer llGetSPMaxMemory();",
+  "params": [],
+  "return_type": "integer",
+  "func_id": "???",
+  "sleep": 0.0,
+  "energy": null
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer llGetSPMaxMemory();</code></pre>
+<h2>Return value</h2>
+<p>Returns an <a href="integer.html">integer</a> of the most bytes used while <a href="llScriptProfiler.html">LlScriptProfiler</a> was last active.</p>
+<h2>Specification</h2>
+<p>This function's behavior is dependent upon the VM the script is using. Mono is the new VM, LSO is the old VM. The big difference between between Mono and LSO is that Mono scripts run faster and can utilize four times more memory.</p>
+<h4>Mono</h4>
+<p>During and after a <a href="llScriptProfiler.html">LlScriptProfiler</a> profiling run, llGetSPMaxMemory will return the most memory used during profiling.</p>
+<h4>LSO</h4>
+<p>This function has no effect for scripts not compiled to Mono. It will always return 16384, the fixed LSO memory size.</p>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// need to run something for the profile to register... 
+ScriptRotate()
+{
+    llTargetOmega(&lt;0.5, 0.7, 0.2&gt;, 0.75, 0.75);
+}
+
+default
+{
+    state_entry()
+    {
+        llSetMemoryLimit( 5000 ); // set the memory limit
+        
+        // call up the profiler, execute a method, stop profiler
+        llScriptProfiler( PROFILE_SCRIPT_MEMORY );
+        ScriptRotate(); 
+        llScriptProfiler( PROFILE_NONE );
+        
+        // display memory usage...
+        llSay(0, "Memory used: " + (string)llGetSPMaxMemory() + " bytes, total memory: " + 
+            (string)llGetMemoryLimit() + " bytes." );
+    }
+}
+
+// outputs 
+// Object: Memory used: 4448 bytes, total memory: 5000 bytes.</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llGetFreeMemory.html">llGetFreeMemory</a></li><li><a href="llGetUsedMemory.html">llGetUsedMemory</a></li><li><a href="llGetMemoryLimit.html">llGetMemoryLimit</a></li><li><a href="llSetMemoryLimit.html">llSetMemoryLimit</a></li></ul>
+<h2>Deep notes</h2>
+<h3>History</h3>
+<p>Date of Release  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/11#11.06.17.233176"> 17/06/2011 </a></p>

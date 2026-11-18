@@ -1,0 +1,106 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llListFindList",
+  "kind": "function",
+  "title": "llListFindList",
+  "summary": "If test is not found in src, -1 is returned.",
+  "aliases": [],
+  "categories": [
+    "List"
+  ],
+  "related": [
+    "list",
+    "integer",
+    "llSubStringIndex"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlListFindList",
+      "revision": "2015-12-16T12:04:01Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "integer llListFindList( list src, list test );",
+  "params": [
+    {
+      "name": "src",
+      "type": "list",
+      "desc": "what to search in (haystack)"
+    },
+    {
+      "name": "test",
+      "type": "list",
+      "desc": "what to search for (needle)"
+    }
+  ],
+  "return_type": "integer",
+  "func_id": 201,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">integer llListFindList( list src, list test );</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><a href="list.html">list</a> <var>src</var></dt>
+<dd>what to search in (haystack)</dd>
+<dt><a href="list.html">list</a> <var>test</var></dt>
+<dd>what to search for (needle)</dd>
+</dl>
+<p>If <var>test</var> is not found in <var>src</var>, -1 is returned.<br/>
+The index of the first entry in the list is 0<br/>
+If <var>test</var> is found at the last index in <var>src</var> the positive index is returned (5th entry of 5 returns 4).</p>
+<h2>Return value</h2>
+<p>Returns an <a href="integer.html">integer</a> index of the first instance of <var>test</var> in <var>src</var>.</p>
+<h2>Caveats</h2>
+<ul><li>Strict type matching and case sensitivity is enforced.
+<ul><li>"1" != 1</li><li>"1.0" != 1.0</li><li>1 != 1.0</li><li>"a822ff2b-ff02-461d-b45d-dcd10a2de0c2" != (key)"a822ff2b-ff02-461d-b45d-dcd10a2de0c2"</li><li>"Justice" != "justice"</li></ul></li><li>If <var>test</var> is an empty list the value returned is 0 rather than -1.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">list numbers = [1, 2, 3, 4, 5];
+default
+{
+    state_entry()
+    {
+        integer index = llListFindList(numbers, [3]);
+        if (index != -1)
+        {
+            list three_four = llList2List(numbers, index, index + 1);
+            llOwnerSay(llDumpList2String(three_four, ","));
+            // Object: 3,4
+        }
+    }
+}</code></pre>
+<pre><code class="language-lsl">//You can also search for two items at once to find a pattern in a list
+list avatarsWhoFoundMagicLeaves = ["Fire Centaur","Red Leaf"];
+default
+{
+    state_entry()
+    {
+        integer index = llListFindList(avatarsWhoFoundMagicLeaves, ["Fire Centaur","Red Leaf"]);
+        if (index != -1)
+        {
+            list output = llList2List(avatarsWhoFoundMagicLeaves, index, index + 1);
+            llOwnerSay(llDumpList2String(output, ","));
+            // Object: Fire Centaur, Red Leaf
+        }
+    }
+}</code></pre>
+<h3>Useful snippets</h3>
+<p>An easy way to see if an item exists in a list...</p>
+<pre><code class="language-lsl">if(~llListFindList(myList, (list)item))
+{//it exists
+    // This works because ~(-1) produces 0, but ~ of any other value produces non-zero and causes the 'if' to succeed
+    // So any return value (including 0) that corresponds to a found item, will make the condition succeed
+    // It saves bytecode and is faster then doing != -1
+    // This is a bitwise NOT (~) not a negation (-)
+}</code></pre>
+<h2>See also</h2>
+<h3>Functions</h3>
+<ul><li><a href="llSubStringIndex.html">llSubStringIndex</a> – Find a string in another string</li></ul>
+<h2>Deep notes</h2>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-5146">SVC-5146</a></li><li><a href="https://jira.secondlife.com/browse/BUG-10924">BUG-10924</a></li></ul>

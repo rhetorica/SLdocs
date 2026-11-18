@@ -1,0 +1,61 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "llGetRegionCorner",
+  "kind": "function",
+  "title": "llGetRegionCorner",
+  "summary": "Returns a vector in meters that is the global location of the south-west corner of the region the object is in.",
+  "aliases": [],
+  "categories": [
+    "Region"
+  ],
+  "related": [
+    "vector"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "LlGetRegionCorner",
+      "revision": "2024-01-24T22:43:15Z"
+    }
+  ],
+  "generated": "2026-11-18",
+  "signature": "vector llGetRegionCorner();",
+  "params": [],
+  "return_type": "vector",
+  "func_id": 199,
+  "sleep": 0.0,
+  "energy": 10.0
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">vector llGetRegionCorner();</code></pre>
+<h2>Return value</h2>
+<p>Returns a <a href="vector.html">vector</a> in meters that is the global location of the south-west corner of the region the object is in. The z component is 0.0</p>
+<p>Divide the returned value by 256 to get the region offset.</p>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Calculates your position relative to &lt;0,0,0&gt; of 'Da Boom' in meters when you touch it
+vector vecrel; //a sum of llgetpos and llgetregioncorner (and another vector). Saving time doing vector math.
+
+default
+{
+    state_entry()
+    {
+        llSetText("Touch me to get your position", &lt;1.0,1.0,1.0&gt;, 1.0);
+    }
+    
+    touch_start(integer total_number)
+    {
+        vecrel = llGetRegionCorner() + llDetectedPos(0);
+        llWhisper(0, "llGetRegionCorner() is:"+(string)vecrel); //for debugging before vector addition
+        
+        vecrel -= &lt;256000.0, 256000.0, 0.0&gt;;//Da Boom's region corner is at &lt;256000.0, 256000.0, 0.0&gt;
+        llWhisper (0, "Position relative to &lt;0,0,0&gt; of 'Da Boom': " + 
+        (string)llRound(vecrel.x) + ", " + (string)llRound(vecrel.y) + ", " + (string)llRound(vecrel.z) + ".");
+        
+        llWhisper(0, "Position relative to &lt;0,0,0&gt; of 'Da Boom':" +(string)vecrel); //faster but unformatted output
+    }
+}</code></pre>
+<h2>Notes</h2>
+<p>The great zero is at region offset &lt;1000,1000&gt;, Great Zero</p>
