@@ -1,0 +1,57 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "viewwireframe",
+  "kind": "behaviour",
+  "title": "@viewwireframe",
+  "summary": "Turns off wireframe rendering and prevents the user from switching it on.",
+  "aliases": [],
+  "categories": ["Display", "World"],
+  "related": ["viewtransparent", "detach", "setsphere", "setoverlay"],
+  "status": ["experimental"],
+  "forms": ["=n/y"],
+  "options": [],
+  "flags": ["experimental"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "113"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "2796-2804"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "688-696"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llviewermenu.cpp", "lines": "1500-1512"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvlocks.cpp", "lines": "403-407"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@viewwireframe=n</code> stops the user from using wireframe rendering (Develop/Advanced menu, <kbd>Ctrl+Shift+R</kbd>), which can be used to see through walls, overlays and vision restrictions. Wireframe is switched off when the restriction is set.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@viewwireframe=&lt;n|add&gt;
+@viewwireframe=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Experimental:</strong> only available while <code>RLVaExperimentalCommands</code> is on (the default).</li>
+<li>The menu toggle checks <code>RlvActions::canViewWireframe()</code>. If wireframe is blocked, turning it on shows RLVa's "blocked" notification and leaves it off. Turning it off is always allowed.</li>
+<li>Independently of this behaviour, RLVa also forbids wireframe whenever any HUD attachment is locked against removal (for example by <a href="detach.html">@detach</a> on a HUD), and switches it off when such a lock appears.</li>
+<li>No exceptions, no <code>_sec</code> form.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@viewwireframe=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="viewtransparent.html">@viewtransparent</a>, <a href="setsphere.html">@setsphere</a>, <a href="setoverlay.html">@setoverlay</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 113 – <code>RlvBehaviourGenericToggleProcessor&lt;RLV_BHVR_VIEWWIREFRAME, RLV_OPTION_NONE&gt;("viewwireframe", BHVR_EXPERIMENTAL)</code>.</li>
+<li>Toggle: <code>rlvhandler.cpp</code> 2796-2804 calls <code>set_use_wireframe(false)</code>.</li>
+<li>Check: <code>RlvActions::canViewWireframe</code>, <code>rlvactions.cpp</code> 688-696 (<code>!gRlvAttachmentLocks.hasLockedHUD() &amp;&amp; !hasBehaviour(RLV_BHVR_VIEWWIREFRAME)</code>); menu at <code>llviewermenu.cpp</code> 1500-1512; HUD-lock reset at <code>rlvlocks.cpp</code> 403-407.</li>
+</ul>

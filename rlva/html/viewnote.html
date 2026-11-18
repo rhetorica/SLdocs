@@ -1,0 +1,92 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "viewnote",
+  "kind": "behaviour",
+  "title": "@viewnote",
+  "summary": "Prevents opening notecards for reading (the notecard preview window).",
+  "aliases": [],
+  "categories": [
+    "Inventory",
+    "UI"
+  ],
+  "related": [
+    "viewscript",
+    "viewtexture",
+    "showinv",
+    "edit"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y"
+  ],
+  "options": [],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "191"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvui.cpp",
+      "lines": "58-61, 289-300, 391-411"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llinventorybridge.cpp",
+      "lines": "1108-1117"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llpanelobjectinventory.cpp",
+      "lines": "603-614"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@viewnote=n</code> stops the user from opening notecards for viewing. Attempts to open the <code>preview_notecard</code> floater are refused with an RLVa "blocked" notification, and the "Open" entry is disabled in the inventory and object-contents context menus.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@viewnote=&lt;n|add&gt;
+@viewnote=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The restriction works through a floater "validate" callback that is installed while any of <code>@viewnote</code>, <code>@viewscript</code> or <code>@viewtexture</code> is active. Preview windows that are <em>already open</em> when the restriction starts are <span class="unverified">not closed</span>.</li>
+<li>In object contents, "Open" on a notecard inside a <em>locked attachment</em> (one that can't be detached) is also disabled, even without this restriction.</li>
+<li>The filter is keyed on the floater name, so it applies however the window would be opened: from inventory, object contents, chat links or accepted inventory offers.</li>
+<li>No exceptions, no <code>_sec</code> form.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@viewnote=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="viewscript.html">@viewscript</a></li>
+<li><a href="viewtexture.html">@viewtexture</a></li>
+<li><a href="showinv.html">@showinv</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 191 – <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE&gt;("viewnote", RLV_BHVR_VIEWNOTE)</code>.</li>
+<li>Toggle: <code>RlvUIEnabler::onToggleViewXXX</code>, <code>rlvui.cpp</code> 289-300, connects or disconnects <code>filterFloaterViewXXX</code> (391-411), which returns false for <code>preview_notecard</code> and calls <code>RlvUtil::notifyBlockedViewXXX(AT_NOTECARD)</code>.</li>
+<li>Menus: <code>llinventorybridge.cpp</code> 1108-1117; <code>llpanelobjectinventory.cpp</code> 603-614.</li>
+</ul>

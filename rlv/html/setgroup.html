@@ -1,0 +1,68 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "setgroup",
+  "kind": "mixed",
+  "title": "@setgroup",
+  "summary": "As a restriction, prevents changing (or joining) the active group; as =force, activates a group by name or deactivates with \"none\".",
+  "aliases": [],
+  "categories": ["Group"],
+  "related": ["getgroup"],
+  "status": [],
+  "forms": ["=n/y", "=force"],
+  "options": ["<group_name>|none (force)"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2352-2371"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llgroupactions.cpp", "lines": "272-277"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llgroupactions.cpp", "lines": "388-397"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "718-726"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llpanelpeople.cpp", "lines": "1495-1504"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llgrouplist.cpp", "lines": "383-388"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2845-2870"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llagent.cpp", "lines": "5287-5300"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1441-1452"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@setgroup</code> controls the avatar's active group (the group tag). <code>@setgroup=n</code> locks it; <code>@setgroup:&lt;name&gt;=force</code> switches to another group the avatar belongs to.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@setgroup=&lt;y|n&gt;
+@setgroup:&lt;group_name&gt;=force
+@setgroup:none=force</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>group_name</var></dt><dd>The exact group name, compared case-insensitively against the groups the agent belongs to. <code>none</code> deactivates the current group. A name the agent isn't a member of is silently ignored. Group UUIDs aren't accepted.</dd></dl>
+
+<h2>Specification</h2>
+<h3>Restriction</h3>
+<ul>
+<li>Activating a group from any UI is refused.</li>
+<li>Joining a group (from a group invitation, "Join" in group profiles, or the People panel "+" menu) is refused too, because the server would make the new group active.</li>
+</ul>
+<h3>Force</h3>
+<p>Looks up the group by name among <code>gAgent.mGroups</code> and activates it.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>The force form is blocked by the restriction, including the issuer's own.</strong> In Marine, the activation goes through <code>LLGroupActions::activate</code>, which returns early while any <code>@setgroup</code> restriction exists. Unlike @setenv/@setdebug, there is no self-bypass. To switch groups while locked, send <code>@setgroup=y,setgroup:&lt;name&gt;=force,setgroup=n</code>.</li>
+<li>Commas in a group name can't be used (they split commands).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setgroup=y,setgroup:my club=force,setgroup=n");</code></pre>
+
+<h2>Notes</h2>
+<p>The spec says nothing about the force form being blocked by the restriction. The code (in both viewers) blocks it.</p>
+
+<h2>See also</h2>
+<ul><li><a href="getgroup.html">@getgroup</a></li></ul>
+
+<h2>Implementation notes</h2>
+<p>Marine: force at RRInterface.cpp:2352-2371. The restriction is checked at llgroupactions.cpp:274 (join) and 393 (<code>activate</code>), llviewermessage.cpp:723 (invitation response), llpanelpeople.cpp:1500, and llgrouplist.cpp:385.</p>
+
+<h2>Client differences</h2>
+<p>CoolVL calls <code>gAgent.setGroup()</code>, which also refuses while @setgroup is active (llagent.cpp:5295), and ignores incoming group invitations (llimmgr.cpp:2280). The behaviour is the same in both viewers.</p>

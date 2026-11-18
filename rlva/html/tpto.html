@@ -1,0 +1,79 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "tpto",
+  "kind": "force",
+  "title": "@tpto",
+  "summary": "Forces a teleport to global coordinates, or to a position in a named region, optionally facing a given direction.",
+  "aliases": [],
+  "categories": ["Teleport", "Movement"],
+  "related": ["tploc", "tplocal", "sittp", "unsit", "tplm"],
+  "status": [],
+  "forms": ["=force"],
+  "options": ["<x>/<y>/<z>[;<angle>]: global coordinates", "<region>/<x>/<y>/<z>[;<angle>]: region name plus region-local coordinates"],
+  "flags": [],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "300, 910-929, 970-975"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.h", "lines": "363"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "3374-3418, 1197-1211"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "355-397"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llagent.cpp", "lines": "5285-5300, 5436-5450"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@tpto:&lt;destination&gt;=force</code> teleports the user. The destination is either a global position or a region name followed by coordinates within that region. An optional angle sets which way the avatar faces on arrival.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@tpto:&lt;X&gt;/&lt;Y&gt;/&lt;Z&gt;=force
+@tpto:&lt;X&gt;/&lt;Y&gt;/&lt;Z&gt;;&lt;angle&gt;=force
+@tpto:&lt;region&gt;/&lt;x&gt;/&lt;y&gt;/&lt;z&gt;=force
+@tpto:&lt;region&gt;/&lt;x&gt;/&lt;y&gt;/&lt;z&gt;;&lt;angle&gt;=force</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>X</var>/<var>Y</var>/<var>Z</var></dt>
+<dd>Global grid coordinates in metres (three doubles separated by <code>/</code>). In LSL these are <code>llGetRegionCorner() + localPos</code>.</dd>
+<dt><var>region</var>/<var>x</var>/<var>y</var>/<var>z</var></dt>
+<dd>Region name and region-local coordinates. Used only when the option doesn't parse as three numbers. The text before <code>;</code> must split on <code>/</code> into exactly four parts, so region names containing <code>/</code> can't be used. The region is looked up asynchronously through the map server.</dd>
+<dt><var>angle</var> (optional)</dt>
+<dd>Float, in radians: the arrival look-at direction, measured as a rotation of the +X axis about Z.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>The teleport goes through the normal <code>LLAgent::teleportViaLocation[LookAt]</code> path and is subject to the user's teleport restrictions. A destination less than 256 m away horizontally counts as local (<a href="unsit.html">@unsit</a>, <a href="sittp.html">@sittp</a>, <a href="tplocal.html">@tplocal</a>); anything farther is non-local (<a href="tploc.html">@tploc</a>, <code>@unsit</code>). <strong>Restrictions held by the issuing object itself are ignored</strong>, so an object can hold <code>@tploc=n</code> and still move the user with <code>@tpto</code>.</li>
+<li>For the region form, the issuing object is pushed back as the "current object" when the map server answers, so the same exemption applies. If the region is not found, nothing happens, and the command has already reported success.</li>
+<li>If the teleport is refused by a restriction, the user sees RLVa's "teleport blocked" notification, but the command <span class="unverified">still reports success</span> to RLVa: the force handler doesn't check whether the teleport was allowed.</li>
+<li>With an angle but no valid destination, or with an unparsable angle, the command fails with an option error.</li>
+<li>Teleports are ignored before login has completed.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Teleport to a spot in the current region
+vector here = &lt;128.0, 128.0, 25.0&gt;;
+vector g = llGetRegionCorner() + here;
+llOwnerSay("@tpto:" + (string)g.x + "/" + (string)g.y + "/" + (string)g.z + "=force");
+
+// Teleport to a named region, facing east (0 rad)
+llOwnerSay("@tpto:Some Region/128/128/30;0=force");</code></pre>
+
+<h2>Notes</h2>
+<ul>
+<li>The user's table marks <code>tpto</code> with both "y/n" and "force". The dictionary has only the force entry (<code>RlvForceProcessor&lt;RLV_BHVR_TPTO&gt;</code>), so <code>@tpto=n</code> is an unknown command.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="tploc.html">@tploc</a>, <a href="tplocal.html">@tplocal</a>, <a href="sittp.html">@sittp</a>, <a href="standtp.html">@standtp</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 300.</li>
+<li>Handler: <code>rlvhandler.cpp</code> 3374-3418. The option is split on <code>;</code> (<code>RLV_OPTION_SEPARATOR</code>); the first part is tried as <code>LLVector3d</code> via <code>sscanf("%lf/%lf/%lf")</code> (<code>rlvhelper.cpp</code> 921-929), otherwise as region + <code>LLVector3</code>.</li>
+<li>Region callback: <code>RlvHandler::onTeleportCallback</code>, <code>rlvhandler.cpp</code> 1197-1211.</li>
+<li>Restriction checks: <code>rlvactions.cpp</code> 355-397 via <code>llagent.cpp</code> 5295 and 5446.</li>
+</ul>

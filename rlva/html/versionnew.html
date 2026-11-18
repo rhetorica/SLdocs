@@ -1,0 +1,106 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "versionnew",
+  "kind": "query",
+  "title": "@versionnew",
+  "summary": "Replies on a chat channel with the viewer's RLV version string, using the product name \"RestrainedLove\".",
+  "aliases": [],
+  "categories": [
+    "Query",
+    "Version"
+  ],
+  "related": [
+    "version",
+    "versionnum"
+  ],
+  "status": [],
+  "forms": [
+    "=<channel>"
+  ],
+  "options": [
+    "ignored"
+  ],
+  "flags": [],
+  "confidence": "high",
+  "since": "RLVa-1.2.0b",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "333-335, 721-750"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3449-3480, 3558-3570"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvcommon.cpp",
+      "lines": "180-235, 431-457, 726-744"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvcommon.h",
+      "lines": "340-343"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvdefines.h",
+      "lines": "32-47"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@versionnew=&lt;channel&gt;</code> makes the viewer say its RLV version string on <var>channel</var>. It is identical to <a href="version.html">@version</a> except that the product name is "RestrainedLove":</p>
+<pre><code class="language-text">RestrainedLove viewer v3.4.3 (RLVa 2.4.2)</code></pre>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@versionnew=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>channel</var></dt>
+<dd>Positive chat channel on which the viewer answers.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>Any option is ignored.</li>
+<li>To detect RLVa specifically, look for <code>(RLVa</code> in the reply.</li>
+<li><strong>Compatibility mode.</strong> If the issuing object is an attachment whose inventory item matches the compatibility list, the reply carries the older protocol version 2.9.28 instead of 3.4.3. The list is built from the <code>rlva_compat_list</code> that Firestorm downloads with its FSData, plus the <code>RLVaCompatibilityModeList</code> setting, as <code>creator:&lt;uuid&gt;</code> or <code>name:&lt;regex&gt;</code> entries separated by <code>;</code>. Rezzed objects never use compatibility mode.</li>
+</ul>
+<h3>How replies are delivered (all reply commands)</h3>
+<ul>
+<li><var>channel</var> must parse as an integer. It must be greater than 0 and not <code>DEBUG_CHANNEL</code> (2147483647), or the command fails with a parameter error and nothing is sent. Channel 0 is accepted only for commands typed by the user into the RLVa console, and the reply then goes to the console.</li>
+<li>The reply is sent by the viewer as chat from the avatar on that channel, with chat type <em>shout</em>, so a listener within shout range (100 m) hears it. It is truncated to the maximum chat length (1023 bytes).</li>
+<li>Like any RLV command, it must come from an object owned by the user, normally through <code>llOwnerSay</code>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@versionnew=" + (string)chan);</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="version.html">@version</a></li>
+<li><a href="versionnum.html">@versionnum</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 334 (<code>RLV_TYPE_REPLY</code>). Added in RLVa-1.2.0b per the source comment.</li>
+<li>Same code path as <code>@version</code>: <code>rlvhandler.cpp</code> 3469-3473 with <code>fLegacy = false</code>.</li>
+<li>Channel validation and delivery: <code>RlvUtil::isValidReplyChannel</code> (<code>rlvcommon.h</code> 340-343) and <code>RlvUtil::sendChatReply</code> (<code>rlvcommon.cpp</code> 726-744, <code>CHAT_TYPE_SHOUT</code>).</li>
+</ul>

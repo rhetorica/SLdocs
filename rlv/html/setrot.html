@@ -1,0 +1,54 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "setrot",
+  "kind": "force",
+  "title": "@setrot",
+  "summary": "Turns the avatar to face a direction given as an angle in radians measured clockwise from north.",
+  "aliases": [],
+  "categories": ["Movement"],
+  "related": ["tpto", "adjustheight"],
+  "status": [],
+  "forms": ["=force"],
+  "options": ["<angle_in_radians>"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2307-2318"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2802-2811"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "232-240"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@setrot:&lt;angle&gt;=force</code> turns the avatar to face a compass direction. 0 is north (+Y), π/2 is east (+X), π is south.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@setrot:&lt;angle_in_radians&gt;=force</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>angle_in_radians</var></dt><dd>Parsed with <code>atof</code>; any value is accepted (it is effectively taken modulo 2π). Non-numeric text gives 0 (north).</dd></dl>
+
+<h2>Specification</h2>
+<p>The viewer rotates the vector (0, 1, 0) by −<var>angle</var> around Z, starts a camera animation, and calls <code>gAgent.resetAxes</code> with that facing. There is no restriction form, and no other restriction blocks it.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The spec warns that very small turns (under roughly 6–10°) may not happen and recommends turning twice. <span class="unverified">That is a simulator/animation effect not visible in the viewer code.</span></li>
+<li>Sitting avatars are normally oriented by their seat, so the turn may not be visible.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Face the object issuing the command
+vector d = llGetPos() - llList2Vector(llGetObjectDetails(llGetOwner(), [OBJECT_POS]), 0);
+float angle = PI_BY_TWO - llAtan2(d.y, d.x);
+llOwnerSay("@setrot:" + (string)angle + "=force");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="tpto.html">@tpto</a>, <a href="adjustheight.html">@adjustheight</a></li></ul>
+
+<h2>Implementation notes</h2>
+<p>RRInterface.cpp:2307-2318. The function returns false only if the agent avatar doesn't exist; the dispatcher ignores the return value.</p>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL (mkrlinterface.cpp:2802-2811). CoolVL lists <code>setrot</code> among its non-blacklistable miscellaneous commands.</p>

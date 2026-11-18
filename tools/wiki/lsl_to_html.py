@@ -1636,6 +1636,13 @@ class Renderer:
     # ---- rows ---------------------------------------------------------------
     def rows(self, text, force_list=False):
         pieces = ROW_RE.split(text)
+        # cell text glued to a row with "||" (e.g. {{LSL DefineRow|...}}{{!!}}[[x]]) belongs to that row
+        for i in range(1, len(pieces), 2):
+            nxt = pieces[i + 1] if i + 1 < len(pieces) else ""
+            if nxt.startswith("||"):
+                line, _, rest = nxt.partition("\n")
+                pieces[i] += " " + line[2:].replace("||", " ")
+                pieces[i + 1] = ("\n" + rest) if _ else ""
         out = []
         depth = 0
         for i, p in enumerate(pieces):
@@ -1654,7 +1661,7 @@ class Renderer:
                 item = " ".join(x for x in (c[0], c[1]) if x)
                 if desc:
                     item = (item + " – " + desc) if item else desc
-                item = item.replace("\n", " ")
+                item = item.replace("\n", " ").replace("||", " ")
                 if item.strip():
                     out.append("\n* \x03" + item + "\n")
         res = "".join(out)
@@ -2132,8 +2139,10 @@ def see_also(pg, R, ex, groups, header="", footer=""):
         blocks.append(R.render(header))
     for title, txt in groups:
         if nonempty(txt):
-            if re.search(r"(?m)^\s*(\|-|\|\||!)", txt) and not re.search(r"(?m)^\s*\{\|", txt):
-                h = R.render("{|\n" + txt + "\n|}")
+            if re.search(r"(?m)^\s*[|!]", txt):
+                opens = 1 + len(re.findall(r"(?m)^\s*:*\s*\{\|", txt))
+                closes = len(re.findall(r"(?m)^\s*\|\}", txt))
+                h = R.render("{|\n" + txt + "\n|}" * max(0, opens - closes))
             else:
                 h = R.render(txt, force_list=True)
             if h:
@@ -2429,6 +2438,7 @@ EXPLICIT = [
     ("while", "flow-control", "While", "while", [], []),
     ("do", "flow-control", "Do while", "do-while", ["do-while"], []),
     ("print", "keyword", "Print", "print", [], []),
+    ("PRIM_CAST_SHADOWS", "constant", "PRIM CAST SHADOWS", "PRIM_CAST_SHADOWS", [], []),
     ("operators", "operator", "LSL Operators", "Operators", [], ["Category:LSL Operators"]),
 ]
 
@@ -2462,25 +2472,35 @@ def select(snap):
             if n in ("LSL Function", "LSL Function/Headless"):
                 func = param(t, "func")
                 mode = param(t, "mode")
-                if mode == "user" or not func.startswith("ll") or "{" in func:
-                    break
-                it = dict(name=func, kind="function", title=info["title"], norm=nt, tpl=n, heads=[])
+                heads = []
                 if n == "LSL Function/Headless":
                     hv = t.get("head").value if t.has("head") else mwparserfromhell.parse("")
                     for h in hv.filter_templates(recursive=False):
                         if tpl_name(h) == "LSL Function/Head":
                             hf = param(h, "func")
                             if hf:
-                                it["heads"].append(hf)
+                                heads.append(hf)
+                    if not func or "{" in func:
+                        lc = info["title"][:1].lower() + info["title"][1:]
+                        func = lc if lc in heads else (heads[0] if heads else "")
+                if mode == "user" or not func.startswith("ll") or "{" in func:
+                    break
+                it = dict(name=func, kind="function", title=info["title"], norm=nt, tpl=n, heads=heads)
                 break
             if n == "LSL Event":
                 it = dict(name=param(t, "event"), kind="event", title=info["title"], norm=nt, tpl=n)
                 break
             if n == "LSL Constant":
                 nm = param(t, "name")
+                it = dict(kind="constant", title=info["title"], norm=nt, tpl=n)
+                tn = info["title"].replace(" ", "_")
                 if "{" in nm or not nm:
-                    nm = info["title"].replace(" ", "_")
-                it = dict(name=nm, kind="constant", title=info["title"], norm=nt, tpl=n)
+                    nm = tn
+                elif norm_title(nm) != nt and re.fullmatch(r"[A-Z0-9_]+", tn):
+                    # e.g. the CLICK_ACTION_DISABLED page says name=CLICK_ACTION_TOUCH: trust the title
+                    it["name_param"] = nm
+                    nm = tn
+                it["name"] = nm
                 break
         if it and it["name"]:
             items.append(it)
@@ -2643,6 +2663,8 @@ class Converter:
                 meta["comment"] = plain(R.render(doc["comment"], "inline"))
         if it.get("secondary_of"):
             meta["shares_page_with"] = it["secondary_of"]
+        if it.get("name_param"):
+            meta["source_name_param"] = it["name_param"]
         return meta
 
     def write(self, it, meta, body):

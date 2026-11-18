@@ -1,0 +1,70 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getinvworn",
+  "kind": "query",
+  "title": "@getinvworn",
+  "summary": "Like @getinv, but each folder (and the queried folder itself) is followed by |XY digits telling how much of it is worn.",
+  "aliases": [],
+  "categories": ["Shared folders", "Queries"],
+  "related": ["getinv", "findfolder", "attach", "detach", "getpathnew"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [{"name": "path", "type": "string", "optional": true, "desc": "Folder path under #RLV."}],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1054-1075"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1844"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2823-2878"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2880-3008"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "3486-3764"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Lists subfolders like <a href="getinv.html">@getinv</a>, and adds a two-digit "worn" code to each. The reply starts with the code for the queried folder itself, which has no name.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getinvworn[:&lt;folder1/.../folderN&gt;]=&lt;channel&gt;</code></pre>
+
+<h2>Return value</h2>
+<pre><code class="language-text">|XY,Name1|XY,Name2|XY,...</code></pre>
+<p>The first entry (<code>|XY</code> with no name) describes the queried folder. <var>X</var> describes the items directly in the folder, and <var>Y</var> everything in its subfolders combined:</p>
+<ul>
+<li><code>0</code>: no wearable items (objects, clothing, body parts);</li>
+<li><code>1</code>: items present, none worn;</li>
+<li><code>2</code>: some worn;</li>
+<li><code>3</code>: all worn.</li>
+</ul>
+
+<h2>Specification</h2>
+<ul>
+<li>Items directly under <code>#RLV</code> are ignored. The root's first digit is always <code>0</code>.</li>
+<li>A <code>.</code>-prefixed subfolder holding a single no-modify object, and named after an attachment point, counts as that one item of its parent (worn or not). It is not reported as a subfolder. Other <code>.</code> folders are ignored.</li>
+<li>When combining subfolders, <code>0</code> results are neutral. Any mix of "none" and "all" (or any <code>2</code>) gives <code>2</code>.</li>
+<li>Such a no-mod folder queried on its own shows <code>10</code> or <code>30</code>.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li>"Worn" means attached or worn as a wearable. Links are followed (<code>getLinkedUUID()</code>), so a link to a worn item counts as worn.</li>
+<li><span class="unverified">Items of other types (gestures, notecards, settings) aren't counted as items, but can still increase the worn count if their linked UUID is worn. In practice this shouldn't happen.</span></li>
+<li>The names can be fed straight back to <code>@attach</code> etc.: everything after <code>|</code> is ignored when a path is resolved.</li>
+<li>Reply size limits as for <code>@getinv</code>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getinvworn:Restraints/Leather cuffs=81234");
+// e.g. "|02,Arms|30,Legs|10"</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getinv.html">@getinv</a>, <a href="findfolder.html">@findfolder</a>, <a href="attach.html">@attach</a>, <a href="detach.html">@detach</a>, <a href="getpathnew.html">@getpathnew</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p><code>getInventoryList(path, true)</code> RRInterface.cpp 2823-2878. <code>getWornItems()</code> 2880-3008 returns the two digits, or <code>n</code>/<code>N</code> for a no-mod single-item folder, which the caller turns into <code>10</code>/<code>30</code>.</p>
+
+<h2>Client differences</h2>
+<p>No functional differences found (CoolVL mkrlinterface.cpp 3486-3764), apart from CoolVL's <code>norelay</code> filtering for relayed commands.</p>

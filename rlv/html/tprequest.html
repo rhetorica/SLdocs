@@ -1,0 +1,54 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "tprequest",
+  "kind": "behaviour",
+  "title": "@tprequest",
+  "summary": "Automatically declines incoming teleport requests (\"X would like to be teleported to your location\"), except from avatars added as exceptions.",
+  "aliases": ["tprequest_sec"],
+  "categories": ["Teleportation"],
+  "related": ["accepttprequest", "tplure", "permissive"],
+  "status": [],
+  "forms": ["=n/y", ":<uuid>=add/rem"],
+  "options": ["<uuid> (exception: avatar whose requests are still received)"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "1662-1678"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "1560-1575"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llimmgr.cpp", "lines": "2737-2752"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "376-388"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "743-758"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@tprequest=n</code> is in force, teleport <em>requests</em> from other avatars (asking the user to send them a teleport offer) are declined automatically. The sender receives the IM "The Resident you invited is prevented from accepting teleport requests. Please try again later." Exceptions let requests from chosen avatars through. Introduced in API 2.9.20.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@tprequest=&lt;n|y&gt;
+@tprequest:&lt;uuid&gt;=&lt;add|rem&gt;
+@tprequest_sec=&lt;n|y&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>uuid</var></dt><dd>Avatar whose teleport requests are still received.</dd></dl>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Spec wording:</strong> the spec's headings say "receiving teleport offers", but the description and the code concern teleport <em>requests</em> (<code>IM_TELEPORT_REQUEST</code>). Teleport offers are governed by <a href="tplure.html">@tplure</a>.</li>
+<li>Like <code>@tplure</code> over <code>@accepttp</code>, this restriction is checked before <a href="accepttprequest.html">@accepttprequest</a>'s auto-accept, so it wins.</li>
+<li>Unlike <code>@tplure</code>, being seated under <code>@unsit</code> doesn't cause requests to be declined.</li>
+<li><code>@tprequest_sec</code> only accepts exceptions from the same object.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@tprequest=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<p>Marine: for <code>IM_TELEPORT_REQUEST</code>, the request is refused when <code>containsWithoutException("tprequest", from_id)</code>, and the refusal IM is sent (llimprocessing.cpp:1662-1678). The behaviour string doesn't appear in RRInterface.cpp itself; it is handled entirely at this call site.</p>
+
+<h2>Client differences</h2>
+<p>No differences in semantics found. CoolVL (llimmgr.cpp:2737-2752) does the same check and lists <code>tprequest</code> among its blacklistable teleport commands (mkrlinterface.cpp:376-388). Its command table has no <code>tprequest_sec</code> entry, which matters only for blacklisting, not for enforcement.</p>
+
+<h2>See also</h2>
+<ul><li><a href="accepttprequest.html">@accepttprequest</a>, <a href="tplure.html">@tplure</a></li></ul>

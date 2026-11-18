@@ -1,0 +1,129 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "version",
+  "kind": "query",
+  "title": "@version",
+  "summary": "Replies on a chat channel with the viewer's RLV version string, in the legacy \"RestrainedLife\" form.",
+  "aliases": [],
+  "categories": [
+    "Query",
+    "Version"
+  ],
+  "related": [
+    "versionnew",
+    "versionnum",
+    "getstatus"
+  ],
+  "status": [],
+  "forms": [
+    "=<channel>"
+  ],
+  "options": [
+    "ignored"
+  ],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "333-335, 721-750"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3449-3480, 3558-3570"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvcommon.cpp",
+      "lines": "180-235, 431-457, 726-744"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvcommon.h",
+      "lines": "340-343"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvdefines.h",
+      "lines": "32-47"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@version=&lt;channel&gt;</code> makes the viewer say its RLV version string on <var>channel</var>. It is the oldest version query. In RLVa it reports the legacy product name "RestrainedLife":</p>
+<pre><code class="language-text">RestrainedLife viewer v3.4.3 (RLVa 2.4.2)</code></pre>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@version=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>channel</var></dt>
+<dd>Positive chat channel on which the viewer answers.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>Any option is ignored (<code>@version:foo=1234</code> still answers), matching the source comment "RLV will respond even if there's an option".</li>
+<li>The format is <code>"%s viewer v%d.%d.%d (RLVa %d.%d.%d)"</code>: the protocol version (<code>RLV_VERSION_*</code>, currently 3.4.3), then the RLVa implementation version (2.4.2). The build number isn't included.</li>
+<li><strong>Compatibility mode.</strong> If the issuing object is an attachment whose inventory item matches the compatibility list, the reply carries the older protocol version 2.9.28 instead of 3.4.3. The list is built from the <code>rlva_compat_list</code> that Firestorm downloads with its FSData, plus the <code>RLVaCompatibilityModeList</code> setting, as <code>creator:&lt;uuid&gt;</code> or <code>name:&lt;regex&gt;</code> entries separated by <code>;</code>. Rezzed objects never use compatibility mode.</li>
+<li>A resident can also send the IM text <code>@version</code> (if the <code>RLVaEnableIMQuery</code> setting is on, the default). That reply uses the "RestrainedLove" form, as in <a href="versionnew.html">@versionnew</a>, and is never in compatibility mode.</li>
+</ul>
+<h3>How replies are delivered (all reply commands)</h3>
+<ul>
+<li><var>channel</var> must parse as an integer. It must be greater than 0 and not <code>DEBUG_CHANNEL</code> (2147483647), or the command fails with a parameter error and nothing is sent. Channel 0 is accepted only for commands typed by the user into the RLVa console, and the reply then goes to the console.</li>
+<li>The reply is sent by the viewer as chat from the avatar on that channel, with chat type <em>shout</em>, so a listener within shout range (100 m) hears it. It is truncated to the maximum chat length (1023 bytes).</li>
+<li>Like any RLV command, it must come from an object owned by the user, normally through <code>llOwnerSay</code>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer chan = 0;
+default
+{
+    state_entry()
+    {
+        chan = 100000 + (integer)llFrand(900000);
+        llListen(chan, "", llGetOwner(), "");
+        llOwnerSay("@version=" + (string)chan);
+        llSetTimerEvent(30.0);   // no viewer (or no RLV) =&gt; no answer
+    }
+    listen(integer c, string n, key id, string msg)
+    {
+        llSetTimerEvent(0.0);
+        llOwnerSay("Viewer says: " + msg);
+    }
+    timer()
+    {
+        llSetTimerEvent(0.0);
+        llOwnerSay("No RLV viewer detected.");
+    }
+}</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="versionnew.html">@versionnew</a></li>
+<li><a href="versionnum.html">@versionnum</a></li>
+<li><a href="getstatus.html">@getstatus</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 333 – plain <code>RlvBehaviourInfo("version", RLV_BHVR_VERSION, RLV_TYPE_REPLY)</code>.</li>
+<li>Handled in the legacy switch of <code>RlvHandler::processReplyCommand</code>, <code>rlvhandler.cpp</code> 3469-3473: <code>RlvStrings::getVersion(objectID, RLV_BHVR_VERSION == type)</code>, where the second argument selects "RestrainedLife".</li>
+<li>Formatting: <code>rlvcommon.cpp</code> 431-438. Compatibility list: 180-235. IM query: <code>rlvhandler.cpp</code> 673-677.</li>
+<li>Channel validation and delivery: <code>RlvUtil::isValidReplyChannel</code> (<code>rlvcommon.h</code> 340-343) and <code>RlvUtil::sendChatReply</code> (<code>rlvcommon.cpp</code> 726-744, <code>CHAT_TYPE_SHOUT</code>).</li>
+</ul>

@@ -1,0 +1,85 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "unsit",
+  "kind": "mixed",
+  "title": "@unsit",
+  "summary": "As a restriction, prevents a seated user from standing up (and from teleporting or escaping through the seat); as a force command, makes the avatar stand up.",
+  "aliases": [],
+  "categories": ["Movement", "Sitting"],
+  "related": ["sit", "sitground", "standtp", "sittp", "tploc", "tplure", "notify"],
+  "status": [],
+  "forms": ["=n/y", "=force"],
+  "options": [],
+  "flags": [],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "190, 301, 1962-1968"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "2849-2860, 911-952"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "316-319, 355-388, 535-554, 658-668"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvui.cpp", "lines": "68, 76, 273-287"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvcommon.cpp", "lines": "142-153, 862-870"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llagent.cpp", "lines": "1136-1144, 1815-1820, 5150-5160"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llselectmgr.cpp", "lines": "4510-4516"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llviewermenu.cpp", "lines": "3370-3380"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llagentcamera.cpp", "lines": "2705-2717"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@unsit</code> has two meanings. <code>@unsit=n</code> is a restriction: while the avatar is sitting (on an object or on the ground), it can't stand up. The restriction does nothing while the avatar is standing. <code>@unsit=force</code> makes the avatar stand up.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@unsit=&lt;n|add&gt;     prevent standing up
+@unsit=&lt;y|rem&gt;     lift it
+@unsit=force        stand up now</code></pre>
+
+<h2>Parameters</h2>
+<p>None in either form. An option makes the restriction fail, and makes the force command fail with an option error.</p>
+
+<h2>Caveats</h2>
+<h3>Restriction (while seated)</h3>
+<ul>
+<li><code>RlvActions::canStand()</code> returns false, so <code>LLAgent::standUp()</code> does nothing, the Stand button is disabled, and the Stand/Sit menu entries, the stand-up control, inspectors, chat-command stand and so on are blocked. Entering Appearance mode (which would stand the avatar) is refused.</li>
+<li><strong>Teleporting is blocked</strong> while seated: local and non-local location teleports, landmark and home teleports, and accepting teleport offers (which are auto-declined even from <a href="tplure.html">@tplure</a> exceptions).</li>
+<li>Sitting on something else is blocked while seated.</li>
+<li>The seat can't be moved or modified, no scripts can be added to it, it can't be deleted or returned, and Firestorm won't let it be derendered (to stop people "cheating out" of the seat).</li>
+<li>Firestorm's automatic stand-up from an AFK ground sit is skipped.</li>
+<li>Login location: while seated under <code>@unsit</code>, the per-account <code>RLVaLoginLastLocation</code> setting is turned on, so the next login happens at the last location.</li>
+</ul>
+<h3>Force</h3>
+<ul>
+<li><code>@unsit=force</code> stands the avatar up only if it is sitting and <strong>no other object</strong> holds <code>@unsit=n</code>. The issuer's own restriction is ignored. A force that is refused still reports success.</li>
+<li>The issuing object is recorded as the "unsit actor". <a href="notify.html">@notify</a> listeners then receive <code>unsat object legally &lt;uuid&gt;</code> (or <code>unsat ground …</code>), with <code>illegally</code> when another object holds <code>@unsit</code>. A user who manages to stand despite the restriction also produces an "illegally" notification.</li>
+<li>If <a href="standtp.html">@standtp</a> is active, standing triggers the return teleport.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Seat and lock
+llOwnerSay("@sit:" + (string)llGetKey() + "=force");
+llOwnerSay("@unsit=n");
+
+// Release and stand up
+llOwnerSay("@unsit=y");
+llOwnerSay("@unsit=force");</code></pre>
+
+<h2>Notes</h2>
+<ul>
+<li>The restriction and the force command are separate dictionary entries: the restriction is a generic processor, while the force is a plain <code>RlvBehaviourInfo</code> handled in the legacy switch of <code>processForceCommand</code>. The user's table lists <code>unsit</code> twice for this reason.</li>
+<li>The force sends <code>AGENT_CONTROL_STAND_UP</code> with an immediate agent update.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="sit.html">@sit</a>, <a href="sitground.html">@sitground</a>, <a href="standtp.html">@standtp</a>, <a href="sittp.html">@sittp</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 190 (restriction, <code>RLV_OPTION_NONE</code>) and 301 (force).</li>
+<li>Force handler: <code>rlvhandler.cpp</code> 2849-2860 (<code>hasBehaviourExcept(RLV_BHVR_UNSIT, issuer)</code>).</li>
+<li>Checks: <code>RlvActions::canStand</code>, <code>rlvactions.cpp</code> 658-668; used by <code>canSit</code>, <code>canGroundSit</code>, <code>canTeleportToLocal/Location</code>, <code>canAcceptTpOffer</code>.</li>
+<li>UI: <code>RlvUIEnabler::onToggleUnsit</code>, <code>rlvui.cpp</code> 273-287 (Stand button).</li>
+<li>Seat protection: <code>llselectmgr.cpp</code> 4510-4516, <code>llpanelcontents.cpp</code> 162-170, <code>llpanelobjectinventory.cpp</code> 369/390, <code>lltooldraganddrop.cpp</code> 2207, <code>rlvcommon.cpp</code> 862-870, <code>llviewermenu.cpp</code> 3374 and 10890.</li>
+</ul>

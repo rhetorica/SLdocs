@@ -1,0 +1,57 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "viewtransparent",
+  "kind": "behaviour",
+  "title": "@viewtransparent",
+  "summary": "Turns off 'Highlight Transparent' (Ctrl+Alt+T) when set; intended to keep it off, but see the caveat about the menu check.",
+  "aliases": [],
+  "categories": ["Display", "World"],
+  "related": ["viewwireframe", "edit", "showloc"],
+  "status": ["experimental"],
+  "forms": ["=n/y"],
+  "options": [],
+  "flags": ["experimental"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "112"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "2786-2794"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "680-686"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llviewermenu.cpp", "lines": "11852-11862"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@viewtransparent=n</code> is meant to stop the user from using "Highlight Transparent" (<kbd>Ctrl+Alt+T</kbd>), which shows invisible and transparent prims in red. When the restriction is set, any active highlighting is switched off.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@viewtransparent=&lt;n|add&gt;
+@viewtransparent=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Experimental:</strong> only available while <code>RLVaExperimentalCommands</code> is on (the default).</li>
+<li><strong>Apparent bug: the menu toggle doesn't check this behaviour.</strong> The Highlight Transparent menu handler asks <code>RlvActions::canHighlightTransparent()</code>, which returns <code>!hasBehaviour(RLV_BHVR_EDIT) &amp;&amp; !hasBehaviour(RLV_BHVR_SHOWLOC)</code>. <code>RLV_BHVR_VIEWTRANSPARENT</code> isn't tested, although the function's own comment says "specifically prevented from highlight transparent faces". So with only <code>@viewtransparent=n</code> set, <span class="unverified">the user can switch highlighting back on after the restriction has turned it off</span>. In practice, <a href="edit.html">@edit</a> or <a href="showloc.html">@showloc</a> keeps it off.</li>
+<li>No exceptions, no <code>_sec</code> form.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Reliable in this build: combine with @edit or @showloc
+llOwnerSay("@viewtransparent=n,edit=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="viewwireframe.html">@viewwireframe</a>, <a href="edit.html">@edit</a>, <a href="showloc.html">@showloc</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 112 – <code>RlvBehaviourGenericToggleProcessor&lt;RLV_BHVR_VIEWTRANSPARENT, RLV_OPTION_NONE&gt;("viewtransparent", BHVR_EXPERIMENTAL)</code>. It sits among the <code>@edit*</code> entries rather than in alphabetical order.</li>
+<li>Toggle: <code>rlvhandler.cpp</code> 2786-2794 sets <code>LLDrawPoolAlpha::sShowDebugAlpha = false</code> when the restriction starts.</li>
+<li>Menu gate: <code>llviewermenu.cpp</code> 11852-11862 → <code>RlvActions::canHighlightTransparent</code>, <code>rlvactions.cpp</code> 680-686.</li>
+<li>The user's table lists it in bold (RLVa-only) with the experimental flag, which matches the code.</li>
+</ul>

@@ -1,0 +1,55 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "unsharedunwear",
+  "kind": "behaviour",
+  "title": "@unsharedunwear",
+  "summary": "Stops the user taking off anything (attachments, clothing, body parts) that isn't stored inside the shared #RLV folder.",
+  "aliases": [],
+  "categories": ["Shared folders", "Clothing and attachments"],
+  "related": ["unsharedwear", "sharedunwear", "sharedwear", "remoutfit", "remattach", "detachthis"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5727-5754"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5848-5864"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5959-5990"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6000-6067"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2383-2391"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "6803-6831"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1028-1031"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@unsharedunwear=n</code> is in force, the user can't remove worn items that are stored outside the shared <code>#RLV</code> folder: attachments, clothing or body parts. Items worn from <code>#RLV</code> can still be removed, subject to the usual folder locks.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@unsharedunwear=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>If the user has no <code>#RLV</code> folder, nothing that has an inventory item can be removed.</li>
+<li>Attachments that the viewer can't find in the inventory (no item) aren't covered and stay removable.</li>
+<li>Recently received items are exempt, unless they sit in a temporary <code>~</code> folder.</li>
+<li><span class="unverified">Script-forced removals are affected too: <a href="remoutfit.html">@remoutfit=force</a> uses the same can-unwear check in Marine (<code>removeItemFromAvatar</code>), so it won't strip unshared clothing while this restriction is active.</span></li>
+<li>Unlike <a href="unsharedwear.html">@unsharedwear</a>, this restriction doesn't lock folders against inventory moves.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@unsharedunwear=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: <code>canDetachCategory()</code> returns false under <code>@unsharedunwear</code> when there is no <code>#RLV</code> folder or the folder isn't under it (RRInterface.cpp:5727-5754). <code>canUnwear(item)</code> applies it to clothing and body parts (RRInterface.cpp:5848-5864), <code>canDetach(item)</code> to clothing (RRInterface.cpp:5959-5990), and <code>canDetachWithExplanation()</code> to attachments, returning <code>"folder locked"</code> (RRInterface.cpp:6000-6067).</li>
+<li><code>removeItemFromAvatar()</code>, used by forced removals, checks <code>canUnwear</code> (RRInterface.cpp:2383-2391).</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>No differences in semantics found. CoolVL's <code>canDetachCategory()</code> (mkrlinterface.cpp:6803-6831) has the same test.</p>
+
+<h2>See also</h2>
+<ul><li><a href="unsharedwear.html">@unsharedwear</a>, <a href="sharedunwear.html">@sharedunwear</a>, <a href="remoutfit.html">@remoutfit</a></li></ul>

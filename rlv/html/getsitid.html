@@ -1,0 +1,55 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getsitid",
+  "kind": "query",
+  "title": "@getsitid",
+  "summary": "Replies with the UUID of the object the avatar is sitting on, or NULL_KEY if it isn't sitting on an object.",
+  "aliases": [],
+  "categories": ["Sitting", "Queries"],
+  "related": ["sit", "unsit", "sitground", "standtp"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "857-860"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1845"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llvoavatar.cpp", "lines": "8111-8117"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llvoavatar.cpp", "lines": "8225-8230"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1836-1839"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Replies with the key of the object the user's avatar is currently sitting on.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getsitid=&lt;channel&gt;</code></pre>
+
+<h2>Return value</h2>
+<p>A UUID string. <code>00000000-0000-0000-0000-000000000000</code> when the avatar isn't sitting on an object, including when it is sitting on the ground (<a href="sitground.html">@sitground</a>).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The value is updated when the viewer parents the avatar to the seat. <span class="unverified">That is the object the avatar is attached to in the scene graph, normally the linkset's root prim rather than the specific child prim that was clicked.</span></li>
+<li>Right after a <code>@sit:&lt;uuid&gt;=force</code>, the reply may still be null until the server has confirmed the sit.</li>
+<li>Spec note: versions older than 1.24/2.2 reported the last object <em>any</em> nearby avatar sat on. The current code only updates for the user's own avatar.</li>
+<li>Usual query channel rules (no reply on channel 0).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getsitid=-81234");
+// listen(): if ((key)msg) llOwnerSay("Sitting on " + llKey2Name((key)msg));</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="sit.html">@sit</a>, <a href="unsit.html">@unsit</a>, <a href="sitground.html">@sitground</a>, <a href="standtp.html">@standtp</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>RRInterface.cpp 1845 replies with <code>getSitTargetId()</code>. It is set in <code>LLVOAvatar::sitOnObject()</code> for self (llvoavatar.cpp 8111-8117) and cleared in <code>getOffObject()</code> (8225-8230).</p>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL (mkrlinterface.cpp 1836-1839).</p>

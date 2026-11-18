@@ -1,0 +1,73 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getpathnew",
+  "kind": "query",
+  "title": "@getpathnew",
+  "summary": "Replies with the #RLV folder path(s) of the calling object, of everything worn on a point or layer, or of a worn object given by UUID.",
+  "aliases": [],
+  "categories": ["Shared folders", "Queries"],
+  "related": ["getpath", "attachthis", "detachthis", "getinvworn", "findfolder"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [
+    {"name": "attachpt", "type": "string", "optional": true, "desc": "Attachment point name ('root' = Avatar Center)."},
+    {"name": "layer", "type": "string", "optional": true, "desc": "Clothing/body-part layer name."},
+    {"name": "uuid", "type": "key", "optional": true, "desc": "Key of a worn attachment."}
+  ],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1159-1169"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1847"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5398-5576"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "3293-3315"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1847-1852"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "6356-6580"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Replies with where, inside <code>#RLV</code>, worn things come from. This is what <a href="attachthis.html">@attachthis</a>, <a href="detachthis.html">@detachthis</a> and their variants use internally to pick folders.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getpathnew[:&lt;attachpt&gt;|&lt;layer&gt;|&lt;uuid&gt;]=&lt;channel&gt;</code></pre>
+
+<h2>Return value</h2>
+<p>One or more paths relative to <code>#RLV</code> (levels separated by <code>/</code>), joined by commas:</p>
+<ul>
+<li><strong>no option</strong>: the folder holding the inventory item of the calling object, which must be a worn attachment;</li>
+<li><strong>attachpt</strong>: one path per object worn on that point;</li>
+<li><strong>layer</strong>: one path per worn wearable on that layer (all layers of multi-wear);</li>
+<li><strong>uuid</strong>: the folder of that worn attachment (any prim of it).</li>
+</ul>
+<p>Only items under <code>#RLV</code> are reported. For a no-modify object whose folder is named after an attachment point, the path of the folder <em>above</em> is reported. That is the outfit folder.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The option is checked in this order: a valid UUID, then a layer name, then an exact attachment point name. Anything else gives an empty reply.</li>
+<li><strong>Unshared items leave empty entries.</strong> On a point with a shared and an unshared object, the reply can be <code>Restraints/Collar,</code> (with a trailing empty element), or start with a comma. Use <code>llParseString2List(msg, [","], [])</code>, which drops empty elements.</li>
+<li>Duplicates aren't removed: two objects from the same folder give the same path twice.</li>
+<li>For attachments, Marine matches only the real item, not links to it, unless the debug setting <code>RestrainedLoveGetPathLinksAsObjects</code> is on. An object worn from outside <code>#RLV</code> through a link inside <code>#RLV</code> is then reported as unshared. For the calling object and UUID forms, the attachment's inventory item is used directly.</li>
+<li>Paths are reported in their original case, and can include <code>.</code>-hidden folders.</li>
+<li>Usual query channel rules. Use a positive channel when many paths may be returned.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getpathnew:spine=81234");
+// e.g. "Restraints/Collar,Jewelry/Cute necklace"</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getpath.html">@getpath</a>, <a href="attachthis.html">@attachthis</a>, <a href="detachthis.html">@detachthis</a>, <a href="getinvworn.html">@getinvworn</a>, <a href="findfolder.html">@findfolder</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>RRInterface.cpp 1847 calls <code>getFullPath(getItem(uuid), option)</code> with <code>full_list = true</code>. <code>getFullPath()</code> 5414-5509 handles the option branches and the no-mod parent rule. <code>getItemAux()</code> 5511-5561 searches <code>#RLV</code> for the worn item (links skipped unless <code>RestrainedLoveGetPathLinksAsObjects</code>). <code>getItem()</code> 5563-5576 returns the attachment's inventory item. <code>findAttachmentPointFromName()</code> maps <code>root</code> to Avatar Center (3313).</p>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL (mkrlinterface.cpp 6376-6524) doesn't retry the link search for attachment points.</li>
+<li>For a UUID that matches nothing, CoolVL replies empty straight away. Marine also ends up with an empty reply.</li>
+<li>Otherwise the behaviour is the same, including the empty entries for unshared items on a point.</li>
+</ul>

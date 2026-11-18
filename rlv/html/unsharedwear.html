@@ -1,0 +1,63 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "unsharedwear",
+  "kind": "behaviour",
+  "title": "@unsharedwear",
+  "summary": "Stops the user wearing anything (attachments, clothing, body parts) that isn't stored inside the shared #RLV folder.",
+  "aliases": [],
+  "categories": ["Shared folders", "Clothing and attachments"],
+  "related": ["unsharedunwear", "sharedwear", "sharedunwear", "addoutfit", "addattach", "attachthis", "showinv"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5621-5642"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5877-5920"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1093-1104"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6216-6254"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "8176-8192"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llinventorymodel.cpp", "lines": "1875-1930"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1108-1125"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "6644-6662"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llviewermenu.cpp", "lines": "9885-9906"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1022-1025"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@unsharedwear=n</code> is in force, the user can only put on items that live inside the shared <code>#RLV</code> folder tree. Attachments, clothing and body parts stored anywhere else can't be worn. This lets a device decide what the user may wear by controlling the <code>#RLV</code> folder.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@unsharedwear=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>If the user has no <code>#RLV</code> folder at all, <em>nothing</em> can be worn.</li>
+<li>Items and folders that have just been received (the viewer's "new item" check) are exempt. So are all wear requests made while the avatar is still a cloud (missing body parts), so login isn't broken.</li>
+<li>The restriction also "locks" every folder outside <code>#RLV</code> for the purpose of moving items. Inventory moves between a locked and an unlocked folder are refused, so the user can't escape by dragging an item into <code>#RLV</code> and wearing it from there.</li>
+<li>In Marine's viewer, attaching an in-world object directly ("Attach to" from the pie menu) is refused, because the object would land in the unshared Objects folder.</li>
+<li>Forced wearing by scripts (<a href="attach.html">@attach</a> and friends) works only from <code>#RLV</code> anyway, so it isn't affected.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Only outfits provided under #RLV may be worn; nothing may be taken off except shared items
+llOwnerSay("@unsharedwear=n,unsharedunwear=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: <code>canAttachCategory()</code> returns false under <code>@unsharedwear</code> when there is no <code>#RLV</code> folder or the folder isn't under it (RRInterface.cpp:5621-5642). <code>canWear(item)</code> calls it for objects, clothing and body parts after the cloud and new-item exemptions (RRInterface.cpp:5877-5920; new-item checks at 6216-6254).</li>
+<li><code>isFolderLocked()</code> treats any unshared folder as locked under this restriction (RRInterface.cpp:1093-1104). It is used by the inventory move checks (llinventorymodel.cpp:1875-1930, llinventorybridge.cpp, lltooldraganddrop.cpp).</li>
+<li>In-world "Attach to": llviewermenu.cpp:8176-8192.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL implements the same folder logic (mkrlinterface.cpp:1108-1125, 6644-6662).</li>
+<li><span class="unverified">CoolVL's in-world "Attach to" handler (llviewermenu.cpp:9885-9906) has no @unsharedwear check, so in CoolVL a rezzed object can be attached directly from the world under @unsharedwear.</span></li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="unsharedunwear.html">@unsharedunwear</a>, <a href="sharedwear.html">@sharedwear</a>, <a href="addoutfit.html">@addoutfit</a>, <a href="attachthis.html">@attachthis</a></li></ul>

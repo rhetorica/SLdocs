@@ -1,0 +1,62 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "tplure",
+  "kind": "behaviour",
+  "title": "@tplure",
+  "summary": "Automatically declines teleport offers from other avatars, except those added as exceptions.",
+  "aliases": ["tplure_sec"],
+  "categories": ["Teleportation"],
+  "related": ["accepttp", "tprequest", "tplm", "tploc", "unsit", "permissive", "showloc"],
+  "status": [],
+  "forms": ["=n/y", ":<uuid>=add/rem"],
+  "options": ["<uuid> (exception: avatar whose offers are still received)"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "1560-1575"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "1642-1660"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1053-1091"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "665-674"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llpanelprofile.cpp", "lines": "1559-1590"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llimmgr.cpp", "lines": "2700-2735"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "606-621"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@tplure=n</code> is in force, teleport offers ("lures") from other avatars are declined automatically. The user never sees them, and the sender receives the IM "The Resident you invited is prevented from accepting teleport offers. Please try again later." Exceptions let offers from chosen avatars through.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@tplure=&lt;n|y&gt;
+@tplure:&lt;uuid&gt;=&lt;add|rem&gt;
+@tplure_sec=&lt;n|y&gt;            only exceptions from the same object count</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>uuid</var></dt><dd>Avatar whose teleport offers are still accepted (shown normally).</dd></dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>Offers are also refused, with the same reply, while the avatar is seated under <a href="unsit.html">@unsit</a>, even with no <code>@tplure</code>.</li>
+<li><strong><code>@tplure</code> beats <a href="accepttp.html">@accepttp</a>.</strong> The refusal is checked before auto-accept, so an offer from an avatar listed in <code>@accepttp</code> is still declined unless that avatar also has a <code>@tplure</code> exception.</li>
+<li>Godlike (Linden) lures are a different message type and aren't affected.</li>
+<li><code>@tplure_sec</code> only accepts exceptions issued by the same object. With <a href="permissive.html">@permissive</a>, plain <code>@tplure</code> behaves the same way.</li>
+<li>The refusal reply is sent as a do-not-disturb auto-response IM.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">key keyholder = "01234567-89ab-cdef-0123-456789abcdef";
+llOwnerSay("@tplure_sec=n,tplure_sec:" + (string)keyholder + "=add");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: in the IM handler, for <code>IM_LURE_USER</code>, the lure is refused when <code>containsWithoutException("tplure", from_id)</code> or when seated under <code>@unsit</code> (llimprocessing.cpp:1642-1660). Auto-accept (<code>@accepttp</code>) is evaluated earlier, but only acted on after this check (llimprocessing.cpp:1560-1575 and 1690-1700).</li>
+<li><code>tplure</code> also sets the combined <code>mContainsTp</code> flag (RRInterface.cpp:665-674), which hides the Destinations guide.</li>
+<li>In Marine's avatar profile menu, "Offer teleport" and "Show on map" stay enabled under <a href="showloc.html">@showloc</a> if that avatar has a <code>@tplure</code> exception (llpanelprofile.cpp:1559-1590). Sending the offer is still blocked by <code>@showloc</code>.</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>No differences in semantics found between Marine's RLV and CoolVL. CoolVL (llimmgr.cpp:2700-2735) uses the same checks, order and reply text. The only difference is that its reply is sent as <code>IM_BUSY_AUTO_RESPONSE</code>.</p>
+
+<h2>See also</h2>
+<ul><li><a href="accepttp.html">@accepttp</a>, <a href="tprequest.html">@tprequest</a>, <a href="tploc.html">@tploc</a>, <a href="permissive.html">@permissive</a></li></ul>

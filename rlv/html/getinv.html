@@ -1,0 +1,63 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getinv",
+  "kind": "query",
+  "title": "@getinv",
+  "summary": "Replies with the comma-separated names of the subfolders of #RLV, or of a folder under it.",
+  "aliases": [],
+  "categories": ["Shared folders", "Queries"],
+  "related": ["getinvworn", "findfolder", "findfolders", "attach", "detach"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [{"name": "path", "type": "string", "optional": true, "desc": "Folder path under #RLV (folder1/.../folderN)."}],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1046-1051"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1843"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2823-2878"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "3010-3032"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "3123-3189"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1828-1831"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "3486-3564"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Lists the subfolders of the shared root <code>#RLV</code> (a folder with exactly that name directly under "My Inventory"), or of a folder below it. Scripts use it to see which outfits the user has shared.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getinv[:&lt;folder1/.../folderN&gt;]=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>path</var></dt>
+<dd>Path below <code>#RLV</code>, resolved the same way as for <a href="attach.html">@attach</a>. Each level is a case-insensitive match where a folder name containing the text matches, exact or longest matches win, folders starting with <code>.</code> are ignored, and text after <code>|</code> is dropped. A folder name that itself contains <code>/</code> is matched in preference to nested folders.</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>Direct subfolder names, in their original case, separated by commas. Names starting with <code>.</code> are left out. Items (as opposed to folders) are never listed. The reply is empty when the folder has no visible subfolders, the path matches nothing, or <code>#RLV</code> doesn't exist.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Folders starting with <code>~</code> (freshly given via <code>#RLV/~</code>) <em>are</em> listed, unlike with <a href="findfolder.html">@findfolder</a>.</li>
+<li>Folder names that contain commas will break simple parsing.</li>
+<li>Long replies are cut at 1023 characters (positive channels) or 254 (negative). Use a positive channel.</li>
+<li>Usual query channel rules (no reply on channel 0).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getinv:Restraints=81234");
+// listen(): list outfits = llCSV2List(msg);</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getinvworn.html">@getinvworn</a>, <a href="findfolder.html">@findfolder</a>, <a href="findfolders.html">@findfolders</a>, <a href="attach.html">@attach</a>, <a href="detach.html">@detach</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p><code>getInventoryList(path, false)</code> RRInterface.cpp 2823-2878. <code>getRlvShare()</code> 3010-3032 (exact name <code>#RLV</code> under the inventory root). <code>getCategoryUnderRlvShare()</code> 3123-3189.</p>
+
+<h2>Client differences</h2>
+<p>Same output in CoolVL (mkrlinterface.cpp 3486-3564), except that for commands relayed through <code>@relayed</code>, CoolVL hides folders whose names contain <code>norelay</code>.</p>

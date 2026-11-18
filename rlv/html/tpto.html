@@ -1,0 +1,79 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "tpto",
+  "kind": "force",
+  "title": "@tpto",
+  "summary": "Forces the avatar to teleport to global coordinates, or to local coordinates in a named region.",
+  "aliases": [],
+  "categories": ["Teleportation"],
+  "related": ["tploc", "tplocal", "unsit", "sittp", "tplm", "accepttp"],
+  "status": [],
+  "forms": [":<X>/<Y>/<Z>=force", ":<region>/<X>/<Y>/<Z>[;<lookat>]=force"],
+  "options": ["<X>/<Y>/<Z> (global coordinates, integers)", "<region>/<X>/<Y>/<Z> (region name and local coordinates)", ";<lookat> (angle in radians; see caveats)"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2150-2186"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "3830-3897"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1617-1646"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "4870-4895"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "4955-5000"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2297-2372"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2585-2640"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "376-388"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "636-731"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@tpto</code> teleports the avatar without asking. It has two forms. With three numbers, they are <strong>global</strong> grid coordinates (region corner plus local position). With a region name in front, the numbers are <strong>local</strong> coordinates in that region, and the viewer looks the region up itself (API 2.9.20).</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@tpto:&lt;X&gt;/&lt;Y&gt;/&lt;Z&gt;=force
+@tpto:&lt;region_name&gt;/&lt;X&gt;/&lt;Y&gt;/&lt;Z&gt;[;&lt;lookat&gt;]=force</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>X</var>, <var>Y</var>, <var>Z</var></dt><dd>Parsed with <code>atoi</code>, so they must be integers. Any decimal part is dropped.</dd>
+<dt><var>region_name</var></dt><dd>Name of the destination region. The whole command is lowercased before parsing, so the name is looked up in lowercase. It can't contain <code>/</code>.</dd>
+<dt><var>lookat</var></dt><dd>Supposed to set the direction the avatar faces on arrival. See Caveats.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Restrictions:</strong> <code>@tpto</code> is inhibited by other objects' <a href="tploc.html">@tploc</a>, by <a href="unsit.html">@unsit</a> while seated, and (Marine) by <a href="tplocal.html">@tplocal</a> when the destination is in the current region. The issuing object's <em>own</em> plain <code>@tploc</code>, <code>@tplocal</code>, <code>@unsit</code> and <code>@sittp</code> are lifted around the call, so a cage or relay can teleport its captive without lifting its own restrictions first.</li>
+<li><span class="unverified">The region-name form is asynchronous. The viewer first asks the map server for the region's location and only teleports in the callback, by which time the issuing object's own restrictions have been put back. In both clients, then, the region form may be blocked by the sender's own @tploc (or @unsit while seated), unlike the global form.</span></li>
+<li><strong>Spec discrepancy (lookat):</strong> neither client applies the given angle. Marine computes a direction from it, but never passes it on: with a look-at, it calls <code>teleportViaLocationLookAt</code>, which keeps the avatar's current facing. Without one, it calls <code>teleportViaLocation</code>. In the global form, Marine ignores <code>;lookat</code> entirely. CoolVL strips the angle and uses its presence only as a "keep current facing" flag, in both forms.</li>
+<li>With a look-at, the teleport goes through the double-click path, which also refuses under <a href="sittp.html">@sittp</a> from other objects and when controls are grabbed while something is locked.</li>
+<li>Parsing: empty segments are dropped and the list is padded to three, so <code>@tpto:1000/2000=force</code> means Z = 0. A string with exactly three non-empty segments is always read as global coordinates, so <code>@tpto:Region/128/128=force</code> (missing Z) becomes the global position (0, 128, 128). Any count other than 3 or 4 makes the command fail.</li>
+<li>Telehubs and landing points on the destination parcel override the coordinates (server behaviour).</li>
+<li>In CoolVL's default "vanilla" blacklist preset, <code>tpto</code> is deliberately left out, because teleporters use it.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Region form (2.9.20+): local coordinates
+llOwnerSay("@tpto:Help Island Public/128/128/30=force");
+
+// Global form: compute from the region corner
+vector corner = llGetRegionCorner();
+vector dest = corner + <128, 128, 30>;
+llOwnerSay("@tpto:" + (string)((integer)dest.x) + "/" + (string)((integer)dest.y)
+           + "/" + (string)((integer)dest.z) + "=force");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine <code>force("tpto")</code>: RRInterface.cpp:2150-2186. It splits off <code>;lookat</code>, saves and removes the caller's <code>tploc</code>/<code>tplocal</code>/<code>unsit</code>/<code>sittp</code>, calls <code>forceTeleport()</code> and re-adds them.</li>
+<li><code>forceTeleport()</code> (RRInterface.cpp:3830-3897) parses with <code>parse(location, "/", 3)</code> (RRInterface.cpp:1617-1646). For 3 tokens it calls <code>teleportViaLocation(global)</code>. For 4 tokens it sends a named-region request whose callback teleports. It sets <code>mAllowCancelTp = false</code>, but nothing else in the tree reads that flag.</li>
+<li>The actual checks are in <code>doTeleportViaLocation</code> (llagent.cpp:4870-4895) and <code>doTeleportViaLocationLookAt</code> (llagent.cpp:4955-5000).</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>Look-at: CoolVL uses <code>teleportViaLocationLookAt</code> for both forms whenever <code>;lookat</code> is present (mkrlinterface.cpp:2585-2640). Marine does so only for the region form.</li>
+<li>CoolVL doesn't check <code>@tplocal</code> in the plain location-teleport path (see <a href="tplocal.html">@tplocal</a>).</li>
+<li>CoolVL's <code>forceTeleport</code> (mkrlinterface.cpp:2297-2372) uses its own <code>parse</code>, which doesn't pad to three tokens (mkrlinterface.cpp:1675-1702). A two-segment option is therefore rejected rather than read as Z = 0.</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="tploc.html">@tploc</a>, <a href="tplocal.html">@tplocal</a>, <a href="unsit.html">@unsit</a>, <a href="accepttp.html">@accepttp</a></li></ul>

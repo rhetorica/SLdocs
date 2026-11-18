@@ -1,0 +1,113 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "versionnum",
+  "kind": "query",
+  "title": "@versionnum",
+  "summary": "Replies on a chat channel with the RLV protocol version as a number; with the option \"impl\", replies with the RLVa implementation version.",
+  "aliases": [],
+  "categories": [
+    "Query",
+    "Version"
+  ],
+  "related": [
+    "version",
+    "versionnew"
+  ],
+  "status": [],
+  "forms": [
+    "=<channel>"
+  ],
+  "options": [
+    "impl (optional): report the RLVa implementation version"
+  ],
+  "flags": [],
+  "confidence": "high",
+  "since": "RLVa-1.0.4b",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "333-335, 721-750"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3449-3480, 3558-3570"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvcommon.cpp",
+      "lines": "180-235, 431-457, 726-744"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvcommon.h",
+      "lines": "340-343"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvdefines.h",
+      "lines": "32-47"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@versionnum=&lt;channel&gt;</code> replies with the supported RLV protocol version as a plain number, which is easy to compare in a script: <code>major*1000000 + minor*10000 + patch*100 + build</code>. For RLVa 2.4.2 this is:</p>
+<pre><code class="language-text">@versionnum        -&gt; 3040300   (protocol 3.4.3.0)
+@versionnum:impl   -&gt; 2040213   (RLVa 2.4.2, implementation id 13)</code></pre>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@versionnum=&lt;channel&gt;
+@versionnum:impl=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>channel</var></dt>
+<dd>Positive chat channel on which the viewer answers.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>The number is formatted <code>"%d%02d%02d%02d"</code>, so the major version is not zero-padded.</li>
+<li><code>:impl</code> returns the RLVa version with <code>RLVa_IMPL_ID</code> (13 in this tree, presumably identifying the Firestorm build of RLVa) in place of a build number. Compatibility mode doesn't affect it.</li>
+<li><strong>Any other option produces an empty reply</strong> (the command still "succeeds" and something is said on the channel), so scripts should treat an empty string as "unknown".</li>
+<li><strong>Compatibility mode.</strong> If the issuing object is an attachment whose inventory item matches the compatibility list, the option-less reply is <code>2092800</code> instead of <code>3040300</code>. The list is built from the <code>rlva_compat_list</code> that Firestorm downloads with its FSData, plus the <code>RLVaCompatibilityModeList</code> setting, as <code>creator:&lt;uuid&gt;</code> or <code>name:&lt;regex&gt;</code> entries separated by <code>;</code>. Rezzed objects never use compatibility mode.</li>
+</ul>
+<h3>How replies are delivered (all reply commands)</h3>
+<ul>
+<li><var>channel</var> must parse as an integer. It must be greater than 0 and not <code>DEBUG_CHANNEL</code> (2147483647), or the command fails with a parameter error and nothing is sent. Channel 0 is accepted only for commands typed by the user into the RLVa console, and the reply then goes to the console.</li>
+<li>The reply is sent by the viewer as chat from the avatar on that channel, with chat type <em>shout</em>, so a listener within shout range (100 m) hears it. It is truncated to the maximum chat length (1023 bytes).</li>
+<li>Like any RLV command, it must come from an object owned by the user, normally through <code>llOwnerSay</code>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">listen(integer c, string n, key id, string msg)
+{
+    integer v = (integer)msg;
+    if (v &gt;= 2090000) llOwnerSay("RLV API 2.9 or newer");
+}</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="version.html">@version</a></li>
+<li><a href="versionnew.html">@versionnew</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 335 (<code>RLV_TYPE_REPLY</code>). Added in RLVa-1.0.4b per the source comment.</li>
+<li>Handler: <code>rlvhandler.cpp</code> 3474-3480; formatting <code>RlvStrings::getVersionNum</code> / <code>getVersionImplNum</code>, <code>rlvcommon.cpp</code> 446-457; constants <code>rlvdefines.h</code> 32-47.</li>
+<li>Channel validation and delivery: <code>RlvUtil::isValidReplyChannel</code> (<code>rlvcommon.h</code> 340-343) and <code>RlvUtil::sendChatReply</code> (<code>rlvcommon.cpp</code> 726-744, <code>CHAT_TYPE_SHOUT</code>).</li>
+</ul>

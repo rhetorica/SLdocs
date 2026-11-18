@@ -1,0 +1,51 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getgroup",
+  "kind": "query",
+  "title": "@getgroup",
+  "summary": "Replies with the name of the user's active group, or \"none\".",
+  "aliases": [],
+  "categories": ["Groups", "Queries"],
+  "related": ["setgroup"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1455-1458"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1867-1871"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1888-1897"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Replies with the name of the user's currently active group (the group tag shown over the avatar).</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getgroup=&lt;channel&gt;</code></pre>
+
+<h2>Return value</h2>
+<p>The group's name exactly as the viewer has it (original case), or the literal <code>none</code> when no group is active. The group's UUID is never disclosed.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>A group actually named "none" can't be told apart from having no active group.</li>
+<li>Names can contain commas, so don't feed the reply into comma-split parsing.</li>
+<li>Usual query channel rules (no reply on channel 0).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getgroup=-81234");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="setgroup.html">@setgroup</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>RRInterface.cpp 1867-1871 uses <code>gAgent.getGroupName()</code>, replaced with <code>none</code> when <code>gAgent.getGroupID()</code> is null.</p>
+
+<h2>Client differences</h2>
+<p>CoolVL looks the name up in the name cache from the active group ID (mkrlinterface.cpp 1888-1897). <span class="unverified">If the cache doesn't have the name yet, the reply may be empty or stale, where Marine uses the agent's own stored group name.</span></p>

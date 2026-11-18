@@ -1,0 +1,69 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getstatus",
+  "kind": "query",
+  "title": "@getstatus",
+  "summary": "Replies with the restrictions and exceptions held by the calling object, optionally filtered by a substring and with a custom separator.",
+  "aliases": [],
+  "categories": ["Miscellaneous", "Queries"],
+  "related": ["getstatusall", "clear", "notify"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [
+    {"name": "part_of_rule", "type": "string", "optional": true, "desc": "Only entries containing this text are listed."},
+    {"name": "separator", "type": "string", "optional": true, "desc": "After ';': replaces the default '/' separator."}
+  ],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "184-202"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1838"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2606-2640"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewerjointattachment.cpp", "lines": "320-330"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1816-1819"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "3167-3206"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Replies with the restrictions and exceptions currently held by the <strong>object that sends the command</strong>. It is mainly useful for a script to check its own state, or to coordinate with other scripts in the same object. Use <a href="getstatusall.html">@getstatusall</a> to see restrictions from all objects.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getstatus[:&lt;part_of_rule&gt;[;&lt;separator&gt;]]=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>part_of_rule</var></dt>
+<dd>Substring filter, matched anywhere in each stored entry (behaviour plus option, e.g. <code>sendim:&lt;uuid&gt;</code>).</dd>
+<dt><var>separator</var></dt>
+<dd>Everything after the first <code>;</code> in the option. An empty separator falls back to <code>/</code>. The colon is required: <code>@getstatus:;#=…</code>.</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>Each matching entry <em>preceded</em> by the separator: <code>/tploc/tplure/tplm/sittp</code>. The reply is empty if nothing matches. Entries appear as stored: lowercase, with options (<code>detach:spine</code>, <code>recvim:&lt;uuid&gt;</code>), in insertion order.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The leading separator gives an empty first field with <code>llParseStringKeepNulls()</code>. Use <code>llParseString2List()</code>.</li>
+<li>The filter is a substring match anywhere. <code>@getstatus:tp</code> also lists <code>sittp</code>, <code>standtp</code>, <code>accepttp…</code>, and exceptions whose option contains "tp".</li>
+<li>The separator is lowercased with the rest of the command, and can't contain <code>,</code> (command separator) or <code>=</code>.</li>
+<li>Restrictions are tied to the object's UUID. Each prim has its own key, so a <code>@getstatus</code> from a child prim only shows what that prim issued. <span class="unverified">While a locked attachment that was kicked off is waiting to be re-attached, its restrictions are held under its inventory item ID, and the object's own <code>@getstatus</code> can't see them.</span></li>
+<li>Meaningless entries are reported too. Any <code>@xyz=n</code> is stored even if the viewer doesn't know <code>xyz</code>, as is <code>@clear=n</code>.</li>
+<li>Usual query channel rules (no reply on channel 0).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getstatus=81234");          // "/detach/tploc/tplure:...."
+llOwnerSay("@getstatus:tpl;#=81234");    // "#tploc#tplure#tplm"</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getstatusall.html">@getstatusall</a>, <a href="clear.html">@clear</a>, <a href="notify.html">@notify</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>RRInterface.cpp 1838 calls <code>getStatus(uuid, option)</code> (2606-2640): it splits at the first <code>;</code> and walks the multimap range for this UUID (or the whole map when the UUID is null, which is how <code>@getstatusall</code> is implemented).</p>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL (mkrlinterface.cpp 3167-3206).</p>

@@ -1,0 +1,94 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "setsphere_valuemax",
+  "kind": "behaviour",
+  "title": "@setsphere_valuemax",
+  "summary": "Sets the @setsphere effect strength at distmax (and beyond it when distextend allows).",
+  "aliases": [],
+  "categories": [
+    "Vision",
+    "Camera"
+  ],
+  "related": [
+    "setsphere",
+    "setsphere_mode",
+    "setsphere_distmin",
+    "setsphere_distmax",
+    "setsphere_distextend",
+    "setsphere_valuemin",
+    "setsphere_tween",
+    "setsphere_origin",
+    "setsphere_param"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "=force"
+  ],
+  "options": [
+    "<strength>"
+  ],
+  "supported_by": [
+    "marine-2.09.35.00"
+  ],
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "6783-6792"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "2377-2379"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/rlveffects.cpp",
+      "lines": "30-230"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/app_settings/shaders/class1/deferred/rlvF.glsl",
+      "lines": "110-160"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@setsphere_valuemax</code> is a parameter of <a href="setsphere.html">@setsphere</a>. It is stored as an ordinary restriction of the issuing object and only takes effect while that object (or, for mode 0, any object) also holds <code>@setsphere=n</code>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@setsphere_valuemax:&lt;strength&gt;=&lt;n|force&gt;
+@setsphere_valuemax:&lt;strength&gt;=y</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>strength</var></dt><dd>Float ≥ 0. Default 1.</dd></dl>
+
+<h2>Specification</h2>
+<p>When several objects set it for the same mode, the <strong>highest</strong> value wins. The highest valuemax across all modes is also recorded as <code>mSetsphereValueMax</code>. At 0.25 or above, it hides edit beams and similar effects the same way a high <a href="camdrawalphamax.html">@camdrawalphamax</a> does.</p>
+<p><code>=force</code> is treated exactly like <code>=n</code>, for RLVa compatibility. <code>=y</code> removes the restriction only if the option matches exactly. <code>@setsphere=y</code> from the same object removes all of its <code>setsphere_*</code> parameters.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Sending a new value doesn't replace the old one: both are stored and mixed. Remove the old value first.</li>
+
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setsphere_valuemax:0.8=n");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="setsphere.html">@setsphere</a> (overview and parameter table)</li></ul>
+
+<h2>Implementation notes</h2>
+<p>Read in <code>RRInterface::updateSetsphere()</code> (RRInterface.cpp:6783-6792) and passed to the RLVa-derived <code>RlvSphereEffect</code> (rlveffects.cpp, Kitty Barnett, LGPL) and the shader rlvF.glsl. The <code>=force</code> → <code>add()</code> mapping is at RRInterface.cpp:2377-2379.</p>
+
+<h2>Client differences</h2>
+<p>Not implemented in CoolVL 2.09.29.30, which has no @setsphere support.</p>

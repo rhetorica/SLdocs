@@ -1,0 +1,57 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getpath",
+  "kind": "query",
+  "title": "@getpath",
+  "summary": "Older form of @getpathnew that returns only the first folder path for an attachment point or clothing layer.",
+  "aliases": [],
+  "categories": ["Shared folders", "Queries"],
+  "related": ["getpathnew", "attachthis", "detachthis"],
+  "status": ["deprecated"],
+  "forms": ["=<channel>"],
+  "options": [
+    {"name": "attachpt", "type": "string", "optional": true, "desc": "Attachment point name."},
+    {"name": "layer", "type": "string", "optional": true, "desc": "Clothing layer name."},
+    {"name": "uuid", "type": "key", "optional": true, "desc": "Key of a worn attachment."}
+  ],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1146-1156"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1846"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5414-5509"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1840-1846"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>The same as <a href="getpathnew.html">@getpathnew</a>, except that for an attachment point or clothing layer it stops after the <em>first</em> object or wearable and returns only one path. It dates from before several objects could share one attachment point. Prefer <code>@getpathnew</code>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getpath[:&lt;attachpt&gt;|&lt;layer&gt;|&lt;uuid&gt;]=&lt;channel&gt;</code></pre>
+
+<h2>Return value</h2>
+<p>A single path relative to <code>#RLV</code>, or an empty string. With no option or a UUID, the result is identical to <code>@getpathnew</code>.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>The "first" object may be unshared.</strong> The loop stops at the first object on the point, whether or not it lives under <code>#RLV</code>. If that one isn't shared, the reply is empty even when a later object on the same point is shared. <span class="unverified">Code reading.</span></li>
+<li>For layers, only shared wearables are considered, so the first <em>shared</em> one is returned.</li>
+<li>All other caveats of <a href="getpathnew.html">@getpathnew</a> apply.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// From a worn object: where am I stored?
+llOwnerSay("@getpath=81234");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getpathnew.html">@getpathnew</a>, <a href="attachthis.html">@attachthis</a>, <a href="detachthis.html">@detachthis</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>RRInterface.cpp 1846 calls <code>getFullPath(getItem(uuid), option, false)</code>. With <code>full_list == false</code>, the attachment and layer loops <code>break</code> after the first push (5454, 5483).</p>
+
+<h2>Client differences</h2>
+<p>No differences beyond those listed for <a href="getpathnew.html">@getpathnew</a>.</p>

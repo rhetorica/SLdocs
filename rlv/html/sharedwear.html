@@ -1,0 +1,56 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "sharedwear",
+  "kind": "behaviour",
+  "title": "@sharedwear",
+  "summary": "Prevents wearing clothing, body parts or attachments whose folder is inside the #RLV shared folder.",
+  "aliases": [],
+  "categories": ["Inventory", "Locking"],
+  "related": ["sharedunwear", "unsharedwear", "unsharedunwear", "attachthis", "addoutfit"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1093-1104"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5621-5642"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5877-5920"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6101-6140"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "6644-6660"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1034-1037"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@sharedwear=n</code> locks the whole <code>#RLV</code> folder against wearing: nothing whose parent folder is under <code>#RLV</code> can be put on. Items stored elsewhere in inventory are unaffected (see <a href="unsharedwear.html">@unsharedwear</a> for the opposite).</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sharedwear=&lt;y|n&gt;</code></pre>
+
+<h2>Specification</h2>
+<ul>
+<li>The check is <code>canAttachCategory(parent folder)</code>, used when wearing an item or folder (by the user) and when attaching an object.</li>
+<li>Folders under #RLV show as locked in the inventory while the restriction is active.</li>
+<li>Items and folders that were just received (still marked "new") are exempt, so that freshly given items can be worn.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li>Body parts are included: with @sharedwear, a shape or skin stored under #RLV can't be worn. While the avatar is still a cloud at login, wear checks are skipped.</li>
+<li><span class="unverified">Force-attach commands (<code>@attach…=force</code>) target #RLV folders and are probably refused per item while this is active.</span></li>
+<li>An object attached anyway (for example by <code>llAttachToAvatar</code>) is detached again if <code>canAttach</code> refuses it after the garbage collector's first run, and reported as <code>attached illegally</code>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@sharedwear=n");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="sharedunwear.html">@sharedunwear</a>, <a href="unsharedwear.html">@unsharedwear</a>, <a href="unsharedunwear.html">@unsharedunwear</a></li></ul>
+
+<h2>Implementation notes</h2>
+<p>Marine: <code>canAttachCategory</code> (RRInterface.cpp:5621-5642) returns false when the folder is shared and <code>contains("sharedwear")</code>. <code>isFolderLocked</code> (1093-1104) uses it for the inventory display. <code>canWear(item)</code> (5877-5920) and <code>canAttachWithExplanation</code> (6101-6123) call <code>canAttachCategory</code>.</p>
+
+<h2>Client differences</h2>
+<p>CoolVL behaves the same (mkrlinterface.cpp:6644-6660). Its "recently received" exemption is compiled only when <code>RL_ALLOW_ATTACH_DETACH_RECENTLY_RECEIVED_ITEMS</code> is set.</p>
