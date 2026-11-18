@@ -1,0 +1,88 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getenv_",
+  "kind": "query",
+  "title": "@getenv_<setting>",
+  "summary": "Replies with the current value of an environment (sky) setting, in the same units @setenv_ uses.",
+  "aliases": ["getenv_daytime", "getenv_preset", "getenv_asset", "getenv_ambient", "getenv_ambientr", "getenv_ambientg", "getenv_ambientb", "getenv_ambienti", "getenv_bluedensity", "getenv_bluedensityr", "getenv_bluedensityg", "getenv_bluedensityb", "getenv_bluedensityi", "getenv_bluehorizon", "getenv_bluehorizonr", "getenv_bluehorizong", "getenv_bluehorizonb", "getenv_bluehorizoni", "getenv_cloud", "getenv_cloudx", "getenv_cloudy", "getenv_cloudd", "getenv_clouddensity", "getenv_clouddensityx", "getenv_clouddensityy", "getenv_clouddensityd", "getenv_cloudcolor", "getenv_cloudcolorr", "getenv_cloudcolorg", "getenv_cloudcolorb", "getenv_cloudcolori", "getenv_cloudcoverage", "getenv_clouddetail", "getenv_clouddetailx", "getenv_clouddetaily", "getenv_clouddetaild", "getenv_cloudimage", "getenv_cloudtexture", "getenv_cloudscale", "getenv_cloudscroll", "getenv_cloudscrollx", "getenv_cloudscrolly", "getenv_cloudvariance", "getenv_densitymultiplier", "getenv_distancemultiplier", "getenv_dropletradius", "getenv_eastangle", "getenv_hazedensity", "getenv_hazehorizon", "getenv_icelevel", "getenv_maxaltitude", "getenv_moisturelevel", "getenv_moonazim", "getenv_moonazimuth", "getenv_moonbrightness", "getenv_moonelev", "getenv_moonelevation", "getenv_moonimage", "getenv_moontexture", "getenv_moonscale", "getenv_scenegamma", "getenv_starbrightness", "getenv_sunazim", "getenv_sunazimuth", "getenv_sunelev", "getenv_sunelevation", "getenv_sunglowfocus", "getenv_sunglowsize", "getenv_sunimage", "getenv_suntexture", "getenv_sunlightcolor", "getenv_sunlightcolorr", "getenv_sunlightcolorg", "getenv_sunlightcolorb", "getenv_sunlightcolori", "getenv_sunmooncolor", "getenv_sunmooncolorr", "getenv_sunmooncolorg", "getenv_sunmooncolorb", "getenv_sunmooncolori", "getenv_sunmoonposition", "getenv_sunscale"],
+  "categories": ["Environment", "Queries"],
+  "related": ["setenv_", "setenv", "getdebug_"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1500-1678"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1865"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "4991-5226"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "163-300"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1880-1883"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "5820-6193"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Replies with the current value of one environment (EEP sky) parameter. Values are scaled to match the ranges <a href="setenv_.html">@setenv_</a> accepts, so a script can read a value, change it, and write it back. Reading is always allowed: neither <a href="setenv.html">@setenv</a> nor <code>RestrainedLoveNoSetEnv</code> blocks it.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getenv_&lt;setting&gt;=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>Settings read from the current sky (Marine's viewer). "x ÷ 2" means the internal value divided by 2, and so on. Triplet settings reply <code>r;g;b</code> or <code>x;y;z</code>, separated by semicolons.</p>
+<table>
+<thead><tr><th>Setting(s)</th><th>Reply</th></tr></thead>
+<tbody>
+<tr><td><code>daytime</code></td><td>Deprecated. <code>-1</code> if no preset has been loaded through RLV this session, otherwise <code>1</code> if the sun is above the horizon and <code>0</code> if below.</td></tr>
+<tr><td><code>preset</code>, <code>asset</code></td><td>Name of the last preset or asset loaded via <code>@setenv_preset</code>/<code>asset</code> (empty if none)</td></tr>
+<tr><td><code>bluehorizon[r|g|b|i]</code>, <code>bluedensity[r|g|b|i]</code></td><td>Colour component ÷ 2. <code>i</code> = max of the three ÷ 2. No suffix = triplet.</td></tr>
+<tr><td><code>sunmooncolor[r|g|b|i]</code>, <code>sunlightcolor[…]</code></td><td>Sunlight colour ÷ 3 (same conventions)</td></tr>
+<tr><td><code>ambient[r|g|b|i]</code></td><td>Ambient colour ÷ 3</td></tr>
+<tr><td><code>cloudcolor[r|g|b|i]</code></td><td>Cloud colour, unscaled</td></tr>
+<tr><td><code>cloud[x|y|d]</code>, <code>clouddensity[x|y|d]</code></td><td>Cloud position/density 1</td></tr>
+<tr><td><code>clouddetail[x|y|d]</code></td><td>Cloud position/density 2</td></tr>
+<tr><td><code>cloudscroll[x|y]</code></td><td>Scroll rate − 10 (triplet form gives <code>x;y</code>)</td></tr>
+<tr><td><code>cloudcoverage</code>, <code>cloudscale</code>, <code>cloudvariance</code></td><td>Raw values</td></tr>
+<tr><td><code>hazehorizon</code> / <code>hazedensity</code></td><td>Raw / ÷ 4</td></tr>
+<tr><td><code>densitymultiplier</code> / <code>distancemultiplier</code> / <code>maxaltitude</code></td><td>× 1000 / raw / raw</td></tr>
+<tr><td><code>sunglowfocus</code> / <code>sunglowsize</code></td><td>−glow.z ÷ 5 / 2 − glow.x ÷ 20</td></tr>
+<tr><td><code>scenegamma</code></td><td>Gamma mapped back to the 0-20 <code>@setenv_scenegamma</code> scale</td></tr>
+<tr><td><code>starbrightness</code>, <code>moisturelevel</code>, <code>dropletradius</code>, <code>icelevel</code>, <code>sunscale</code>, <code>moonscale</code>, <code>moonbrightness</code></td><td>Raw values</td></tr>
+<tr><td><code>sunazim[uth]</code>, <code>moonazim[uth]</code></td><td>Yaw of the sun/moon rotation, radians</td></tr>
+<tr><td><code>sunelev[ation]</code>, <code>moonelev[ation]</code></td><td>Elevation, radians</td></tr>
+<tr><td><code>eastangle</code></td><td><code>eastangle;sunmoonposition</code>, both 0-1</td></tr>
+<tr><td><code>sunmoonposition</code></td><td><code>sunmoonposition;eastangle</code>, both 0-1</td></tr>
+<tr><td><code>sunimage</code>/<code>suntexture</code>, <code>moonimage</code>/<code>moontexture</code>, <code>cloudimage</code>/<code>cloudtexture</code></td><td>Texture UUIDs</td></tr>
+</tbody>
+</table>
+
+<h2>Return value</h2>
+<p>Numbers in default C++ stream formatting (up to 6 significant digits, e.g. <code>0.25</code>, <code>1e-05</code>). An unknown setting gives an empty reply in Marine's viewer and <code>0</code> in CoolVL.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><code>eastangle</code> and <code>sunmoonposition</code> each return <strong>two</strong> values. Marine's code notes that a sun direction can be described by two different eastangle/sunmoonposition pairs, so scripts should always read both rather than read-modify-write just one.</li>
+<li>The setting name is matched after the whole command is lowercased, so <code>@getenv_SunScale</code> works.</li>
+<li>Usual query channel rules (no reply on channel 0).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getenv_ambient=81234");     // e.g. "0.333333;0.333333;0.333333"
+llOwnerSay("@getenv_eastangle=81234");   // e.g. "0.25;0.6"</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="setenv_.html">@setenv_</a>, <a href="setenv.html">@setenv</a>, <a href="getdebug_.html">@getdebug_</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>Dispatch: RRInterface.cpp 1865. <code>getEnvironment()</code> 4991-5226 reads <code>LLEnvironment::instance().getCurrentSky()</code>. The eastangle/sunmoonposition conversion uses <code>convert_direction_to_azimuth_and_elevation()</code> (163-300), which falls back to the last values written by <code>@setenv</code> in degenerate cases. The <code>scenegamma</code> reverse mapping is at 5068-5100.</p>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL (mkrlinterface.cpp 5820-6193) has no <code>clouddensity*</code> or <code>sunlightcolor*</code> aliases. Those, and any unknown name, reply <code>0</code>.</li>
+<li>CoolVL doesn't implement <code>eastangle</code> or <code>sunmoonposition</code> for reading (the code is <code>#if 0</code>'d "TODO"), so they reply <code>0</code>.</li>
+<li><code>daytime</code>: CoolVL replies <code>-1</code> when the parcel environment is in use, otherwise <code>1</code>/<code>0</code> from <code>getIsSunUp()</code>. Marine's <code>-1</code> means "no RLV preset loaded".</li>
+<li><code>scenegamma</code>: CoolVL replies the raw gamma, while Marine maps it back to the 0-20 <code>@setenv</code> scale.</li>
+</ul>

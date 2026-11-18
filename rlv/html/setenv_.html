@@ -1,0 +1,133 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "setenv_",
+  "kind": "force",
+  "title": "@setenv_…",
+  "summary": "Family of force commands that change the user's local environment (EEP sky settings, time of day, presets), one parameter per sub-command.",
+  "aliases": [
+    "setenv_daytime", "setenv_reset", "setenv_preset", "setenv_asset",
+    "setenv_ambientr", "setenv_ambientg", "setenv_ambientb", "setenv_ambienti", "setenv_ambient",
+    "setenv_bluedensityr", "setenv_bluedensityg", "setenv_bluedensityb", "setenv_bluedensityi", "setenv_bluedensity",
+    "setenv_bluehorizonr", "setenv_bluehorizong", "setenv_bluehorizonb", "setenv_bluehorizoni", "setenv_bluehorizon",
+    "setenv_cloudcolorr", "setenv_cloudcolorg", "setenv_cloudcolorb", "setenv_cloudcolori", "setenv_cloudcolor",
+    "setenv_cloudcoverage",
+    "setenv_cloudx", "setenv_cloudy", "setenv_cloudd", "setenv_cloud",
+    "setenv_clouddensityx", "setenv_clouddensityy", "setenv_clouddensityd", "setenv_clouddensity",
+    "setenv_clouddetailx", "setenv_clouddetaily", "setenv_clouddetaild", "setenv_clouddetail",
+    "setenv_cloudimage", "setenv_cloudtexture", "setenv_cloudscale",
+    "setenv_cloudscrollx", "setenv_cloudscrolly", "setenv_cloudscroll", "setenv_cloudvariance",
+    "setenv_densitymultiplier", "setenv_distancemultiplier", "setenv_dropletradius", "setenv_icelevel", "setenv_moisturelevel",
+    "setenv_hazedensity", "setenv_hazehorizon", "setenv_maxaltitude",
+    "setenv_eastangle", "setenv_sunmoonposition",
+    "setenv_sunazim", "setenv_sunazimuth", "setenv_sunelev", "setenv_sunelevation",
+    "setenv_moonazim", "setenv_moonazimuth", "setenv_moonelev", "setenv_moonelevation",
+    "setenv_moonbrightness", "setenv_moonimage", "setenv_moontexture", "setenv_moonscale",
+    "setenv_sunimage", "setenv_suntexture", "setenv_sunscale",
+    "setenv_scenegamma", "setenv_starbrightness", "setenv_sunglowfocus", "setenv_sunglowsize",
+    "setenv_sunmooncolorr", "setenv_sunmooncolorg", "setenv_sunmooncolorb", "setenv_sunmooncolori", "setenv_sunmooncolor",
+    "setenv_sunlightcolorr", "setenv_sunlightcolorg", "setenv_sunlightcolorb", "setenv_sunlightcolori", "setenv_sunlightcolor"
+  ],
+  "categories": ["Environment"],
+  "related": ["setenv", "getenv_", "setdebug_"],
+  "status": [],
+  "forms": ["=force"],
+  "options": ["<value>", "<r>;<g>;<b>", "<uuid>", "<preset_name>"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2283-2295"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "4153-4989"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "140-280"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2768-2784"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "5100-5815"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1500-1660"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@setenv_&lt;setting&gt;:&lt;value&gt;=force</code> changes one parameter of the user's environment. RLV first freezes the current environment into a local fixed sky (a copy of the parcel sky, or of the current local day cycle), then edits that copy. The change is visible only to this user.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@setenv_&lt;setting&gt;:&lt;value&gt;=force
+@setenv_&lt;setting&gt;:&lt;r&gt;;&lt;g&gt;;&lt;b&gt;=force        vector settings ("/" is also accepted as separator)</code></pre>
+
+<h2>Parameters</h2>
+<p>Values are parsed with <code>atof</code>, and no range checking is done. "UI" means the value is scaled to match the old Windlight slider, so it is the number the slider would show.</p>
+<table>
+<thead><tr><th>Setting(s)</th><th>Value</th><th>Effect (Marine)</th></tr></thead>
+<tbody>
+<tr><td><code>daytime</code></td><td>0–1, or &lt;0</td><td>&lt;0: return to the region/parcel environment. 0–1: <strong>no time change</strong> (the code is commented out); it only freezes the current sky locally.</td></tr>
+<tr><td><code>reset</code></td><td>(none)</td><td>Clear the local environment (back to region/parcel).</td></tr>
+<tr><td><code>preset</code>, <code>asset</code></td><td>name or UUID</td><td>UUID: apply that settings asset. Name: apply the first settings item with that name (case-insensitive) in the inventory's Settings folder or below. Not found: nothing happens.</td></tr>
+<tr><td><code>ambientr|g|b</code>, <code>ambient</code> (r;g;b)</td><td>UI 0–1</td><td>Ambient colour ×3.</td></tr>
+<tr><td><code>ambienti</code></td><td>UI 0–1</td><td>Rescales ambient so its strongest channel = value ×3.</td></tr>
+<tr><td><code>bluedensityr|g|b|i</code>, <code>bluedensity</code></td><td>UI 0–1</td><td>Blue density ×2 (i = intensity).</td></tr>
+<tr><td><code>bluehorizonr|g|b|i</code>, <code>bluehorizon</code></td><td>UI 0–1</td><td>Blue horizon ×2.</td></tr>
+<tr><td><code>sunmooncolorr|g|b|i</code>, <code>sunmooncolor</code> (alias <code>sunlightcolor…</code>)</td><td>UI 0–1</td><td>Sunlight colour ×3.</td></tr>
+<tr><td><code>cloudcolorr|g|b|i</code>, <code>cloudcolor</code></td><td>0–1</td><td>Cloud colour (unscaled).</td></tr>
+<tr><td><code>cloudx|y|d</code>, <code>cloud</code> (alias <code>clouddensity…</code>)</td><td>0–1</td><td>Cloud position/density 1.</td></tr>
+<tr><td><code>clouddetailx|y|d</code>, <code>clouddetail</code></td><td>0–1</td><td>Cloud position/density 2.</td></tr>
+<tr><td><code>cloudcoverage</code>, <code>cloudscale</code>, <code>cloudvariance</code></td><td>0–1</td><td>Direct.</td></tr>
+<tr><td><code>cloudscrollx</code>, <code>cloudscrolly</code>, <code>cloudscroll</code> (x;y)</td><td>UI</td><td>Scroll rate = value + 10.</td></tr>
+<tr><td><code>hazehorizon</code></td><td>0–1</td><td>Direct.</td></tr>
+<tr><td><code>hazedensity</code></td><td>UI 0–1</td><td>×4.</td></tr>
+<tr><td><code>densitymultiplier</code></td><td>UI</td><td>÷1000.</td></tr>
+<tr><td><code>distancemultiplier</code>, <code>maxaltitude</code></td><td>number</td><td>Direct.</td></tr>
+<tr><td><code>sunglowfocus</code></td><td>UI 0–0.5</td><td>glow.b = −5 × value.</td></tr>
+<tr><td><code>sunglowsize</code></td><td>UI 0–2</td><td>glow.r = (2 − value) × 20.</td></tr>
+<tr><td><code>scenegamma</code></td><td>UI 0–20</td><td>Piecewise-linear remap (0→0.5, 1→1, 5→2, 20→2.9; ≤0→0.25) to match the old gamma curve.</td></tr>
+<tr><td><code>starbrightness</code>, <code>moonbrightness</code>, <code>sunscale</code>, <code>moonscale</code></td><td>number</td><td>Direct.</td></tr>
+<tr><td><code>moisturelevel</code>, <code>dropletradius</code>, <code>icelevel</code></td><td>number</td><td>EEP rainbow/halo parameters, direct.</td></tr>
+<tr><td><code>sunazim[uth]</code>, <code>moonazim[uth]</code></td><td>radians</td><td>Azimuth, wrapped to −π..π.</td></tr>
+<tr><td><code>sunelev[ation]</code>, <code>moonelev[ation]</code></td><td>radians</td><td>Elevation, clamped to ±π/2.</td></tr>
+<tr><td><code>sunmoonposition</code>, <code>eastangle</code></td><td>0–1 (fraction of a turn)</td><td>Legacy Windlight sun position / east angle. Sets the sun and puts the moon diametrically opposite. The other angle is taken from the last value set through RLV.</td></tr>
+<tr><td><code>sunimage</code>/<code>suntexture</code>, <code>moonimage</code>/<code>moontexture</code>, <code>cloudimage</code>/<code>cloudtexture</code></td><td>texture UUID</td><td>Replaces the texture.</td></tr>
+</tbody>
+</table>
+
+<h2>Specification</h2>
+<ul>
+<li>Ignored while another object holds <a href="setenv.html">@setenv</a>. The issuing object's own @setenv is lifted for the change.</li>
+<li>Ignored entirely when the user has set <code>RestrainedLoveNoSetEnv</code>.</li>
+<li>Even an unknown sub-command freezes the environment into a local fixed sky, because the freeze happens before the name is examined.</li>
+<li>Every successful command clears the "last loaded preset" name reported by <code>@getenv_preset</code>.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li>Commas split RLV commands, so separate vector values with <code>;</code> (or <code>/</code>).</li>
+<li>Because the command is lower-cased, preset names are matched case-insensitively.</li>
+<li><code>sunmoonposition</code>/<code>eastangle</code> can't be reliably read back, because a sun direction has two equivalent representations. Read both through <code>@getenv_…</code>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setenv_preset:midnight=force");
+llOwnerSay("@setenv_hazedensity:0.9=force,setenv_densitymultiplier:0.9=force"); // thick fog
+llOwnerSay("@setenv_ambient:0.1;0.0;0.0=force");    // reddish darkness
+llOwnerSay("@setenv_reset=force");                  // back to region settings</code></pre>
+
+<h2>Notes</h2>
+<ul>
+<li>Spec discrepancy: the spec's example <code>@setenv_daytime:0.5=force</code> does nothing in Marine's EEP code (only negative values do something).</li>
+<li>Spec discrepancy: the spec table spells <code>moonnbrightness</code>; the code uses <code>moonbrightness</code>. The spec also omits the aliases <code>sunlightcolor*</code>, <code>clouddensity*</code>, <code>*texture</code>, <code>sunazimuth</code>/<code>sunelevation</code>/<code>moonazimuth</code>/<code>moonelevation</code> and <code>asset</code>.</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="setenv.html">@setenv</a>, <a href="getenv_.html">@getenv_…</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: <code>force()</code> dispatch with the self-bypass (RRInterface.cpp:2283-2295); <code>forceEnvironment</code> (4153-4989). The local-sky freeze is at 4171-4198. The sun/moon conversion helpers <code>convert_azimuth_and_elevation_to_quat</code> and <code>previousEastAngle</code>/<code>previousSunMoonPosition</code> are at 140-280.</li>
+<li>The return value of <code>force()</code> is ignored by the command dispatcher, so no failure is ever reported.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li><code>daytime</code>: CoolVL really sets the time of day (<code>setFixedTimeOfDay</code>). In Marine, values ≥ 0 are a no-op.</li>
+<li><code>sunmoonposition</code> and <code>eastangle</code> are unimplemented stubs in CoolVL (<code>#if 0</code>).</li>
+<li><code>scenegamma</code>: CoolVL passes the value straight through, without Marine's remap.</li>
+<li><code>sunglowsize</code>: CoolVL uses value × 20, where Marine uses (2 − value) × 20, so the direction is inverted.</li>
+<li><code>icelevel</code>: CoolVL calls <code>setSkyDropletRadius</code>, which looks like a copy-paste bug. <span class="unverified">So @setenv_icelevel probably changes the droplet radius in CoolVL.</span></li>
+<li><code>preset</code>: CoolVL also searches Windlight presets and accepts a <code>sky|</code>, <code>day|</code> or <code>water|</code> prefix to restrict the search, an extension to the API.</li>
+</ul>

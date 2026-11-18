@@ -1,0 +1,59 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "tploc",
+  "kind": "behaviour",
+  "title": "@tploc",
+  "summary": "Stops the user teleporting to a location (map, coordinates, SLURLs, double-click).",
+  "aliases": [],
+  "categories": ["Teleportation"],
+  "related": ["tplm", "tplocal", "tplure", "tpto", "sittp", "unsit", "showworldmap"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "4870-4895"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "4955-5000"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "665-674"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2150-2186"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llagent.cpp", "lines": "6668-6681"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llagent.cpp", "lines": "6720-6742"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llpanelminimap.cpp", "lines": "1627"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/lltoolpie.cpp", "lines": "1050"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "600-603"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@tploc=n</code> is in force, the user can't teleport to an arbitrary location. That covers the world map's Teleport button, typed coordinates and SLURLs, and double-click teleporting. Landmarks are controlled separately by <a href="tplm.html">@tplm</a>, and teleport offers by <a href="tplure.html">@tplure</a>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@tploc=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li><code>@tploc</code> also blocks <a href="tpto.html">@tpto</a> issued by <em>other</em> objects. The object sending <code>@tpto</code> has its own <code>@tploc</code> lifted while its teleport is started.</li>
+<li>Location teleports are also refused while the avatar is seated under <a href="unsit.html">@unsit</a>. Double-click teleports are refused under <a href="sittp.html">@sittp</a> too, and when movement controls are taken by a script while something is locked.</li>
+<li>Teleports within the current region can additionally be limited by <a href="tplocal.html">@tplocal</a>.</li>
+<li>The <a href="standtp.html">@standtp</a> snap-back bypasses <code>@tploc</code>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@tploc=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: <code>doTeleportViaLocation()</code> refuses before <code>STATE_CLEANUP</code>, when <code>contains("tploc")</code>, or when seated under <code>@unsit</code>; it then applies the <code>@tplocal</code> distance (llagent.cpp:4870-4895). <code>doTeleportViaLocationLookAt()</code>, used for double-click teleports, refuses under <code>@tploc</code>, under <code>@sittp</code>, when forward controls are grabbed while <code>@detach</code> is active, or when seated under <code>@unsit</code>, unless the call is the <code>@standtp</code> snap-back (llagent.cpp:4955-5000).</li>
+<li><code>tploc</code> feeds the combined flag <code>mContainsTp</code> (RRInterface.cpp:665-674).</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL also refuses while the progress screen is showing (llagent.cpp:6668-6681), and disables double-click teleporting on the mini-map and in-world when <code>@tploc</code> is active (llpanelminimap.cpp:1627, lltoolpie.cpp:1050).</li>
+<li>In CoolVL, <code>@tplocal</code> is enforced only in the look-at path (llagent.cpp:6720-6760), not in <code>teleportViaLocation</code>. See <a href="tplocal.html">@tplocal</a>.</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="tplm.html">@tplm</a>, <a href="tplocal.html">@tplocal</a>, <a href="tpto.html">@tpto</a>, <a href="tplure.html">@tplure</a></li></ul>
