@@ -1,0 +1,63 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "interact",
+  "kind": "behaviour",
+  "title": "@interact",
+  "summary": "Blocks nearly all mouse interaction with in-world objects and attachments: touching, selecting, click actions, rezzing, drag-and-drop and hover tips (HUDs excepted).",
+  "aliases": [],
+  "categories": ["World interaction", "Touch"],
+  "related": ["fartouch", "touchall", "edit", "rez", "sit"],
+  "status": [],
+  "forms": ["=n/y", "=add/rem"],
+  "options": [],
+  "flags": ["extended"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "118"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "485-498"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llviewerwindow.cpp", "lines": "5706-5721"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/lltoolpie.cpp", "lines": "305-312, 874-882, 1646-1662"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llselectmgr.cpp", "lines": "5191-5197"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/lltooldraganddrop.cpp", "lines": "1898-1905, 2487-2493, 2557-2566"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/lltoolplacer.cpp", "lines": "588-594"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llglsandbox.cpp", "lines": "80-89"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@interact=n</code> is RLVa's blanket "hands off the world" restriction. While it is held, mouse picks on world objects return nothing for most tools, so the user cannot touch, select, edit, sit-by-click on, rez onto or drop inventory onto objects. HUD attachments keep working.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@interact=&lt;n|add&gt;
+@interact=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Picking:</strong> <code>LLViewerWindow</code> discards the picked object unless the drag-and-drop tool is active (so inventory can still be given to avatars), the camera tool has mouse capture (alt-cam still works), or the pie tool picked the user's own avatar (mouse steering and the self menu still work).</li>
+<li><strong>Clicks and hover:</strong> <code>RlvActions::canInteract</code> returns false for any non-HUD object, which blocks left-click actions (touch, sit, buy, pay, open, play media), sets an arrow cursor on hover and suppresses hover tooltips.</li>
+<li><strong>Selection:</strong> any active selection that is not a HUD is dropped, and rectangle selection is disabled.</li>
+<li><strong>Rezzing / drag-and-drop:</strong> rezzing from inventory and dropping items onto world objects are refused; Ctrl-drops onto HUD attachments remain possible. Rezzing via the build tool placer is also blocked.</li>
+<li>Area search (Firestorm) and the pathfinding floaters refuse their object actions.</li>
+<li><span class="unverified">Scripted interactions (e.g. <code>@sit:&lt;uuid&gt;=force</code>) are not affected</span>: the checks sit in the UI tool paths.</li>
+<li>Flagged <code>BHVR_EXTENDED</code> (RLVa extended set; no runtime effect). No exceptions, no <code>_sec</code> form.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@interact=n"); // can look, can't touch</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 118 (generic <code>RLV_OPTION_NONE</code>); no toggle handler, only call-site checks.</li>
+<li><code>RlvActions::canInteract</code>: <code>rlvactions.cpp</code> 485-498 (also implements the <a href="fartouch.html">@fartouch</a> distance check).</li>
+<li>Pick filter: <code>llviewerwindow.cpp</code> 5706-5721. Tool pie: <code>lltoolpie.cpp</code> 305-312, 874-882, 1646-1662 (the tooltip shortcut at 1650 is compiled only if <code>RLV_EXTENSION_CMD_INTERACT</code> is defined, which it is not in this tree; the <code>canInteract</code> check right below covers the same case). Selection: <code>llselectmgr.cpp</code> 5191-5197. Drag-and-drop: <code>lltooldraganddrop.cpp</code> 1898-1905, 2487-2493, 2557-2566. Placer: <code>lltoolplacer.cpp</code> 588-594. Rectangle select: <code>llglsandbox.cpp</code> 80-89.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="fartouch.html">@fartouch</a>, <a href="touchall.html">@touchall</a>, <a href="edit.html">@edit</a>, <a href="rez.html">@rez</a></li>
+</ul>

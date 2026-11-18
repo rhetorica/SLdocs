@@ -1,0 +1,56 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "detachallthis_except",
+  "kind": "behaviour",
+  "title": "@detachallthis_except",
+  "summary": "Exception that makes a #RLV folder and its children removable despite a @detachallthis lock from the same object.",
+  "aliases": [],
+  "categories": ["Clothing and attachments", "Shared folders"],
+  "related": ["detachthis_except", "detachallthis", "detachthis", "attachallthis_except"],
+  "status": [],
+  "forms": ["=add/rem"],
+  "options": [{"name": "folder", "type": "string", "optional": false, "desc": "Path of the folder under #RLV."}],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1261-1293"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1106-1238"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1140-1300"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>An exception to <a href="detachallthis.html">@detachallthis</a>. It makes the named folder <em>and all its subfolders</em> removable again, unless a closer <code>@detachallthis</code> or <code>@detachthis</code> lock from the same object covers a deeper folder.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@detachallthis_except:&lt;folder&gt;=&lt;add|rem&gt;</code></pre>
+
+<h2>Specification</h2>
+<p>For each object locking the folder, the viewer walks upward from the folder through that object's own rules. The closest matching rule decides:</p>
+<ul>
+<li>a <code>@detachallthis_except</code> on the folder or any parent marks the folder "locked with exception" (treated as removable) and the walk continues;</li>
+<li>a <code>@detachallthis</code> lock found further up then ends the walk. The result is "locked with exception" if an exception was seen on the way, otherwise "locked".</li>
+</ul>
+<p>Exceptions from other objects are ignored, by design.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Only relaxes path-based locks. Object-, point- and layer-based locks and <code>@detach</code> still apply.</li>
+<li>Folders in the "locked with exception" state can be emptied, but still can't be moved or renamed.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Whole #RLV frozen except Jewelry/Gold and below, but Jewelry/Gold/Watch frozen again
+llOwnerSay("@detachallthis:=n,detachallthis_except:Jewelry/Gold=add,detachallthis:Jewelry/Gold/Watch=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="detachthis_except.html">@detachthis_except</a>, <a href="detachallthis.html">@detachallthis</a>, <a href="detachthis.html">@detachthis</a>, <a href="attachallthis_except.html">@attachallthis_except</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p><code>isFolderLockedWithoutExceptionAux()</code>, RRInterface.cpp 1166-1238: returns <code>FolderLock_locked_with_except</code> or <code>FolderLock_locked_without_except</code> depending on whether an <code>_except</code> was seen before the governing lock.</p>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL.</p>

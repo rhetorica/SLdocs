@@ -1,0 +1,54 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "jump",
+  "kind": "behaviour",
+  "title": "@jump",
+  "summary": "Prevents the user from jumping (moving up while not flying).",
+  "aliases": [],
+  "categories": ["Movement"],
+  "related": ["fly", "alwaysrun", "temprun"],
+  "status": [],
+  "forms": ["=n/y", "=add/rem"],
+  "options": [],
+  "flags": [],
+  "confidence": "high",
+  "since": "RLVa-2.2",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "119"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "346-349"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llagent.cpp", "lines": "881-889"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@jump=n</code> stops the avatar from jumping: the "move up" input is ignored while the avatar is not flying.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@jump=&lt;n|add&gt;
+@jump=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The check is in <code>LLAgent::moveUp</code> and only drops upward movement (<code>direction &gt; 0</code>) when not flying. Flying up is still possible unless <a href="fly.html">@fly</a> is also held; combine the two to keep the avatar on the ground.</li>
+<li>Because "move up" is also how flight starts from the ground, <span class="unverified">holding the jump key to take off may also be suppressed</span>; the fly button and <code>@fly=force</code> are unaffected.</li>
+<li><span class="unverified">Other input paths that bypass <code>moveUp</code> (e.g. joystick/flycam) may not be covered.</span></li>
+<li>No exceptions, no <code>_sec</code> form. The behaviour is shown in bold in the user's table, i.e. absent from the RLV specification.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@jump=n,fly=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 119. <code>RlvActions::canJump</code>: <code>rlvactions.cpp</code> 346-349. Enforcement: <code>llagent.cpp</code> 881-889 (marked "RLVa-2.2 (@jump)", hence the <code>since</code> value).</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="fly.html">@fly</a>, <a href="alwaysrun.html">@alwaysrun</a>, <a href="temprun.html">@temprun</a></li>
+</ul>
