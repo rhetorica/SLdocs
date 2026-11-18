@@ -1,0 +1,115 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "parceldivide",
+  "kind": "command",
+  "title": "parceldivide",
+  "page_title": "Divide a Parcel",
+  "summary": "The parceldivide command allows you to divide land parcels.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [
+    "parceljoin"
+  ],
+  "status": [],
+  "permissions": [
+    "land"
+  ],
+  "group_abilities": [],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    }
+  ],
+  "since": "9.164",
+  "changelog": [
+    {
+      "date": "20 May 2017",
+      "entries": [
+        "Release 9.164 - added."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/parceldivide",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/parceldivide",
+      "revision": "2025-10-29T07:14:22+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "index_entry": {
+    "parameters": "group, password",
+    "permissions": "land",
+    "changes": "Release 9.164 - added."
+  }
+}
+-->
+<p><strong>20 May 2017</strong></p>
+<ul>
+<li>Release 9.164 - added.</li>
+</ul>
+<p>The <code>parceldivide</code> command allows you to divide land parcels.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Required Abilities</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>parceldivide</code></td><td><code>group</code>, <code>password</code></td><td><code>land</code></td><td>* <code>Parcel Management → Subdivide and join parcels</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            // divide the land by slicing out a parcel
+            // described by a rectangle defined by two
+            // point vectors corresponding to the
+            // south-west corner and north-east corner.
+            "command", "parceldivide",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "southwest", "&lt;190.501663, 68.421143, 23.906441&gt;",
+            "northeast", "&lt;199.804169, 71.81411, 23.93376&gt;",
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<p>The vector passed to the <code>southwest</code> and <code>northeast</code> represent point vectors that define a rectangle within a region that will be sliced into a separate parcel.</p>
+<pre><code class="language-text">
+                                           North
+                                             North-East
+                     y+  /                      |  point-vector
+                        /                       |
+                       /       South-West       |
+                      /          | point-vector |        NE
+                     +-----------|--------------|------+
+                    /////////////|//////////////|//////
+                   //////////////|///. . . . . .x/////
+                  ///////////////|//.//////////./////
+                 ////////////////|/.//////////./////
+      West      /////////////////|.//////////./////     East
+               //////////////////x. . . . . ./////
+              ///////////////////////////////////
+             ///////////////////////////////////
+            ///Region//////////////////////////
+           +-------------------------------------------
+         SW                                         x+
+                          South
+</code></pre>
+<p>When the command executes, any parcel that intersects the rectangle defined by the point-vectors passed to the <code>southwest</code> and <code>northeast</code> parameters will be inspected for permissions and then sliced to become a new self-standing parcel. The parcel can only be created if any of the following conditions are satisfied:</p>
+<ul>
+<li>Corrade is an estate manager</li>
+<li>Corrade is the owner of all the parcels that have to be sliced</li>
+<li>Corrade has the group permission to divide and join parcels for all parcels that must be sliced.</li>
+</ul>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>If you are looking to join parcels together, you would use the <a href="parceljoin.html">parceljoin command</a>.</li>
+</ul>

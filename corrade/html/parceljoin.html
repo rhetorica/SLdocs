@@ -1,0 +1,115 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "parceljoin",
+  "kind": "command",
+  "title": "parceljoin",
+  "page_title": "Join Parcels",
+  "summary": "The parceljoin command allows you to join land parcels together.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [
+    "parceldivide"
+  ],
+  "status": [],
+  "permissions": [
+    "land"
+  ],
+  "group_abilities": [],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    }
+  ],
+  "since": "9.164",
+  "changelog": [
+    {
+      "date": "20 May 2017",
+      "entries": [
+        "Release 9.164 - added."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/parceljoin",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/parceljoin",
+      "revision": "2025-10-29T07:14:22+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "index_entry": {
+    "parameters": "group, password",
+    "permissions": "land",
+    "changes": "Release 9.164 - added."
+  }
+}
+-->
+<p><strong>20 May 2017</strong></p>
+<ul>
+<li>Release 9.164 - added.</li>
+</ul>
+<p>The <code>parceljoin</code> command allows you to join land parcels together.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Required Abilities</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>parceljoin</code></td><td><code>group</code>, <code>password</code></td><td><code>land</code></td><td>* <code>Parcel Management → Subdivide and join parcels</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            // join land by coalescing all the parcels
+            // within the rectangle defined by the
+            // south-western, respectively north-eastern
+            // point vectors.
+            "command", "parceljoin",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "southwest", "&lt;190.501663, 68.421143, 23.906441&gt;",
+            "northeast", "&lt;199.804169, 71.81411, 23.93376&gt;",
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<p>The vector passed to the <code>southwest</code> and <code>northeast</code> represent point vectors that define a rectangle within a region.</p>
+<pre><code class="language-text">
+                                           North
+                                             North-East
+                     y+  /                      |  point-vector
+                        /                       |
+                       /       South-West       |
+                      /          | point-vector |        NE
+                     +-----------|--------------|------+
+                    /////////////|//////////////|//////
+                   //////////////|///. . . . . .x/////
+                  ///////////////|//.//////////./////
+                 ////////////////|/.//////////./////
+      West      /////////////////|.//////////./////     East
+               //////////////////x. . . . . ./////
+              ///////////////////////////////////
+             ///////////////////////////////////
+            ///Region//////////////////////////
+           +-------------------------------------------
+         SW                                         x+
+                          South
+</code></pre>
+<p>When the command executes, any parcel that intersects the rectangle defined by the point-vectors passed to the <code>southwest</code> and <code>northeast</code> parameters will be joined together as part of the larger encompassing parcel. The parcels can only be joined if any of the following conditions are satisfied:</p>
+<ul>
+<li>Corrade is an estate manager</li>
+<li>Corrade is the owner of all the parcels that have to be joined</li>
+<li>Corrade has the group permission to divide and join parcels for all parcels that must be joined.</li>
+</ul>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>If you are looking to divide parcels, you would use the <a href="parceldivide.html"> parceldivide command</a>.</li>
+</ul>

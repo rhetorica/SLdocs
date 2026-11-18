@@ -1,0 +1,143 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "batchaddtorole",
+  "kind": "command",
+  "title": "batchaddtorole",
+  "page_title": "Batch Add Avatars to Roles",
+  "summary": "The batchaddtorole command can be used to assign avatars en-bloc to multiple roles.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [
+    "getroles"
+  ],
+  "status": [],
+  "permissions": [
+    "group"
+  ],
+  "group_abilities": [
+    "Roles→Assign Members to Assigner's Roles",
+    "Roles→Assign Members to Any Role"
+  ],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "avatars",
+      "required": true
+    },
+    {
+      "name": "role",
+      "required": false,
+      "table": "optional parameters",
+      "values": [
+        {
+          "value": "A CSV list of role names or UUIDs.",
+          "description": "Assign avatars to the specified roles."
+        }
+      ]
+    },
+    {
+      "name": "target",
+      "required": false,
+      "table": "optional parameters",
+      "values": [
+        {
+          "value": "A group name or UUID.",
+          "description": "The group to act upon. If this parameter is omitted, then the command acts upon the configured group passed to the group parameter."
+        }
+      ]
+    }
+  ],
+  "since": "C10",
+  "changelog": [
+    {
+      "date": "26 January 2019",
+      "entries": [
+        "C10 - added."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/batchaddtorole",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/batchaddtorole",
+      "revision": "2025-10-29T07:14:21+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "group_abilities_text": "* For assigning to Corrade's role in the group: Roles→Assign Members to Assigner's Roles * For assigning to any role in the group: Roles→Assign Members to Any Role",
+  "index_entry": {
+    "parameters": "group, password, avatars",
+    "permissions": "group",
+    "changes": "C10 - added."
+  }
+}
+-->
+<p><strong>26 January 2019</strong></p>
+<ul>
+<li>C10 - added.</li>
+</ul>
+<p>The <code>batchaddtorole</code> command can be used to assign avatars en-bloc to multiple roles.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Required Group Abilities</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>batchaddtorole</code></td><td><code>group</code>, <code>password</code>, <code>avatars</code></td><td><code>group</code></td><td>* For assigning to Corrade's role in the group: <code>Roles→Assign Members to Assigner's Roles</code><br/>
+ * For assigning to any role in the group: <code>Roles→Assign Members to Any Role</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "batchaddtorole",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            // Assign all avatars to these two roles.
+            "role", wasURLEscape(
+                wasListToCSV(
+                    [
+                        "The Good Role",
+                        "a7440dd7-70f4-4267-b059-33c8c7c01e60"
+                    ]
+                )
+            ),
+            "avatars", wasURLEscape(
+                wasListToCSV(
+                    [
+                        "Philip Linden",
+                        // Agent by UUID
+                        "ff19c6b5-4824-4de3-995a-d739d588cf18",
+                        "Ectogram Resident"
+                    ]
+                )
+            ),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<p>The command will return a list of avatars that could not be assigned to the roles.</p>
+<table>
+<thead>
+<tr>
+<th>Optional Parameters</th><th>Possible Value</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>role</code></td><td>A CSV list of role names or UUIDs.</td><td>Assign avatars to the specified roles.</td>
+</tr><tr>
+<td><code>target</code></td><td>A group name or UUID.</td><td>The group to act upon. If this parameter is omitted, then the command acts upon the configured group passed to the <code>group</code> parameter.</td>
+</tr></tbody></table>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Note that in the Linden protocol, role names are not unique, such that a command sending a role name instead of a role UUID would be ambiguous in a context where two roles with the same name exist. In other words, in case you have multiple roles with the same name, it is better to previously issue a <a href="getroles.html">getroles</a> command to retrieve a list of roles and their corresponding UUIDs and then issue the command by setting <code>role</code> to an UUID instead of a name.</li>
+</ul>

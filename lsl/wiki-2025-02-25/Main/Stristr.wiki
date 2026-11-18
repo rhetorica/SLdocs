@@ -1,0 +1,54 @@
+{{LSL_Function
+|func=Stristr
+|mode=user
+|p1_type=string|p1_name=haystack|p1_desc=The input string
+|p2_type=string|p2_name=needle|p2_desc=the search within
+|p3_type=integer|p3_name=after_needle|p3_desc=If [[TRUE]], '''Stristr''' returns the part of the '''haystack''' after the first occurrence of the '''needle''', otherwise before first occurrence.
+|return_type=string
+|return_text=containing the text from '''haystack''' that comes before or after '''needle'''.
+|func_desc=Returns part of '''haystack''' string from the first occurrence of '''needle''' to the end of '''haystack'''. 
+|func_footnote
+|spec=<source lang="lsl2">//Function created by Ugleh Ulrik
+string stristr(string haystack, string needle, integer after_needle){
+    if(haystack)
+    {//we have a haystack, it's not ""
+        //Now find us a needle!
+        integer pos = llSubStringIndex(haystack, needle);
+        if(~pos)
+        {//We have found a needle!
+            if(after_needle)//return what comes after needle
+                return llGetSubString(haystack, pos + llStringLength(needle), -1);
+            return llDeleteSubString(haystack, pos, -1);
+        }
+    }
+    return "";
+}
+</source>
+|examples=
+This example uses its basic feature, to provide the content left, or right of the searched string.
+<source lang="lsl2">default
+{
+    touch_start(integer total_number)
+    {
+         string source = "Hello there, Ugleh is my name!";
+         string mess = stristr(source,"Ugleh",TRUE); //True means after Needle
+         llOwnerSay(mess);//outputs  "  is my name!"
+         
+         mess = stristr(source,"Ugleh",FALSE); //False means before Needle.
+         llOwnerSay(mess);//outputs "Hello there, "
+    }
+}</source>
+|helpers
+|notes
+|also
+|also_functions=
+{{LSL DefineRow||[[llSubStringIndex]]|Find a string in another string}}
+{{LSL DefineRow||[[llParseString2List]]|Split a string up into a list}}
+{{LSL DefineRow||[[llParseStringKeepNulls]]|Like llParseString2List but it keeps empty strings}}
+{{LSL DefineRow||[[llListFindList]]|Like [[llSubStringIndex]] but for lists}}
+|also_articles
+|cat1=Examples
+|cat2=User-Defined_Functions
+|cat3
+|cat4
+}}

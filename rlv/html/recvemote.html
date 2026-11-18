@@ -1,0 +1,67 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "recvemote",
+  "kind": "behaviour",
+  "title": "@recvemote",
+  "summary": "Hides emotes (/me ...) seen in public chat, replacing them with \"/me ...\", with exceptions per sender UUID.",
+  "aliases": ["recvemote_sec"],
+  "categories": ["Chat", "Emote"],
+  "related": ["recvemotefrom", "recvchat", "rediremote", "permissive"],
+  "status": [],
+  "forms": ["=n/y", "=add/rem"],
+  "options": ["<uuid> (exception)"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "2651-2664"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1053-1091"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llviewermessage.cpp", "lines": "2279-2298"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "469-491"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@recvemote=n</code> hides the content of emotes from others in local chat. <code>@recvemote_sec</code> is the secure variant, which only honours exceptions issued by the same object.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@recvemote=&lt;y|n&gt;
+@recvemote_sec=&lt;y|n&gt;
+@recvemote:&lt;uuid&gt;=&lt;add|rem&gt;     exception for this sender</code></pre>
+
+<h2>Specification</h2>
+<p>The filter applies to the same messages as <a href="recvchat.html">@recvchat</a> (the user's own attachments, <code>llRegionSayTo</code>, and RLV commands from <code>llOwnerSay</code> are exempt), and it runs after the @recvchat filter if both are active.</p>
+<ul>
+<li>Marine: if the message contains <code>/me</code> <em>anywhere</em>, everything from that point is replaced by <code>/me ...</code> and any text before it is kept. With <code>RestrainedLoveShowEllipsis</code> off, only the text before <code>/me</code> remains (often an empty line).</li>
+<li>CoolVL: only messages that <em>start</em> with <code>/me </code> or <code>/me'</code> are treated as emotes. They become <code>/me ...</code>, or are dropped entirely with <code>RestrainedLoveShowEllipsis</code> off.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li>Exceptions match the sender's UUID, not its owner.</li>
+<li>In Marine's version, a normal message that merely contains the substring <code>/me</code> (for example a URL path) is cut from that point.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@recvemote=n");
+llOwnerSay("@recvemote:" + (string)partner + "=add");   // still see partner's emotes</code></pre>
+
+<h2>Notes</h2>
+<p>Spec discrepancy: the spec says emotes are "discarded". In the code they are replaced by <code>/me ...</code> unless the ellipsis display setting is off.</p>
+
+<h2>See also</h2>
+<ul>
+<li><a href="recvemotefrom.html">@recvemotefrom</a>, <a href="recvchat.html">@recvchat</a>, <a href="rediremote.html">@rediremote</a>, <a href="permissive.html">@permissive</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: llviewermessage.cpp:2651-2664. The test is <code>containsWithoutException("recvemote", from_id) || contains("recvemotefrom:"+from_id) || contains("recvemotefrom:"+owner_id)</code>, then <code>mesg.find("/me")</code>.</li>
+<li><code>recvemote_sec</code> is handled by <code>containsWithoutException</code> (RRInterface.cpp:1053-1091).</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>How an emote is detected and what is shown differ, as described in the Specification above (llviewermessage.cpp:2279-2298 in CoolVL).</li>
+<li>CoolVL exempts every <code>llOwnerSay</code> message. Marine exempts only those that start with <code>@</code>.</li>
+</ul>

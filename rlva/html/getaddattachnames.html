@@ -1,0 +1,53 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "getaddattachnames",
+  "kind": "query",
+  "title": "@getaddattachnames",
+  "summary": "Replies with a comma-separated list of attachment points the user is currently allowed to attach to.",
+  "aliases": [],
+  "categories": ["Attachments", "Query"],
+  "related": ["getattachnames", "getremattachnames", "addattach", "detach", "getaddoutfitnames"],
+  "status": ["experimental"],
+  "forms": ["=<channel>"],
+  "options": ["head|torso|arms|legs|hud (optional attachment group filter)"],
+  "flags": ["experimental"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "308"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "3484-3488, 3650-3694"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvlocks.h", "lines": "439-455"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@getaddattachnames[:&lt;group&gt;]=&lt;channel&gt;</code> lists every attachment point where something could be attached right now, given the active attachment locks (<a href="addattach.html">@addattach</a>, <a href="detach.html">@detach</a>-style locks on worn items, etc.).</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getaddattachnames[:&lt;group&gt;]=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>Same as <a href="getattachnames.html">@getattachnames</a>: an optional group filter (<code>head</code>, <code>torso</code>, <code>arms</code>, <code>legs</code>, <code>hud</code>; anything else means no filter) and a positive reply channel.</p>
+
+<h2>Return value</h2>
+<p>Comma-separated attachment point names. A point is included if <code>RlvAttachmentLocks::canAttach(point)</code> includes the "wear" bit: the point is not add-locked, and either it is empty, holds only unlocked items (wear replace possible), or holds locked items but still accepts an additional attachment (wear add).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>It reports what the <em>locks</em> allow, not what the user physically has in inventory.</li>
+<li>Experimental: present only with <code>RLVaExperimentalCommands</code> enabled (default on).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getaddattachnames=4242");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 308; handled by <code>onGetAttachNames</code>, <code>rlvhandler.cpp</code> 3676-3678 (<code>gRlvAttachmentLocks.canAttach(pAttachPt) &amp; RLV_WEAR</code>). Lock mask semantics: <code>rlvlocks.h</code> 439-455.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getattachnames.html">@getattachnames</a>, <a href="getremattachnames.html">@getremattachnames</a>, <a href="getaddoutfitnames.html">@getaddoutfitnames</a>, <a href="addattach.html">@addattach</a></li>
+</ul>

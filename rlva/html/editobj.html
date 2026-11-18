@@ -1,0 +1,60 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "editobj",
+  "kind": "behaviour",
+  "title": "@editobj",
+  "summary": "Prevents the user from editing one specific object (linkset), named by UUID.",
+  "aliases": [],
+  "categories": ["Building", "World interaction"],
+  "related": ["edit", "editattach", "editworld"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["<uuid> (required: the object that may not be edited)"],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "110"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "1796-1813"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "467-483"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvcommon.cpp", "lines": "871-883"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@editobj:&lt;uuid&gt;=n</code> blocks editing a single object. It is the inverse of an <a href="edit.html">@edit</a> exception: instead of a general ban with a whitelist, it is a blacklist entry.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@editobj:&lt;uuid&gt;=&lt;n|add&gt;
+@editobj:&lt;uuid&gt;=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var></dt>
+<dd>Required. Matched against the root prim of the object being edited, so use the root prim's key to protect a whole linkset. A missing or unparsable UUID fails with an option error.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>The option type is <code>RLV_OPTION_EXCEPTION</code>: RLVa stores the UUID in its exception table under <code>RLV_BHVR_EDITOBJ</code> <em>and</em> reference-counts the behaviour, so each entry also counts as an active restriction and shows up in <a href="getstatus.html">@getstatus</a> as <code>editobj:&lt;uuid&gt;</code>.</li>
+<li>All <code>@editobj</code> entries from every object are pooled: the object is blocked if any object listed it.</li>
+<li>When any <code>@editobj</code> entry exists, deleting or returning the selection is checked object by object, and a blocked object cannot be deleted or returned either.</li>
+<li>No <code>_sec</code> form.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Make sure this device itself can't be edited by its wearer
+llOwnerSay("@editobj:" + (string)llGetLinkKey(LINK_ROOT) + "=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 110 as <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_EXCEPTION&gt;</code>; generic exception handler <code>rlvhandler.cpp</code> 1796-1813.</li>
+<li>Check in <code>RlvActions::canEdit(pObj)</code>, <code>rlvactions.cpp</code> 480: <code>!hasBehaviour(EDITOBJ) || !isException(EDITOBJ, root)</code>. Delete/return: <code>rlvcommon.cpp</code> 871-883.</li>
+<li>The user's table marks this behaviour only under "exception" and not y/n, which matches the code: it is only usable with an option.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="edit.html">@edit</a>, <a href="editattach.html">@editattach</a>, <a href="editworld.html">@editworld</a></li>
+</ul>

@@ -1,0 +1,75 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "camzoommin",
+  "kind": "behaviour",
+  "title": "@camzoommin",
+  "summary": "Prevents the user from zooming the camera out (widening the field of view) beyond a minimum zoom multiplier.",
+  "aliases": [],
+  "categories": ["Camera and view"],
+  "related": ["camzoommax", "setcam_fovmax", "setcam_fovmin", "getcam_zoommin", "getcam_fovmax", "getcam_zoom", "getcam_fov"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [{"name": "min_multiplier", "type": "float", "optional": true, "desc": "Minimum zoom multiplier (1.0 = default 60 degree view). Omitted means 1.5."}],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "260-263"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "940-972"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1307-1314"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6338-6420"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewercamera.cpp", "lines": "816-835"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "996-1033"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1455-1466"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7484-7585"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llviewercamera.cpp", "lines": "795-812"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While active, <code>@camzoommin</code> stops the user from zooming the camera out (Ctrl-8, which widens the field of view) past a minimum zoom multiplier. A multiplier of 1.0 is the viewer's default 60° vertical field of view. A multiplier of 2.0 gives 30°, so a minimum of 2.0 keeps the view at 30° or narrower.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@camzoommin[:&lt;min_multiplier&gt;]=&lt;n|y&gt;</code></pre>
+<p><code>add</code> and <code>rem</code> work in place of <code>n</code> and <code>y</code>, as for every restriction.</p>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>min_multiplier</var></dt>
+<dd>A float, parsed with <code>atof()</code>. Text that isn't a number gives 0, and 0 means "no limit" (see Caveats). If the option is left out, the viewer uses 1.5, the default every RLV numeric restriction gets when called without a value.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>If several objects issue <code>@camzoommin</code>, the viewer keeps the <strong>highest</strong> value.</li>
+<li>A value of exactly 0 is treated as "no restriction" (<code>mCamZoomMin</code> is reset to −1000000). A negative value is kept, but it can never be reached, so it has no effect.</li>
+<li>If the effective minimum is higher than the effective maximum (from <a href="camzoommax.html">@camzoommax</a> or <a href="setcam_fovmin.html">@setcam_fovmin</a>), the minimum is lowered to the maximum.</li>
+<li><a href="setcam_fovmax.html">@setcam_fovmax</a> is folded into the same limit: a maximum field of view <var>f</var> counts as a minimum zoom of 60°/<var>f</var> (in radians, <code>DEFAULT_FIELD_OF_VIEW / f</code>), and the stricter of the two wins.</li>
+<li>The limit is applied in <code>LLViewerCamera::setDefaultFOV()</code>, after the viewer's own clamp to its min/max view, so the RLV value can push the field of view outside the viewer's normal range. When the restriction is added, the viewer calls <code>setDefaultFOV()</code> with the saved <code>CameraAngle</code>, so the current view snaps into the new limit at once.</li>
+<li>When the restriction is removed, the camera limits are recomputed, but the field of view isn't reset: the user just becomes free to zoom out again.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Keep the view at 30 degrees or narrower (zoom x2 or more)
+llOwnerSay("@camzoommin:2=n");
+
+// Lift it again
+llOwnerSay("@camzoommin:2=y");</code></pre>
+<p>To remove the restriction, <code>=y</code> must repeat the same option string, because the stored restriction is <code>camzoommin:2</code>.</p>
+
+<h2>See also</h2>
+<ul>
+<li><a href="camzoommax.html">@camzoommax</a>, <a href="setcam_fovmin.html">@setcam_fovmin</a>, <a href="setcam_fovmax.html">@setcam_fovmax</a></li>
+<li><a href="getcam_zoommin.html">@getcam_zoommin</a>, <a href="getcam_fovmax.html">@getcam_fovmax</a>, <a href="getcam_zoom.html">@getcam_zoom</a>, <a href="getcam_fov.html">@getcam_fov</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li><code>RRInterface::updateCameraLimits()</code> (RRInterface.cpp 6338-6420) sets <code>mCamZoomMin = getMax("camzoommin", -EXTREMUM)</code> and treats 0 as unset (6350-6351). It then folds in <code>setcam_fovmax</code> (6366-6374) and clamps min to max (6407-6409).</li>
+<li><code>getMax()</code> (940-972) parses each stored restriction with <code>atof()</code> and uses 1.5 when the option is empty.</li>
+<li><code>RRInterface::add()</code> (1307-1314) calls <code>updateCameraLimits()</code> for any behaviour starting with <code>cam</code> or <code>setcam</code>, then <code>setDefaultFOV(CameraAngle)</code> for <code>camzoommax</code>, <code>camzoommin</code>, <code>setcam_fovmin</code> and <code>setcam_fovmax</code>.</li>
+<li>Enforcement is in <code>LLViewerCamera::setDefaultFOV()</code> (llviewercamera.cpp 816-835): if <code>60°/fov &lt; mCamZoomMin</code>, the FOV is set to <code>60°/mCamZoomMin</code>.</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL in how <code>@camzoommin</code> is parsed or enforced. CoolVL re-applies <code>setDefaultFOV()</code> from <code>refreshCachedVariable()</code> as well as from <code>add()</code> (mkrlinterface.cpp 730-733 and 1455-1466), so the snap also happens on removal there. <span class="unverified">On removal this has no visible effect, because the stored angle is already inside the remaining limits.</span> CoolVL lists <code>camzoommin</code> in its blacklistable camera commands (mkrlinterface.cpp 518). Marine's blacklist is disabled.</p>

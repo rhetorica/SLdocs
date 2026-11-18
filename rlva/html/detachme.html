@@ -1,0 +1,80 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "detachme",
+  "kind": "force",
+  "title": "@detachme",
+  "summary": "Makes the issuing attachment detach itself into inventory.",
+  "aliases": [],
+  "categories": [
+    "Attachments"
+  ],
+  "related": [
+    "detach",
+    "remattach",
+    "clear"
+  ],
+  "status": [],
+  "forms": [
+    "=force"
+  ],
+  "options": [
+    "none"
+  ],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "289"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2911-2925"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llvoavatarself.cpp",
+      "lines": "1831-1838"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "note": "User's command table for RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@detachme=force</code> detaches the object that sends it, if that object is an attachment. It's a convenient way for an attachment to remove itself without needing <code>PERMISSION_ATTACH</code>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@detachme=force</code></pre>
+
+<h2>Parameters</h2>
+<p>None. Any option fails with an option error.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Attachment locks still apply. The detach goes through <code>LLVOAvatarSelf::detachAttachmentIntoInventory()</code>, which refuses locked items. <span class="unverified">An object that has set <code>@detach=n</code> on itself must release it (or <code>@clear</code>) before <code>@detachme=force</code> works.</span></li>
+<li><code>nostrip</code> naming is <em>not</em> honoured (code comment: "should respect locks but shouldn't respect things like nostrip").</li>
+<li>If the issuer isn't an attachment, or can't be found, the command does nothing and still reports success.</li>
+<li>It isn't batched with other force-wear commands: the detach request is sent immediately.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@clear,detachme=force");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered as <code>RlvForceProcessor&lt;RLV_BHVR_DETACHME&gt;("detachme")</code> (rlvhelper.cpp:289). Handler: rlvhandler.cpp:2911-2925.</li>
+<li>The lock check is at llvoavatarself.cpp:1831-1838 (<code>gRlvAttachmentLocks.canDetach(item)</code>, with an exception for the FS bridge).</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="detach.html">@detach</a></li><li><a href="remattach.html">@remattach</a></li></ul>

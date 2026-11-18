@@ -1,0 +1,88 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "sharedunwear",
+  "kind": "behaviour",
+  "title": "@sharedunwear",
+  "summary": "Prevents taking off anything worn from the #RLV shared folder tree (extended command).",
+  "aliases": [],
+  "categories": [
+    "Outfit",
+    "Shared folders"
+  ],
+  "related": [
+    "sharedwear",
+    "unsharedunwear",
+    "unsharedwear",
+    "detachallthis"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y"
+  ],
+  "options": {
+    "type": "none (legacy handler)"
+  },
+  "flags": [
+    "extended"
+  ],
+  "since": "RLVa-1.3.0g",
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "148"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1645-1659"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvlocks.cpp",
+      "lines": "1018-1025"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvinventory.cpp",
+      "lines": "291-303"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@sharedunwear=n</code> places a remove lock on the whole <code>#RLV</code> shared folder subtree: any item worn from a folder under <code>#RLV</code> cannot be taken off (detached or removed), whether by the user or by RLV force commands. It is part of RLVa's <strong>extended</strong> command set.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sharedunwear=&lt;n|y|add|rem&gt;</code></pre>
+<p>No option; any option fails with <code>RLV_RET_FAILED_OPTION</code>.</p>
+
+<h2>Specification</h2>
+<ul>
+<li>Implemented as a folder lock: source = shared path <code>""</code> (the <code>#RLV</code> root), permission DENY, scope SUBTREE, lock type REMOVE.</li>
+<li>Its counterpart <a href="sharedwear.html">@sharedwear</a> uses the same lock with type ADD. <a href="unsharedunwear.html">@unsharedunwear</a> does the opposite: it locks everything <em>outside</em> <code>#RLV</code>.</li>
+<li>Folder locks are re-evaluated as items move, so moving an item out of <code>#RLV</code> unlocks it. <span class="unverified">Whether the user can move it while worn depends on other restrictions.</span></li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@sharedunwear=n");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="sharedwear.html">@sharedwear</a>, <a href="unsharedunwear.html">@unsharedunwear</a>, <a href="unsharedwear.html">@unsharedwear</a>, <a href="detachallthis.html">@detachallthis</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourInfo("sharedunwear", RLV_BHVR_SHAREDUNWEAR, RLV_TYPE_ADDREM, BHVR_EXTENDED)</code>, <code>rlvhelper.cpp:148</code>.</li>
+<li>Legacy handler in <code>processAddRemCommand</code>, <code>rlvhandler.cpp:1645-1659</code> (marked "Added: RLVa-1.3.0g"). Shared path resolution: <code>rlvlocks.cpp:1018-1025</code>, <code>rlvinventory.cpp:291-303</code> (an empty path resolves to the <code>#RLV</code> root).</li>
+</ul>

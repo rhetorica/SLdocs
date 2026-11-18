@@ -1,0 +1,72 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "showinv",
+  "kind": "behaviour",
+  "title": "@showinv",
+  "summary": "Closes the inventory windows and keeps them closed; in Marine's viewer it also stops the user giving inventory away.",
+  "aliases": [],
+  "categories": ["Inventory"],
+  "related": ["viewnote", "viewscript", "viewtexture", "unsharedwear", "unsharedunwear", "share"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "423"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "474-492"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "145-161"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llpanelmaininventory.cpp", "lines": "985-998"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "353-364"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltexturectrl.cpp", "lines": "425-436"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llgiveinventory.cpp", "lines": "393-403"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llgiveinventory.cpp", "lines": "508-518"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltooldraganddrop.cpp", "lines": "2248-2258"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltooldraganddrop.cpp", "lines": "3266-3276"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llpaneloutfitedit.cpp", "lines": "616-627"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/llui/llfloater.cpp", "lines": "619"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llfloaterinventory.cpp", "lines": "228-235"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llfloaterinventory.cpp", "lines": "759-765"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llfloaterinventory.cpp", "lines": "892-897"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llfloaterinventory.cpp", "lines": "951-956"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/lltoolbar.cpp", "lines": "346"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/lltexturectrl.cpp", "lines": "575"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "762-765"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@showinv=n</code> is in force, the user can't use their inventory. Any open inventory window closes as soon as the restriction arrives, and inventory windows can't be reopened until it is lifted.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@showinv=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>This restriction does not stop scripts attaching or detaching things through <code>@attach</code>/<code>@detach</code> and friends, and it doesn't stop scripts reading the shared <code>#RLV</code> folder (<a href="getinv.html">@getinv</a>, etc.).</li>
+<li>Marine's viewer also stops the user <em>giving</em> inventory (items and folders) while the restriction is active, so that inventory offers can't be used to get around communication restrictions. It also refuses inventory dropped on texture pickers, and hides the "add wearables" pane of the outfit editor. The spec doesn't mention any of this.</li>
+<li>Notecards, scripts and textures that are already open stay open. Use <a href="viewnote.html">@viewnote</a>, <a href="viewscript.html">@viewscript</a> and <a href="viewtexture.html">@viewtexture</a> to stop them being opened.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@showinv=n");   // close and lock the inventory
+llOwnerSay("@showinv=y");   // release</code></pre>
+
+<h2>Implementation notes</h2>
+<p>Marine's viewer:</p>
+<ul>
+<li>The restriction is cached in <code>mContainsShowinv</code> (RRInterface.cpp:423). When it is added, <code>refreshCachedVariable</code> hides <code>panel_main_inventory</code>, calls <code>setVisibleAll("inventory", false)</code> and hides the outfit editor's add-wearables panel (RRInterface.cpp:474-492).</li>
+<li><code>LLPanelMainInventory::draw()</code> closes its parent floater every frame while the flag is set (llpanelmaininventory.cpp:985-998). <code>RRHelper::preventFloater</code> refuses to make <code>floater_my_inventory</code> visible (RRInterface.cpp:145-161, called from llfloater.cpp:619). The "inventory" toolbar action is disabled (llagent.cpp:353-364).</li>
+<li>Giving items and folders is blocked in <code>LLGiveInventory</code> (llgiveinventory.cpp:393-403, 508-518) and in the drag-and-drop give paths (lltooldraganddrop.cpp:2248-2258, 3266-3276).</li>
+<li>Drag-and-drop onto texture pickers is refused (lltexturectrl.cpp:425-436). The outfit editor's add-wearables pane is hidden (llpaneloutfitedit.cpp:616-627).</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL closes and refuses inventory floaters (llfloaterinventory.cpp:228-235, 759-765, 892-897, 951-956), disables the Inventory toolbar button (lltoolbar.cpp:346) and refuses texture-picker drops (lltexturectrl.cpp:575).</li>
+<li>CoolVL has no <code>@showinv</code> check on giving inventory. Its give-by-drag path is only blocked by <a href="shownames.html">@shownames</a> or <a href="shownametags.html">@shownametags</a>. <span class="unverified">So under CoolVL a user with @showinv may still be able to give items, for example from an open profile or IM session, as long as they can reach an inventory item.</span></li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="viewnote.html">@viewnote</a>, <a href="viewscript.html">@viewscript</a>, <a href="viewtexture.html">@viewtexture</a>, <a href="share.html">@share</a></li></ul>

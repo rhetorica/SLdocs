@@ -1,0 +1,97 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "buy",
+  "kind": "behaviour",
+  "title": "@buy",
+  "summary": "Prevents buying objects or their contents and paying objects (vendors).",
+  "aliases": [],
+  "categories": [
+    "Economy"
+  ],
+  "related": [
+    "pay"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y"
+  ],
+  "options": [
+    "none"
+  ],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "99"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1927-1944"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "428-434"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "508-514"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/lltoolpie.cpp",
+      "lines": "315-325"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "note": "User's command table for RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@buy=n</code> blocks commerce with in-world objects. While it's active:</p>
+<ul>
+<li>the Buy object, Buy contents and Pay object floaters are blocked from opening;</li>
+<li>the Buy and Pay entries in the object context menu, and the click-to-buy and click-to-pay actions, are disabled (and the cursor doesn't change to the buy or pay cursor);</li>
+<li>area search's buy action is filtered.</li>
+</ul>
+<p>Paying <em>avatars</em> isn't affected; use <a href="pay.html">@pay</a> for that.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@buy=&lt;n|add|y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Despite the name, paying an object counts as "buying" here: <code>RlvActions::canPayObject()</code> checks <code>@buy</code>, not <code>@pay</code>.</li>
+<li><span class="unverified">Buying land is not covered by any check that refers to this behaviour.</span></li>
+<li>This is an RLVa-specific behaviour (shown in bold in the user's table).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@buy=n,pay=n"); // no spending at all</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered as <code>RlvBehaviourGenericToggleProcessor&lt;RLV_BHVR_BUY, RLV_OPTION_NONE&gt;("buy")</code> (rlvhelper.cpp:99). The toggle handler adds or removes generic floater filters for <code>buy_object</code>, <code>buy_object_contents</code> and <code>pay_object</code> (rlvhandler.cpp:1927-1944).</li>
+<li><code>RlvActions::canBuyObject()</code> (rlvactions.cpp:428-434) and <code>RlvActions::canPayObject()</code> (rlvactions.cpp:508-514) both test <code>RLV_BHVR_BUY</code>. Call sites: llviewermenu.cpp:5062, 6917, 8732; lltoolpie.cpp:320-322, 593, 616; fsareasearch.cpp:1968.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="pay.html">@pay</a></li>
+</ul>

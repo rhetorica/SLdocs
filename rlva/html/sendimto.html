@@ -1,0 +1,82 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "sendimto",
+  "kind": "behaviour",
+  "title": "@sendimto",
+  "summary": "Prevents sending instant messages to one specific avatar or group.",
+  "aliases": [
+    "sendimto_sec"
+  ],
+  "categories": [
+    "IM"
+  ],
+  "related": [
+    "sendim",
+    "startimto",
+    "recvimfrom"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y"
+  ],
+  "options": {
+    "type": "RLV_OPTION_EXCEPTION"
+  },
+  "flags": [
+    "strict"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "142"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1796-1812"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "195-204"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@sendimto:&lt;uuid&gt;=n</code> blocks IMs to the given avatar (or group) only. Each use adds the UUID to a block list and is reference-counted.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sendimto:&lt;uuid&gt;=&lt;n|y|add|rem&gt;
+@sendimto_sec:&lt;uuid&gt;=&lt;n|y&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>uuid</var></dt><dd>Required. Avatar key or group key. A missing or invalid UUID fails with <code>RLV_RET_FAILED_OPTION</code>.</dd></dl>
+
+<h2>Specification</h2>
+<p>An IM to <var>recipient</var> is blocked when <code>@sendimto</code> is held and <var>recipient</var> is in its list (see <a href="sendim.html">@sendim</a> for the full formula and for how sessions, conferences, lures and teleport requests are filtered). Blocked messages are sent with the text <code>*** IM blocked by sender's viewer</code>.</p>
+<p><strong>Strict form.</strong> The dictionary flags this behaviour strict, so <code>@sendimto_sec:&lt;uuid&gt;=n</code> is accepted. <span class="unverified">Because the list here is a block list, strict checking makes it narrower: a recipient only counts as listed when every strict holder lists it.</span></p>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@sendimto:" + (string)rival + "=n");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="sendim.html">@sendim</a>, <a href="startimto.html">@startimto</a>, <a href="recvimfrom.html">@recvimfrom</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_EXCEPTION&gt;("sendimto", RLV_BHVR_SENDIMTO, BHVR_STRICT)</code>, <code>rlvhelper.cpp:142</code>. Generic handler <code>rlvhandler.cpp:1796-1812</code> records the UUID via <code>addException</code> and reference-counts.</li>
+<li>Check: <code>rlvactions.cpp:195-204</code>.</li>
+<li>The user's table has no y/n tick for this row, only <code>_sec</code> and exception; the code accepts <code>=n</code>/<code>=y</code> (with a required option).</li>
+</ul>

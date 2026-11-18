@@ -1,0 +1,90 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "recvim",
+  "kind": "behaviour",
+  "title": "@recvim",
+  "summary": "Prevents the avatar from reading incoming instant messages: their text is replaced and the sender is told the message was not read, with exceptions per avatar UUID or group name.",
+  "aliases": ["recvim_sec"],
+  "categories": ["IM"],
+  "related": ["recvimfrom", "sendim", "startim", "permissive", "recvchat"],
+  "status": [],
+  "forms": ["=n/y", "=add/rem"],
+  "options": ["<uuid> (exception)", "<group_name> (exception)", "allgroups (exception)"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "692-700"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "778-805"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "1268-1275"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "1430-1440"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "1466-1495"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "1678-1683"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "1924-1930"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimview.cpp", "lines": "4408-4414"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "5172-5178"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "120-122"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7253-7282"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llimmgr.cpp", "lines": "2000-2035"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llimmgr.cpp", "lines": "2505-2528"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "559-583"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@recvim=n</code> stops the avatar from reading incoming IMs. The text of a blocked IM is replaced, and for one-to-one IMs the sender automatically receives a reply saying the message could not be read. Exceptions can be granted to individual avatars or, since 2.9.29, to group chats by name. <code>@recvim_sec</code> is the secure variant, which only honours exceptions from the same object.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@recvim=&lt;y|n&gt;
+@recvim_sec=&lt;y|n&gt;
+@recvim:&lt;uuid&gt;=&lt;add|rem&gt;          exception for an avatar
+@recvim:&lt;group_name&gt;=&lt;add|rem&gt;    exception for a group chat
+@recvim:allgroups=&lt;add|rem&gt;       exception for all group chats</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var></dt><dd>Avatar UUID of a sender whose IMs stay readable.</dd>
+<dt><var>group_name</var></dt><dd>The group (session) name. Commands are lower-cased, and the comparison is effectively case-insensitive. Remove any <code>,</code> from the name, because commas separate RLV commands.</dd>
+<dt><code>allgroups</code></dt><dd>Exempts every group chat.</dd>
+</dl>
+
+<h2>Specification</h2>
+<p>Behaviour in Marine's viewer:</p>
+<ul>
+<li><strong>One-to-one IMs</strong> from a restricted sender appear as <code>...</code> (with the "Saved" prefix for offline IMs). The viewer sends the sender an automatic do-not-disturb style reply whose text is the debug setting <code>RestrainedLoveRecvimMessage</code> (default: "The Resident you messaged is prevented from reading your instant messages at the moment, please try again later."), under the name "<var>Your Name</var> using viewer <var>RLV version string</var>". The normal do-not-disturb auto-response is not sent for such senders.</li>
+<li><strong>Group and conference IMs</strong> appear as <code>...</code> when the sender is restricted <em>and</em> neither the group name nor <code>allgroups</code> is an exception (or when <a href="recvimfrom.html">@recvimfrom</a> names the group or <code>allgroups</code>). No auto-reply is sent, so group members aren't spammed. The first message of a newly opened conference/ad-hoc session from a restricted sender is dropped.</li>
+<li><strong>Other places IM text appears</strong>: friendship-offer messages and teleport-offer (lure) messages from a restricted sender are shown as <code>(Hidden)</code>, and the message attached to a L$ payment is blanked.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Object IMs (<code>llInstantMessage</code>) are not filtered in Marine's viewer.</strong> The <code>@recvim</code> check for <code>IM_FROM_TASK</code> sits between a <code>break;</code> and the <code>case IM_FROM_TASK:</code> label, so it can never run.</li>
+<li><span class="unverified">IMs that arrive while the viewer is offline (delivered at login) go through the same path and are hidden, but the automatic reply is still sent.</span></li>
+<li>Marine's group-name sanitising has a bug: the second <code>stringReplace</code> starts again from the original session name, so commas are not actually removed before comparison (only <code>;</code> is). Groups whose names contain a comma can't be matched as exceptions.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Block IMs except from the owner and the owner's group chat
+llOwnerSay("@recvim=n,recvim:" + (string)ownerKey + "=add,recvim:my club=add");</code></pre>
+
+<h2>Notes</h2>
+<p>Spec discrepancy: the spec says every incoming IM is "discarded". In the code the text is replaced by <code>...</code> and the IM still shows up in the session. Object IMs aren't affected at all (see Caveats).</p>
+
+<h2>See also</h2>
+<ul>
+<li><a href="recvimfrom.html">@recvimfrom</a>, <a href="sendim.html">@sendim</a>, <a href="startim.html">@startim</a>, <a href="permissive.html">@permissive</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine, llimprocessing.cpp: the do-not-disturb branch is skipped for restricted senders (699); one-to-one replacement and auto-reply (778-805); group/conference handling (1430-1440, 1466-1495, using <code>stringReplace</code> on <code>session-&gt;mName</code>); dead <code>IM_FROM_TASK</code> check (1268-1275); lure messages (1678-1683); friendship offers (1924-1930).</li>
+<li>llimview.cpp:4408-4414 drops session-invitation messages; llviewermessage.cpp:5172-5178 blanks payment descriptions.</li>
+<li><code>recvim_sec</code> is handled generically by <code>containsWithoutException</code> (RRInterface.cpp:1053-1091). The default messages are in RRInterface.cpp:121-122 and are overridden from settings in llstartup.cpp:512-513.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL centralises the checks in <code>canReceiveIM</code> (mkrlinterface.cpp:7253-7258). A blocked one-to-one IM reads <code>*** IM blocked by your viewer</code> instead of <code>...</code>. The auto-reply works the same way and uses the per-account setting <code>RestrainedLoveRecvimMessage</code>.</li>
+<li>CoolVL drops group and conference messages from restricted senders entirely instead of showing <code>...</code>. For group sessions, CoolVL tests <code>canSendGroupIM</code> (the <code>@sendim</code> rules) on <em>incoming</em> group messages (llimmgr.cpp:2516-2521). Its <code>canReceiveGroupIM</code> exists but is unused, <span class="unverified">so in CoolVL group exceptions to @recvim probably have no effect, and @sendim affects reading group chat</span>.</li>
+<li>CoolVL's group-name helpers strip both <code>,</code> and <code>;</code> correctly, but combine the conditions differently from Marine (see <a href="sendim.html">@sendim</a>).</li>
+</ul>

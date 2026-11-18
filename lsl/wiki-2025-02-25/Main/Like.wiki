@@ -1,0 +1,44 @@
+{{LSL_Function
+|mode=user
+|func=like
+|p1_type=string|p1_name=value
+|p2_type=string|p2_name=mask
+|return_type=integer
+|return_text=that is [[TRUE]] if '''value''' tested positive for '''mask''', otherwise it is [[FALSE]]. 
+|func_desc=See if one word matches part of another.
+|func_footnote=
+You can, for example, loop through a list, passing it extracted values from the list and the mask, and it will let you pull out items from the list which are a valid match according to the mask criteria you specified.
+|examples=
+<source lang="lsl2">like("Susie", "Sus%");  //will return true, for any value starting with "Sus"
+like("Susie", "%Sus%"); //will return true, for any value containing "Sus"
+like("Susie", "%Sus");  //will return false. This example is looking for a string ending in "Sus".
+like("Susie", "Sus");   //will return false. This example is looking for a string matching only "Sus" exactly.</source>
+|spec=<source lang="lsl2">integer like(string value, string mask) {
+    integer tmpy = (llGetSubString(mask,  0,  0) == "%") | 
+                  ((llGetSubString(mask, -1, -1) == "%") << 1);
+    if(tmpy)
+        mask = llDeleteSubString(mask, (tmpy / -2), -(tmpy == 2));
+
+    integer tmpx = llSubStringIndex(value, mask);
+    if(~tmpx) {
+        integer diff = llStringLength(value) - llStringLength(mask);
+        return  ((!tmpy && !diff)
+             || ((tmpy == 1) && (tmpx == diff))
+             || ((tmpy == 2) && !tmpx)
+             ||  (tmpy == 3));
+    }
+    return FALSE;
+}</source>
+|helpers
+|also_functions
+|also_events
+|also_tests
+|also_articles
+|location=
+Posted here with the kind permission of {{User|Very Keynes}}. Originally posted February 2008 at http://forums-archive.secondlife.com/54/c9/243445/1.html .
+|notes
+|cat1=Examples
+|cat2
+|cat3
+|cat4
+}}

@@ -1,0 +1,81 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "startim",
+  "kind": "behaviour",
+  "title": "@startim",
+  "summary": "Prevents the user from starting new IM sessions, with per-avatar/group exceptions and an optional distance range in which starting an IM is allowed.",
+  "aliases": ["startim_sec"],
+  "categories": ["Communication", "IM"],
+  "related": ["startimto", "sendim", "recvim", "sendimto", "permissive"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["none", "uuid: exception (avatar or group)", "<dist_min>[;<dist_max>]: distance range in metres where starting an IM is allowed"],
+  "modifiers": [
+    {"name": "StartIM Distance (Min)", "type": "float (squared metres)", "default": "F32_MAX", "combine": "maximum"},
+    {"name": "StartIM Distance (Max)", "type": "float (squared metres)", "default": "F32_MAX", "combine": "minimum"}
+  ],
+  "flags": ["strict"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "168-170"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "2224-2276, 650-664, 1816-1826"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "150-170, 215-226"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvmodifiers.h", "lines": "56-74"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llavataractions.cpp", "lines": "293, 335, 367, 432, 676"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llgroupactions.cpp", "lines": "291, 652"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@startim=n</code> stops the user from opening new IM sessions with avatars or groups. Sessions that are already open can still be used (subject to <a href="sendim.html">@sendim</a>). Exceptions can be granted by key, and a distance option allows starting IMs with avatars within a given range.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@startim=&lt;n|y&gt;
+@startim:&lt;uuid&gt;=&lt;n|y&gt;                 exception for an avatar or group
+@startim:&lt;dist_min&gt;[;&lt;dist_max&gt;]=&lt;n|y&gt;  allow avatars within the range
+@startim_sec[...]=&lt;n|y&gt;               strict version</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var></dt>
+<dd>Avatar or group key to exempt. Not reference counted: an exception on its own doesn't restrict anything.</dd>
+<dt><var>dist_min</var>[;<var>dist_max</var>]</dt>
+<dd>One or two non-negative floats separated by <code>;</code>. The option is tried as a range only if it fails to parse as a UUID. Unlike an exception, a range command <em>is</em> reference counted: <code>@startim:5=n</code> on its own restricts starting IMs with everyone farther than 5 m.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Distance semantics.</strong> Starting an IM is allowed if <code>min ≤ distance ≤ max</code> and <code>min &lt; max</code>. Values are stored squared. Across objects, the <em>largest</em> minimum and the <em>smallest</em> maximum win. Without a maximum, the maximum is infinite. Avatars the viewer can't locate (not in a known region) count as infinitely far away, so with only a minimum set, <span class="unverified">off-region avatars can be IMed</span>, but with a maximum set they can't. The range check applies only to avatars; groups have no position and always fall outside it.</li>
+<li>Already-open sessions don't count as "starting": <code>canStartIM</code> returns true if a P2P or group session with the target exists, except where the caller passes <code>fIgnoreOpen</code> (only the <code>@stopim</code> IM query does).</li>
+<li>Blocked attempts play the "invalid operation" sound and show an RLVa "blocked" notification. Conference starts and IM-ing inventory creators are also refused if any recipient is blocked.</li>
+<li>Incoming system notifications (offers, alerts) from a blocked avatar are not turned into IM sessions.</li>
+<li><strong>Strict mode:</strong> with <code>@startim_sec</code>, an exception counts only if every object holding the strict restriction has added it. With <a href="permissive.html">@permissive</a>, every object holding <code>@startim</code> must have added it.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// No new IMs, except with the keyholder and anyone within 10 m
+key keyholder = "01234567-89ab-cdef-0123-456789abcdef";
+llOwnerSay("@startim=n");
+llOwnerSay("@startim:" + (string)keyholder + "=n");
+llOwnerSay("@startim:0;10=n");</code></pre>
+
+<h2>Notes</h2>
+<ul>
+<li>A remote resident can send the IM text <code>@stopim</code>. If the user isn't allowed to start an IM with that sender (ignoring open sessions), RLVa replies with a busy message and closes any open session with them.</li>
+<li>The distance form is shared with <a href="sendim.html">@sendim</a> and <a href="recvim.html">@recvim</a>, each of which has its own pair of modifiers.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="startimto.html">@startimto</a>, <a href="sendim.html">@sendim</a>, <a href="recvim.html">@recvim</a>, <a href="permissive.html">@permissive</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 168 – <code>RlvBehaviourProcessor&lt;RLV_BHVR_STARTIM, RlvBehaviourRecvSendStartIMHandler&gt;("startim", BHVR_STRICT)</code>; modifiers at 169-170 (min uses <code>CompMax</code>, max uses <code>CompMin</code>).</li>
+<li>Handler: <code>rlvhandler.cpp</code> 2224-2276. It tries <code>RLV_OPTION_NONE_OR_EXCEPTION</code> first; on failure with an option it parses <code>min[;max]</code>, squares the values and adds or removes them from the modifiers.</li>
+<li>Check: <code>RlvActions::canStartIM</code>, <code>rlvactions.cpp</code> 215-226; range helper <code>rlvCheckAvatarIMDistance</code>, 150-170.</li>
+<li><code>@stopim</code> IM query: <code>rlvhandler.cpp</code> 650-664.</li>
+</ul>

@@ -1,0 +1,67 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "getinvworn",
+  "kind": "query",
+  "title": "@getinvworn",
+  "summary": "Replies with the worn state of a shared (#RLV) folder and each of its subfolders, as two-digit codes.",
+  "aliases": [],
+  "categories": ["Inventory", "Shared folders", "Query"],
+  "related": ["getinv", "attachall", "detachall", "getpath"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": ["<path> (optional, relative to #RLV)"],
+  "flags": [],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "323"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "3508-3510, 3846-3920"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvinventory.cpp", "lines": "750-800"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@getinvworn[:&lt;path&gt;]=&lt;channel&gt;</code> tells a script how much of a shared folder, and of each of its subfolders, is currently worn.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getinvworn[:&lt;path&gt;]=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p><var>path</var> is resolved exactly as for <a href="getinv.html">@getinv</a> (empty = <code>#RLV</code> itself, case-insensitive, partial matches allowed).</p>
+
+<h2>Return value</h2>
+<pre><code class="language-text">|XY,&lt;child1&gt;|XY,&lt;child2&gt;|XY,...</code></pre>
+<p>The first entry has an empty name and describes the folder itself; then one entry per direct, non-hidden subfolder. In each two-digit code, <var>X</var> describes the items directly in that folder and <var>Y</var> everything in its subfolders:</p>
+<table>
+<thead><tr><th>Digit</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>0</code></td><td>no wearable items</td></tr>
+<tr><td><code>1</code></td><td>items exist, none worn</td></tr>
+<tr><td><code>2</code></td><td>some worn</td></tr>
+<tr><td><code>3</code></td><td>all worn</td></tr>
+</tbody>
+</table>
+
+<h2>Caveats</h2>
+<ul>
+<li>Counts are based on the items <a href="attachall.html">@attachall</a> would act on (clothing, body parts, objects and gestures), collected with the same item collector. Items inside "folded" folders (e.g. <code>.(spine)</code>) count as belonging to their parent; other hidden (<code>.</code>) folders are skipped entirely.</li>
+<li>Child folder names are written as-is; <span class="unverified">a name containing <code>,</code> or <code>|</code> makes the reply ambiguous</span>.</li>
+<li>Child entries appear in the order the collector's internal map yields them (by folder UUID), <span class="unverified">not inventory or alphabetical order</span>.</li>
+<li>Fails with an empty reply if the path doesn't resolve or there is no <code>#RLV</code> folder, or before the avatar is valid.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getinvworn:Outfits=7011");
+// e.g. "|10,Casual|33,Formal|01"</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 323. Handler <code>RlvHandler::onGetInvWorn</code>, <code>rlvhandler.cpp</code> 3846-3920: uses <code>RlvWearableItemCollector(pFolder, ACTION_WEAR_REPLACE, FLAG_MATCHALL)</code>, whose folder predicate returns true only for direct non-hidden children ("Convenience for @getinvworn", <code>rlvinventory.cpp</code> 750-800).</li>
+<li>Descendant items are attributed to the nearest folder present in the map by walking up the parent chain.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getinv.html">@getinv</a>, <a href="attachall.html">@attachall</a>, <a href="detachall.html">@detachall</a></li>
+</ul>

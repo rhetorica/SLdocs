@@ -1,0 +1,145 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "getparceldata",
+  "kind": "command",
+  "title": "getparceldata",
+  "page_title": "Get Parcel Data",
+  "summary": "The getparceldata command can be used to query a parcel at a certain position inside the simulator (or the current parcel that the bot is on if position is not specified) by following the Parcel structure.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [
+    "getconnectedregions",
+    "getregionparcellocations"
+  ],
+  "status": [],
+  "permissions": [
+    "land"
+  ],
+  "group_abilities": [],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "data",
+      "required": true
+    },
+    {
+      "name": "position",
+      "required": false,
+      "table": "optional parameters",
+      "description": "A positional vector that falls within a certain parcel."
+    },
+    {
+      "name": "region",
+      "required": false,
+      "table": "optional parameters",
+      "description": "Attempt to perform the command on the specified region by name. Note that Corrade must be connected to that region. If in doubt, please use the getconnectedregions command to determine whether the region you want to specify is currently connected."
+    }
+  ],
+  "since": null,
+  "changelog": [
+    {
+      "date": "7 June 2015",
+      "entries": [
+        "Release 8.22 - added the optional region parameter."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/getparceldata",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/getparceldata",
+      "revision": "2025-09-10T03:34:41+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "index_entry": {
+    "parameters": "group, password, data",
+    "permissions": "land",
+    "changes": "Release 8.22 - added the optional region parameter."
+  }
+}
+-->
+<p><strong>7 June 2015</strong></p>
+<ul>
+<li>Release 8.22 - added the optional <code>region</code> parameter.</li>
+</ul>
+<p>The <code>getparceldata</code> command can be used to query a parcel at a certain <code>position</code> inside the simulator (or the current parcel that the bot is on if <code>position</code> is not specified) by following the <a href="http://libopenmetaverse.grimore.org/html/T_OpenMetaverse_Parcel.htm">Parcel structure</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>getparceldata</code></td><td><code>group</code>, <code>password</code>, <code>data</code></td><td><code>land</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            // gets the name and the area
+            // of the current parcel that
+            // the bot is currently over
+            "command", "getparceldata",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "data", wasListToCSV(
+                [
+                    "Name",
+                    "Area"
+                ]
+            ),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Optional Parameters</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>position</code></td><td>A positional vector that falls within a certain parcel.</td>
+</tr><tr>
+<td><code>region</code></td><td>Attempt to perform the command on the specified region by name. Note that Corrade must be connected to that region. If in doubt, please use the <a href="getconnectedregions.html">getconnectedregions</a>  command to determine whether the region you want to specify is currently connected.</td>
+</tr></tbody></table>
+<h2 id="examples">Examples</h2>
+<p>To check whether a parcel located in the local region at <code>&lt;194.54810, 70.12180, 23.94176&gt;</code> is for sale, one would issue the command:</p>
+<pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            // gets the name and the area
+            // of the current parcel that
+            // the bot is currently over
+            "command", "getparceldata",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "position", wasURLEscape("&lt;194.54810, 70.12180, 23.94176&gt;"),
+            "data", wasListToCSV(
+                [
+                    "Name",
+                    "Flags"
+                ]
+            ),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre>
+<p>The command then returns the name of the parcel (<code>Name</code>) and the parcel flags:</p>
+<pre><code class="language-text">command=getparceldata&amp;time=2019-02-20T22:09:21.719511Z&amp;data=Name,"Fun Games (Earn L$ with Virtual Fishing / Virtual Farming)",Flags,AllowFly,AllowOtherScripts,AllowLandmark,CreateObjects,UseBanList,SellParcelObjects,AllowGroupScripts,CreateGroupObjects,AllowAPrimitiveEntry,AllowGroupObjectEntry,AllowVoiceChat,UseEstateVoiceChan&amp;success=True</code></pre>
+<p>Looking at the list flags returned:</p>
+<pre><code class="language-text">Flags,AllowFly,AllowOtherScripts,AllowLandmark,CreateObjects,UseBanList,SellParcelObjects,AllowGroupScripts,CreateGroupObjects,AllowAPrimitiveEntry,AllowGroupObjectEntry,AllowVoiceChat,UseEstateVoiceChan</code></pre>
+<p>the <code>ForSale</code> flag is missing which means that the parcel is not for sale.</p>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Please do not use <code>AABMin</code> and <code>AABMax</code> to compute descriptive point vectors with the purpose of enumerating parcels since <a href="https://grimore.org/secondlife/scripted_agents/corrade/scripting_considerations#referencing_parcels_on_a_simulator">that method will produce erroneous results</a>. Instead, consider using the <a href="getregionparcellocations.html">getregionparcellocations</a> to enumerate parcels.</li>
+</ul>

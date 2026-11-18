@@ -1,0 +1,69 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "defaultwear",
+  "kind": "behaviour",
+  "title": "@defaultwear",
+  "summary": "Removes the inventory \"Wear\" command for objects whose name gives no attachment point while something is locked, so locked attachments can't be kicked off by accident.",
+  "aliases": [],
+  "categories": ["Clothing and attachments"],
+  "related": ["detach", "addattach", "remattach", "clear"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "908-913"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "441"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llinventorybridge.cpp", "lines": "7413-7446"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llinventorybridge.cpp", "lines": "7682-7691"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/app_settings/settings.xml", "lines": "181-191"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llinventorybridge.cpp", "lines": "2905-2915"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llinventorybridge.cpp", "lines": "4125-4155"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llinventorybridge.cpp", "lines": "4355-4368"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>RLV normally leaves the inventory "Wear" command available even while attachments are locked. "Wear" replaces whatever is on the target point, which can knock a locked attachment off (the viewer re-attaches it after a delay). <code>@defaultwear=n</code> removes that risk: while something is locked, "Wear" only works for objects whose name, or whose parent folder's name, contains an attachment point name. Those can be worn on that point without guessing.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@defaultwear=&lt;n|y&gt;</code></pre>
+
+<h2>Specification</h2>
+<p>For an inventory object, "Wear" is disabled, and the wear action does nothing, when <strong>all</strong> of these are true:</p>
+<ul>
+<li>any detach lock exists (<a href="detach.html">@detach</a>, <code>@detach:&lt;point&gt;</code>, <a href="addattach.html">@addattach</a>, <a href="remattach.html">@remattach</a>);</li>
+<li><code>@defaultwear</code> is active, <strong>or</strong> the user setting <code>RestrainedLoveAllowWear</code> is FALSE (it defaults to TRUE);</li>
+<li>neither the item name nor (for no-modify items) the parent folder name contains an attachment point name.</li>
+</ul>
+<p>If a point name is found, the item is worn there in "add" mode (no replacement) whatever <code>@defaultwear</code> says. While any lock exists, "Wear" never replaces.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Has no effect unless something is locked.</li>
+<li>Global: any object can set it.</li>
+<li>"Add" and "Attach To" are unaffected. Those are governed by <code>@addattach</code> and folder locks.</li>
+<li>Spec discrepancy: the spec says kicked locked objects come back "within 5 seconds". Marine's default delay (<code>RestrainedLoveReattachDelay</code>) is 15 s, and CoolVL's is 10 s.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@detach=n,defaultwear=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="detach.html">@detach</a>, <a href="addattach.html">@addattach</a>, <a href="remattach.html">@remattach</a>, <a href="clear.html">@clear</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Cached flag <code>mContainsDefaultwear</code>: RRInterface.cpp 441.</li>
+<li>Wear action: llinventorybridge.cpp 7413-7446 (falls back to <code>rez_attachment(item, NULL, false)</code> only if <code>!mContainsDefaultwear &amp;&amp; RestrainedLoveAllowWear</code>). Menu greying: llinventorybridge.cpp 7682-7691.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL applies the same rules to object items (llinventorybridge.cpp 4125-4155, 4355-4368). On folder context menus it also disables "Add To Outfit", "Wear Items" and "Replace Outfit" under the same conditions (2905-2915).</li>
+<li>Both clients default <code>RestrainedLoveAllowWear</code> to TRUE. CoolVL exposes it in its preferences.</li>
+</ul>

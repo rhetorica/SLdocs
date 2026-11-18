@@ -1,0 +1,53 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "sendchannel_except",
+  "kind": "behaviour",
+  "title": "@sendchannel_except",
+  "summary": "Prevents the user from chatting on one specific non-zero channel, leaving all other channels usable.",
+  "aliases": [],
+  "categories": ["Chat"],
+  "related": ["sendchannel", "sendchat", "redirchat"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["<channel>"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "775"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "928"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "1134"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "1236"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llchatbar.cpp", "lines": "159-162"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "352-356"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "506-509"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@sendchannel_except:&lt;channel&gt;=n</code> blocks a single chat channel. Despite the name, it isn't an exception: it is the opposite of <a href="sendchannel.html">@sendchannel</a>, which blocks every channel except listed ones.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sendchannel_except:&lt;channel&gt;=&lt;y|n&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>channel</var></dt><dd>The channel to block, written as a plain decimal integer (it is compared as a string).</dd></dl>
+
+<h2>Specification</h2>
+<p>Messages on that channel are dropped everywhere <a href="sendchannel.html">@sendchannel</a> is checked: typed <code>/&lt;ch&gt;</code> chat, app/chat SLurls (Marine), and @redirchat/@rediremote targets. It can't be overridden by <code>@sendchannel:&lt;ch&gt;=add</code>, and <a href="permissive.html">@permissive</a> doesn't affect it. Without an option the restriction matches nothing and has no effect.</p>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Don't let the wearer operate the furniture's channel
+llOwnerSay("@sendchannel_except:-77=n");</code></pre>
+
+<h2>Notes</h2>
+<p>Marine's <code>RRInterface.cpp</code> never mentions <code>sendchannel_except</code>: like any unknown behaviour name it is stored as a plain restriction, and the chat code looks it up with <code>contains("sendchannel_except:" + ch)</code>.</p>
+
+<h2>See also</h2>
+<ul><li><a href="sendchannel.html">@sendchannel</a>, <a href="sendchat.html">@sendchat</a></li></ul>
+
+<h2>Implementation notes</h2>
+<p>Marine: llfloaterimnearbychat.cpp:775, 928, 1134, 1236 (all paired with the @sendchannel test).</p>
+
+<h2>Client differences</h2>
+<p>CoolVL registers <code>sendchannel_except</code> in its command table (mkrlinterface.cpp:354), so it shows up in <code>@getcommand</code> and can be blacklisted. The enforcement is the same. Marine has no command table, but stores and enforces it the same way.</p>

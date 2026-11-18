@@ -1,0 +1,98 @@
+== TYPE_NONE != TYPE_A ? ==
+
+This is just a stupid question. I've been sort of going through a long list of LSL constant values, compiled from different sources, possibly at different times. It seems that, at some point, there were four types '''A'''-'''D''', numbered from '''0''' to '''3''', and an additional "none" type, which was ''also'' set to '''0'''. 
+
+But now what seems to be the case is that [[CHARACTER_TYPE_NONE]] is set to a ''new'' value, namely, '''4'''. This would make adding new types a bit complicated (and probably require many scripts to be compiled otherwise). Wouldn't it make ''more'' sense to consider [[CHARACTER_TYPE_NONE]] to be "type zero", so to speak, while the other types would start being numbered from '''1''' upwards?
+
+Granted, this ''might'' be encoded in '''binary''', e.g.:
+
+{| {{Table|class=lltable}}
+! Description !! None? !! 2 significant bits !! Decimal
+|-
+! style="text-align:left;" | [[CHARACTER_TYPE_A]]
+| style="text-align:right;" | 0
+| 00
+| 0
+|-
+! style="text-align:left;" | [[CHARACTER_TYPE_B]]
+| style="text-align:right;" | 0
+| 01
+| 1
+|-
+! style="text-align:left;" | [[CHARACTER_TYPE_C]]
+| style="text-align:right;" | 0
+| 10
+| 2
+|-
+! style="text-align:left;" | [[CHARACTER_TYPE_D]]
+| style="text-align:right;" | 0
+| 11
+| 3
+|-
+! style="text-align:left;" | [[CHARACTER_TYPE_NONE]]
+| style="text-align:right;" | '''1'''
+| 00
+| 4
+|}
+
+Seen that way, it almost makes sense :-)
+
+So, whenever LL adds ''new'' types in the future, they just need bump the number of significant bits from 2 to 3. The 'flag' bit for 'none' would still remain in the first bit position, of course, but [[CHARACTER_TYPE_NONE]] would become '''8''' instead:
+
+{| {{Table|class=lltable}}
+! Description !! None? !! 3 significant bits !! Decimal
+|-
+! style="text-align:left;" | [[CHARACTER_TYPE_A]]
+| style="text-align:right;" | 0
+| 0'''00'''<ref>'''Bold''' indicates previous two significant bits, now left-padded with a zero; that way, everything fits neatly together!</ref>
+| 0
+|-
+! style="text-align:left;" | [[CHARACTER_TYPE_B]]
+| style="text-align:right;" | 0
+| 0'''01'''
+| 1
+|-
+! style="text-align:left;" | [[CHARACTER_TYPE_C]]
+| style="text-align:right;" | 0
+| 0'''10'''
+| 2
+|-
+! style="text-align:left;" | [[CHARACTER_TYPE_D]]
+| style="text-align:right;" | 0
+| 0'''11'''
+| 3
+|-
+! style="text-align:left;" | [[CHARACTER_TYPE_E]]
+| style="text-align:right;" | 0
+| 100<ref>This would ''not'' conflict with 'old' code for [[CHARACTER_TYPE_NONE]], because the 'new' code would check for the first bit on a 4-bit code, and get a zero, so [[CHARACTER_TYPE_E]] would be the ''first'' of the new types, but, sequentially, it would be numbered '''4''', ''without'' conflicts.</ref>
+| 4
+|-
+! style="text-align:left;" | [[CHARACTER_TYPE_F]]
+| style="text-align:right;" | 0
+| 101
+| 5
+|-
+! style="text-align:left;" | [[CHARACTER_TYPE_G]]
+| style="text-align:right;" | 0
+| 110
+| 6
+|-
+! style="text-align:left;" | [[CHARACTER_TYPE_H]]
+| style="text-align:right;" | 0
+| 111
+| 7
+|-
+! style="text-align:left;" | [[CHARACTER_TYPE_NONE]]
+| style="text-align:right;" | '''1'''
+| 000<ref>In fact, all those bits can be anything, under the assumption that only the most-significant bit matters to determine [[CHARACTER_TYPE_NONE]]. This provides a smooth migration path for old code — either it's '''NONE''', and the ''first'' bit is set; or the first bit is zero, and the remaining bits determine the type, numbered sequentially, starting with '''A''' set to '''0'''.</ref>
+| 8
+|}
+
+See? The ''integer'' values for A-D would remain exactly the same, E-H would immediately follow D sequentially, ''but'' [[CHARACTER_TYPE_NONE]] would now be binary '''1000''', i.e., decimal '''8'''. This would mean that most old code would continue to work, so long as the ''test'' for [[CHARACTER_TYPE_NONE]] is made in ''binary'' — always testing the ''first'' bit. 'Old' code would just need to be left-padded with zeros, '''except''' for [[CHARACTER_TYPE_NONE]].
+
+A bit complicated for my taste, though!
+
+— [[User:Gwyneth Llewelyn|Gwyneth Llewelyn]] ([[User talk:Gwyneth Llewelyn|talk]]) 12:17, 16 February 2024 (PST)
+
+<small>''P.S.: Editing wikitables ''sucks''...''</small>
+----

@@ -1,0 +1,118 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "chatshout",
+  "kind": "behaviour",
+  "title": "@chatshout",
+  "summary": "Prevents shouting on channel 0: shouts are sent as normal chat.",
+  "aliases": [],
+  "categories": [
+    "Chat"
+  ],
+  "related": [
+    "chatwhisper",
+    "chatnormal",
+    "sendchat",
+    "redirchat"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y"
+  ],
+  "options": [
+    "none"
+  ],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "100-102"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "268-285"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/fsnearbychathub.cpp",
+      "lines": "166-180"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/fsnearbychathub.cpp",
+      "lines": "488-492"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llfloaterimnearbychat.cpp",
+      "lines": "822-828"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "note": "User's command table for RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@chatshout=n</code> stops the user shouting in public chat. Shouts are sent at normal volume instead.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@chatshout=&lt;n|add|y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>). Adding an option makes the command fail.</p>
+
+<h2>Specification</h2>
+
+<p>RLVa applies the volume restrictions in a fixed order, and only the first rule that matches takes effect:</p>
+<ol>
+<li>If <code>@chatnormal</code> is active, <strong>normal and shout</strong> become <strong>whisper</strong>.</li>
+<li>Otherwise, if <code>@chatshout</code> is active, <strong>shout</strong> becomes <strong>normal</strong>.</li>
+<li>Otherwise, if <code>@chatwhisper</code> is active, <strong>whisper</strong> becomes <strong>normal</strong>.</li>
+</ol>
+<table>
+<thead><tr><th>Typed as \ active</th><th>whisper</th><th>normal</th><th>shout</th><th>normal+whisper</th><th>normal+shout</th><th>shout+whisper</th><th>all three</th></tr></thead>
+<tbody>
+<tr><td>whisper</td><td>normal</td><td>(whisper)</td><td>(whisper)</td><td>normal</td><td>(whisper)</td><td>normal</td><td>normal</td></tr>
+<tr><td>normal</td><td>(normal)</td><td>whisper</td><td>(normal)</td><td>whisper</td><td>whisper</td><td>(normal)</td><td>whisper</td></tr>
+<tr><td>shout</td><td>(shout)</td><td>whisper</td><td>normal</td><td>whisper</td><td>whisper</td><td>normal</td><td>whisper</td></tr>
+</tbody>
+</table>
+<p>Entries in brackets mean "unchanged". This is the table from the comment in <code>RlvActions::checkChatVolume()</code>.</p>
+
+
+<h2>Caveats</h2>
+<ul>
+
+<li>Only channel 0 (public chat) is affected. Chat on other channels keeps its volume.</li>
+<li>The check runs when the nearby-chat bar sends a message and again in <code>send_chat_from_viewer()</code>, so it also covers chat from gestures. <span class="unverified">The matching whisper, talk or shout animation follows the adjusted volume.</span></li>
+<li>The behaviour takes no option and is reference-counted.</li>
+
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@chatshout=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered as <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE&gt;</code> (rlvhelper.cpp:100-102).</li>
+<li><code>RlvActions::checkChatVolume()</code> (rlvactions.cpp:268-285) is called from llfloaterimnearbychat.cpp:822-828 and 984-990 and fsnearbychathub.cpp:488-492. The same logic is repeated inline in <code>send_chat_from_viewer()</code> (fsnearbychathub.cpp:166-180), all guarded by <code>channel == 0</code>.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="chatwhisper.html">@chatwhisper</a></li>
+<li><a href="chatnormal.html">@chatnormal</a></li>
+<li><a href="sendchat.html">@sendchat</a></li>
+<li><a href="redirchat.html">@redirchat</a></li>
+</ul>

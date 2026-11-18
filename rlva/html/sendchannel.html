@@ -1,0 +1,123 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "sendchannel",
+  "kind": "behaviour",
+  "title": "@sendchannel",
+  "summary": "Prevents chatting on any non-zero chat channel except listed exceptions.",
+  "aliases": [
+    "sendchannel_sec"
+  ],
+  "categories": [
+    "Chat"
+  ],
+  "related": [
+    "sendchannel_except",
+    "sendchat",
+    "redirchat",
+    "rediremote",
+    "permissive"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "add/rem"
+  ],
+  "options": {
+    "type": "custom (none or positive channel number)"
+  },
+  "flags": [
+    "strict"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "136"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2201-2222"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "188-193"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "273-314"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/fsnearbychathub.cpp",
+      "lines": "170-208"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llfloaterimnearbychat.cpp",
+      "lines": "985-1017"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llviewermessage.cpp",
+      "lines": "8389-8400"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@sendchannel=n</code> stops the user from sending chat on any channel other than 0 (public chat is controlled by <a href="sendchat.html">@sendchat</a>). Individual channels can be re-allowed with <code>@sendchannel:&lt;channel&gt;=add</code>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sendchannel=&lt;n|y&gt;
+@sendchannel_sec=&lt;n|y&gt;
+@sendchannel:&lt;channel&gt;=&lt;add|rem|n|y&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>channel</var></dt>
+<dd>A positive integer. Zero and negative channels fail with <code>RLV_RET_FAILED_OPTION</code>. The value is parsed with <code>std::stoi</code>, so trailing junk is ignored (<code>5abc</code> is read as 5).</dd></dl>
+
+<h2>Specification</h2>
+<ul>
+<li>The option-less form is the restriction and is reference-counted; the form with a channel only records an exception and is not counted.</li>
+<li>Typed chat (<code>/5 hello</code>) on a blocked channel is silently dropped by both the nearby-chat bar and Firestorm's chat hub.</li>
+<li><a href="redirchat.html">@redirchat</a> and <a href="rediremote.html">@rediremote</a> only redirect to channels that pass this check, so a blocked redirect channel loses the message.</li>
+<li>Script dialog buttons and text-box replies are <em>not</em> checked against <code>@sendchannel</code>; the check is commented out in the code ("too late into the release cycle").</li>
+<li>Negative channels cannot be typed in chat, which is why they need no handling here.</li>
+</ul>
+<p><strong>Strict (<code>_sec</code>) form.</strong> When a restriction is added with the <code>_sec</code> suffix, RLVa records a strict marker for that behaviour. While any strict marker exists (or <a href="permissive.html">@permissive</a> is in force), exceptions are checked strictly: an exception only counts if <em>every</em> object holding the restriction strictly (every holder at all, when <code>@permissive=n</code> is set) has also added that same exception. In practice this means exceptions from other objects are ignored. Exceptions are added with the plain name (<code>@sendchannel:&lt;x&gt;=add</code>); <code>_sec</code> only makes sense on the option-less form.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The DEBUG_CHANNEL (2147483647) is additionally blocked whenever <code>@sendchat</code>, <code>@redirchat</code> (non-emotes) or <code>@rediremote</code> (emotes) is set, because chat on that channel shows up like public chat.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@sendchannel=n,sendchannel:7=add"); // only /7 still works</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="sendchannel_except.html">@sendchannel_except</a>, <a href="sendchat.html">@sendchat</a>, <a href="redirchat.html">@redirchat</a>, <a href="permissive.html">@permissive</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourProcessor&lt;RLV_BHVR_SENDCHANNEL, RlvBehaviourSendChannelHandler&gt;("sendchannel", BHVR_STRICT)</code>, <code>rlvhelper.cpp:136</code>. Handler shared with <code>@sendchannel_except</code>: <code>rlvhandler.cpp:2201-2222</code>.</li>
+<li><code>RlvActions::canSendChannel</code>: <code>rlvactions.cpp:188-193</code>. Strict exception logic: <code>RlvHandler::isException</code> / <code>isPermissive</code>, <code>rlvhandler.cpp:273-314</code>; strict marker added in <code>rlvhandler.cpp:1756-1761</code>.</li>
+<li>Enforcement: <code>fsnearbychathub.cpp:192-208</code>, <code>llfloaterimnearbychat.cpp:1001-1017</code>; redirects: <code>rlvhandler.cpp:1320-1330</code>; dialogs (not enforced): <code>llviewermessage.cpp:8389-8400</code>, <code>llnotificationscripthandler.cpp:118-135</code>.</li>
+<li>The user's table lists <code>_sec</code> but not y/n for this entry; the code accepts <code>=n</code>/<code>=y</code> as usual.</li>
+</ul>

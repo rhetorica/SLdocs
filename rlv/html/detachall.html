@@ -1,0 +1,60 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "detachall",
+  "kind": "force",
+  "title": "@detachall",
+  "summary": "Force-detaches and unwears everything in a #RLV folder and all its subfolders.",
+  "aliases": [],
+  "categories": ["Clothing and attachments", "Shared folders"],
+  "related": ["detach", "detachallthis", "attachall", "getinvworn", "findfolder"],
+  "status": [],
+  "forms": ["=force"],
+  "options": [{"name": "folder", "type": "string", "optional": false, "desc": "Path of a folder under #RLV."}],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1140-1143"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2126-2134"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "3669-3718"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5756-5765"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2559-2563"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "4679-4850"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Removes every worn attachment and piece of clothing found in the given <code>#RLV</code> folder <em>and all of its subfolders</em>, and deactivates gestures in them. It is the recursive version of <a href="detach.html">@detach:&lt;folder&gt;=force</a>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@detachall:&lt;folder1/.../folderN&gt;=force</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>folder</var></dt>
+<dd>Path under <code>#RLV</code>, resolved with the same fuzzy, case-insensitive matching as <a href="detach.html">@detach</a> (a name containing the text matches, exact and longest matches are preferred, and anything after <code>|</code> is ignored). A leading <code>#RLV/</code> is stripped. An empty option does nothing.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>Locked items are left alone: locked objects and points, locked folders (<a href="detachthis.html">@detachthis</a>/<a href="detachallthis.html">@detachallthis</a>), and items or folders with <code>nostrip</code> in their name. Body parts are never removed.</li>
+<li>If the named folder itself contains <code>nostrip</code>, nothing happens.</li>
+<li><span class="unverified">In Marine's viewer the removal works like "Remove From Current Outfit" on the folder: it collects every worn item in the tree, including those in hidden (<code>.</code>-prefixed) subfolders. CoolVL walks the tree itself and skips subfolders whose names start with <code>.</code> (apart from the no-mod single-item folders it handles specially).</span></li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@detachall:Outfits/Party=force");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="detach.html">@detach</a>, <a href="detachallthis.html">@detachallthis</a>, <a href="attachall.html">@attachall</a>, <a href="getinvworn.html">@getinvworn</a>, <a href="findfolder.html">@findfolder</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li><code>force()</code> RRInterface.cpp 2126-2134 sets <code>mUserUpdateAttachmentsCalledFromScript</code> (so <code>nostrip</code> folders are honoured, see 5763) and calls <code>forceDetachByName(option, true)</code>.</li>
+<li>The recursive branch of <code>forceDetachByName()</code> (3687-3718) uses <code>collectDescendentsRecIf</code> with <code>LLFindWearablesEx(worn, no body parts)</code> and <code>LLAppearanceMgr::removeItemsFromAvatar()</code>, then deactivates gestures.</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>CoolVL (mkrlinterface.cpp 2559-2563, 4679-4850) recurses manually through <code>forceDetachByName(getFullPath(child), true)</code>, skipping <code>.</code> folders. Marine removes the whole tree at once with the appearance manager. The end result should be the same except for hidden folders. CoolVL can also refuse folders tagged <code>norelay</code> for relayed commands.</p>

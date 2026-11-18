@@ -1,0 +1,67 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "shownearby",
+  "kind": "behaviour",
+  "title": "@shownearby",
+  "summary": "Hides the list of nearby people (People/Nearby tab, radar, active speakers) and censors names on the mini-map.",
+  "aliases": [],
+  "categories": ["Name tags and hovertext"],
+  "related": ["shownames", "shownametags", "showminimap"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "431"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "505-527"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llpanelpeople.cpp", "lines": "898-1036"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llnetmap.cpp", "lines": "404-449"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llnetmap.cpp", "lines": "900-906"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llspeakers.cpp", "lines": "375"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llspeakers.cpp", "lines": "499"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llspeakers.cpp", "lines": "1041"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llhudtext.cpp", "lines": "293-298"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llstartup.cpp", "lines": "1905-1920"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "641-644"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llpanelminimap.cpp", "lines": "690-700"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llpanelminimap.cpp", "lines": "1425-1440"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/hbfloaterradar.cpp", "lines": "565"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llfloateractivespeakers.cpp", "lines": "550"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llhudtext.cpp", "lines": "606-613"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1410-1413"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@shownearby=n</code> is in force, the user can't get a list of who is nearby. The avatar list in the People floater's Nearby tab (CoolVL: the radar) is hidden, the active-speakers list is emptied, radar chat announcements are suppressed, and avatars on the mini-map get dummy names in tooltips and lose their friend colouring. Name tags and chat are not affected; use <a href="shownametags.html">@shownametags</a> or <a href="shownames.html">@shownames</a> for those.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@shownearby=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>In Marine's viewer the green avatar dots aren't drawn on the mini-map at all while <code>@shownearby</code> is active (llnetmap.cpp:404-406). CoolVL still draws them, in the neutral avatar colour.</li>
+<li>In Marine's viewer, hovertext is name-censored under <code>@shownearby</code> too (llhudtext.cpp:293-298). CoolVL only censors hovertext names under <code>@shownames</code>/<code>@shownametags</code>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@shownearby=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: cached in <code>mContainsShowNearby</code> (RRInterface.cpp:431). Adding or removing it hides or shows <code>avatar_list</code> in the People panel and refreshes speakers and name tags (RRInterface.cpp:505-527). Other checks: llpanelpeople.cpp:898-1036, llnetmap.cpp:404-449 and 900-906, llspeakers.cpp:375/499/1041.</li>
+<li>Marine also issues <code>@shownearby=n</code> as part of the login-blinding set (llstartup.cpp:1905-1920). See <a href="showhovertextworld.html">@showhovertextworld</a>.</li>
+<li>CoolVL: cached at mkrlinterface.cpp:641-644. Checked in the mini-map (llpanelminimap.cpp:690-700, 1425-1440, 1955-1965), the radar floater (hbfloaterradar.cpp:565, 1812), active speakers (llfloateractivespeakers.cpp:550) and the object inspector.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>Mini-map dots: hidden in Marine, drawn uncoloured in CoolVL.</li>
+<li>Hovertext name censoring: Marine applies it under <code>@shownearby</code>; CoolVL doesn't.</li>
+<li>Unlike Marine, CoolVL's <code>add()</code>/<code>remove()</code> don't refresh existing hovertexts when <code>@shownearby</code> changes.</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="shownames.html">@shownames</a>, <a href="shownametags.html">@shownametags</a>, <a href="showminimap.html">@showminimap</a></li></ul>

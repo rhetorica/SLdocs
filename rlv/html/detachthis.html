@@ -1,0 +1,97 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "detachthis",
+  "kind": "mixed",
+  "title": "@detachthis",
+  "summary": "Locks a #RLV folder against removal (=n/y), or force-removes the contents of the folder holding an object (=force).",
+  "aliases": [],
+  "categories": ["Clothing and attachments", "Shared folders"],
+  "related": ["detachallthis", "detachthis_except", "detachallthis_except", "attachthis", "detach", "getpath", "getpathnew"],
+  "status": [],
+  "forms": ["=n/y", "=force"],
+  "options": [
+    {"name": "attachpt", "type": "string", "optional": true, "desc": "Attachment point: target the folder(s) of objects worn there."},
+    {"name": "layer", "type": "string", "optional": true, "desc": "Clothing layer: target the folder(s) of clothing worn there."},
+    {"name": "path", "type": "string", "optional": true, "desc": "=n/y only: a folder path under #RLV."},
+    {"name": "uuid", "type": "key", "optional": true, "desc": "=force only: target the folder of this worn object."}
+  ],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1208-1229"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1279-1293"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2111-2125"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1093-1238"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5727-5846"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6022-6025"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5414-5509"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2539-2558"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "6803-6968"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@detachthis</code> works on <em>folders</em> of the shared <code>#RLV</code> inventory. As a restriction it stops the user removing anything in a folder, chosen by the object's own location, by what is worn on a point or layer, or by path. As a force command it removes the items in the folder that holds a given object.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@detachthis[:&lt;attachpt&gt;|&lt;layer&gt;|&lt;path&gt;]=&lt;n|y&gt;
+@detachthis[:&lt;attachpt&gt;|&lt;layer&gt;|&lt;uuid&gt;]=force</code></pre>
+
+<h2>Specification</h2>
+<h3>Restriction (=n/y)</h3>
+<p>A folder can't be removed (its items can't be detached or taken off, by the user or by other objects' force commands) if:</p>
+<ul>
+<li><strong>no option</strong>: the folder contains a worn object that issued <code>@detachthis=n</code>. The issuing object is itself locked as well;</li>
+<li><strong>attachpt</strong> (e.g. <code>spine</code>, <code>root</code> = Avatar Center): the folder contains an object worn on that point;</li>
+<li><strong>layer</strong> (e.g. <code>shirt</code>): the folder contains clothing or a body part worn on that layer;</li>
+<li><strong>path</strong>: the folder is the one at that path (resolved with the same fuzzy matching as <a href="detach.html">@detach</a>). <code>@detachthis:=n</code> (empty option, colon present) points at <code>#RLV</code> itself.</li>
+</ul>
+<p>Single no-modify objects in <code>.</code>-prefixed subfolders named after an attachment point count as part of their parent folder. Path-based locks (not the option-less form) also stop the folder being moved or renamed, and stop items being moved into or out of it.</p>
+<p>Path locks can be punched through by <a href="detachthis_except.html">@detachthis_except</a> / <a href="detachallthis_except.html">@detachallthis_except</a> exceptions issued by the <em>same</em> object.</p>
+<h3>Force (=force)</h3>
+<p>Works out the folder path(s) like <a href="getpathnew.html">@getpathnew</a>:</p>
+<ul>
+<li>no option: the folder holding the calling attachment (for a no-mod item in a point-named folder, the folder above that);</li>
+<li>attachpt / layer: the folders of <em>all</em> shared items worn there;</li>
+<li>uuid: the folder of that worn object.</li>
+</ul>
+<p>It then removes each folder's direct contents as <a href="detach.html">@detach:&lt;folder&gt;=force</a> would. Subfolders aren't included; see <a href="detachallthis.html">@detachallthis</a> for that.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>A folder whose name starts with <code>~</code> and that arrived this session, or any other folder or item received this session, is treated as not locked in Marine's viewer. This lets freshly given items be worn and removed.</li>
+<li>Objects outside <code>#RLV</code> have no path, so <code>@detachthis=force</code> from an unshared object does nothing.</li>
+<li>A <code>nostrip</code> folder can never be removed anyway.</li>
+<li>Spec discrepancy: the spec lists the <code>uuid</code> option for the force form only. The restriction form has no UUID handling, so a UUID option is treated as a path (and will normally match nothing).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Lock the outfit folder this item came from
+llOwnerSay("@detachthis=n");
+
+// Lock whatever outfit provides the worn shirt
+llOwnerSay("@detachthis:shirt=n");
+
+// Remove the folder(s) holding whatever is worn on the left forearm
+llOwnerSay("@detachthis:l forearm=force");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="detachallthis.html">@detachallthis</a>, <a href="detachthis_except.html">@detachthis_except</a>, <a href="detachallthis_except.html">@detachallthis_except</a>, <a href="attachthis.html">@attachthis</a></li>
+<li><a href="detach.html">@detach</a>, <a href="getpath.html">@getpath</a>, <a href="getpathnew.html">@getpathnew</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Force: RRInterface.cpp 2111-2125 (<code>getFullPath()</code> 5414-5509, then <code>forceDetachByName(path, false)</code>).</li>
+<li>Folder check: <code>canDetachCategory()</code> / <code>canDetachCategoryAux()</code> 5727-5846. Path locks and exceptions: <code>isFolderLockedWithoutException[Aux]()</code> 1106-1238. Only restrictions that contain a <code>:</code> are considered, so <code>detachthis</code> and <code>detachthis:</code> mean different things. Object self-lock: 6024.</li>
+<li>Move/rename protection uses <code>isFolderLocked()</code> (1093-1104) from llinventorymodel.cpp, llinventorybridge.cpp and lltooldraganddrop.cpp.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL (mkrlinterface.cpp 6803-6968) has no <code>root</code> alias for Avatar Center in the point check.</li>
+<li>CoolVL doesn't exempt folders or items received during the session.</li>
+<li>CoolVL also refuses any folder containing <code>nostrip</code> directly in <code>canDetachCategory()</code>. Marine checks it per folder in <code>canDetachCategoryAux()</code>, and only outside bulk outfit replacement.</li>
+</ul>

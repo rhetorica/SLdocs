@@ -1,0 +1,49 @@
+{{LSL_Function
+|inject-2={{LSL_Function/chat|channel|msg|nc=*}}
+|func=llParcelSay
+|sort=ParcelSay
+|func_id
+|mode=request
+|func_sleep=0.0|func_energy=10.0
+|p1_type=integer|p1_name=channel|p1_desc
+|p2_type=string|p2_name=msg|p2_desc
+|func_desc=Says the string '''msg''' on channel number '''channel''' that can be 
+heard anywhere in the [[parcel]] by an agent (when on the {{#var:PUBLIC_CHANNEL}}) 
+or by a script [[listen|listening]] on '''channel'''.
+|func_footnote=Regardless of where the prim is, the message will not travel over parcel borders.
+
+See: {{Jira|SVC-1224}}
+|return_text
+|spec
+|constants
+|caveats=*If '''msg''' is longer than 1023 bytes it is truncated to 1023 bytes.
+*A prim can '''not''' hear itself, to prevent problems with recursion.
+|examples=<lsl>default
+{
+    state_entry()
+    {
+        llParcelSay(0, "Abandon ship! This is not a drill!" );
+    }
+}</lsl>
+|helpers
+|also_events=
+{{LSL DefineRow||[[listen]]|}}
+|also_functions=
+{{LSL DefineRow||[[llListen]]|}}
+{{LSL DefineRow||[[llOwnerSay]]|Sends chat to the owner only}}
+{{LSL DefineRow||[[llWhisper]]|Sends chat limited to 10 meters}}
+{{LSL DefineRow||[[llSay]]|Sends chat limited to 20 meters}}
+{{LSL DefineRow||[[llShout]]|Sends chat limited to 100 meters}}
+{{LSL DefineRow||[[llRegionSay]]|Sends chat region wide}}
+{{LSL DefineRow||[[llInstantMessage]]|}}
+{{LSL DefineRow||[[llDialog]]|}}
+{{LSL DefineRow||[[llTextBox]]|}}
+|also_tests
+|also_articles
+|notes=If one object 'says' something to another object (e.g., a button that, when touched,
+turns on a lamp), it is a good idea to use a very negative channel, e.g.,
+<lsl>    llParcelSay(-654321, "light on");</lsl>
+Negative channels are popular for script communications because the client is unable to chat directly on those channels ("/-xxxx message" won't chat "message" on channel "-xxxx", it will chat "/-xxxx message" on channel zero).
+
+If {{#var:DEBUG_CHANNEL}} is used as '''channel''', the script will say '''msg''' to the Script Warning/Error window. 
+}}

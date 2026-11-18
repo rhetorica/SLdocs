@@ -1,0 +1,131 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "remattach",
+  "kind": "mixed",
+  "title": "@remattach",
+  "summary": "Prevents removing attachments (globally or from one attachment point), or force-detaches attachments.",
+  "aliases": [],
+  "categories": [
+    "Attachments",
+    "Outfit"
+  ],
+  "related": [
+    "addattach",
+    "detach",
+    "detachme",
+    "remoutfit",
+    "getattach",
+    "getremattachnames",
+    "attachthis"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "=force"
+  ],
+  "options": {
+    "restriction": "RlvBehaviourAddRemAttachHandler (none or attachment point)",
+    "force": "RlvCommandOptionGeneric: folder|attachpt|attachgroup|uuid|none"
+  },
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "133"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "264-268"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1894-1925"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2943-2984"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "942-968"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "1401-1427"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@remattach</code> has two unrelated halves. As a restriction (<code>=n</code>/<code>=y</code>) it places a <em>remove lock</em> on every attachment point, or on one named point, so that whatever is attached there cannot be detached. As a force command (<code>=force</code>) it detaches attachments: everything, one attachment point, one attachment-point group, one specific attachment, or the contents of a shared (<code>#RLV</code>) folder.</p>
+<p>It is the counterpart of <a href="addattach.html">@addattach</a>, which locks points against <em>adding</em> attachments; the two share one handler.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@remattach[:&lt;attachpt&gt;]=&lt;n|y|add|rem&gt;
+@remattach[:&lt;folder|attachpt|attachgroup|uuid&gt;]=force</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>attachpt</var> (restriction)</dt>
+<dd>Optional attachment point name (for example <code>chest</code>, <code>left hand</code>). With no option every attachment point is locked. An option that is not a valid attachment point name fails the command with <code>RLV_RET_FAILED_OPTION</code>.</dd>
+<dt>option (force)</dt>
+<dd>The option is parsed by RLVa's generic option parser, which tries these interpretations <strong>in this order</strong>: clothing layer name, attachment point name, UUID, shared folder path, attachment-point group name, vector, number, plain string. The force handler then acts on the result:
+<ul>
+<li>shared folder path: detach the items in that <code>#RLV</code> folder (same as <a href="detach.html">@detach:&lt;folder&gt;=force</a>);</li>
+<li>attachment point name: detach everything on that point;</li>
+<li>attachment-point group name, or no option: detach every attachment on the matching points;</li>
+<li>UUID of an object you are wearing (that you own): detach that attachment;</li>
+<li>anything else (including a clothing layer name): <code>RLV_RET_FAILED_OPTION</code>.</li>
+</ul></dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>The restriction is <strong>reference-counted only in its global form</strong>. <code>@remattach:chest=n</code> sets the per-point lock but does not count as "holding @remattach", so it does not show up in <code>hasBehaviour(RLV_BHVR_REMATTACH)</code> checks elsewhere in the viewer. <span class="unverified">In practice the per-point lock itself is still enforced through the attachment lock table.</span></li>
+<li>Before the lock table changes, any queued force-wear/force-detach batch is flushed (<code>RlvForceWear::done()</code>), so a force command sent just before the restriction is applied under the old locks.</li>
+<li>Force-detach skips anything that is not "force-detachable": attachments that are remove-locked (by <code>@remattach</code>, <code>@detach</code>, folder locks and so on), items whose name or folder contains <code>nostrip</code>, and the Firestorm LSL bridge.</li>
+<li>Because of the parse order, a shared folder whose path happens to be a valid attachment point or clothing layer name (for example a folder called <code>chest</code> directly under <code>#RLV</code>) is treated as the attachment point or layer, not the folder.</li>
+<li>A UUID that is not one of your own worn attachments is silently ignored: the command still returns success.</li>
+<li>The command fails with <code>RLV_RET_FAILED</code> if your avatar is not yet valid (for example very early in login).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Nothing worn can be taken off
+llOwnerSay("@remattach=n");
+// Only the left hand is locked against detaching
+llOwnerSay("@remattach:left hand=n");
+// Strip all attachments that are not locked or nostrip
+llOwnerSay("@remattach=force");
+// Detach whatever is in #RLV/Outfits/Gag
+llOwnerSay("@remattach:Outfits/Gag=force");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="addattach.html">@addattach</a>, <a href="detach.html">@detach</a>, <a href="detachme.html">@detachme</a>, <a href="remoutfit.html">@remoutfit</a>, <a href="getattach.html">@getattach</a>, <a href="getremattachnames.html">@getremattachnames</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Restriction entry: <code>RlvBehaviourProcessor&lt;RLV_BHVR_REMATTACH, RlvBehaviourAddRemAttachHandler&gt;("remattach")</code>, no flags (<code>rlvhelper.cpp:133</code>). Handler <code>rlvhandler.cpp:1894-1925</code> adds/removes <code>RLV_LOCK_REMOVE</code> locks via <code>gRlvAttachmentLocks</code> and sets <code>fRefCount = option.empty()</code>.</li>
+<li>Force entry: <code>RlvForceProcessor&lt;RLV_BHVR_REMATTACH, RlvForceRemAttachHandler&gt;("remattach", FORCEWEAR_WEAR_REMOVE | FORCEWEAR_NODE | FORCEWEAR_CONTEXT_NONE)</code> (<code>rlvhelper.cpp:268</code>); handler <code>rlvhandler.cpp:2943-2984</code>, shared with <code>@detach=force</code> (<code>rlvhelper.cpp:264</code>).</li>
+<li>Generic option parse order: <code>rlvhelper.cpp:942-968</code>. Force-detachability: <code>RlvForceWear::isForceDetachable</code>, <code>rlvhelper.cpp:1401-1427</code>.</li>
+</ul>

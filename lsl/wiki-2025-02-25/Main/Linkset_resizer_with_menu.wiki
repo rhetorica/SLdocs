@@ -1,0 +1,190 @@
+{{LSL Header}}
+
+==== A single script that rescales every prim in a linkset====
+by [[User:Brilliant Scientist|Brilliant Scientist]], 25th April 2010
+
+Updated and heavily modified by [[User:Sei Lisa|Sei Lisa]], 8th July 2015
+
+This script uses the [[LlGetLinkPrimitiveParams|llGetLinkPrimitiveParams()]] and [[LlSetLinkPrimitiveParamsFast|llSetLinkPrimitiveParamsFast()]] functions introduced in server 1.38 to rescale every prim in an arbitrary linkset. Based on [[Linkset resizer]] script by [[User:Maestro Linden|Maestro Linden]]. 
+
+The main differences between the two scripts are: 
+
+* this script is menu-controlled
+* the script's listen channel is generated dynamically
+* more comments in the code for beginner scripters
+* it's just less chatty
+
+The main differences with the previous version are:
+
+* modernized to use more recent features (it considers linkability rules now)
+* works with single-prim objects too now
+* closes the listener after a timeout
+* keeps the menu open until explicitly cancelled
+* MIN SIZE and MAX SIZE are commented out (but they can be enabled by removing the comment marks)
+* cancelling the DELETE option no longer resizes the linkset to the same size (it was a waste of resources)
+* no longer limited to 10m size per prim
+
+<br><b>Special thanks to:</b><br>
+[[User:Ann Otoole|Ann Otoole]] for contributing with a script removal function. The source code on this wiki page has been modified to reflect this contribution.
+<br>
+
+==== Source Code ====
+
+<source lang="lsl2">
+// Linkset Resizer with Menu
+// version 1.50 (2015-07-08)
+// by: Brilliant Scientist and Sei Lisa
+// © Copyright 2015 Sei Lisa
+// --
+// This script resizes all prims in a linkset, or a single prim.
+// The process is controlled via a menu.
+// The script works on arbitrary objects and requires no configuration.
+// The script is based on "Linkset Resizer" script by Maestro Linden.
+// http://wiki.secondlife.com/wiki/Linkset_resizer
+// Special thanks to:
+// Ann Otoole
+
+float DialogTimeout = 180; // how many seconds before removing the listener
+
+float max_scale;
+float min_scale;
+
+float   cur_scale = 1.0;
+integer handle = 0;
+integer menuChan;
+
+list link_scales = [];
+list link_positions = [];
+
+makeMenu()
+{
+    if (!handle)
+    {
+        menuChan = 500000 + (integer)llFrand(500000);
+        handle = llListen(menuChan, "", llGetOwner(), "");
+    }
+    llSetTimerEvent(DialogTimeout);
+
+    //the button values can be changed i.e. you can set a value like "-1.00" or "+2.00"
+    //and it will work without changing anything else in the script
+    llDialog(llGetOwner(), "Max scale: " + (string)max_scale + "\nMin scale: " + (string)min_scale
+        + "\n\nCurrent scale: "+ (string)cur_scale,
+        ["-0.05", "-0.10", "-0.25", "+0.05", "+0.10", "+0.25", /*"MIN SIZE",*/ "RESTORE", /*"MAX SIZE",*/ "CLOSE", "DELETE..."],
+        menuChan);
+}
+
+scanLinkset()
+{
+    integer link_qty = llGetNumberOfPrims();
+    integer link_idx;
+    integer link_ofs = (link_qty != 1); // add 1 if more than one prim (as linksets start numbering with 1)
+    list params;
+
+    for (link_idx = 0; link_idx < link_qty; ++link_idx)
+    {
+        params = llGetLinkPrimitiveParams(link_idx + link_ofs, [PRIM_POS_LOCAL, PRIM_SIZE]);
+
+        link_positions += llList2Vector(params, 0);
+        link_scales    += llList2Vector(params, 1);
+    }
+
+    max_scale = llGetMaxScaleFactor() * 0.999999;
+    min_scale = llGetMinScaleFactor() * 1.000001;
+}
+
+resizeObject(float scale)
+{
+    integer link_qty = llGetNumberOfPrims();
+    integer link_idx;
+    integer link_ofs = (link_qty != 1);
+
+    // scale the root
+    llSetLinkPrimitiveParamsFast(link_ofs, [PRIM_SIZE, scale * llList2Vector(link_scales, 0)]);
+    // scale all but the root
+    for (link_idx = 1; link_idx < link_qty; link_idx++)
+    {
+        llSetLinkPrimitiveParamsFast(link_idx + link_ofs,
+            [PRIM_SIZE,      scale * llList2Vector(link_scales, link_idx),
+             PRIM_POS_LOCAL, scale * llList2Vector(link_positions, link_idx)]);
+    }
+}
+
+default
+{
+    state_entry()
+    {
+        scanLinkset();
+    }
+
+    touch_start(integer total)
+    {
+        if (llDetectedKey(0) == llGetOwner())
+            makeMenu();
+    }
+
+    timer()
+    {
+        llListenRemove(handle);
+        handle = 0;
+        llSetTimerEvent(0);
+    }
+
+    listen(integer channel, string name, key id, string msg)
+    {
+        if (msg == "RESTORE")
+        {
+            cur_scale = 1.0;
+        }
+        else if (msg == "MIN SIZE")
+        {
+            cur_scale = min_scale;
+        }
+        else if (msg == "MAX SIZE")
+        {
+            cur_scale = max_scale;
+        }
+        else if (msg == "DELETE...")
+        {
+            llDialog(llGetOwner(),"Are you sure you want to delete the resizer script?",
+                ["DELETE","CANCEL"],menuChan);
+            llSetTimerEvent(DialogTimeout);
+            return;
+        }
+        else if (msg == "DELETE")
+        {
+            llOwnerSay("Deleting resizer script...");
+            llRemoveInventory(llGetScriptName());
+            return; // prevents the menu from showing - llRemoveInventory is not instant
+        }
+        else if (msg == "CANCEL")
+        {
+            // ignore but it will re-show the menu as it falls through
+        }
+        else if (msg == "CLOSE")
+        {
+            llListenRemove(handle);
+            handle = 0;
+            llSetTimerEvent(0);
+            return; // prevents the menu from showing
+        }
+        else
+        {
+            cur_scale += (float)msg;
+        }
+
+        //check that the scale doesn't go beyond the bounds
+        if (cur_scale > max_scale) { cur_scale = max_scale; }
+        if (cur_scale < min_scale) { cur_scale = min_scale; }
+
+        resizeObject(cur_scale);
+        makeMenu();
+    }
+}
+</source>
+
+
+----
+
+For information about using a resizer to handle nanoprims, check this older version: [http://wiki.secondlife.com/w/index.php?title=Linkset_resizer_with_menu&oldid=1194741#Crunching_and_Inflating]
+
+[[Category:LSL Examples]]

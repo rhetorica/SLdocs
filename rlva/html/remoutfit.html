@@ -1,0 +1,106 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "remoutfit",
+  "kind": "mixed",
+  "title": "@remoutfit",
+  "summary": "Prevents taking off clothing layers (all or one type), or force-removes worn clothing.",
+  "aliases": [],
+  "categories": [
+    "Outfit"
+  ],
+  "related": [
+    "addoutfit",
+    "remattach",
+    "detach",
+    "getoutfit",
+    "getremoutfitnames"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "=force"
+  ],
+  "options": {
+    "restriction": "none or wearable type",
+    "force": "none, wearable type or shared folder"
+  },
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "134"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "269"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1620-1644"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2986-3004"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "1479-1544"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>As a restriction, <code>@remoutfit</code> places a <em>remove lock</em> on every clothing (wearable) type, or on one named type, so worn items of that type cannot be taken off. As a force command it removes worn clothing: all layers, one layer type, or the items in a shared (<code>#RLV</code>) folder.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@remoutfit[:&lt;layer&gt;]=&lt;n|y|add|rem&gt;
+@remoutfit[:&lt;layer|folder&gt;]=force</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>layer</var></dt>
+<dd>A wearable type name as the viewer knows it, for example <code>shirt</code>, <code>pants</code>, <code>undershirt</code>, <code>underpants</code>, <code>jacket</code>, <code>gloves</code>, <code>socks</code>, <code>shoes</code>, <code>skirt</code>, <code>alpha</code>, <code>tattoo</code>, <code>physics</code>, <code>universal</code>, and also the body-part types (<code>shape</code>, <code>skin</code>, <code>hair</code>, <code>eyes</code>). Matching uses <code>LLWearableType::typeNameToType</code>.</dd>
+<dt><var>folder</var> (force only)</dt>
+<dd>A path relative to <code>#RLV</code>. The items in the folder are taken off as with <a href="detach.html">@detach:&lt;folder&gt;=force</a>.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>The restriction accepts body-part names (<code>shape</code>, <code>skin</code>…) and locks them, but the force command only ever removes items whose asset type is clothing, so <code>@remoutfit:skin=force</code> succeeds and does nothing.</li>
+<li>Both the global and the per-layer restriction are reference-counted (unlike <a href="remattach.html">@remattach</a>, where only the global form counts).</li>
+<li>An option that is not a layer name fails the restriction with <code>RLV_RET_FAILED_OPTION</code>; for the force form, a valid shared folder path is accepted as well. Because layer names are tried first, a folder named exactly like a layer is treated as the layer.</li>
+<li>Force removal skips items that are remove-locked by anything (including folder locks) and items whose name or parent folder contains <code>nostrip</code>.</li>
+<li>Queued force-wear actions are flushed before the lock table changes.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@remoutfit=n");           // no clothing can be removed
+llOwnerSay("@remoutfit:shoes=n");     // only shoes are locked
+llOwnerSay("@remoutfit:jacket=force"); // take off the jacket(s)
+llOwnerSay("@remoutfit=force");       // strip every removable clothing layer</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="addoutfit.html">@addoutfit</a>, <a href="remattach.html">@remattach</a>, <a href="detach.html">@detach</a>, <a href="getoutfit.html">@getoutfit</a>, <a href="getremoutfitnames.html">@getremoutfitnames</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Restriction: plain <code>RlvBehaviourInfo("remoutfit", RLV_BHVR_REMOUTFIT, RLV_TYPE_ADDREM)</code> (<code>rlvhelper.cpp:134</code>), processed the legacy way in <code>RlvHandler::processAddRemCommand</code>, <code>rlvhandler.cpp:1620-1644</code> (shared with <code>@addoutfit</code>), using <code>gRlvWearableLocks</code> with <code>RLV_LOCK_REMOVE</code>; <code>VERIFY_OPTION_REF</code> reference-counts any valid form (<code>rlvhandler.cpp:1588</code>).</li>
+<li>Force: <code>RlvForceProcessor&lt;RLV_BHVR_REMOUTFIT&gt;</code> (<code>rlvhelper.cpp:269</code>), handler <code>rlvhandler.cpp:2986-3004</code>; removal rules in <code>RlvForceWear::isForceRemovable</code>, <code>rlvhelper.cpp:1479-1510</code>.</li>
+</ul>

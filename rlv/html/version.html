@@ -1,0 +1,104 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "version",
+  "kind": "query",
+  "title": "@version",
+  "summary": "Replies with the legacy \"RestrainedLife viewer v...\" version string on a chat channel, or by IM when sent as \"@version\" in an instant message.",
+  "aliases": [],
+  "categories": ["Version checking"],
+  "related": ["versionnew", "versionnum", "versionnumbl", "getblacklist"],
+  "status": ["deprecated"],
+  "forms": ["=<channel>", "IM \"@version\""],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "817-820"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1749-1832"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2396-2451"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.h", "lines": "31-32"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterfaceVersion.h"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "558-579"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/app_settings/settings.xml", "lines": "126-136"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "855-858"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1765-1800"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2081-2117"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2922-2974"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llimmgr.cpp", "lines": "1795-1830"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "46-87"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@version=&lt;channel&gt;</code> makes the viewer say its RLV version string on the given chat channel. It is the oldest way to detect an RLV viewer. The string still says "RestrainedLife", the product's name before 2010, and is kept only for old scripts. New scripts should use <a href="versionnew.html">@versionnew</a>, or <a href="versionnum.html">@versionnum</a> if they only need the number.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@version=&lt;channel&gt;
+@version            (sent as the whole text of an instant message from an avatar)</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>channel</var></dt>
+<dd>The chat channel to reply on, as an integer. Positive channels get a normal chat reply of up to 1023 characters. Negative channels get a <code>ScriptDialogReply</code> of up to 254 characters, which the user can't easily spoof from the chat bar. Channel 0 is refused (see Caveats).</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>Marine's viewer replies <code>RestrainedLife viewer v2.09.35.00 (&lt;viewer version&gt;)</code>, where the part in brackets is the host viewer's short version number. CoolVL replies <code>RestrainedLife viewer v2.09.29.30</code>, with no viewer version in brackets.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The whole command line is lowercased before parsing, so <code>@VERSION=123</code> also works.</li>
+<li>Marine replies to channel 0 only when the command came from the agent's own UUID (the built-in RLV console). Any other channel-0 request, and any channel that isn't numeric (<code>atoi</code> gives 0), is refused without a reply. CoolVL refuses channel 0 in every case.</li>
+<li>A non-RLV viewer never replies, so scripts must time out. During login, attachments rez before the agent can chat. Both clients answer version queries before the normal command queue (see Implementation notes), but give the listener a generous timeout anyway.</li>
+<li><code>@version</code> with no <code>=</code> is not a valid scripted command and fails. The bare form is only recognised inside an IM.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer gChan = -1812221819;
+default
+{
+    state_entry()
+    {
+        llListen(gChan, "", llGetOwner(), "");
+        llOwnerSay("@version=" + (string)gChan);
+        llSetTimerEvent(60.0);
+    }
+    listen(integer chan, string name, key id, string msg)
+    {
+        llSetTimerEvent(0.0);
+        llOwnerSay("RLV detected: " + msg);
+    }
+    timer()
+    {
+        llSetTimerEvent(0.0);
+        llOwnerSay("No RLV viewer detected.");
+    }
+}</code></pre>
+
+<h2>Notes</h2>
+<p>Manual check by IM: if another avatar sends exactly <code>@version</code> as an IM, the viewer IMs the version string back to them as a do-not-disturb auto-response. The request isn't shown to the user. Muted senders get no reply. The spec warns that IM typing auto-replies in some viewers can reveal that the IM window opened.</p>
+<p>The spec also documents a long-removed <code>llGetAgentLanguage</code> trick (RLV 1.16 only). Neither client implements it.</p>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: <code>RRInterface::getVersion()</code> (RRInterface.cpp:817-820) builds the string from <code>RR_VIEWER_NAME</code> ("RestrainedLife", RRInterface.h:31) and <code>RR_VERSION</code> (RRInterfaceVersion.h).</li>
+<li>Marine: in <code>reallyHandleCommand</code> (RRInterface.cpp:1749-1832), when the setting <code>RestrainedLoveDoNotQueueVersionRequests</code> is on (the default; settings.xml:126-136), any behaviour that starts with <code>version</code> is answered at once, even before login finishes, instead of being queued with the other retained commands. A behaviour that starts with "version" but isn't one of the four known names returns failure. With the setting off, version queries are queued like everything else.</li>
+<li>Marine: <code>answerOnChat</code> (RRInterface.cpp:2396-2451) does the channel handling and truncation.</li>
+<li>Marine IM handling: llimprocessing.cpp:558-579.</li>
+<li>CoolVL: <code>queueCommand</code> (mkrlinterface.cpp:2081-2117) always answers commands that start with <code>version</code> (and <code>getcommand</code>) immediately instead of queuing them. There is no setting for this.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>Reply text: Marine appends <code>(&lt;viewer version&gt;)</code>; CoolVL doesn't.</li>
+<li>Channel 0: Marine accepts it from the agent's own console; CoolVL never does.</li>
+<li>Early reply during login: optional in Marine (on by default), unconditional in CoolVL.</li>
+<li>CoolVL's IM handler also answers <code>@list</code> and <code>@stopim</code> IMs (llimmgr.cpp:1795-1830). Marine's doesn't.</li>
+<li>Truncation: Marine cuts positive-channel replies at 1023 characters and negative-channel replies at 254. CoolVL cuts them at 1022 and 253.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="versionnew.html">@versionnew</a>, <a href="versionnum.html">@versionnum</a>, <a href="versionnumbl.html">@versionnumbl</a>, <a href="getblacklist.html">@getblacklist</a></li>
+</ul>

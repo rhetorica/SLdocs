@@ -1,0 +1,80 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "unsit",
+  "kind": "mixed",
+  "title": "@unsit",
+  "summary": "As a restriction, stops the user standing up (and teleporting while seated); as @unsit=force, makes the avatar stand up.",
+  "aliases": [],
+  "categories": ["Sitting"],
+  "related": ["sit", "sitground", "standtp", "sittp", "tploc", "tplm", "tplure", "tpto", "notify"],
+  "status": [],
+  "forms": ["=n/y", "=force"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "424"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "593-602"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "665-674"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2044-2064"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "1216-1238"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "4741-4750"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "4875-4884"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "4970-4979"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "1642-1660"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llvoavatar.cpp", "lines": "6285-6300"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llvoavatar.cpp", "lines": "8295-8335"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "4905-4917"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llselectmgr.cpp", "lines": "778-790"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llselectmgr.cpp", "lines": "4363-4375"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagentcamera.cpp", "lines": "2645-2653"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2441-2470"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1946-1990"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/lloverlaybar.cpp", "lines": "733-755"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llvoavatar.cpp", "lines": "6662-6705"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "841-844"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "863-868"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@unsit=n</code> keeps the user seated. The Stand button and stand menu items do nothing, and while sitting the user can't teleport by any means (landmark, map, double-click, accepting an offer), because teleporting would also stand them up. <code>@unsit=force</code> makes the avatar stand up.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@unsit=&lt;n|y&gt;
+@unsit=force</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>The restriction can't stop the <em>server</em> standing the avatar up, for example when a script calls <code>llUnSit</code> or the seat is deleted. The viewer then sends a <a href="notify.html">@notify</a> event, <code>unsat object illegally &lt;uuid&gt;</code> or <code>unsat ground illegally</code>; without the restriction it sends <code>... legally</code>. Marine has commented-out code that would re-sit the avatar automatically; it is not active.</li>
+<li><strong>Force form:</strong> <code>@unsit=force</code> is ignored if <em>any</em> object holds <code>@unsit=n</code>, including the object sending the force. Lift your own restriction first: <code>@unsit=y,unsit=force</code>.</li>
+<li>While seated under <code>@unsit</code>, incoming teleport offers are automatically declined, and the sender is told "The Resident you invited is prevented from accepting teleport offers". <a href="tpto.html">@tpto</a> lifts only the calling object's own <code>@unsit</code> while it teleports.</li>
+<li>Marine also stops the user editing, unlinking or deleting the object they are sitting on, and stops them entering appearance-editing mode (which would stand them up), while <code>@unsit</code> is active. With <a href="sittp.html">@sittp</a> or <a href="standtp.html">@standtp</a> there are similar edit protections.</li>
+<li>Calling <code>@unsit=force</code> right after <code>@sit:...=force</code> is unreliable. Wait at least a second between them (spec).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Lock the wearer on the current seat
+llOwnerSay("@unsit=n");
+// Release and stand them up in one line (order matters)
+llOwnerSay("@unsit=y,unsit=force");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: cached in <code>mContainsUnsit</code> (RRInterface.cpp:424). Changes refresh the move floater's sitting mode (RRInterface.cpp:593-602), and while sitting they feed into <code>mContainsTp</code> (RRInterface.cpp:665-674).</li>
+<li><code>LLAgent::standUp()</code> returns immediately under <code>@unsit</code>, and clears any pending "sit on ground after standing" (llagent.cpp:1216-1238).</li>
+<li>Teleport blocking while seated: llagent.cpp:4741-4750 (landmark), 4875-4884 (location), 4970-4979 (double-click/look-at), and llimprocessing.cpp:1642-1660 (refusing lures).</li>
+<li>Force: RRInterface.cpp:2044-2064 calls <code>gAgent.standUp()</code> then <code>send_agent_update</code> if the avatar is seated and not restricted.</li>
+<li><code>@notify</code> events: llvoavatar.cpp:6285-6300 (ground) and 8295-8335 (object).</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL's force unsit (mkrlinterface.cpp:2441-2470) sets the stand-up control flag directly and, if <a href="standtp.html">@standtp</a> is active, explicitly sends the avatar back to the last standing location.</li>
+<li>CoolVL's command queue holds back the rest of the queue after a sit or unsit force until the server confirms the change (see <a href="sit.html">@sit</a>). <span class="unverified">The <code>@unsit=n</code> or opposite force that triggers the hold appears to be discarded.</span></li>
+<li>When the server stands the avatar up despite the restriction, CoolVL doesn't auto-revoke the seat's permissions, even if <code>RevokePermsOnStandUp</code> is on (llvoavatar.cpp:6662-6705).</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="sit.html">@sit</a>, <a href="standtp.html">@standtp</a>, <a href="sittp.html">@sittp</a>, <a href="sitground.html">@sitground</a>, <a href="notify.html">@notify</a></li></ul>

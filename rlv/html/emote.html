@@ -1,0 +1,83 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "emote",
+  "kind": "behaviour",
+  "title": "@emote",
+  "summary": "Exception that stops emotes being truncated while chat is restricted by @sendchat or @recvchat.",
+  "aliases": [],
+  "categories": ["Chat", "Emotes"],
+  "related": ["sendchat", "recvchat", "redirchat", "rediremote", "recvemote"],
+  "status": [],
+  "forms": ["=add/rem"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "396-398"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "457-460"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2453-2503"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "757-767"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llgesturemgr.cpp", "lines": "1072-1080"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "2632-2650"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llstartup.cpp", "lines": "509-510"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2976-3032"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "322-328"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@emote</code> is an exception rather than a restriction. While <a href="sendchat.html">@sendchat</a> is active, emotes on channel 0 are cut short. Adding <code>@emote</code> lets them through at full length. Emotes containing "quoting" characters are still blocked.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@emote=&lt;add|rem&gt;</code></pre>
+<p><code>n</code>/<code>y</code> work too (<code>n</code> is the same as <code>add</code>), but <code>add</code>/<code>rem</code> make the intent clearer.</p>
+
+<h2>Specification</h2>
+<p>When public chat is restricted, the viewer passes each outgoing message through a filter (<code>crunchEmote()</code>):</p>
+<ul>
+<li>A message starting with <code>/me </code> or <code>/me'</code> is an emote (in Marine's viewer also a MU*-style pose starting with <code>:</code> followed by a letter, or <code>:'</code>).
+  <ul>
+  <li>If it contains any of <code>"</code>, <code>''</code>, <code>(</code>, <code>)</code>, <code> -</code>, <code>- </code>, <code>*</code>, <code>=</code>, <code>^</code>, <code>_</code>, <code>~</code>, it is replaced by <code>...</code>, whether or not <code>@emote</code> is set.</li>
+  <li>Otherwise, <strong>without</strong> <code>@emote</code>, it is cut after the first period (the period is kept) and then to at most 20 characters, counting the <code>/me</code>. <strong>With</strong> <code>@emote</code>, it goes through unchanged.</li>
+  </ul></li>
+<li>Other messages starting with <code>/</code> (gesture triggers) are allowed only if 7 characters or shorter.</li>
+<li>Anything else becomes <code>...</code> (OOC <code>((...))</code> text is allowed only where OOC is enabled; see Client differences).</li>
+</ul>
+<p>The 20-character truncation, and so <code>@emote</code>, applies in three places:</p>
+<ul>
+<li>outgoing chat typed in the chat bar while <a href="sendchat.html">@sendchat</a> is active (and no <code>@redirchat</code>);</li>
+<li>chat steps of gestures while <code>@sendchat</code> is active;</li>
+<li>incoming chat under <a href="recvchat.html">@recvchat</a> / <code>@recvchatfrom</code>: emotes heard from others are truncated the same way unless <code>@emote</code> is active.</li>
+</ul>
+<p>When <code>@redirchat</code> is active, emotes on channel 0 are filtered with no length limit, so <code>@emote</code> makes no difference there.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><code>@emote</code> is global: one exception from any object lifts the truncation, whoever issued <code>@sendchat</code>. There is no secure (<code>_sec</code>) variant.</li>
+<li>Spec discrepancy: the spec says emotes are truncated to 30 characters (and gesture/slash messages to 15). The code truncates emotes to 20 characters, and rejects slash messages longer than 7 characters outright.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Gag that blocks speech but allows full emotes
+llOwnerSay("@sendchat=n,emote=add");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="sendchat.html">@sendchat</a>, <a href="recvchat.html">@recvchat</a>, <a href="redirchat.html">@redirchat</a>, <a href="rediremote.html">@rediremote</a>, <a href="recvemote.html">@recvemote</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li><code>RRInterface::crunchEmote()</code> (RRInterface.cpp 2453-2503). The truncation branch is <code>else if (truncateTo &gt; 0 &amp;&amp; !contains("emote"))</code> (2480).</li>
+<li>Callers passing <code>truncateTo = 20</code>: llfloaterimnearbychat.cpp 761-766, llchatbar.cpp 445, llgesturemgr.cpp 1078, and llviewermessage.cpp 2644 (incoming chat under <code>recvchat</code>). The redirchat path calls it with no limit (llfloaterimnearbychat.cpp 1169).</li>
+<li>Marine forces <code>sCanOoc = FALSE</code> at startup (llstartup.cpp 509-510), so <code>((OOC))</code> chat is also turned into <code>...</code> under <code>@sendchat</code>.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL's <code>crunchEmote()</code> (mkrlinterface.cpp 2976-3032) only treats <code>/me </code> and <code>/me'</code> as emotes. A MU*-style <code>:pose</code> is not recognised there, so it falls through to the "not OOC" rule and becomes <code>...</code>.</li>
+<li>CoolVL has a user setting, <code>RestrainedLoveUntruncatedEmotes</code>, which acts as a permanent <code>@emote</code>.</li>
+<li>CoolVL honours <code>RestrainedLoveCanOoc</code>, so <code>((OOC))</code> chat may be allowed. Marine hard-disables it.</li>
+<li>CoolVL classifies <code>emote</code> as a non-blacklistable miscellaneous command (mkrlinterface.cpp 322-328).</li>
+</ul>

@@ -1,0 +1,47 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getcam_fovmin",
+  "kind": "query",
+  "title": "@getcam_fovmin",
+  "summary": "Replies with the minimum vertical field of view, in radians, the user can zoom in to.",
+  "aliases": [],
+  "categories": ["Camera and view", "Queries"],
+  "related": ["setcam_fovmin", "camzoommax", "getcam_zoommax", "getcam_fovmax", "getcam_fov"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "369-372"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1892-1896"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1922-1927"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Replies with the narrowest vertical field of view, in radians, that the user may currently zoom in to. The value is not stored separately: it is worked out from the maximum zoom multiplier, as <code>DEFAULT_FIELD_OF_VIEW / zoommax</code>, where <code>DEFAULT_FIELD_OF_VIEW</code> is 60° (≈1.047198 rad).</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getcam_fovmin=&lt;channel&gt;</code></pre>
+
+<h2>Return value</h2>
+<p>A number with six decimals. It reflects both <a href="setcam_fovmin.html">@setcam_fovmin</a> and <a href="camzoommax.html">@camzoommax</a>, because the two share one limit. With no restriction the internal maximum zoom is 1000000, so the reply is <code>0.000001</code>.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Because of the round trip through a zoom multiplier, the reply may differ slightly from the value passed to <code>@setcam_fovmin</code>.</li>
+<li>Usual query channel rules apply (no reply on channel 0).</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="setcam_fovmin.html">@setcam_fovmin</a>, <a href="getcam_fovmax.html">@getcam_fovmax</a>, <a href="getcam_zoommax.html">@getcam_zoommax</a>, <a href="getcam_fov.html">@getcam_fov</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>RRInterface.cpp 1892-1896: <code>str &lt;&lt; std::fixed &lt;&lt; DEFAULT_FIELD_OF_VIEW / mCamZoomMax</code>. <code>DEFAULT_FIELD_OF_VIEW</code> is defined in <code>indra/llmath/llcamera.h</code> as <code>60.f * DEG_TO_RAD</code>.</p>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL, apart from CoolVL never answering on channel 0.</p>

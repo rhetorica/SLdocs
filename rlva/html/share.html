@@ -1,0 +1,115 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "share",
+  "kind": "behaviour",
+  "title": "@share",
+  "summary": "Prevents giving inventory to other avatars, with per-avatar exceptions.",
+  "aliases": [
+    "share_sec"
+  ],
+  "categories": [
+    "Inventory"
+  ],
+  "related": [
+    "permissive",
+    "sendim"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "add/rem"
+  ],
+  "options": {
+    "type": "RLV_OPTION_NONE_OR_EXCEPTION"
+  },
+  "flags": [
+    "strict"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "147"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1814-1826"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "137-149"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llavataractions.cpp",
+      "lines": "848"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llgiveinventory.cpp",
+      "lines": "384-571"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/lltooldraganddrop.cpp",
+      "lines": "3253-3310"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llinventorybridge.cpp",
+      "lines": "7507-7525"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@share=n</code> is in force, the user cannot give inventory items or folders to avatars. Exceptions re-allow specific avatars.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@share=&lt;n|y&gt;
+@share_sec=&lt;n|y&gt;
+@share:&lt;uuid&gt;=&lt;add|rem|n|y&gt;</code></pre>
+
+<h2>Specification</h2>
+<p>Giving to avatar <var>A</var> is allowed if <code>@share</code> is not held or <var>A</var> is an exception. Blocked paths include:</p>
+<ul>
+<li>dragging items or folders onto an avatar in-world, onto an IM window/profile, or onto a calling card in inventory (shows "Unable to share inventory with [RECIPIENT] due to RLV restrictions.");</li>
+<li>the Share button / share-with-avatar picker (checked per selected avatar; the share action is blocked outright if there is no exception at all);</li>
+<li>the confirmation step of <code>LLGiveInventory</code> for items and folders.</li>
+</ul>
+<p><strong>Strict form:</strong> with <code>@share_sec=n</code> (or <a href="permissive.html">@permissive</a>), an exception only counts if every strict holder added it.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The option-less form is reference-counted; <code>@share:&lt;uuid&gt;</code> only records an exception.</li>
+<li><span class="unverified">Dropping items into an in-world object's contents is not covered by these checks.</span></li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@share=n,share:" + (string)llGetOwnerKey(llGetKey()) + "=add");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="permissive.html">@permissive</a>, <a href="sendim.html">@sendim</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE_OR_EXCEPTION&gt;("share", RLV_BHVR_SHARE, BHVR_STRICT)</code>, <code>rlvhelper.cpp:147</code>; handler <code>rlvhandler.cpp:1814-1826</code>.</li>
+<li>Checks: <code>RlvActions::canGiveInventory</code>, <code>rlvactions.cpp:137-149</code>.</li>
+<li>Call sites: <code>llavataractions.cpp:848</code>, <code>1140-1146</code>, <code>1304</code>; <code>llgiveinventory.cpp:384</code>, <code>436</code>, <code>516</code>, <code>571</code>; <code>lltooldraganddrop.cpp:2315</code>, <code>3253-3310</code>; <code>llinventorybridge.cpp:7517-7525</code>.</li>
+</ul>

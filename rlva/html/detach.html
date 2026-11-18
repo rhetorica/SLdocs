@@ -1,0 +1,138 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "detach",
+  "kind": "mixed",
+  "title": "@detach",
+  "summary": "Restriction: locks the issuing attachment (or an attachment point) against removal. Force: detaches a folder, point, point group, specific attachment or everything.",
+  "aliases": [],
+  "categories": [
+    "Attachments"
+  ],
+  "related": [
+    "remattach",
+    "addattach",
+    "detachme",
+    "detachall",
+    "detachthis"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "add/rem",
+    "=force"
+  ],
+  "options": [
+    "none",
+    "attachment point",
+    "folder path (force)",
+    "attachment group (force)",
+    "uuid (force)"
+  ],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "103"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "264"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "955-1030"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1947-1984"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2943-2985"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "1401-1476"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvlocks.cpp",
+      "lines": "654-704"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "note": "User's command table for RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@detach</code> has a restriction form and a force form.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@detach=&lt;n|add|y|rem&gt;
+@detach:&lt;attachpt&gt;=&lt;n|add|y|rem&gt;
+@detach[:&lt;folder|attachpt|group|uuid&gt;]=force</code></pre>
+
+<h2>Specification</h2>
+<h3>Restriction: <code>@detach=n</code></h3>
+<p>This makes the <strong>issuing object</strong> undetachable. The lock is placed on the root of the object's linkset, so a command from a child prim locks the whole attachment. If the object isn't attached when the command arrives (for example an in-world object that is later attached), the lock takes effect when it's attached. If it's dropped to the ground, the lock is released and comes back if it's attached again. A locked attachment that gets detached anyway is reattached by RLVa's watchdog.</p>
+<h3>Restriction: <code>@detach:&lt;attachpt&gt;=n</code></h3>
+<p>This locks the attachment point against <em>both</em> adding and removing (<code>RLV_LOCK_ADD | RLV_LOCK_REMOVE</code>). Whatever is on the point stays, and nothing new can be attached there. The point name must be valid.</p>
+<h3>Force: <code>@detach[:…]=force</code></h3>
+<p>This uses the same handler as <a href="remattach.html">@remattach</a>. The option is interpreted in this order:</p>
+<ul>
+<li>a <strong>shared folder</strong> path: takes off that folder's contents, node scope like <a href="detachthis.html">@detachthis</a> but by path. <span class="unverified">A single-component path that is also a clothing layer or point name isn't read as a folder.</span></li>
+<li>an <strong>attachment point</strong>: detaches everything detachable on it;</li>
+<li>an <strong>attachment point group</strong> (<code>head</code>, <code>torso</code>, <code>arms</code>, <code>legs</code>, <code>hud</code>): detaches every detachable attachment in the group;</li>
+<li>no option: detaches every detachable attachment;</li>
+<li>the <strong>UUID</strong> of an attachment you own: detaches that attachment. An unknown UUID silently succeeds.</li>
+</ul>
+<p>Anything else, including a clothing layer name, fails with an option error.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Neither restriction form is reference-counted. <span class="unverified">So <code>@detach=n</code> doesn't make <code>RLV_BHVR_DETACH</code> "active" for code that checks the behaviour count</span>, but it does show up in <code>@getstatus</code>.</li>
+<li>Force-detach skips locked attachments (from <code>@detach</code>, <code>@remattach</code> and folder locks), <code>nostrip</code> items, and Firestorm's LSL bridge.</li>
+<li>The restriction form flushes queued force-wear commands from the same message before changing locks.</li>
+<li>For an object to take <em>itself</em> off, use <a href="detachme.html">@detachme</a>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@detach=n");              // this collar can't be removed
+llOwnerSay("@detach:left hand=n");    // left hand frozen
+llOwnerSay("@detach:hud=force");      // strip every HUD
+llOwnerSay("@detach:outfits/gag=force");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Restriction: <code>RlvBehaviourProcessor&lt;RLV_BHVR_DETACH&gt;("detach")</code> (rlvhelper.cpp:103). Handler: rlvhandler.cpp:1947-1984 (<code>addAttachmentLock(root, obj)</code> or <code>addAttachmentPointLock(idx, obj, RLV_LOCK_ADD|RLV_LOCK_REMOVE)</code>; <code>fRefCount = false</code>). The deferred lock is applied in <code>RlvHandler::onAttach()</code> and released in <code>onDetach()</code> (rlvhandler.cpp:955-1030).</li>
+<li>Force: <code>RlvForceProcessor&lt;RLV_BHVR_DETACH, RlvForceRemAttachHandler&gt;("detach", FORCEWEAR_WEAR_REMOVE | FORCEWEAR_NODE | FORCEWEAR_CONTEXT_NONE)</code> (rlvhelper.cpp:264). Handler: rlvhandler.cpp:2943-2985. Detachability: <code>RlvForceWear::isForceDetachable()</code> (rlvhelper.cpp:1401-1427).</li>
+<li>Lock checks: rlvlocks.h:470-484. Watchdog reattach: rlvlocks.cpp:654-704.</li>
+<li>The user's table lists <code>detach</code> as y/n plus force, which matches the code.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="remattach.html">@remattach</a></li>
+<li><a href="addattach.html">@addattach</a></li>
+<li><a href="detachme.html">@detachme</a></li>
+<li><a href="detachall.html">@detachall</a></li>
+<li><a href="detachthis.html">@detachthis</a></li>
+</ul>

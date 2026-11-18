@@ -1,0 +1,69 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "getpath",
+  "kind": "query",
+  "title": "@getpath",
+  "summary": "Replies with the #RLV-relative path of the shared folder containing a worn item (the issuing attachment by default).",
+  "aliases": [],
+  "categories": ["Inventory", "Shared folders", "Query"],
+  "related": ["getpathnew", "findfolder", "detachthis", "attachthis"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": ["<layer> | <attachment point> | <attachment uuid> (optional)"],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "326, 943-968, 1025-1110"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "3501-3504, 3998-4025"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvinventory.cpp", "lines": "214-237, 322-348"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@getpath[:&lt;option&gt;]=&lt;channel&gt;</code> replies with the shared-folder path (relative to <code>#RLV</code>) of a worn item. With no option it reports the folder the issuing attachment was worn from. If several items match the option, only the first one's folder is reported; use <a href="getpathnew.html">@getpathnew</a> to get all of them.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getpath=&lt;channel&gt;
+@getpath:&lt;layer|attachpt|uuid&gt;=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>option</var></dt>
+<dd>Interpreted in this order:
+<ol>
+<li>a wearable layer name (<code>shirt</code>, <code>skin</code>, …): all items worn on that layer;</li>
+<li>an attachment point name (case-insensitive): all attachments on that point;</li>
+<li>a UUID: a specific attachment, which must be found in the world, be an attachment and be owned by the user, otherwise the option is invalid;</li>
+<li>empty: the issuing object, if it is an attachment.</li>
+</ol>
+Anything else (a folder path, attachment group, number, other text) is an invalid option.</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>A path such as <code>Toys/Cuffs/Wrist</code>, or an empty string if the item is not inside <code>#RLV</code>, nothing matched, or the option was invalid. When an item lives in a folded folder (e.g. <code>.(spine)</code>) the path of its parent is given.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Items are looked up through the Current Outfit folder links (for layers and attachment points), so the result reflects what is actually worn.</li>
+<li>From a rezzed (non-attached) object, the no-option form returns an empty string.</li>
+<li>"First item" order is the order in which the Current Outfit folder yields its links, <span class="unverified">which is not under the script's control</span>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Where was I worn from? Lock that folder
+llOwnerSay("@getpath=7012");
+// ... in listen(): llOwnerSay("@detachallthis:" + msg + "=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 326. Handler <code>RlvHandler::onGetPath</code>, <code>rlvhandler.cpp</code> 3998-4025 (uses <code>folders.at(0)</code>).</li>
+<li>Option parsing: <code>RlvCommandOptionGetPath</code>, <code>rlvhelper.cpp</code> 1025-1075, on top of the generic parser at 943-968; COF lookups 1077-1110. Folder resolution: <code>RlvInventory::getPath</code>, <code>rlvinventory.cpp</code> 214-237.</li>
+<li><code>RlvCommandOptionGetPath</code> can wait up to 30 seconds for a not-yet-attached issuer, but only when given a callback; <code>@getpath</code> passes none, so <span class="unverified">a query sent from an attachment during its attach event, before the viewer has the object, may get an empty reply</span>.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getpathnew.html">@getpathnew</a>, <a href="findfolder.html">@findfolder</a>, <a href="detachthis.html">@detachthis</a>, <a href="attachthis.html">@attachthis</a></li>
+</ul>

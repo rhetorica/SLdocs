@@ -1,0 +1,206 @@
+{{LSL Header}}__NOTOC__
+<div id="box">
+{{#vardefine:p_src_desc|source string
+}}{{#vardefine:p_separators_desc|separators to be discarded
+}}{{#vardefine:p_spacers_desc|spacers to be kept}}
+== Function: [[list]] separateWords([[string]] {{LSL Param|src}},[[list]] {{LSL Param|separators}},[[list]] {{LSL Param|spacers}}); ==
+<div style="padding: 0.5em;">
+Returns the words of the {{LSLP|src}} string by keeping the {{LSLP|spacers}}, discarding the {{LSLP|separators}}, and also getting the words in between.
+
+Parameters:
+{|
+{{LSL DefineRow|[[string]]|src|{{#var:p_src_desc}}}}
+{{LSL DefineRow|[[list]]|separators|{{#var:p_separators_desc}}}}
+{{LSL DefineRow|[[list]]|spacers|{{#var:p_spacers_desc}}}}
+|}
+
+This separateWords function works like [[llParseString2List]] but accepts many more spacers and separators. If you began by using llParseString2List and then your code grew to involve more than 8 spacers or separators, you might want to call separateWords, keepSpacers, and/or discardSeparators, in place of calling llParseString2List.
+
+This separateWords function does not return the empty words that arguably exist between adjacent separators and spacers. The separateWords and llParseString2List functions do not return such words (''i.e.'', do not return "any null values generated"). The [[llParseStringKeepNulls]] function does return such words.
+
+Preconditions to avoid confusion:
+# Provide lists of strings as the separators and spacers, not mixed lists of strings and floats and such.
+# Don't let any spacer contain or equal a separator, and don't let any separator contain or equal a spacer.
+# Do list each spacer and separator only once.
+
+Caveats:
+
+Same as llParseString2List, this function returns a list of strings, not a mixed list of strings and floats and such. Cast an entry of the list to the type you need, ''e.g.'', { string words = separateWords(...); integer value = (integer) llList2String(words, index); }. Remember that LSL cast to integer works better than llList2Integer, ''e.g.'', cast to integer understands hexadecimal integer literals such as "0x2A".
+</div></div>
+
+<div id="box">
+== Implementation ==
+<div style="padding: 0.5em;">
+<source lang="lsl2">
+// http://wiki.secondlife.com/wiki/Separate_Words
+
+// Keep the spacers, discard the separators, and get the words in between, within
+// astonishing limits described at http://wiki.secondlife.com/wiki/llParseString2List
+
+list keepSpacersDiscardSeparators(list sources, list separators, list spacers)
+{
+    list words = [];
+
+    integer index;
+    integer sourcing = llGetListLength(sources);
+
+    for (index = 0; index < sourcing; ++index)
+    {
+        string source = llList2String(sources, index);
+        words += llParseString2List(source, separators, spacers);
+
+    }
+    return words;
+}
+
+// Keep the spacers and get the words in between.
+
+list keepSpacers(list sources, list spacers)
+{
+    list words = sources;
+    integer index;
+    integer spacing = llGetListLength(spacers);
+    for (index = 0; index < spacing; index += 8)
+    {
+        list someSpacers = llList2List(spacers, index, index + 8 - 1);
+        words = keepSpacersDiscardSeparators(words, [], someSpacers);
+    }
+    return words;
+}
+
+// Discard the separators but get the words in between.
+
+list discardSeparators(list sources, list separators)
+{
+    list words = sources;
+    integer index;
+    integer separating = llGetListLength(separators);
+    for (index = 0; index < separating; index += 8)
+    {
+        list someSeparators = llList2List(separators, index, index + 8 - 1);
+        words = keepSpacersDiscardSeparators(words, someSeparators, []);
+    }
+    return words;
+}
+
+// Keep the spacers and discard the separators and get the words in between.
+
+list separateWords(string src, list separators, list spacers)
+{
+    return discardSeparators(keepSpacers([src], spacers), separators);
+}
+</source>
+</div></div>
+
+<div id="box">
+
+== Demo ==
+<div style="padding: 0.5em;">
+Asking to keep the spacers, discard the separators, and get the words between out of this '''{{LSL Param|src}}''':<br/>
+<br/>
+42 0.99 "00000000-0000-0000-0000-000000000000" [abc, def] "xyz\\"zyx ijk" <0, 1, 2, 3> // source literals OK<br/>
+<br/>
+'''says:'''<br/>
+0: 42<br/>
+1: 0.99<br/>
+2: "<br/>
+3: 00000000<br/>
+4: -<br/>
+5: 0000<br/>
+6: -<br/>
+7: 0000<br/>
+8: -<br/>
+9: 0000<br/>
+10: -<br/>
+11: 000000000000<br/>
+12: "<br/>
+13: [<br/>
+14: abc<br/>
+15: def<br/>
+16: ]<br/>
+17: "<br/>
+18: xyz<br/>
+19: \<br/>
+20: \<br/>
+21: "<br/>
+22: zyx<br/>
+23: ijk<br/>
+24: "<br/>
+25: <<br/>
+26: 0<br/>
+27: 1<br/>
+28: 2<br/>
+29: 3<br/>
+30: ><br/>
+31: /<br/>
+32: /<br/>
+33: source<br/>
+34: literals<br/>
+42 0.99 "00000000-0000-0000-0000-000000000000" [abc, def] "xyz\\"zyx ijk" <0, 1, 2, 3> // source literals
+OK
+
+<source lang="lsl2">
+
+// Demo keeping the spacers, discarding the separators, and getting the words in between.
+
+string src()
+{
+    return "42 0.99 \"00000000-0000-0000-0000-000000000000\"" +
+        " [abc, def] \"xyz\\\\\"zyx ijk\" <0, 1, 2, 3> // source literals";
+}
+
+string LF = "\n";
+string DQUOTE = "\""; // double quote
+string ESCAPE = "\\";
+
+list spacers = [DQUOTE, "(", ")", "<", ">", "[", "]", "/", "+", "-", "*", "%", ESCAPE];
+
+list separators()
+{
+    string TAB = llUnescapeURL("%09"); // != "\t"
+    string CR = llUnescapeURL("%0D"); // != "\r"
+    return [TAB, LF, CR, " ", ",", ";"];
+}
+
+ownerSayStrings(list strings)
+{
+    integer stringing = llGetListLength(strings);
+    integer index;
+    for (index = 0; index < stringing; ++index)
+    {
+        llOwnerSay((string) index + ": " + llList2String(strings, index));
+    }        
+}
+
+default
+{
+    state_entry()
+    {
+        list words = separateWords(src(), separators(), spacers);
+        ownerSayStrings(words);
+        llOwnerSay(src());
+        llOwnerSay("OK");
+    }
+}
+</source>
+</div></div>
+
+<div id="box">
+
+== See Also ==
+<div style="padding: 0.5em">
+'''Functions'''
+* [[LlParseString2List]]
+* [[llDumpList2String]]
+* [[llCSV2List]]
+* [[llList2CSV]]
+* [[LlParseStringKeepNulls]]
+
+'''Script Library'''
+* [[ParseString2List]]
+
+'''Implementation Differences'''
+* [[LSLEditorBugs]]
+</div></div>
+
+{{LSLC|Examples|Separate Words}}

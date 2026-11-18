@@ -1,0 +1,91 @@
+{{LSL Header}} __NOTOC__
+<div id="box">{{#if:
+{{#vardefine:p_source_desc|source string}}
+}}
+== Function: [[string]] NewLine([[string]] {{LSL Param|source}}); ==
+<div style="padding: 0.5em;">
+Returns a [[String|string]] with all "\n" seperators replaced by 'new line' escape codes.<br/>
+The advantage of this function is the use of one [[integer]] and one [[string]].
+{|
+{{LSL DefineRow|[[string]]|source|{{#var:p_source_desc}}}}
+|}
+</div></div>
+<div id="box">
+== Specification ==
+<div style="padding: 0.5em;">
+<source lang="lsl2">
+string NewLine(string message)
+{
+    integer newlinepos = llSubStringIndex(message, "\\n");
+    while(newlinepos >= 0)
+    {
+        message = llDeleteSubString(message, newlinepos, newlinepos + 1);
+        message = llInsertString(message, newlinepos, "\n");
+        newlinepos = llSubStringIndex(message, "\\n");
+    }
+    return message;
+}
+</source>
+
+A shorter alternative:
+<source lang="lsl2">
+string NewLine(string message)
+{
+    list lWords = llParseStringKeepNulls(message, ["\\n"], []);
+    return llDumpList2String(lWords, "\n");
+}
+</source>
+</div></div>
+
+<div id="box">
+
+== Example ==
+<div style="padding: 0.5em;">
+Example used in a prim to generate floating text.
+<source lang="lsl2">
+string NewLine(string message)
+{
+    integer newlinepos = llSubStringIndex(message, "\\n");
+    while(newlinepos >= 0)
+    {
+        message = llDeleteSubString(message, newlinepos, newlinepos + 1);
+        message = llInsertString(message, newlinepos, "\n");
+        newlinepos = llSubStringIndex(message, "\\n");
+    }
+    return message;
+}
+
+default
+{
+    on_rez(integer rez_param)
+    {
+        llResetScript();
+    }
+
+    state_entry()
+    {
+        llSetText("", <1,1,1>, 0.0);   
+        llListen(1, "", llGetOwner(), "");
+    }
+
+    listen(integer channel, string name, key id, string str)
+    {
+        str = NewLine(str);        
+        llSetText(str, <1,1,1>, 1.0);   
+    }
+}
+</source>
+In chat,
+
+"/1 test test test" causes the prim to display:
+
+test test test
+
+"/1 test\ntest\ntest" causes the prim to display:
+
+test<br/>
+test<br/>
+test
+</div></div>
+
+{{LSLC|Examples|NewLine}}

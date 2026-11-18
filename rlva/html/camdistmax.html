@@ -1,0 +1,100 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "camdistmax",
+  "kind": "behaviour",
+  "title": "@camdistmax",
+  "summary": "Deprecated synonym of @setcam_avdistmax: sets a maximum camera distance from the avatar.",
+  "aliases": [],
+  "categories": [
+    "Camera"
+  ],
+  "related": [
+    "setcam_avdistmax",
+    "camdistmin",
+    "setcam",
+    "getcam_avdistmax"
+  ],
+  "status": [
+    "deprecated"
+  ],
+  "forms": [
+    "=n/y"
+  ],
+  "options": [
+    "modifier (float, metres)"
+  ],
+  "flags": [
+    "synonym",
+    "deprecated"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "199-202"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "223-224"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "49-92"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llagentcamera.cpp",
+      "lines": "2175-2212"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "note": "User's command table for RLVa 2.4.2.74783"
+    }
+  ],
+  "synonym_of": "setcam_avdistmax",
+  "generated": "2026-11-18"
+}
+-->
+<p>This is a <strong>deprecated synonym</strong> (<code>BHVR_SYNONYM | BHVR_DEPRECATED</code>). It still works and has exactly the same effect as <a href="setcam_avdistmax.html">@setcam_avdistmax</a>. New scripts should use the <code>setcam_*</code> name.</p>
+<p>While the restriction is active, the camera can't be moved further from your avatar's head than <var>distance</var> metres in third-person or follow camera mode. </p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@camdistmax:&lt;distance&gt;=&lt;n|add|y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>distance</var> (required)</dt>
+<dd>A float, in metres (<code>RLV_OPTION_MODIFIER</code>). The bare form fails.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>When several objects set values, the smallest maximum wins (<code>RlvBehaviourModifierCompMin</code>). If an object holds <a href="setcam.html">@setcam</a>, only its values count.</li>
+<li>If the minimum and maximum are equal, the camera is pinned at that distance from the avatar, and any focus (origin) distance limits are skipped.</li>
+<li>Remove the restriction with the same option you added it with.</li>
+<li>The target <code>setcam_avdistmax</code> is in the <em>experimental</em> set, but this synonym is not. <code>@camdistmax</code> keeps working with <code>RLVaExperimentalCommands</code> off. <span class="unverified">In that case the canonical name doesn't.</span></li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@camdistmax:5=n"); // camera can't go further than 5 m from the head
+// Pin the camera at 3 m:
+llOwnerSay("@camdistmin:3=n,camdistmax:3=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered as a deprecated synonym of <code>RLV_BHVR_SETCAM_AVDISTMAX</code> (rlvhelper.cpp:224). The modifier entry ("Camera - Avatar Distance (Max)", default F32_MAX) is at rlvhelper.cpp:201-202. Note that <code>addModifier()</code> isn't subject to the experimental filter in <code>addEntry()</code> (rlvhelper.cpp:376-404).</li>
+<li>Clamping: <code>RlvActions::getCameraAvatarDistanceLimits()</code> (rlvactions.cpp:79-92) is used in <code>LLAgentCamera::calcCameraPositionTargetGlobal()</code> (llagentcamera.cpp:2175-2212). Distance is measured from the avatar's head joint.</li>
+
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="setcam_avdistmax.html">@setcam_avdistmax</a></li><li><a href="camdistmin.html">@camdistmin</a></li><li><a href="setcam.html">@setcam</a></li><li><a href="getcam_avdistmax.html">@getcam_avdistmax</a></li></ul>

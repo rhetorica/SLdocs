@@ -1,0 +1,95 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "recvchat",
+  "kind": "behaviour",
+  "title": "@recvchat",
+  "summary": "Prevents the avatar from reading public chat from others: messages are replaced by \"...\" except for short emotes, with exceptions per speaker UUID.",
+  "aliases": ["recvchat_sec"],
+  "categories": ["Chat"],
+  "related": ["recvchatfrom", "recvemote", "sendchat", "emote", "permissive", "recvim"],
+  "status": [],
+  "forms": ["=n/y", "=add/rem"],
+  "options": ["<uuid> (exception)"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "2625-2700"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1053-1091"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2453-2503"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llstartup.cpp", "lines": "504-513"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llviewermessage.cpp", "lines": "2250-2276"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2976-3030"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "426-443"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@recvchat=n</code> stops the avatar from reading what others say in local chat. Incoming chat is rewritten to <code>...</code>, except for short, quote-free emotes, which come through truncated. Exceptions can be granted per speaker. <code>@recvchat_sec</code> is the secure variant, which only honours exceptions from the same object.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@recvchat=&lt;y|n&gt;
+@recvchat_sec=&lt;y|n&gt;
+@recvchat:&lt;uuid&gt;=&lt;add|rem&gt;      exception: chat from this speaker is not filtered</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var></dt>
+<dd>The UUID of an avatar or object whose chat should come through unfiltered. It is compared with the chat's source ID (the speaker), not the owner.</dd>
+</dl>
+
+<h2>Specification</h2>
+<p>Each incoming local-chat message is filtered when all of these hold:</p>
+<ul>
+<li>it is not an <code>llRegionSayTo</code> message (<code>CHAT_TYPE_DIRECT</code>);</li>
+<li>it is not an RLV command said by the user's own object with <code>llOwnerSay</code> (Marine) / not any <code>llOwnerSay</code> (CoolVL);</li>
+<li>the speaker is an avatar, a rezzed object (even one the user owns), or someone else's attachment, or the speaker isn't known to the viewer (for example a HUD speaking to its owner, or an object out of view). The user's <em>own attachments</em> are never filtered;</li>
+<li>the restriction applies to the speaker's UUID after exceptions (see <a href="permissive.html">@permissive</a> for how exceptions are resolved).</li>
+</ul>
+<p>The filter (<code>crunchEmote</code> with a 20-character limit) produces:</p>
+<ul>
+<li>Emotes (<code>/me …</code> or <code>/me'…</code>; Marine also accepts MU-style <code>:pose</code>): replaced by <code>...</code> if they contain any of <code>" '' ( ) " -" "- " * = ^ _ ~</code>. Otherwise they are cut after the first <code>.</code> and to at most 20 characters, unless any object holds <a href="emote.html">@emote</a>.</li>
+<li>Text starting with <code>/</code> (gesture triggers) longer than 7 characters: <code>...</code>.</li>
+<li>Anything else: <code>...</code>, unless out-of-character bypass is enabled and the text is wrapped in <code>(( … ))</code>.</li>
+</ul>
+<p>If the debug setting <code>RestrainedLoveShowEllipsis</code> is off, a message reduced to <code>...</code> is hidden instead.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Exceptions are keyed on the speaker's UUID. To unfilter an avatar's objects, add exceptions for each object, or use the owner-based targeting of <a href="recvchatfrom.html">@recvchatfrom</a> for the opposite case.</li>
+<li>Rezzed objects owned by the user <em>are</em> filtered; only the user's attachments are exempt.</li>
+<li>Marine's viewer hard-codes the OOC bypass off (<code>sCanOoc = FALSE</code> in llstartup.cpp:510), so <code>((…))</code> text is also replaced by <code>...</code>.</li>
+<li>Only local chat is affected. IMs are covered by <a href="recvim.html">@recvim</a>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Deafen the wearer except for their owner's voice
+llOwnerSay("@recvchat=n,recvchat:" + (string)ownerKey + "=add");
+
+// Secure version: exceptions from other objects are ignored
+llOwnerSay("@recvchat_sec=n");</code></pre>
+
+<h2>Notes</h2>
+<p>Spec discrepancy: the spec says everything is discarded "except emotes". In the code, emotes go through the same <code>crunchEmote</code> filter that <a href="sendchat.html">@sendchat</a> uses, so they are cut to the first sentence and 20 characters, and emotes containing quote-like characters become <code>...</code>.</p>
+
+<h2>See also</h2>
+<ul>
+<li><a href="recvchatfrom.html">@recvchatfrom</a>: filter one specific speaker.</li>
+<li><a href="recvemote.html">@recvemote</a>: hide emotes.</li>
+<li><a href="sendchat.html">@sendchat</a>, <a href="emote.html">@emote</a>, <a href="permissive.html">@permissive</a>.</li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: llviewermessage.cpp:2628-2649 (in <code>process_chat_from_simulator</code>). The test is <code>containsWithoutException("recvchat", from_id) || contains("recvchatfrom:"+from_id) || contains("recvchatfrom:"+owner_id)</code>.</li>
+<li><code>containsWithoutException</code> (RRInterface.cpp:1053-1091) automatically considers <code>recvchat_sec</code>; there is no separate code path for the <code>_sec</code> name.</li>
+<li><code>crunchEmote</code> (RRInterface.cpp:2453-2503). In Marine's version, text before a <code>/me</code> is split off and then dropped from the returned value (<code>return crunched;</code>, with <code>prefix + crunched</code> commented out).</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL skips <em>all</em> <code>llOwnerSay</code> messages (<code>CHAT_TYPE_OWNER</code>). Marine filters <code>llOwnerSay</code> text unless it starts with <code>@</code>.</li>
+<li>With <code>RestrainedLoveShowEllipsis</code> off, CoolVL drops the message entirely. Marine replaces its text with an empty string.</li>
+<li>CoolVL reads the OOC bypass from the setting <code>RestrainedLoveCanOoc</code> and adds <code>RestrainedLoveUntruncatedEmotes</code> to disable emote truncation. Marine has the OOC bypass permanently off and no untruncated-emote option.</li>
+<li>CoolVL's <code>crunchEmote</code> doesn't recognise MU-style <code>:pose</code> emotes or split text before a mid-message <code>/me</code>.</li>
+</ul>

@@ -1,0 +1,58 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "temprun",
+  "kind": "behaviour",
+  "title": "@temprun",
+  "summary": "Prevents temporary running (double-tapping a movement key or the run key/joystick), and cancels it if active.",
+  "aliases": [],
+  "categories": ["Movement"],
+  "related": ["alwaysrun", "fly", "jump"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "flags": [],
+  "confidence": "medium",
+  "since": "RLVa-1.3.0i",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "172"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvui.cpp", "lines": "56, 100-111"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llagent.cpp", "lines": "4006-4016"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llviewerinput.cpp", "lines": "185-197, 760-772"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@temprun=n</code> stops the avatar from running temporarily, i.e. running while a movement key is double-tapped, while the "run" key binding is held, or via the joystick run button. If the avatar is temp-running when the restriction is set, the run is cancelled. "Always run" is a separate restriction, <a href="alwaysrun.html">@alwaysrun</a>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@temprun=&lt;n|add&gt;
+@temprun=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>RLVa changes <code>LLAgent::setTempRun()</code> so that it sets the temp-run flag to <em>false</em> while restricted, and every input path that would start a temporary run (double-tap, run key, joystick) calls it. The avatar therefore keeps walking.</li>
+<li>When the restriction starts, an active temporary run is cleared and the movement floater's status is refreshed.</li>
+<li>Only the viewer-side temp-run flag is affected; server-side movement started by scripts (for example <code>llMoveToTarget</code>) is not.</li>
+<li>No exceptions, no <code>_sec</code> form.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Walking only
+llOwnerSay("@temprun=n,alwaysrun=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="alwaysrun.html">@alwaysrun</a>, <a href="fly.html">@fly</a>, <a href="jump.html">@jump</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 172 – <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE&gt;</code>.</li>
+<li>Toggle: <code>RlvUIEnabler::onToggleMovement</code>, <code>rlvui.cpp</code> 100-111 (calls <code>gAgent.clearTempRun()</code>).</li>
+<li>Enforcement: <code>LLAgent::setTempRun</code>, <code>llagent.cpp</code> 4012-4016; callers in <code>llviewerinput.cpp</code> (195, 770, 801, 832) and <code>llviewerjoystick.cpp</code> 705.</li>
+</ul>

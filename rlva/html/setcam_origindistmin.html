@@ -1,0 +1,83 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "setcam_origindistmin",
+  "kind": "behaviour",
+  "title": "@setcam_origindistmin",
+  "summary": "Sets a minimum distance between the camera and its default focus point (experimental).",
+  "aliases": [],
+  "categories": [
+    "Camera"
+  ],
+  "related": [
+    "setcam_origindistmax",
+    "setcam_avdistmin",
+    "setcam"
+  ],
+  "status": [
+    "experimental"
+  ],
+  "forms": [
+    "=n/y"
+  ],
+  "options": {
+    "type": "RLV_OPTION_MODIFIER",
+    "value": "float (metres)"
+  },
+  "flags": [
+    "experimental"
+  ],
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "203-206"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "94-107"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llagentcamera.cpp",
+      "lines": "2176-2207"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18",
+  "modifiers": [
+    "Camera - Focus Distance (Min)"
+  ]
+}
+-->
+<p><code>@setcam_origindistmin:&lt;distance&gt;=n</code> clamps how close the camera can be from its <em>origin</em>: the default camera focus point (the avatar's frame centre plus head offset plus the scaled preset eye offset). It applies in third-person and follow modes.</p>
+<p>This is an <strong>experimental</strong> RLVa command. It exists only while the viewer setting <code>RLVaExperimentalCommands</code> is enabled (the default is on); the setting is read when the behaviour dictionary is built at start-up.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@setcam_origindistmin:&lt;distance&gt;=&lt;n|y|add|rem&gt;</code></pre>
+<h2>Parameters</h2>
+<dl><dt><var>distance</var></dt><dd>Required float, metres.</dd></dl>
+<h2>Specification</h2>
+<ul>
+<li>Origin limits are skipped if <a href="setcam_avdistmin.html">@setcam_avdistmin</a> equals <a href="setcam_avdistmax.html">@setcam_avdistmax</a> (avatar distance locked).</li>
+<li><span class="unverified">While any origin limit is set and the avatar distance is not locked, the avatar distance limits are not applied at all.</span></li>
+</ul>
+<p><strong>Several objects:</strong> each object's value is kept separately (keyed by object and option text) and one value is chosen as the effective one: the <strong>largest</strong> minimum wins. Removing the restriction needs the same option text with <code>=y</code>; an object's values are also dropped when it releases all its restrictions.</p><p><strong>Under <a href="setcam.html">@setcam</a>:</strong> when an object holds <code>@setcam</code> it becomes the "primary object" for all camera modifiers, and its own value takes precedence over values from other objects, whatever the normal min/max ordering would say.</p>
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setcam_origindistmin:1=n");</code></pre>
+<h2>See also</h2>
+<ul><li><a href="setcam_origindistmax.html">@setcam_origindistmax</a>, <a href="setcam_avdistmin.html">@setcam_avdistmin</a>, <a href="setcam.html">@setcam</a></li></ul>
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_MODIFIER&gt;("setcam_origindistmin", …, BHVR_EXPERIMENTAL)</code> + modifier "Camera - Focus Distance (Min)" (default 0, CompMax), <code>rlvhelper.cpp:203-204</code>.</li>
+<li>Limits <code>rlvactions.cpp:94-107</code>; clamp <code>llagentcamera.cpp:2176-2207</code>.</li>
+<li>No deprecated synonym exists for this one.</li>
+</ul>

@@ -1,0 +1,71 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "sittp",
+  "kind": "behaviour",
+  "title": "@sittp",
+  "summary": "Stops the user sitting on objects farther away than a set distance (1.5 m by default), and also disables double-click teleporting.",
+  "aliases": [],
+  "categories": ["Sitting", "Teleportation"],
+  "related": ["sit", "unsit", "standtp", "tplocal", "tploc", "fartouch", "touchfar"],
+  "status": [],
+  "forms": ["=n/y", ":<max_distance>=n/y"],
+  "options": ["<max_distance> (metres, float; default 1.5)"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "974-1006"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1327-1334"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6911-6929"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2018-2027"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "4829-4838"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "4867-4875"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "7698-7706"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "4970-4979"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llselectmgr.cpp", "lines": "4363-4375"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltooldraganddrop.cpp", "lines": "1805-1815"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7447-7453"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llviewermenu.cpp", "lines": "6980-6995"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llviewermenu.cpp", "lines": "9030-9045"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llagent.cpp", "lines": "6730-6742"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "624-627"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@sittp=n</code> limits how far away the user can sit. The user can't sit on an object unless the clicked point is closer than the limit, 1.5 m by default. This stops a caged avatar "sit-teleporting" through the bars onto something outside. Since API 2.9.20 a custom distance can be given. If several objects set <code>@sittp</code>, the smallest distance wins.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sittp=&lt;n|y&gt;
+@sittp:&lt;max_distance&gt;=&lt;n|y&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>max_distance</var></dt><dd>A distance in metres, parsed with <code>atof</code>. With no option, 1.5 is used. Text that isn't a number gives 0, which blocks every sit on an object.</dd></dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>The test is <code>distance &gt;= max</code> → refused. The distance is measured from the agent's position to the object position plus the clicked offset, i.e. roughly the point clicked.</li>
+<li><strong>Double-click teleport is disabled entirely</strong> while any <code>@sittp</code> is active, whatever the distance (llagent.cpp:4970-4979). Teleports through the map and landmarks are not affected.</li>
+<li><strong>Forced sits are not limited.</strong> The spec says <code>@sit:&lt;uuid&gt;=force</code> fails beyond the limit, but no force-sit code checks <code>@sittp</code> in either client. See <a href="sit.html">@sit</a>.</li>
+<li>Each value is stored as a separate behaviour (<code>sittp:3</code> is not the same as <code>sittp</code>). To lift a restriction, send exactly the same text with <code>=y</code>, e.g. <code>@sittp:3=y</code>.</li>
+<li>While <code>@sittp</code> is active, Marine also stops the user editing the object they are sitting on, and moving things into its contents by drag-and-drop.</li>
+<li>Ground sits are not affected.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@sittp=n");      // 1.5 m
+llOwnerSay("@sittp:4=n");    // allow sitting on things up to 4 m away (the smallest value still applies)
+llOwnerSay("@sittp:4=y");    // remove that specific restriction</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li><code>updateLimits()</code> (RRInterface.cpp:6911-6929) sets <code>mSittpMax = getMin("sittp", EXTREMUM)</code>. <code>getMin</code> (RRInterface.cpp:974-1006) treats an empty option as 1.5. It is recomputed whenever <code>sittp</code> is added or removed (RRInterface.cpp:1327-1334).</li>
+<li>Checks: <code>enable_sit_object</code> (llviewermenu.cpp:4829-4838), <code>handle_object_sit</code> (4867-4875), the "Object Sit" enable check (7698-7706), and double-click TP in <code>doTeleportViaLocationLookAt</code> (llagent.cpp:4970-4979). Edit protections: llselectmgr.cpp:4363-4375 and lltooldraganddrop.cpp:1805-1815.</li>
+<li><a href="tpto.html">@tpto</a> and <a href="sit.html">@sit=force</a> temporarily remove the caller's plain <code>sittp</code> entry (not <code>sittp:&lt;n&gt;</code>) while they run.</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>No differences in semantics found. CoolVL computes the same minimum (mkrlinterface.cpp:7447-7453) and checks it in its sit menu handlers (llviewermenu.cpp:6980-6995, 9030-9045) and in double-click TP (llagent.cpp:6730-6742).</p>
+
+<h2>See also</h2>
+<ul><li><a href="sit.html">@sit</a>, <a href="unsit.html">@unsit</a>, <a href="standtp.html">@standtp</a>, <a href="tplocal.html">@tplocal</a>, <a href="fartouch.html">@fartouch</a></li></ul>

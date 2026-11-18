@@ -1,0 +1,77 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "setdebug",
+  "kind": "behaviour",
+  "title": "@setdebug",
+  "summary": "Locks the whitelisted debug settings so only the holding object can change them.",
+  "aliases": [],
+  "categories": [
+    "Debug settings"
+  ],
+  "related": [
+    "setdebug_",
+    "getdebug_",
+    "setenv"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y"
+  ],
+  "options": {
+    "type": "RLV_OPTION_NONE"
+  },
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "144"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "496-502"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2484-2493"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvextensions.cpp",
+      "lines": "87-94"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@setdebug=n</code> stops other objects from using <a href="setdebug_.html">@setdebug_…=force</a>, and hides the writable whitelisted settings (<code>AvatarSex</code>, <code>RenderResolutionDivisor</code>) from the Debug Settings editor so the user cannot change them by hand.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@setdebug=&lt;n|y|add|rem&gt;</code></pre>
+<h2>Specification</h2>
+<ul>
+<li>Only one object can hold <code>@setdebug</code> at a time. A second <code>@setdebug=n</code> (from any object, including the holder) fails with <code>RLV_RET_FAILED_LOCK</code>.</li>
+<li>The holder itself can still use <code>@setdebug_…=force</code>.</li>
+<li><code>@getdebug_…</code> is unaffected.</li>
+</ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setdebug=n,setdebug_renderresolutiondivisor:3=force");</code></pre>
+<h2>See also</h2>
+<ul><li><a href="setdebug_.html">@setdebug_…</a>, <a href="getdebug_.html">@getdebug_…</a>, <a href="setenv.html">@setenv</a></li></ul>
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourGenericToggleProcessor&lt;RLV_BHVR_SETDEBUG, RLV_OPTION_NONE&gt;("setdebug")</code>, <code>rlvhelper.cpp:144</code>.</li>
+<li>Single-holder lock <code>rlvhandler.cpp:496-502</code>; toggle <code>rlvhandler.cpp:2484-2493</code>; force lock check <code>rlvextensions.cpp:87-94</code>.</li>
+</ul>

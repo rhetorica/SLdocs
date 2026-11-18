@@ -1,0 +1,52 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getcam_zoommin",
+  "kind": "query",
+  "title": "@getcam_zoommin",
+  "summary": "Replies with the minimum zoom multiplier the user is currently restricted to.",
+  "aliases": [],
+  "categories": ["Camera and view", "Queries"],
+  "related": ["camzoommin", "setcam_fovmax", "getcam_zoommax", "getcam_fovmax", "getcam_zoom"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "381-384"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1882-1886"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6347-6375"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1910-1915"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Replies with the minimum zoom multiplier currently enforced, i.e. how far the user may zoom <em>out</em>. A multiplier of 1.0 is the default 60° view.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getcam_zoommin=&lt;channel&gt;</code></pre>
+
+<h2>Return value</h2>
+<p>A number with six decimals. It is the highest <a href="camzoommin.html">@camzoommin</a> value, raised further by any <a href="setcam_fovmax.html">@setcam_fovmax</a> (converted as 60°/fov), and capped at the current maximum zoom. With no restriction the reply is <code>-1000000.000000</code>.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>A <code>@camzoommin</code> value of exactly 0 is ignored, and the reply then shows the unrestricted value.</li>
+<li>Usual query channel rules: no reply on channel 0, positive channels shout, negative channels use a dialog reply (max 254 characters).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getcam_zoommin=-81234");
+// "-1000000.000000" =&gt; no minimum zoom</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="camzoommin.html">@camzoommin</a>, <a href="getcam_zoommax.html">@getcam_zoommax</a>, <a href="getcam_fovmax.html">@getcam_fovmax</a>, <a href="getcam_zoom.html">@getcam_zoom</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>RRInterface.cpp 1882-1886 prints <code>mCamZoomMin</code>, which is computed in <code>updateCameraLimits()</code> (6347-6375 and 6407-6409).</p>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL (CoolVL: mkrlinterface.cpp 1910-1915, 7503-7527), apart from CoolVL never answering on channel 0.</p>

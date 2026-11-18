@@ -1,0 +1,64 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "versionnew",
+  "kind": "query",
+  "title": "@versionnew",
+  "summary": "Replies with the \"RestrainedLove viewer v...\" version string on a chat channel.",
+  "aliases": [],
+  "categories": ["Version checking"],
+  "related": ["version", "versionnum", "versionnumbl"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "822-825"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1766-1832"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2396-2451"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.h", "lines": "31-32"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "860-863"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1789-1792"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2081-2117"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "56-63"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@versionnew=&lt;channel&gt;</code> replaces <a href="version.html">@version</a>. It makes the viewer say its RLV version string, with the current product name "RestrainedLove", on the given channel. Use this one when you want to show the user a human-readable version.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@versionnew=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>channel</var></dt>
+<dd>A non-zero integer. Channel rules are the same as for <a href="version.html">@version</a>: positive channels get a chat reply of up to 1023 characters, negative channels a <code>ScriptDialogReply</code> of up to 254 characters.</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>Marine: <code>RestrainedLove viewer v2.09.35.00 (&lt;viewer version&gt;)</code>. CoolVL: <code>RestrainedLove viewer v2.09.29.30</code>.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Don't parse the version out of this string. Use <a href="versionnum.html">@versionnum</a> for that.</li>
+<li>Channel 0 is refused, except in Marine when the command comes from the agent's own console (see <a href="version.html">@version</a>).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llListen(-4711, "", llGetOwner(), "");
+llOwnerSay("@versionnew=-4711");
+// listen() receives e.g. "RestrainedLove viewer v2.09.35.00 (7.1.10.12345)"</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: <code>getVersion2()</code> (RRInterface.cpp:822-825) uses <code>RR_VIEWER_NAME_NEW</code> ("RestrainedLove", RRInterface.h:32). It is dispatched with the other version queries in <code>reallyHandleCommand</code> (RRInterface.cpp:1766-1832), so it is answered early during login when <code>RestrainedLoveDoNotQueueVersionRequests</code> is on (the default).</li>
+<li>CoolVL: <code>getVersion2()</code> (mkrlinterface.cpp:860-863). Version queries are never queued (mkrlinterface.cpp:2081-2117).</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>Marine appends the host viewer version in brackets; CoolVL doesn't. Early-reply and channel-0 handling also differ, as described on <a href="version.html">@version</a>.</p>
+
+<h2>See also</h2>
+<ul><li><a href="version.html">@version</a>, <a href="versionnum.html">@versionnum</a>, <a href="versionnumbl.html">@versionnumbl</a></li></ul>

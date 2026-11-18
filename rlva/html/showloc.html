@@ -1,0 +1,86 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "showloc",
+  "kind": "behaviour",
+  "title": "@showloc",
+  "summary": "Hides the user's current location (region, parcel and position) throughout the viewer UI and filters region and parcel names out of object chat and hover text.",
+  "aliases": [],
+  "categories": ["Location", "UI", "Display"],
+  "related": ["showworldmap", "showminimap", "tplure", "tploc", "showhovertext", "shownames"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "flags": [],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "155"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvui.cpp", "lines": "47-64, 114-181, 365-390, 414-473"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvcommon.cpp", "lines": "492-511"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "671-686"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llfloaterimnearbychathandler.cpp", "lines": "612-632"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llviewermessage.cpp", "lines": "6903-6955, 8160-8190"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llimprocessing.cpp", "lines": "2092-2098"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llavataractions.cpp", "lines": "1459-1475"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llhudtext.cpp", "lines": "330-358"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@showloc=n</code> keeps the user from finding out where they are. Region and parcel names, coordinates and SLURLs are hidden or replaced throughout the viewer, the location-related floaters are blocked, and the names of nearby regions and the current parcel are filtered out of object chat, system messages and hover text.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@showloc=&lt;n|add&gt;
+@showloc=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>).</p>
+
+<h2>Caveats</h2>
+<h3>Floaters and panels</h3>
+<ul>
+<li>When the restriction starts, the About Land, Region/Estate and God Tools floaters are closed. While it is active, God Tools can't be opened at all. About Land opens only if the user owns the parcel, or belongs to the owning group with the "return objects" power. Region/Estate opens only for the region owner or an estate manager. The usual god-mode exemptions don't apply here.</li>
+<li>Places: "create landmark" is refused, and the "agent" (current location) panel follows the About Land rule.</li>
+<li>The navigation bar location field, the status bar parcel text, the "you are here" banner, teleport history, landmark creation, picks/classifieds "set to current location", and the world map's coordinate spinners and tracking label are hidden, disabled or show <code>(Hidden)</code> instead.</li>
+<li>The current location is stripped from the teleport history when the restriction starts, and is added back when it ends.</li>
+</ul>
+<h3>Text filtering</h3>
+<ul>
+<li><code>RlvUtil::filterLocation</code> replaces, as whole words and ignoring case, the name of every region the viewer currently knows about with <code>(Hidden region)</code>, and the name of the agent's current parcel with <code>(Hidden parcel)</code>. Both strings come from <code>rlva_strings.xml</code> and can be customised.</li>
+<li>Applied to: nearby chat <em>from objects and the system</em> (not from avatars <span class="unverified">– chat typed by other residents is not location-filtered</span>), system/alert messages from the simulator, and hover text that is allowed to show.</li>
+<li>Teleport offers and requests: their message text is replaced with <code>(Hidden)</code>, and Firestorm's "teleport offer location" SLURL is hidden too.</li>
+</ul>
+<h3>Teleport offers and other effects</h3>
+<ul>
+<li>Under <code>@showloc</code> the user may offer a teleport only to avatars who are a <a href="tplure.html">@tplure</a> exception (any object's exception is enough), or to online friends who have granted the user map rights. In the offer dialog the region name is hidden.</li>
+<li>Highlighting transparent faces (<kbd>Ctrl+Alt+T</kbd>) is disabled. <code>RlvActions::canHighlightTransparent()</code> tests <code>@edit</code> and <code>@showloc</code>, not <a href="viewtransparent.html">@viewtransparent</a>.</li>
+<li>The abuse reporter doesn't fill in the location, and SLURLs for the current region and nearby regions are rendered without position.</li>
+</ul>
+<p>No exceptions, no <code>_sec</code> form.</p>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@showloc=n");
+// Often combined with:
+llOwnerSay("@showworldmap=n,showminimap=n");</code></pre>
+
+<h2>Notes</h2>
+<ul>
+<li>The world map and mini-map stay usable unless <a href="showworldmap.html">@showworldmap</a>/<a href="showminimap.html">@showminimap</a> are also set; only location <em>names</em> and coordinates on them are hidden.</li>
+<li>Toggling the restriction refreshes all hover text immediately.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="showworldmap.html">@showworldmap</a>, <a href="showminimap.html">@showminimap</a></li>
+<li><a href="tplure.html">@tplure</a> (exceptions also enable offering teleports under <code>@showloc</code>)</li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 155 – <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE&gt;</code>.</li>
+<li>Toggle reactions: <code>rlvui.cpp</code> 114-181 (<code>onToggleShowLoc</code>); floater/panel validators 365-390; ownership checks 414-473.</li>
+<li>Text filter: <code>rlvcommon.cpp</code> 492-511. Callers: <code>llhudtext.cpp</code> 342, <code>llfloaterimnearbychathandler.cpp</code> 619-624 (skips <code>CHAT_SOURCE_AGENT</code>), <code>llviewermessage.cpp</code> 6903-6955.</li>
+<li>Teleport-offer gating: <code>llavataractions.cpp</code> 1459-1475 and <code>llviewermessage.cpp</code> 8160-8190; incoming lure/request text censorship at <code>llimprocessing.cpp</code> 2092-2098.</li>
+<li>There are over 60 further UI call sites (<code>grep RLV_BHVR_SHOWLOC</code>), mostly in <code>llfloaterworldmap.cpp</code>, <code>lllocationinputctrl.cpp</code>, <code>llstatusbar.cpp</code>, <code>llpanellandmarks.cpp</code>, <code>llpanelprofilepicks.cpp</code> and <code>llteleporthistory.cpp</code>.</li>
+</ul>

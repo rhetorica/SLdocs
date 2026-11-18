@@ -1,0 +1,112 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "notify",
+  "kind": "behaviour",
+  "title": "@notify",
+  "summary": "Makes the viewer report on a chat channel each restriction added or removed, plus certain wear, attach, sit and inventory-offer events, optionally filtered by a substring.",
+  "aliases": [],
+  "categories": ["Miscellaneous", "Information"],
+  "related": ["getstatus", "getstatusall", "clear"],
+  "status": [],
+  "forms": ["=add/rem", "=n/y"],
+  "options": ["<channel>[;<filter>]"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1240-1260"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1366-1381"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1500-1520"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1648-1684"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2283-2305"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewerjointattachment.cpp", "lines": "290-400"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagentwearables.cpp", "lines": "990-995"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagentwearables.cpp", "lines": "1200-1205"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llvoavatar.cpp", "lines": "6265-6300"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llvoavatar.cpp", "lines": "8185-8310"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "2025-2060"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1704-1731"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llvoavatar.cpp", "lines": "6630-6685"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "110-135"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@notify</code> registers a listener inside the viewer. Each time a restriction is added or removed (by any object), and when certain avatar events happen, the viewer says a short report on the given channel. A filter word limits the reports to those that contain it.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@notify:&lt;channel&gt;[;&lt;filter&gt;]=&lt;add|rem&gt;</code></pre>
+<p><code>=n</code>/<code>=y</code> work the same as <code>=add</code>/<code>=rem</code>. Each distinct <code>notify:&lt;channel&gt;;&lt;filter&gt;</code> string is stored as a separate restriction of the calling object, so an object can hold several listeners.</p>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>channel</var></dt>
+<dd>Channel the reports are said on. Positive channels use shouted chat; negative channels use a dialog reply. Channel 0 is refused for objects.</dd>
+<dt><var>filter</var></dt>
+<dd>Optional. A report is only sent when its text contains this string as a substring. Only the first <code>;</code>-separated token after the channel is used; further tokens are ignored. The filter is lower-cased along with the rest of the command.</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>Reports are sent with a leading <code>/</code>, which keeps the avatar from accidentally emitting a <code>@</code> command:</p>
+<table>
+<thead><tr><th>Event</th><th>Report</th></tr></thead>
+<tbody>
+<tr><td>A restriction is added</td><td><code>/&lt;behaviour&gt;[:&lt;option&gt;]=n</code></td></tr>
+<tr><td>A restriction is removed (<code>=y</code>/<code>=rem</code>)</td><td><code>/&lt;behaviour&gt;[:&lt;option&gt;]=y</code></td></tr>
+<tr><td><code>@clear</code> / <code>@clear=&lt;filter&gt;</code></td><td><code>/clear</code> or <code>/clear:&lt;filter&gt;</code> (no <code>=</code>), followed by one <code>/…=y</code> per removed restriction</td></tr>
+<tr><td>Clothing worn / removed</td><td><code>/worn legally &lt;layer&gt;</code>, <code>/unworn legally &lt;layer&gt;</code></td></tr>
+<tr><td>Attachment attached</td><td><code>/attached legally &lt;point&gt;</code>, <code>/attached illegally &lt;point&gt;</code>, <code>/reattached legally &lt;point&gt;</code></td></tr>
+<tr><td>Attachment detached</td><td><code>/detached legally &lt;point&gt;</code>, <code>/detached illegally &lt;point&gt;</code></td></tr>
+<tr><td>Sitting</td><td><code>/sat object legally &lt;uuid&gt;</code>, <code>/unsat object legally|illegally &lt;uuid&gt;</code>, <code>/sat ground legally</code>, <code>/unsat ground legally|illegally</code></td></tr>
+<tr><td>Inventory offer from an object</td><td><code>/accepted_in_rlv inv_offer &lt;folder&gt;</code>, <code>/accepted_in_inv inv_offer &lt;folder&gt;</code>, <code>/declined inv_offer &lt;folder&gt;</code></td></tr>
+</tbody>
+</table>
+<p>Reports don't say which object caused the change.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Removals are reported even when nothing was removed.</strong> <code>remove()</code> calls <code>notify(…, "=y")</code> before searching for the restriction, so <code>@fly=y</code> from an object that never sent <code>@fly=n</code> still produces <code>/fly=y</code>.</li>
+<li>Adds are reported only when the restriction is new for that object (duplicates are ignored before notifying). An add that the user's blacklist then discards is still reported.</li>
+<li>Filters are plain substring matches: <code>@notify:2222;tp=add</code> also fires for <code>sittp</code>, <code>tplocal</code>, and even <code>notify:5555;tp</code> itself.</li>
+<li>Adding a <code>@notify</code> is itself reported to the <em>other</em> notify listeners that are already registered. A listener never sees its own creation, because the report is sent before the new rule is inserted.</li>
+<li>The spec says force commands are never reported. That is not quite true in the code: <code>@setenv_…=force</code>, <code>@setdebug_…=force</code>, <code>@sit:…=force</code> and <code>@tpto:…=force</code> temporarily lift the issuing object's own matching restriction (<code>setenv</code>, <code>setdebug</code>, <code>sittp</code>, <code>tploc</code>, <code>tplocal</code>, <code>unsit</code>) and re-add it, which produces a <code>/…=y</code> then <code>/…=n</code> pair. Also, <code>@setsphere_…=force</code> is stored as a restriction and reported as <code>=n</code>.</li>
+<li>When an object holding the notify rule is detached or derezzed, its rule disappears with its other restrictions (garbage collector or <code>@clear</code>).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer CH = 4711;
+default
+{
+    state_entry()
+    {
+        llListen(CH, "", llGetOwner(), "");
+        // Watch only lock/unlock activity on attachments
+        llOwnerSay("@notify:" + (string)CH + ";detach=add");
+    }
+    listen(integer c, string n, key id, string msg)
+    {
+        // e.g. "/detach=n", "/detach:spine=y", "/detached legally chest"
+        llOwnerSay("RLV event: " + msg);
+    }
+}</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getstatus.html">@getstatus</a>, <a href="getstatusall.html">@getstatusall</a></li>
+<li><a href="clear.html">@clear</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li><code>RRInterface::notify</code> (RRInterface.cpp:1648-1684) scans all stored restrictions for ones that begin with <code>notify:</code>, splits the remainder on <code>;</code>, and sends <code>"/" + action + suffix</code> through <code>answerOnChat</code> if there is no filter or <code>action.find(filter) != -1</code>.</li>
+<li>Called from <code>add</code> (1251, only when <code>isAllowed</code>, i.e. not a duplicate), <code>remove</code> (1380, unconditionally), <code>clear</code> (1507 and 1516), and the setsphere parameter cleanup (1456). Event reports come from llviewerjointattachment.cpp, llagentwearables.cpp, llvoavatar.cpp and llviewermessage.cpp, with an empty suffix.</li>
+<li>Marine's version also uses empty-suffix reports that contain "legally" to refresh the Kokua-derived "Worn status" floater (1676-1680). This doesn't change what scripts receive.</li>
+<li>The blacklist check in <code>add</code> exempts <code>notify</code> itself (1254), so the user's blacklist can never contain <code>notify</code>.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>The logic is the same in CoolVL (mkrlinterface.cpp:1704-1731). CoolVL marks <code>notify</code> as a non-blacklistable "miscellaneous" command.</li>
+<li>Marine sends <code>"sat object legally "</code> (with a trailing space) plus the UUID as the suffix. CoolVL calls <code>notify("sat object legally", uuid)</code> with no trailing space (llvoavatar.cpp:6634), <span class="unverified">so CoolVL's report probably reads <code>/sat object legally&lt;uuid&gt;</code> with no space</span>. The same applies to the <code>unsat object</code> reports.</li>
+<li>CoolVL's <code>answerOnChat</code> truncates one character earlier (1022/253 instead of 1023/254).</li>
+</ul>

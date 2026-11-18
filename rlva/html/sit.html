@@ -1,0 +1,85 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "sit",
+  "kind": "mixed",
+  "title": "@sit",
+  "summary": "As a restriction, prevents sitting on objects or the ground; as a force command, makes the avatar sit on a given object (or on the ground).",
+  "aliases": [],
+  "categories": ["Movement", "Sitting"],
+  "related": ["sitground", "unsit", "sittp", "standtp", "fartouch", "getsitid", "notify"],
+  "status": [],
+  "forms": ["=n/y", "=force"],
+  "options": ["restriction: none", "force: uuid of the object to sit on (empty or null key = sit on the ground)"],
+  "flags": [],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "164, 298"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "3329-3373, 3301-3327, 911-952"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "521-554"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "1954-1960"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llagent.cpp", "lines": "1544-1552, 1786-1791"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llviewermenu.cpp", "lines": "5227, 5266, 5282, 5774, 5799, 5871"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/llcommon/lluuid.cpp", "lines": "245-254"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@sit</code> has two meanings. <code>@sit=n</code> is a restriction that stops the user sitting down anywhere, on objects or on the ground. <code>@sit:&lt;uuid&gt;=force</code> makes the avatar sit on the object with that key.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sit=&lt;n|add&gt;              restrict sitting
+@sit=&lt;y|rem&gt;              lift the restriction
+@sit:&lt;uuid&gt;=force         sit on the object &lt;uuid&gt;
+@sit=force                 sit on the ground (same as @sitground=force)</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var> (force form)</dt>
+<dd>Key of a prim the viewer currently knows about. It must be a volume (not an avatar or a tree/grass), and must be in the viewer's object list. Otherwise the command fails with an option error. An empty option parses as the null key (<code>LLUUID::set("")</code> returns success), so <code>@sit=force</code> and <code>@sit:00000000-0000-0000-0000-000000000000=force</code> are passed to <a href="sitground.html">@sitground=force</a>.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<h3>Restriction</h3>
+<ul>
+<li><code>RlvActions::canSit</code> refuses every object sit while <code>@sit</code> is active. <code>canGroundSit</code> refuses ground sits, so "Sit Here", "Sit on ground", the sit button in object inspectors, area search sits and the chat-command sit are all blocked.</li>
+<li>Firestorm's "sit on away" anti-griefing feature and the pose stand also respect it.</li>
+<li>It does not make a seated avatar stand up; combine with <a href="unsit.html">@unsit</a> to keep someone where they are.</li>
+</ul>
+<h3>Force</h3>
+<ul>
+<li>The force sit is checked against <code>canSit</code>, which tests the <em>global</em> restriction state. An <code>@sit=n</code> held by <em>any</em> object, including the one issuing the force, makes it fail with <code>RLV_RET_FAILED_LOCK</code>. If the avatar is already sitting, the force also fails while <a href="unsit.html">@unsit</a> or <a href="standtp.html">@standtp</a> is held by anyone.</li>
+<li>While the force command is being processed, the <a href="sittp.html">@sittp</a> and <a href="fartouch.html">@fartouch</a> distance limits are skipped, so a script can seat the user on a distant object.</li>
+<li>If <a href="standtp.html">@standtp</a> is active, the current position is remembered so the user is teleported back there on standing. In that case a force sit while already seated fails.</li>
+<li>The viewer sends <code>AgentRequestSit</code> with a zero offset. Whether the sit actually succeeds is up to the simulator (sit targets, permissions, distance limits).</li>
+<li>The issuing object is remembered as the "sit actor". When the sit completes, <a href="notify.html">@notify</a> listeners receive <code>sat object legally &lt;uuid&gt;</code>, or <code>illegally</code> if some other object holds <code>@sit</code>.</li>
+<li>The force form doesn't check whether the avatar is already sitting on that same object.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Seat the wearer on this object and keep them there
+llOwnerSay("@sit:" + (string)llGetKey() + "=force");
+llOwnerSay("@unsit=n");
+
+// Prevent sitting anywhere
+llOwnerSay("@sit=n");</code></pre>
+
+<h2>Notes</h2>
+<ul>
+<li>The user's table lists <code>sit</code> twice: once as a restriction, once with the force flag. That matches the two dictionary entries.</li>
+<li>The force entry and the restriction entry are separate dictionary items keyed by command type. <code>@sit:&lt;uuid&gt;=n</code> fails, because the restriction takes no option.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="sitground.html">@sitground</a>, <a href="unsit.html">@unsit</a>, <a href="sittp.html">@sittp</a>, <a href="standtp.html">@standtp</a>, <a href="getsitid.html">@getsitid</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 164 (restriction, <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE&gt;</code>) and 298 (<code>RlvForceProcessor&lt;RLV_BHVR_SIT&gt;</code>).</li>
+<li>Force handler: <code>rlvhandler.cpp</code> 3329-3373. A null UUID delegates to the <code>@sitground</code> handler (3301-3327).</li>
+<li>Checks: <code>RlvActions::canSit</code> / <code>canGroundSit</code>, <code>rlvactions.cpp</code> 521-554. Note that <code>canGroundSit(idExcept)</code> ignores the issuer's own restrictions but <code>canSit</code> does not.</li>
+<li>Sit/stand bookkeeping and notifications: <code>RlvHandler::onSitOrStand</code>, <code>rlvhandler.cpp</code> 911-952; strings at <code>rlvhelper.cpp</code> 1954-1968.</li>
+</ul>

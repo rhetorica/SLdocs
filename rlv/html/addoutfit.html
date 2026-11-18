@@ -1,0 +1,202 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "addoutfit",
+  "kind": "mixed",
+  "title": "@addoutfit",
+  "summary": "Prevents wearing clothing/body parts (all layers or one layer); with =force it is an alias of @attach.",
+  "aliases": [],
+  "categories": [
+    "Clothing",
+    "Restrictions"
+  ],
+  "related": [
+    "remoutfit",
+    "addattach",
+    "remattach",
+    "attach",
+    "attachthis",
+    "getoutfit",
+    "defaultwear",
+    "addoutfitover",
+    "addoutfitoverorreplace",
+    "addoutfitall",
+    "addoutfitallover",
+    "addoutfitalloverorreplace",
+    "addoutfitthis",
+    "addoutfitthisover",
+    "addoutfitthisoverorreplace",
+    "addoutfitallthis",
+    "addoutfitallthisover",
+    "addoutfitallthisoverorreplace"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "=add/rem",
+    "=force"
+  ],
+  "options": [
+    "gloves",
+    "jacket",
+    "pants",
+    "shirt",
+    "shoes",
+    "skirt",
+    "socks",
+    "underpants",
+    "undershirt",
+    "skin",
+    "eyes",
+    "hair",
+    "shape",
+    "alpha",
+    "tattoo",
+    "physics",
+    "universal",
+    "folder path (=force)"
+  ],
+  "supported_by": [
+    "marine-2.09.35.00",
+    "coolvl-2.09.29.30"
+  ],
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "5877-5957",
+      "note": "canWear"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "2199-2201",
+      "note": "force alias"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llappearancemgr.cpp",
+      "lines": "1540-1560"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/lltooldraganddrop.cpp",
+      "lines": "3008-3014"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llviewermenu.cpp",
+      "lines": "9001-9020"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/mkrlinterface.cpp",
+      "lines": "7020-7068",
+      "note": "canWear"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/llappearancemgr.cpp",
+      "lines": "740-752"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/lltooldraganddrop.cpp",
+      "lines": "2893-2896"
+    },
+    {
+      "type": "spec",
+      "ref": "rlv/RestrainedLoveAPI.txt",
+      "lines": "933-940"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@addoutfit</code> is a restriction that stops the user from <em>putting on</em> clothing and body parts. With an option it
+applies only to one wearable layer; without one it applies to every layer. Things already being worn stay on (removing them is
+governed by <a href="remoutfit.html">@remoutfit</a>). It is the counterpart of <a href="addattach.html">@addattach</a>, which does
+the same for attachments.</p>
+<p>The same name sent with <code>=force</code> is something entirely different: an undocumented alias of
+<a href="attach.html">@attach</a> (force-wear a shared folder). See <a href="#force">Force form</a>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@addoutfit[:&lt;layer&gt;]=&lt;y/n&gt;      (also =add / =rem)
+@addoutfit:&lt;folder1/.../folderN&gt;=force   (alias of @attach)</code></pre>
+<h2>Parameters</h2>
+<dl><dt><var>layer</var></dt><dd>One of: <code>gloves</code>, <code>jacket</code>, <code>pants</code>, <code>shirt</code>, <code>shoes</code>, <code>skirt</code>, <code>socks</code>, <code>underpants</code>, <code>undershirt</code>, <code>skin</code>, <code>eyes</code>, <code>hair</code>, <code>shape</code>, <code>alpha</code>, <code>tattoo</code>, <code>physics</code>, <code>universal</code>. The comparison is exact (after lower-casing the whole command). An unknown
+layer name is stored without complaint but never matches anything.</dd></dl>
+<h2>What is blocked</h2>
+<ul>
+<li>Wearing a clothing or body-part item through the normal outfit/COF path (Wear, Add, Replace, double-click, drag onto the
+avatar): the item is quietly left out (<code>canWear()</code>).</li>
+<li>Wearing whole folders by drag-and-drop onto the avatar, and the Develop-menu “test male/female” outfits. In Marine's viewer
+these checks use a <em>prefix</em> match, so any restriction whose name starts with <code>addoutfit</code> (including
+<code>addoutfit:shirt</code>) blocks them entirely, not just the one layer.</li>
+<li>Force-wear commands (<a href="attach.html">@attach</a> and family) for the affected layers, since they use the same wear path.</li>
+
+</ul>
+<h2>Caveats</h2>
+<ul>
+<li>While the avatar is still a cloud (missing body parts at login) every wearable is allowed, so login can always complete.</li>
+<li>In Marine's viewer, items received during the session through the shared-folder give mechanism
+(<code>#RLV/~</code>) are exempt from this restriction (<code>isInventoryItemNew()</code>, matched by item or parent-folder name).
+<span class="unverified">This name-based check also exempts any other item that happens to share that name.</span></li>
+<li>Body parts can never be simply removed in SL, so <code>@addoutfit:skin=n</code> effectively freezes the current skin.
+<span class="unverified">In Marine's code the body-part branch of the COF wear routine only checks <code>canUnwear()</code>
+(@remoutfit), not <code>canWear()</code>; whether other wear paths catch body parts under @addoutfit should be confirmed in-world.</span></li>
+<li>Like all restrictions, it lasts only while the issuing object is attached and is lost on relog; resend it from
+<code>on_rez</code>/<code>attach</code>.</li>
+</ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// No new clothes at all
+llOwnerSay("@addoutfit=n");
+// Only forbid putting on a shirt or a jacket
+llOwnerSay("@addoutfit:shirt=n,addoutfit:jacket=n");
+// Lift the shirt restriction
+llOwnerSay("@addoutfit:shirt=y");</code></pre>
+<h2 id="force">Force form</h2>
+<p><code>@addoutfit:&lt;path&gt;=force</code> runs exactly the same code as <a href="attach.html">@attach:&lt;path&gt;=force</a>
+in both clients. Every other <code>attach…</code> force command has a matching <code>addoutfit…</code> alias:
+<a href="addoutfitover.html">@addoutfitover</a>, <a href="addoutfitoverorreplace.html">@addoutfitoverorreplace</a>, <a href="addoutfitall.html">@addoutfitall</a>, <a href="addoutfitallover.html">@addoutfitallover</a>, <a href="addoutfitalloverorreplace.html">@addoutfitalloverorreplace</a>, <a href="addoutfitthis.html">@addoutfitthis</a>, <a href="addoutfitthisover.html">@addoutfitthisover</a>, <a href="addoutfitthisoverorreplace.html">@addoutfitthisoverorreplace</a>, <a href="addoutfitallthis.html">@addoutfitallthis</a>, <a href="addoutfitallthisover.html">@addoutfitallthisover</a>, <a href="addoutfitallthisoverorreplace.html">@addoutfitallthisoverorreplace</a>. None of them is documented in the spec. Sending one of these alias names with <code>=n</code> just stores an inert restriction,
+except that in Marine's viewer the prefix checks described above will see it (for example <code>@addoutfitover=n</code> blocks folder
+drag-and-drop wearing).</p>
+<h2>Notes</h2>
+<ul><li>The spec's list of layers predates <code>universal</code>; the code accepts it.</li>
+<li>Status queries such as <a href="getstatus.html">@getstatus</a> show the restriction as <code>addoutfit</code> or
+<code>addoutfit:&lt;layer&gt;</code>.</li></ul>
+<h2>See also</h2>
+<ul><li><a href="remoutfit.html">@remoutfit</a></li><li><a href="addattach.html">@addattach</a></li><li><a href="attach.html">@attach</a></li>
+<li><a href="attachthis.html">@attachthis</a></li><li><a href="getoutfit.html">@getoutfit</a></li><li><a href="defaultwear.html">@defaultwear</a></li></ul>
+<h2>Implementation notes</h2>
+<ul>
+<li>Stored by the generic <code>RRInterface::add()</code>/<code>remove()</code> (<code>RRInterface.cpp:1240-1482</code>); there is no
+validation of the name or option.</li>
+<li>Check: <code>canWear(LLWearableType::EType)</code> <code>RRInterface.cpp:5922-5957</code> (exact <code>contains("addoutfit")</code> and
+<code>contains("addoutfit:"+layer)</code>), called from <code>canWear(LLInventoryItem*)</code> <code>:5877-5920</code>, which also applies the
+new-item exemption and folder locks. Layer names: <code>getOutfitLayerAsString()</code> <code>:2505-2527</code>, constants in
+<code>RRInterface.h:46-63</code>.</li>
+<li>Call sites: <code>llappearancemgr.cpp:1556</code> (clothing), <code>:2871</code> (category wear filtering);
+<code>lltooldraganddrop.cpp:3008-3014</code> and <code>llviewermenu.cpp:9001-9020</code> use <code>containsSubstr("addoutfit")</code>.</li>
+<li>Force alias: <code>RRInterface.cpp:2199-2201</code>.</li>
+</ul>
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL's <code>canWear()</code> (<code>mkrlinterface.cpp:7020-7068</code>) skips all checks while “restoring outfit” (RLV disabled,
+avatar cloud or outfit restore at login) and has no new-item exemption (compiled out).</li>
+<li>CoolVL's drag-and-drop and test-outfit checks use exact <code>contains("addoutfit")</code>
+(<code>lltooldraganddrop.cpp:2893-2896</code>, <code>llviewermenu.cpp:3886,3902</code>), so a single-layer restriction does not block
+dropping a whole folder there, whereas in Marine's viewer it does.</li>
+<li>CoolVL re-checks <code>addoutfit</code> explicitly in its wear routine (<code>llappearancemgr.cpp:740-752</code>) for both clothing and
+body parts.</li>
+<li>CoolVL registers only <code>addoutfit</code> (restriction) in its command table (<code>mkrlinterface.cpp:436</code>); the force
+aliases work but are not listed.</li>
+</ul>

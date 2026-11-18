@@ -1,0 +1,62 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "emote",
+  "kind": "behaviour",
+  "title": "@emote",
+  "summary": "Under @sendchat, lifts the 20-character truncation of the user's emotes (it is a relaxation, not a restriction).",
+  "aliases": [],
+  "categories": ["Chat"],
+  "related": ["sendchat", "rediremote", "recvemote", "redirchat"],
+  "status": [],
+  "forms": ["=n/y", "=add/rem"],
+  "options": [],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "114"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "1261-1298"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "977-1001"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/fsnearbychathub.cpp", "lines": "180-192"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@emote</code> only has an effect while <a href="sendchat.html">@sendchat</a> is in force. Under <code>@sendchat</code> RLVa normally lets emotes through but cuts them short; holding <code>@emote=add</code> removes that cut so emotes can be any length. Despite the <code>=n</code> syntax it widens what the user can do.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@emote=&lt;add|n&gt;     allow full-length emotes under @sendchat
+@emote=&lt;rem|y&gt;     go back to truncated emotes</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>How <code>@sendchat</code> filters an outgoing public emote (<code>/me …</code> or <code>/me'…</code>), in <code>RlvHandler::filterChat</code>:
+  <ul>
+  <li>If the emote contains any of <code>" ( ) * = ^ _ ? ~</code>, or the sequences <code> -</code>, <code>- </code> or <code>''</code>, it is replaced entirely (by <code>...</code> or nothing, per <code>RestrainedLoveShowEllipsis</code>). <strong><code>@emote</code> does not lift this.</strong></li>
+  <li>Otherwise, without <code>@emote</code>, it is truncated at the first <code>.</code> (kept) if that falls within the first 20 characters, else at 20 characters.</li>
+  <li>With <code>@emote</code> held, it is sent unmodified.</li>
+  </ul></li>
+<li>The behaviour is global: one object holding <code>@emote</code> lifts truncation regardless of which object holds <code>@sendchat</code>.</li>
+<li>It does not affect <a href="rediremote.html">@rediremote</a>, which redirects emotes before any filtering, nor received emotes (<a href="recvemote.html">@recvemote</a>).</li>
+<li>No exceptions, no <code>_sec</code> form.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Gagged, but allowed to describe actions in full
+llOwnerSay("@sendchat=n,emote=add");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 114 as a generic <code>RLV_OPTION_NONE</code> behaviour.</li>
+<li>The only check is in <code>RlvHandler::filterChat</code>, <code>rlvhandler.cpp</code> 1268-1281, reached from <code>send_chat_from_viewer</code> (<code>llfloaterimnearbychat.cpp</code> 996-1000; Firestorm's equivalent in <code>fsnearbychathub.cpp</code> 189-190) only when <code>@sendchat</code> is held and the chat is on channel 0.</li>
+<li><span class="unverified"><code>utf8str_chtruncate</code> counts characters rather than bytes</span>.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="sendchat.html">@sendchat</a>, <a href="rediremote.html">@rediremote</a>, <a href="recvemote.html">@recvemote</a></li>
+</ul>

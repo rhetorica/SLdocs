@@ -1,0 +1,110 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "setgroup",
+  "kind": "mixed",
+  "title": "@setgroup",
+  "summary": "Prevents changing the active group, or forces a group (and optionally a role/title) active.",
+  "aliases": [],
+  "categories": [
+    "Groups"
+  ],
+  "related": [
+    "getgroup"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "=force"
+  ],
+  "options": {
+    "restriction": "RLV_OPTION_NONE",
+    "force": "group[;role]"
+  },
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "146"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "297"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3249-3299"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "734-890"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvdefines.h",
+      "lines": "93"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "130-135"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llgroupactions.cpp",
+      "lines": "381-444"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>As a restriction, <code>@setgroup=n</code> stops the user from changing their active group. As a force command, <code>@setgroup:&lt;group&gt;[;&lt;role&gt;]=force</code> activates a group and, optionally, a role (which sets the displayed title).</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@setgroup=&lt;n|y|add|rem&gt;
+@setgroup:&lt;uuid|name|none&gt;[;&lt;role&gt;]=force</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt>group</dt><dd><code>none</code> (or the null UUID) for no active group; a group UUID you belong to; or a group name. Names are matched case-insensitively as a prefix: an exact match wins, otherwise the <em>last</em> partial match in your group list is used.</dd>
+<dt><var>role</var></dt><dd>Optional role name, matched the same way (exact match first, else the last prefix match). If the group's role data is not loaded yet, RLVa requests it and activates the role when it arrives. An unknown role is ignored (logged only).</dd>
+</dl>
+
+<h2>Specification</h2>
+<ul>
+<li><strong>Restriction:</strong> the group list and context menus disable "activate"; if the active group changes anyway (for example joining or creating a group makes it active), RLVa switches back to the previous group and shows "Unable to change your active group due to an RLV restriction; switching back to …".</li>
+<li><strong>Force lock:</strong> fails with <code>RLV_RET_FAILED_LOCK</code> if an object other than the sender holds <code>@setgroup</code>.</li>
+<li><strong>Throttle:</strong> group changes through the force command are limited to one per 60 seconds (<code>RLV_SETGROUP_THROTTLE</code>, at least 5 s). Inside the window the command fails with <code>RLV_RET_FAILED_THROTTLED</code>, with one exception: an object that is the only holder of <code>@setgroup</code> may make one extra change during the window.</li>
+<li>An unknown group, or a UUID of a group you are not in, gives <code>RLV_RET_FAILED_OPTION</code>. More than two <code>;</code>-separated fields also fails.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setgroup:My Group;Member=force");
+llOwnerSay("@setgroup=n");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="getgroup.html">@getgroup</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Restriction: <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE&gt;("setgroup", RLV_BHVR_SETGROUP)</code>, <code>rlvhelper.cpp:146</code>. Force: <code>RlvForceProcessor&lt;RLV_BHVR_SETGROUP&gt;</code>, <code>rlvhelper.cpp:297</code>; handler <code>rlvhandler.cpp:3249-3299</code>.</li>
+<li>Throttle and group/role helpers: <code>rlvhandler.cpp:734-890</code>; <code>RLV_SETGROUP_THROTTLE</code> <code>rlvdefines.h:93</code>; lock <code>rlvactions.cpp:130-135</code>.</li>
+<li>UI: <code>llgroupactions.cpp:381</code>, <code>444</code>; <code>llgrouplist.cpp:621-623</code>; <code>fscommon.cpp:400-429</code>; <code>fsgrouptitleregionmgr.cpp:566</code>.</li>
+</ul>

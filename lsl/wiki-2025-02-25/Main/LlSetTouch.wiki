@@ -1,0 +1,49 @@
+{{LSL_Function
+|func_id
+|mode=request
+|func_sleep=0.0
+|func_energy=10.0
+|func=llSetTouch
+|sort=SetTouch
+|p1_type=key
+|p1_name=id
+|p1_desc=Avatar key
+|func_desc=This would be a nice function to add control over the touch event, and to limit the touch to certain specified avatars. If the passed id  is NULL_KEY all touches are granted. If no llSetTouch() is specified all touches are granted too.
+|return_text
+|spec=This limits the possibility to touch an object to the passed key id.
+Useful to prevent simultaneous clicks by different Avatars on the same moment on the same object.
+|caveats=This should also work on touch_start and touch_end events...
+|examples=<lsl>
+default
+ {
+  state_entry()
+   {
+     llSetTouch(llGetOwner()); 
+     // only the boss may click the object
+   }
+  touch(integer num_detected); 
+     // if another avatar touches as first nothing happens!
+     // only responds to click of the owner
+   { 
+     llSay(0, "Hi Owner!");
+     state all;
+   }
+ }
+ state all
+ {
+   state_entry()
+   {
+     llSetTouch(NULL_KEY); // or shorter syntax: llSetTouch() : ALL avatars granted to click
+                           // The owner has clicked and authorized others to click ..
+   }
+   touch(integer num_detected) // Now everybody can click ..
+   {
+     llSay(0,"Hi, Avatar");  // chatted to avatar who clicked
+   }
+ }
+</lsl>
+|helpers
+|related
+|also
+|notes = This functionality can be achieved but using if statement in the touch event ie. if (llDetected(0) == LLGetOwner())
+}}

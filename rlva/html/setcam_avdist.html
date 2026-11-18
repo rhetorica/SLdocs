@@ -1,0 +1,102 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "setcam_avdist",
+  "kind": "behaviour",
+  "title": "@setcam_avdist",
+  "summary": "Renders other avatars beyond a given distance as silhouettes.",
+  "aliases": [
+    "camavdist"
+  ],
+  "categories": [
+    "Camera",
+    "Rendering"
+  ],
+  "related": [
+    "getcam_avdist",
+    "setcam_avdistmax",
+    "setcam"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y"
+  ],
+  "options": {
+    "type": "RLV_OPTION_MODIFIER",
+    "value": "float (metres)"
+  },
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "197-198"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "222"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1828-1854"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llvoavatar.cpp",
+      "lines": "4879-4911"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvmodifiers.h",
+      "lines": "56-74"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18",
+  "modifiers": [
+    "Camera - Silhouette Distance"
+  ]
+}
+-->
+<p><code>@setcam_avdist:&lt;distance&gt;=n</code> makes every other avatar farther than <var>distance</var> metres from you render as a silhouette (the impostor/"jelly" path of the avatar renderer) instead of fully.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@setcam_avdist:&lt;distance&gt;=&lt;n|y|add|rem&gt;
+@camavdist:&lt;distance&gt;=&lt;n|y&gt;      (deprecated synonym)</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>distance</var></dt><dd>Required float, metres (<code>std::stof</code>). Missing or non-numeric options fail with <code>RLV_RET_FAILED_OPTION</code>.</dd></dl>
+
+<h2>Specification</h2>
+<ul>
+<li>Distance is measured between your agent position and the other avatar's position. Each avatar re-evaluates at most every 0.5 s.</li>
+<li>Your own avatar and animesh attached to you are never silhouetted (Firestorm change FIRE-34340).</li>
+</ul>
+<p><strong>Several objects:</strong> each object's value is kept separately (keyed by object and option text) and one value is chosen as the effective one: the <strong>largest</strong> distance wins (the comparator sorts descending), so the least restrictive object decides. Removing the restriction needs the same option text with <code>=y</code>; an object's values are also dropped when it releases all its restrictions.</p><p><strong>Under <a href="setcam.html">@setcam</a>:</strong> when an object holds <code>@setcam</code> it becomes the "primary object" for all camera modifiers, and its own value takes precedence over values from other objects, whatever the normal min/max ordering would say.</p>
+
+<h2>Caveats</h2>
+<ul><li>The modifier default is 0 and there is no "add default" behaviour, so the option is mandatory.</li></ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setcam_avdist:5=n");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="getcam_avdist.html">@getcam_avdist</a>, <a href="setcam_avdistmax.html">@setcam_avdistmax</a>, <a href="setcam.html">@setcam</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_MODIFIER&gt;("setcam_avdist", RLV_BHVR_SETCAM_AVDIST)</code> + modifier "Camera - Silhouette Distance" (default 0, no auto-add, <code>RlvBehaviourModifierCompMax</code>), <code>rlvhelper.cpp:197-198</code>; synonym <code>camavdist</code> (<code>BHVR_SYNONYM | BHVR_DEPRECATED</code>), <code>rlvhelper.cpp:222</code>.</li>
+<li>Generic modifier handler: <code>rlvhandler.cpp:1828-1854</code>. Rendering: <code>LLVOAvatar::isRlvSilhouette</code>, <code>llvoavatar.cpp:4879-4911</code>; used in <code>pipeline.cpp:11780</code>.</li>
+</ul>

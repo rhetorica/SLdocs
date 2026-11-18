@@ -1,0 +1,77 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "sit",
+  "kind": "mixed",
+  "title": "@sit",
+  "summary": "As a restriction, stops the user sitting on anything; as @sit:<uuid>=force, makes the avatar sit on the given object.",
+  "aliases": [],
+  "categories": ["Sitting"],
+  "related": ["unsit", "sitground", "sittp", "standtp", "interact", "getsitid"],
+  "status": [],
+  "forms": ["=n/y", ":<uuid>=force"],
+  "options": ["<uuid> (force form: object to sit on)"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1950-1996"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2018-2027"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "1622-1655"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "4813-4905"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "4985-5010"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "7680-7710"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2184-2257"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2406-2422"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1946-1990"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2019-2045"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llviewermenu.cpp", "lines": "6940-6995"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "847-856"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "871-874"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@sit</code> has two forms. <code>@sit=n</code> stops the user sitting on anything, whether on objects (pie menu, double-click, "Sit here") or on the ground. <code>@sit:&lt;uuid&gt;=force</code> makes the viewer send a sit request for the object with that key, as if the user had chosen "Sit" on it.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sit=&lt;n|y&gt;
+@sit:&lt;object_uuid&gt;=force</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>object_uuid</var></dt>
+<dd>The key of a prim to sit on. The object must already be known to the viewer (rezzed and in view). Otherwise nothing happens and no error is reported.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Restriction:</strong> <code>@sit=n</code> also blocks the forced forms, <code>@sit:&lt;uuid&gt;=force</code> and <a href="sitground.html">@sitground=force</a>, from <em>any</em> object, including the one that issued the restriction.</li>
+<li>A forced sit is ignored if the avatar is already sitting and <a href="unsit.html">@unsit</a> is in force, so a script can't move a captive from one seat to another while they are held by <code>@unsit</code>.</li>
+<li><strong>Spec discrepancy, @sittp:</strong> the spec says a forced sit fails when the user is restricted by <code>@sittp</code> and the seat is too far away. Neither client's force-sit code checks the <code>@sittp</code> distance. Both temporarily lift the <em>issuing object's own</em> <code>@sittp</code> around the request, but no code path tests that limit during a forced sit. <span class="unverified">In practice, @sittp from any object does not stop @sit:&lt;uuid&gt;=force.</span></li>
+<li>Marine sends the sit request with an offset computed from the camera focus (<code>calcFocusOffset</code>). The spec warns that genuine RLV needs the seat to have a sit target, otherwise the server answers "No suitable surface to sit on". CoolVL sends a zero offset, which works on seats without a sit target if they are within about 8 m.</li>
+<li>Don't send <code>@unsit=force</code> and <code>@sit:...=force</code> in the same command line or in quick succession. Give the server at least a second (spec).</li>
+<li>If the avatar is standing and <a href="standtp.html">@standtp</a> is active, a forced sit records the current position as the "last standing location".</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Sit the wearer on this object (from a script inside the seat, via a relay or attachment)
+llOwnerSay("@sit:" + (string)seat_key + "=force");
+// Keep them there
+llOwnerSay("@unsit=n");
+// Stop them sitting anywhere else later
+llOwnerSay("@sit=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: <code>force()</code> handles <code>sit</code> at RRInterface.cpp:2018-2027. It temporarily removes the caller's <code>sittp</code>, calls <code>force_sit()</code> and re-adds <code>sittp</code>. <code>force_sit()</code> (RRInterface.cpp:1950-1996) returns early if the object is unknown, if the avatar is sitting under <code>@unsit</code>, or if <code>contains("sit")</code>. The <code>@interact</code> check is commented out. It stores the standing location under <code>@standtp</code> and sends <code>AgentRequestSit</code>.</li>
+<li>Marine restriction checks: <code>LLAgent::sitDown()</code> (llagent.cpp:1622-1655, ground sit), <code>enable_sit_object</code>/<code>handle_object_sit</code> (llviewermenu.cpp:4813-4905), <code>near_sit_down_point</code> (llviewermenu.cpp:4985-5010) and the "Object Sit" enable check (llviewermenu.cpp:7680-7710). Each of these also checks <code>@interact</code> and, for objects, the <code>@sittp</code> distance.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL's <code>force_sit()</code> (mkrlinterface.cpp:2184-2257) also refuses under <a href="interact.html">@interact</a>, does nothing if the avatar is already sitting on that same object, and sends a zero sit offset (see Caveats).</li>
+<li>CoolVL serialises sit and unsit: after a <code>@sit=force</code> it pauses the command queue until the avatar is actually sitting, or for at most 1 second. An opposite <code>@unsit=force</code>, or an <code>@unsit=n</code>, that is processed in that window sets a "skip" flag that holds back the rest of the queue (mkrlinterface.cpp:1946-1990, 2019-2077). Marine has no such protection. <span class="unverified">In the code, the command that triggers the skip is still removed from the queue after <code>handleCommand</code> returns, so that particular <code>@unsit=n</code> or <code>@unsit=force</code> appears to be discarded rather than delayed. Also, the "sit pending" flag is only cleared once the avatar is actually sitting (or after a 1-second timeout that only runs once something has been skipped), so if a forced sit fails, the next <code>@unsit=n</code> may be dropped.</span> Scripts should re-send <code>@unsit=n</code> after confirming the sit (e.g. with <a href="getsitid.html">@getsitid</a>).</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="unsit.html">@unsit</a>, <a href="sitground.html">@sitground</a>, <a href="sittp.html">@sittp</a>, <a href="standtp.html">@standtp</a>, <a href="getsitid.html">@getsitid</a>, <a href="interact.html">@interact</a></li></ul>

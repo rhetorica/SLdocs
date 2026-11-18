@@ -1,0 +1,54 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "getoutfitnames",
+  "kind": "query",
+  "title": "@getoutfitnames",
+  "summary": "Replies with a comma-separated list of the names of wearable layers that currently have at least one item worn.",
+  "aliases": [],
+  "categories": ["Outfit", "Query"],
+  "related": ["getaddoutfitnames", "getremoutfitnames", "getoutfit", "getattachnames"],
+  "status": ["experimental"],
+  "forms": ["=<channel>"],
+  "options": [],
+  "flags": ["experimental"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "325"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "3492-3496, 3959-3996"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/llappearance/llwearabletype.h", "lines": "44-61"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@getoutfitnames=&lt;channel&gt;</code> lists, by name, every wearable layer (clothing or body part) on which at least one item is worn.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getoutfitnames=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>No option: any option fails with an option error (empty reply). <var>channel</var> is a positive reply channel.</p>
+
+<h2>Return value</h2>
+<p>Comma-separated layer names in the viewer's wearable-type order: <code>shape, skin, hair, eyes, shirt, pants, shoes, socks, jacket, gloves, undershirt, underpants, skirt, alpha, tattoo, physics, universal</code> (only those that qualify). Note this order differs from the fixed order used by <a href="getoutfit.html">@getoutfit</a>.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Body parts are always worn, so <code>shape,skin,hair,eyes</code> normally appear.</li>
+<li>Locks and <code>RLVaHideLockedLayers</code> are not taken into account.</li>
+<li>Experimental: present only with <code>RLVaExperimentalCommands</code> enabled (default on).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getoutfitnames=4242"); // e.g. "shape,skin,hair,eyes,shirt,pants"</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 325; handled by <code>RlvHandler::onGetOutfitNames</code>, <code>rlvhandler.cpp</code> 3959-3996 (iterates <code>0..WT_COUNT-1</code>; this branch tests <code>getWearableCount(type) &gt; 0</code>).</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getaddoutfitnames.html">@getaddoutfitnames</a>, <a href="getremoutfitnames.html">@getremoutfitnames</a>, <a href="getoutfit.html">@getoutfit</a>, <a href="getattachnames.html">@getattachnames</a></li>
+</ul>

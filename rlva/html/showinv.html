@@ -1,0 +1,74 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "showinv",
+  "kind": "behaviour",
+  "title": "@showinv",
+  "summary": "Closes and blocks the inventory windows and the inventory-based parts of the appearance UI.",
+  "aliases": [],
+  "categories": ["Inventory", "UI"],
+  "related": ["share", "viewnote", "viewscript", "viewtexture"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "154"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "2560-2625"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvui.cpp", "lines": "312-363"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llinventoryfunctions.cpp", "lines": "1077-1084"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llavataractions.cpp", "lines": "854-859"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llpaneloutfitedit.cpp", "lines": "627-630"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@showinv=n</code> takes the inventory away from the user. Open inventory windows are closed and new ones are refused, and the parts of the Appearance panel that browse inventory are disabled.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@showinv=&lt;n|add&gt;
+@showinv=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>).</p>
+
+<h2>Caveats</h2>
+<p>When the restriction is first set (the toggle from "not restricted" to "restricted"):</p>
+<ul>
+<li>every <code>inventory</code> and <code>secondary_inventory</code> floater is closed;</li>
+<li>the "My Outfits" tab of the Appearance panel is disabled (and the view switches to Current Outfit if it was showing), and the outfit editor's "add more" inventory panel is closed;</li>
+<li>both inventory floater names are put on RLVa's generic floater filter, so any attempt to open them is refused.</li>
+</ul>
+<p>Firestorm also checks <code>@showinv</code> in several other places, all of which open the inventory in some way:</p>
+<ul>
+<li>"Show original" / "Find original" for items and worn attachments does nothing;</li>
+<li>"Share" from the radar, avatar search, People and minimap menus is disabled or ignored, because it would open the inventory;</li>
+<li>the "add wearables" panel of the outfit editor can't be shown;</li>
+<li>the Protected Folders floater can't select items.</li>
+</ul>
+<p>Things that do not need the inventory window still work: worn items can be taken off through the avatar's context menu, and scripts can still use the shared-folder commands.</p>
+<p>No exceptions, no <code>_sec</code> form.</p>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@showinv=n");</code></pre>
+
+<h2>Notes</h2>
+<ul>
+<li>The restriction is enforced in the viewer UI only. Inventory offers still arrive (subject to other restrictions), and the inventory itself is unchanged.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="viewnote.html">@viewnote</a>, <a href="viewscript.html">@viewscript</a>, <a href="viewtexture.html">@viewtexture</a> – preview windows</li>
+<li><a href="share.html">@share</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 154 – <code>RlvBehaviourGenericToggleProcessor&lt;RLV_BHVR_SHOWINV, RLV_OPTION_NONE&gt;</code>.</li>
+<li>Toggle handler: <code>rlvhandler.cpp</code> 2560-2625 (closes floaters, adjusts the appearance tabs, adds or removes the floater filters; does nothing while the viewer is exiting).</li>
+<li>Generic floater filter: <code>rlvui.cpp</code> 312-363.</li>
+<li>Other call sites: <code>llinventoryfunctions.cpp</code> 1080, <code>llavataractions.cpp</code> 856, <code>llviewermenu.cpp</code> 3724, <code>llnetmap.cpp</code> 2228, <code>llpanelpeoplemenus.cpp</code> 290, <code>fsradarmenu.cpp</code> 236, <code>fsavatarsearchmenu.cpp</code> 173, <code>llpaneloutfitedit.cpp</code> 630, <code>fsfloaterprotectedfolders.cpp</code> 199.</li>
+</ul>

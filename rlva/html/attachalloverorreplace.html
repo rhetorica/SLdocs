@@ -1,0 +1,91 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "attachalloverorreplace",
+  "kind": "force",
+  "title": "@attachalloverorreplace",
+  "summary": "Synonym of @attachall: force-wears a #RLV shared folder, recursing into subfolders.",
+  "aliases": [],
+  "categories": [
+    "Outfit",
+    "Shared folders"
+  ],
+  "related": [
+    "attachall"
+  ],
+  "status": [],
+  "forms": [
+    "=force"
+  ],
+  "options": [
+    "folder path"
+  ],
+  "flags": [
+    "synonym"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "281"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "257"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2883-2900"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "note": "User's command table for RLVa 2.4.2.74783"
+    }
+  ],
+  "synonym_of": "attachall",
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@attachalloverorreplace=force</code> does exactly the same as <a href="attachall.html">@attachall=force</a>. RLVa doesn't implement a separate "over or replace" mode: this name is a plain synonym of the <em>replace</em> command <a href="attachall.html">@attachall</a>. <span class="unverified">Scripts that expect it to add when the point is free and replace otherwise get pure replace behaviour.</span></p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@attachalloverorreplace:&lt;folder_path&gt;=force</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>folder_path</var> (required)</dt>
+<dd>A path below the shared <code>#RLV</code> folder, with <code>/</code> between components, for example <code>outfits/red dress</code>. Matching is case-insensitive (the whole chat message is lowercased before it's parsed). Each component first looks for an exact name match among the subfolders. If there isn't one, it takes the first <em>non-hidden</em> subfolder whose name <em>contains</em> the component. Empty components (<code>//</code>) are ignored. The path must resolve to a folder strictly below <code>#RLV</code>, not <code>#RLV</code> itself.</dd>
+</dl>
+
+<h2>Specification</h2>
+<table>
+<thead><tr><th>Action</th><th>Scope</th><th>Option selects</th></tr></thead>
+<tbody><tr><td>replace</td><td>folder + subfolders</td><td>#RLV path</td></tr></tbody>
+</table>
+<p>See <a href="attachall.html">@attachall</a> for the full description, caveats and lock interactions.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Only the <code>=force</code> form exists under this name. There is no restriction called <code>attachalloverorreplace</code>.</li>
+<li>The option-parsing quirk of the path form applies: a single-component path that's also a clothing layer or attachment point name is not read as a folder.</li>
+<li><span class="unverified">Commands such as <code>@getstatus</code> report the synonym's own name as issued.</span></li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@attachalloverorreplace:outfits/maid=force");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourInfo("attachalloverorreplace", RLV_CMD_FORCEWEAR, RLV_TYPE_FORCE, … | BHVR_SYNONYM)</code> with the same <code>FORCEWEAR_*</code> flags as <code>attachall</code> (rlvhelper.cpp:281, compare rlvhelper.cpp:257).</li>
+<li>All force-wear entries go through the <code>RLV_CMD_FORCEWEAR</code> case of <code>RlvHandler::processForceCommand()</code> (rlvhandler.cpp:2883-2900).</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="attachall.html">@attachall</a></li></ul>

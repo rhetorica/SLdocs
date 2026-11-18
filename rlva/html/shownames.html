@@ -1,0 +1,82 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "shownames",
+  "kind": "behaviour",
+  "title": "@shownames",
+  "summary": "Replaces the names of nearby avatars with anonymous placeholders throughout the viewer, with optional per-avatar exceptions.",
+  "aliases": ["shownames_sec"],
+  "categories": ["Names", "Display", "Communication"],
+  "related": ["shownametags", "shownearby", "showhovertext", "permissive", "showloc"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["none", "uuid: exception (avatar whose name stays visible)"],
+  "flags": ["strict"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "157"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "2626-2710, 1816-1826, 273-314"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "228-248"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvcommon.cpp", "lines": "350-365, 514-560"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvui.cpp", "lines": "65, 183-190"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llviewermessage.cpp", "lines": "3045-3060"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llvoavatar.cpp", "lines": "3919-3925, 4360-4385"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llhudtext.cpp", "lines": "344-346"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@shownames=n</code> hides the identity of nearby avatars. Their names are replaced by anonymous placeholders ("anonyms") in name tags, nearby chat, hover text and other UI. The radar, People list, voice speaker list and many context menus are restricted. An avatar can be exempted with <code>@shownames:&lt;uuid&gt;=n</code>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@shownames=&lt;n|y&gt;               restrict / unrestrict
+@shownames:&lt;uuid&gt;=&lt;n|y&gt;        add / remove an exception for that avatar
+@shownames_sec=&lt;n|y&gt;           strict version (only this object's exceptions count)</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var> (optional)</dt>
+<dd>Avatar key to exempt. An exception doesn't by itself count as a restriction (it isn't reference counted); it only matters while some object holds <code>@shownames</code>.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Anonyms.</strong> Placeholders come from the <code>anonyms</code> list in <code>rlva_strings.xml</code>. The one chosen is the sum of the name's character codes modulo the list length, so a given avatar always gets the same placeholder, but different avatars can share one. If the list is empty, the result is "Unknown".</li>
+<li><strong>Text filtering</strong> (<code>RlvUtil::filterNames</code>) replaces both display names and legacy names of avatars the viewer currently knows about (<code>LLWorld::getAvatars</code>), as whole words, ignoring case. Names of avatars who are not nearby are left alone. Avatars who are exceptions are not replaced, except when <a href="shownearby.html">@shownearby</a> is also active: hover text then removes every nearby name outright, ignoring exceptions.</li>
+<li><strong>The user's own name</strong> is always shown.</li>
+<li>Name tags show the anonym in place of the name. <a href="shownametags.html">@shownametags</a> controls whether tags appear at all.</li>
+<li>While the restriction is active, the viewer is forced to use the display-name cache so that both name forms can be filtered. Afterwards the user's "use display names" preference is restored.</li>
+<li>The chat <code>@mention</code> helper is hidden when the restriction starts (RLVa 2.4.2).</li>
+<li>Firestorm also disables radar context menus and the "add friend" button, anonymises names in area search, sound explorer, avatar textures and the avatar picker, and changes agent SLURLs to the <code>rlvanonym</code> form.</li>
+<li>Teleport offers and requests have their own name contexts (<code>SNC_TELEPORTOFFER</code>, <code>SNC_TELEPORTREQUEST</code>), which the People menus set while building the dialog; <code>@shownames</code> exceptions apply there too.</li>
+</ul>
+<h3>Strict mode</h3>
+<p><code>@shownames_sec=n</code> sets the restriction and also records a <code>@permissive</code> exception for it. From then on an exception counts only if every object holding a strict <code>@shownames</code> has added it. If <a href="permissive.html">@permissive</a> is active, every object holding <code>@shownames</code> must have added it. Without strict mode, any object's exception is enough.</p>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Hide everyone's name except the keyholder's
+llOwnerSay("@shownames=n");
+
+key keyholder = "01234567-89ab-cdef-0123-456789abcdef";
+llOwnerSay("@shownames:" + (string)keyholder + "=n");</code></pre>
+
+<h2>Notes</h2>
+<ul>
+<li>Toggling the restriction refreshes the radar names, the voice speaker list, all name tags and all hover text. Adding or removing an exception refreshes the radar, the speaker list, that avatar's tag and all hover text.</li>
+<li>Chat sent <em>by</em> avatars has its sender name anonymised. The message body is name-filtered only when it comes from an object or the system, not from an avatar (the nearby-chat handler skips <code>CHAT_SOURCE_AGENT</code>).</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="shownametags.html">@shownametags</a>, <a href="shownearby.html">@shownearby</a>, <a href="permissive.html">@permissive</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 157 – <code>RlvBehaviourToggleProcessor&lt;RLV_BHVR_SHOWNAMES&gt;("shownames", BHVR_STRICT)</code>.</li>
+<li>Command handler: <code>rlvhandler.cpp</code> 2671-2710, which delegates to the <code>RLV_OPTION_NONE_OR_EXCEPTION</code> generic handler (1816-1826) and refreshes the affected UI. Toggle handler: 2626-2669 calls <code>RlvActions::setShowName(SNC_DEFAULT, …)</code> and forces display names.</li>
+<li>Check: <code>RlvActions::canShowName</code>, <code>rlvactions.cpp</code> 228-248 (default exception check, so strict-aware via <code>RlvHandler::isException</code>, <code>rlvhandler.cpp</code> 273-314).</li>
+<li>Filtering: <code>rlvcommon.cpp</code> 514-560 (<code>filterNames</code>), anonym hash 350-365.</li>
+<li>About 50 UI call sites; <code>grep RLV_BHVR_SHOWNAMES</code> lists them (radar <code>fsradar*.cpp</code>, chat <code>fsfloaternearbychat.cpp</code>, <code>fschathistory.cpp</code>, <code>llviewermessage.cpp</code>, menus in <code>llviewermenu.cpp</code>, <code>lltoolpie.cpp</code>, and others).</li>
+</ul>

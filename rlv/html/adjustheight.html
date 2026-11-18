@@ -1,0 +1,89 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "adjustheight",
+  "kind": "force",
+  "title": "@adjustheight",
+  "summary": "Sets the avatar's height (Z) offset, either directly in centimetres or computed from a pelvis-to-foot reference.",
+  "aliases": [],
+  "categories": [
+    "Movement",
+    "Appearance"
+  ],
+  "related": [
+    "setrot"
+  ],
+  "status": [],
+  "forms": [
+    "=force"
+  ],
+  "options": [
+    "adjustment_cm",
+    "ref_pelvis_to_foot;scalar[;delta]"
+  ],
+  "supported_by": [
+    "marine-2.09.35.00",
+    "coolvl-2.09.29.30"
+  ],
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "2319-2355"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/mkrlinterface.cpp",
+      "lines": "2812-2845"
+    },
+    {
+      "type": "spec",
+      "ref": "rlv/RestrainedLoveAPI.txt",
+      "lines": "244-249"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@adjustheight</code> changes the avatar's vertical offset (the same value as the viewer's hover/Z-offset setting), typically
+so that an animation lines up with the ground or furniture.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@adjustheight:&lt;adjustment_centimeters&gt;=force
+@adjustheight:&lt;ref_pelvis_to_foot_m&gt;;&lt;scalar&gt;[;&lt;delta_m&gt;]=force</code></pre>
+<h2>Parameters</h2>
+<dl>
+<dt><var>adjustment_centimeters</var></dt><dd>Single-value form: an <em>integer</em> number of centimetres (parsed with
+<code>atoi</code>, so <code>12.7</code> is read as 12). The offset becomes that value / 100 metres.</dd>
+<dt><var>ref_pelvis_to_foot_m</var>;<var>scalar</var>[;<var>delta_m</var>]</dt><dd>Computed form, used when a non-zero
+<var>scalar</var> follows the first <code>;</code>: offset = (<var>ref</var> − the avatar's current pelvis-to-foot distance) ×
+<var>scalar</var> + <var>delta</var>, all in metres. This compensates for avatars of different leg lengths using the same animation.</dd>
+</dl>
+<h2>Specification</h2>
+<ul>
+<li>The resulting value is clamped to −2.0…+2.0 m in Marine's viewer.</li>
+<li>A scalar of 0 (or a missing scalar) falls back to the single-value form, so <code>@adjustheight:1.1;0=force</code> sets 1 cm.</li>
+<li>The value replaces the previous offset; it is not cumulative, and it persists like a normal preference
+(<span class="unverified">it is not reset when the object detaches or on relog</span>).</li>
+</ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Lower the avatar by 5 cm
+llOwnerSay("@adjustheight:-5=force");
+// Animation was made for a pelvis-to-foot of 1.05 m
+llOwnerSay("@adjustheight:1.05;1.0;0.0=force");</code></pre>
+<h2>Notes</h2><h3>Spec discrepancies</h3>
+<ul><li>The spec documents only the three-value form and gives a now-dead external link; the code also accepts a single integer in
+centimetres. The spec's note that “certain viewers do not implement this command” does not apply to either client.</li></ul>
+<h2>Implementation notes</h2>
+<ul><li><code>RRInterface::force()</code>, <code>RRInterface.cpp:2319-2355</code>. Writes the per-account setting
+<code>AvatarHoverOffsetZ</code>; if that control does not exist the command returns false (reported as a failed command).
+The old <code>RestrainedLoveOffsetAvatarZ</code> setting is commented out.</li></ul>
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL (<code>mkrlinterface.cpp:2812-2845</code>) writes the global setting <code>AvatarOffsetZ</code> instead, does not clamp the value,
+and only writes it when the avatar is not server-baked or hover height is in use
+(<code>!canUseServerBaking() || useAvatarHoverHeight()</code>); otherwise the command silently does nothing.</li>
+<li>CoolVL never reports failure for this command; Marine fails if its setting is missing.</li>
+</ul>

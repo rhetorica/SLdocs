@@ -1,0 +1,63 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "permissive",
+  "kind": "behaviour",
+  "title": "@permissive",
+  "summary": "While set, exceptions only count if they come from the same object that issued the restriction, turning every exception-capable restriction into its _sec counterpart.",
+  "aliases": [],
+  "categories": ["Exceptions", "Miscellaneous"],
+  "related": ["sendim", "recvim", "recvchat", "recvemote", "sendchannel", "share", "tplure", "startim", "shownames"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "442"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1053-1091"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "941-994"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "157-162"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Many RLV restrictions accept exceptions, for example <code>@sendim:&lt;uuid&gt;=add</code>. Normally an exception counts no matter which object added it, so one product can open a hole in another product's restriction. <code>@permissive=n</code> turns this off for every restriction: an exception only counts if the object that issued the restriction also issued the exception. In effect, every exception-capable restriction behaves like its <code>_sec</code> (secure) variant.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@permissive=&lt;y|n&gt;</code></pre>
+
+<h2>Specification</h2>
+<p>The check lives in one function, <code>containsWithoutException(action, exception)</code>, which every exception-capable restriction uses. Its logic:</p>
+<ol>
+<li>For each stored <code>&lt;action&gt;_sec</code> restriction, and also for each plain <code>&lt;action&gt;</code> restriction while <code>@permissive</code> is active: if <em>that same object</em> hasn't also issued <code>&lt;action&gt;:&lt;exception&gt;</code> or <code>&lt;action&gt;_sec:&lt;exception&gt;</code>, the action is restricted.</li>
+<li>Otherwise, if any plain <code>&lt;action&gt;</code> restriction exists and <em>no object at all</em> has issued <code>&lt;action&gt;:&lt;exception&gt;</code> or <code>&lt;action&gt;_sec:&lt;exception&gt;</code>, the action is restricted.</li>
+<li>Otherwise it is allowed.</li>
+</ol>
+<p>Restrictions affected (those that use <code>containsWithoutException</code> in the code): <a href="sendim.html">@sendim</a>, <a href="recvim.html">@recvim</a>, <a href="recvchat.html">@recvchat</a>, <a href="recvemote.html">@recvemote</a>, <a href="sendchannel.html">@sendchannel</a>, <a href="share.html">@share</a>, <a href="startim.html">@startim</a>, <a href="tplure.html">@tplure</a>, <a href="tprequest.html">@tprequest</a>, <a href="shownames.html">@shownames</a>, <a href="edit.html">@edit</a>, <a href="touchworld.html">@touchworld</a>, <a href="touchhud.html">@touchhud</a> and the teleport restrictions that take exceptions.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><code>@permissive</code> is global: <em>any</em> object setting it affects every restriction from every object, not just its own.</li>
+<li>Products that rely on adding exceptions to another product's restrictions (for example a "keyholder can always IM" add-on) will appear broken while any object holds <code>@permissive=n</code>.</li>
+<li>Restrictions that take a target rather than an exception (<code>@sendimto</code>, <code>@recvchatfrom</code>, <code>@sendchannel_except</code>, …) are not affected.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// A collar that wants only its own exceptions to count
+llOwnerSay("@permissive=n,sendim=n,sendim:" + (string)keyholder + "=add");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li>The <code>_sec</code> variants documented on each base page, for example <a href="sendim.html">@sendim_sec</a>.</li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Cached flag <code>mContainsPermissive</code> (RRInterface.cpp:442), read in <code>containsWithoutException</code> (1053-1091) at line 1073.</li>
+<li><code>isAllowed(uuid, x)</code> is used in step 1 to mean "this object does not hold x".</li>
+<li>With an empty exception argument (calls like <code>containsWithoutException("sendim")</code>), the function returns whether <code>action</code> or <code>action_sec</code> is present, and <code>@permissive</code> plays no part.</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL (mkrlinterface.cpp:941-994 is the same algorithm). CoolVL lists <code>permissive</code> in its "vanilla" blacklist preset.</p>

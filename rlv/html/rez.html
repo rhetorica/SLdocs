@@ -1,0 +1,71 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "rez",
+  "kind": "behaviour",
+  "title": "@rez",
+  "summary": "Prevents rezzing objects from inventory, creating, copying, linking or deleting prims, and taking or returning objects.",
+  "aliases": [],
+  "categories": ["Build"],
+  "related": ["edit", "editworld", "editattach", "editobj", "interact"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "437"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "495-505"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewerparcelmgr.cpp", "lines": "688-696"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltoolplacer.cpp", "lines": "502-512"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltoolmgr.cpp", "lines": "336-347"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llmaniptranslate.cpp", "lines": "468-480"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltooldraganddrop.cpp", "lines": "1876-1880"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltooldraganddrop.cpp", "lines": "2490-2580"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltooldraganddrop.cpp", "lines": "3362-3400"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llinventorybridge.cpp", "lines": "1970-1980"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "5476-5490"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "5598-5710"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "6715-6950"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "798-801"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@rez=n</code> stops the user from putting new things into the world or removing existing ones. It also makes the viewer treat every parcel as no-build for this avatar.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@rez=&lt;y|n&gt;</code></pre>
+
+<h2>Specification</h2>
+<p>While active, Marine's viewer:</p>
+<ul>
+<li>reports "can't build here" on every parcel (<code>allowAgentBuild()</code> returns false) and refuses to open the build floater/build mode;</li>
+<li>refuses to create prims with the build tool, and refuses shift-drag copying;</li>
+<li>refuses drag-and-drop rezzing from user inventory or from an object's contents onto land or objects;</li>
+<li>disables "Restore to Last Position" for attachments in inventory;</li>
+<li>disables Take, Take Copy, Delete, Return, Link and Unlink on selected objects (<code>can_derez</code> and the related menu enable functions);</li>
+<li>disables some attachment menu labels and the flycam toggle (together with @edit).</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li>The Delete key is only blocked when the selection manager has keyboard focus, so deleting text in text fields still works.</li>
+<li>Scripts the user wears can still rez objects with <code>llRezObject</code>/<code>llRezAtRoot</code>: <code>@rez</code> is purely a viewer-side UI restriction.</li>
+<li>The spec says "dropping attachments will fail". <span class="unverified">Drop is a derez destination and is probably covered by <code>can_derez</code>, but this hasn't been confirmed in-world.</span></li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@rez=n,edit=n");   // no building at all</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="edit.html">@edit</a>, <a href="editworld.html">@editworld</a>, <a href="interact.html">@interact</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Cached flag <code>mContainsRez</code> (RRInterface.cpp:437). A refresh hook exists at 495-505, but its button-disabling code is commented out.</li>
+<li>About 25 call sites check the flag. The main ones are listed in <code>sources</code>: parcel build permission, tool placer, build-mode toggle, manip-translate copy, the drag-and-drop rez functions, inventory "restore to world", and the derez/delete/return/link menu handlers.</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>CoolVL checks <code>mContainsRez</code> at a similar set of call sites (24 references). <span class="unverified">No behavioural differences were found, but CoolVL's UI code is structured differently, so individual menu items may differ.</span></p>

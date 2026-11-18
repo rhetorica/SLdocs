@@ -1,0 +1,189 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "ban",
+  "kind": "command",
+  "title": "ban",
+  "page_title": "Ban Group Members",
+  "summary": "The ban command can be used to ban, unban and query the ban list for a given group.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [
+    "softban"
+  ],
+  "status": [],
+  "permissions": [
+    "group"
+  ],
+  "group_abilities": [
+    "Membership→Manage ban list",
+    "Membership→Eject Members from this Group",
+    "Roles→Remove Members from Roles"
+  ],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "avatars",
+      "required": true
+    },
+    {
+      "name": "action",
+      "required": null,
+      "table": "parameter",
+      "values": [
+        {
+          "value": "ban",
+          "optional_parameter": "eject",
+          "value_2": "True or False",
+          "description": "Ban an avatar from a group as well as optionally ejecting them in case eject is set to True"
+        },
+        {
+          "value": "unban",
+          "description": "Unban an avatar from the group."
+        },
+        {
+          "value": "list",
+          "description": "Return a CSV list of avatar names, by UUIDs, by the time they were banned from the group."
+        }
+      ]
+    },
+    {
+      "name": "target",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "A group name or UUID.",
+          "description": "The group to act upon. If this parameter is omitted, then the command acts upon the configured group passed to the group parameter."
+        }
+      ]
+    },
+    {
+      "name": "soft",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "True or False",
+          "description": "In case the parameter is set to True, then the ban is also either added or removed from Corrade's softban list."
+        }
+      ]
+    }
+  ],
+  "since": "8.50",
+  "changelog": [
+    {
+      "date": "21 August 2016",
+      "entries": [
+        "Release 9.117 - added optional parameter soft."
+      ]
+    },
+    {
+      "date": "21 May 2016",
+      "entries": [
+        "Release 9.78 - added optional parameter target."
+      ]
+    },
+    {
+      "date": "29 August 2015",
+      "entries": [
+        "Release 8.50 - added."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/ban",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/ban",
+      "revision": "2025-10-29T07:14:21+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "group_abilities_text": "* Membership→Manage ban list * If the eject parameter is set to True: * Membership→Eject Members from this Group * Roles→Remove Members from Roles",
+  "index_entry": {
+    "parameters": "group, password, avatars",
+    "permissions": "group",
+    "changes": "Release 9.117 - added optional parameter soft."
+  }
+}
+-->
+<p><strong>21 August 2016</strong></p>
+<ul>
+<li>Release 9.117 - added optional parameter <code>soft</code>.</li>
+</ul>
+<p><strong>21 May 2016</strong></p>
+<ul>
+<li>Release 9.78 - added optional parameter <code>target</code>.</li>
+</ul>
+<p><strong>29 August 2015</strong></p>
+<ul>
+<li>Release 8.50 - added.</li>
+</ul>
+<p>The <code>ban</code> command can be used to ban, unban and query the ban list for a given group. Note that in Second Life terminology, “banning” means to revoke the permissions from an avatar to join a group and that does not mean that the avatar will be ejected. However, the <code>ban</code> command can optionally take a parameter <code>eject</code>, which, when set to <code>True</code> will also eject the avatars to be banned. In other words, you are able to ban an avatar to join a group, even if that avatar is already in the group, in which case, unless the avatar leaves the group, it will still be able to interact with other group members.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Required Group Abilities</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ban</code></td><td><code>group</code>, <code>password</code>, <code>avatars</code></td><td><code>group</code></td><td>* <code>Membership→Manage ban list</code><br/>
+* If the <code>eject</code> parameter is set to <code>True</code>: * <code>Membership→Eject Members from this Group</code><br/>
+* <code>Roles→Remove Members from Roles</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "ban",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            // ban some avatars
+            "action", "ban",
+            "avatars", wasURLEscape(
+                wasListToCSV(
+                    [
+                        "Philip Linden",
+                        // ban by UUID
+                        "ff19c6b5-4824-4de3-995a-d739d588cf18"
+                    ]
+                )
+            ),
+            // and also eject them if they are in the group
+            "eject", "True",
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Parameter</th><th>Possible Value</th><th>Optional Parameter</th><th>Possible Value</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td rowspan="3"><code>action</code></td><td><code>ban</code></td><td><code>eject</code></td><td><code>True</code> or <code>False</code></td><td>Ban an avatar from a group as well as optionally ejecting them in case <code>eject</code> is set to <code>True</code></td>
+</tr><tr>
+<td><code>unban</code></td><td></td><td></td><td>Unban an avatar from the group.</td>
+</tr><tr>
+<td><code>list</code></td><td></td><td></td><td>Return a CSV list of avatar names, by UUIDs, by the time they were banned from the group.</td>
+</tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Optional Parameter</th><th>Possible Value</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>target</code></td><td>A group name or UUID.</td><td>The group to act upon. If this parameter is omitted, then the command acts upon the configured group passed to the <code>group</code> parameter.</td>
+</tr><tr>
+<td><code>soft</code></td><td><code>True</code> or <code>False</code></td><td>In case the parameter is set to <code>True</code>, then the ban is also either added or removed from Corrade's <a href="softban.html">softban</a> list.</td>
+</tr></tbody></table>
+<p>The command will return a list of avatars that could not be banned, unbanned or ejected from the the group.</p>

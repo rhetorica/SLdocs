@@ -1,0 +1,61 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "sitground",
+  "kind": "force",
+  "title": "@sitground",
+  "summary": "Forces the avatar to sit on the ground; if it is sitting on an object, it stands up first and then sits on the ground.",
+  "aliases": [],
+  "categories": ["Sitting"],
+  "related": ["sit", "unsit", "standtp", "interact"],
+  "status": [],
+  "forms": ["=force"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2028-2043"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "1216-1238"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "1622-1656"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "124"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "3029-3040"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2423-2440"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llagent.cpp", "lines": "4992-5003"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "877-880"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@sitground=force</code> makes the avatar sit on the ground where it is. If the avatar is already sitting on the ground, nothing happens. If it is sitting on an object, the viewer stands it up first and then sits it on the ground once the stand-up animation finishes.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sitground=force</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Marine:</strong> the ground sit goes through the standard sit-down routine, <code>LLAgent::sitDown()</code>, which refuses under <a href="sit.html">@sit</a> or <a href="interact.html">@interact</a>. That is where the spec's "fails under @sit" comes from. Standing up from an object first goes through <code>standUp()</code>, which does nothing under <a href="unsit.html">@unsit</a>, so a seated avatar held by <code>@unsit</code> stays on its seat.</li>
+<li><strong>Spec discrepancy (flying):</strong> the spec says a flying avatar "will sit in the air". In Marine's current code, the force stops flying, and <code>sitDown()</code> then looks for the ground directly below the avatar. If the ground is more than 30 m away the sit is refused. Otherwise the avatar walks or flies to that spot by autopilot and sits there. <span class="unverified">The autopilot ground sit appears to come from the upstream viewer code that Marine merged, not from RLV itself.</span></li>
+<li>Under <a href="standtp.html">@standtp</a>, the current position is recorded as the last standing location before the avatar sits.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@sitground=force");
+llSleep(2.0);
+llOwnerSay("@unsit=n");   // keep them on the ground</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: RRInterface.cpp:2028-2043. The force does nothing if the avatar is sitting with a null sit-target ID (already on the ground). If it is sitting on an object, it sets <code>mSitGroundOnStandUp</code> and calls <code>gAgent.standUp()</code>. Otherwise it calls <code>setFlying(false)</code> and <code>gAgent.sitDown()</code>.</li>
+<li>When the sit animation stops, llagent.cpp:3029-3040 sees <code>mSitGroundOnStandUp</code> and calls <code>sitDown()</code>. <code>standUp()</code> clears the flag under <code>@unsit</code> (llagent.cpp:1216-1238).</li>
+<li><code>sitDown()</code> (llagent.cpp:1622-1656) checks <code>@interact</code> and <code>@sit</code>, stores the <code>@standtp</code> location, and autopilots to the ground spot if it is within <code>MAX_SIT_ON_GROUND_DISTANCE</code> = 30 m (llagent.cpp:124).</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL (mkrlinterface.cpp:2423-2440) sets the <code>AGENT_CONTROL_SIT_ON_GROUND</code> or <code>AGENT_CONTROL_STAND_UP</code> control flags directly. It does <em>not</em> check <code>@sit</code> or <code>@interact</code>. <span class="unverified">So in CoolVL, @sitground=force works under @sit=n (contrary to the spec).</span> It also doesn't check <code>@unsit</code> when standing up from an object, <span class="unverified">so it can pull a seated avatar off a seat even under @unsit=n.</span></li>
+<li>CoolVL sits the avatar in place. There is no autopilot, so a flying avatar sits in the air, as the spec describes.</li>
+<li>CoolVL marks a sit as pending, which holds back opposite sit/unsit forces in its queue (see <a href="sit.html">@sit</a>).</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="sit.html">@sit</a>, <a href="unsit.html">@unsit</a>, <a href="standtp.html">@standtp</a></li></ul>

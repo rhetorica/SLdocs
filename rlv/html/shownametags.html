@@ -1,0 +1,60 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "shownametags",
+  "kind": "behaviour",
+  "title": "@shownametags",
+  "summary": "Hides avatar name tags and other name-revealing UI without censoring chat.",
+  "aliases": [],
+  "categories": ["Name tags and hovertext"],
+  "related": ["shownames", "shownearby", "showhovertextall"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "430"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "505-527"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "4074-4088"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llvoavatar.cpp", "lines": "3453-3462"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llhudtext.cpp", "lines": "293-298"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llpanelpeople.cpp", "lines": "990-1036"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llnetmap.cpp", "lines": "900-906"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "3502-3508"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltoolpie.cpp", "lines": "1015-1045"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "636-640"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llvoavatar.cpp", "lines": "2834-2856"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llhudtext.cpp", "lines": "606-613"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1404-1407"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@shownametags=n</code> is the lighter version of <a href="shownames.html">@shownames</a>. Name tags above avatars aren't drawn. The nearby-people list and radar are hidden. Right-click, inspect and profile actions on avatars around don't reveal names, and the mini-map shows dummy names. Unlike <code>@shownames</code>, the sender names and text of local chat are <em>not</em> censored, so the user can still tell who is talking.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@shownametags=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>Hovertext <em>is</em> censored. In both clients, names of nearby avatars inside hovertext are replaced with dummy names while <code>@shownametags</code> is active, just as with <code>@shownames</code>.</li>
+<li>The spec documents no exceptions for this behaviour. However, the shared censoring routine in both clients treats <code>shownametags:&lt;uuid&gt;</code> entries as name exceptions, so <code>@shownametags:&lt;uuid&gt;=add</code> keeps that avatar's name uncensored in hovertext. <span class="unverified">It has no effect on name tags, which stay hidden for everyone.</span></li>
+<li>Drag-and-drop giving to avatars is refused, as under <code>@shownames</code>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@shownametags=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: cached in <code>mContainsShownametags</code> (RRInterface.cpp:430) by exact match. Adding or removing it refreshes the speaker list, the People panel and the name tags (RRInterface.cpp:505-527). Most UI sites test <code>mContainsShownames || mContainsShownametags</code>: llvoavatar.cpp:3453-3462 (name tags), llviewermenu.cpp (about 17 sites), lltoolpie.cpp, llpanelpeople.cpp, llnetmap.cpp, and others.</li>
+<li><code>shownametags:</code> exceptions are collected in <code>getCensoredMessage</code> (RRInterface.cpp:4074-4088).</li>
+<li>CoolVL: cached at mkrlinterface.cpp:636-640. Name tags are handled at llvoavatar.cpp:2834-2856 and hovertext censoring at llhudtext.cpp:606-613.</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>No differences in semantics found. The UI coverage differs in detail because the interfaces differ.</p>
+
+<h2>See also</h2>
+<ul><li><a href="shownames.html">@shownames</a>, <a href="shownearby.html">@shownearby</a></li></ul>

@@ -1,0 +1,125 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "getselfdata",
+  "kind": "command",
+  "title": "getselfdata",
+  "page_title": "Get Self Data",
+  "summary": "The getselfdata queries the AgentManager class for the current Corrade bot.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [],
+  "status": [],
+  "permissions": [
+    "grooming"
+  ],
+  "group_abilities": [],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "data",
+      "required": true
+    }
+  ],
+  "since": null,
+  "changelog": [],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/getselfdata",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/getselfdata",
+      "revision": "2025-09-10T03:43:54+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "index_entry": {
+    "parameters": "group, password, data",
+    "permissions": "grooming",
+    "changes": "none"
+  }
+}
+-->
+<p>The <code>getselfdata</code> queries the <a href="http://libopenmetaverse.grimore.org/html/T_OpenMetaverse_AgentManager.htm">AgentManager</a> class for the current Corrade bot. In other words, it can be used to query things such as the bot's health, velocity, rotation, etc…</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>getselfdata</code></td><td><code>group</code>, <code>password</code>, <code>data</code></td><td><code>grooming</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            // get the health and
+            // velocity of the bot
+            "command", "getselfdata",
+            "group", wasURLEscape(GROUP),
+            "data", wasListToCSV(
+                [
+                    "Health",
+                    "Velocity"
+                ]
+            ),
+            "password", wasURLEscape(PASSWORD),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<h3 id="determine_if_corrade_is_sitting_on_an_object">Determine if Corrade is Sitting on An Object</h3>
+<p>One way to determine if Corrade is sitting down or not is to query the <code>SittingOn</code> property:</p>
+<pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "getselfdata",
+            "group", wasURLEscape(GROUP),
+            "data", "SittingOn",
+            "password", wasURLEscape(PASSWORD),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre>
+<p>This will send the result to the callback URL which will be a string such as:</p>
+<pre><code class="language-text">group=My Group&amp;command=data=SittingOn,35534&amp;success=True</code></pre>
+<p>We now need to extract <code>SittingOn</code> from this string and, perhaps the easiest, to do that is to do the following:</p>
+<pre><code class="language-lsl">http_request(key id, string method, string body) {
+    // Send OK
+    llHTTPResponse(id, 200, "Ok");
+    if(wasKeyValueGet("success", body) == "False") {
+        llOwnerSay("Failed to query Corrade.");
+        return;
+    }
+    // Function calls in order:
+    // 1.) Unescape the string sent by Corrade. (wasURLUnescape)
+    // 2.) Get the "data" key. (wasKeyValueGet)
+    // 3.) Convert the CSV to a list. (wasCSVToList)
+    // the list will contain "SittingOn" at index 0
+    // and the value of "SittingOn" at index 1
+    // 4.) Get the second element in the list (index 1). (llList2Integer)
+    // 5.) Compare the second element to 0 and assign to "sitting".
+    integer sitting = llList2Integer(
+        wasCSVToList(
+            wasKeyValueGet(
+                "data",
+                wasURLUnescape(body)
+            )
+        ),
+        1 // index 1
+    ) != 0;
+    if(sitting) {
+        // Corrade is sitting
+        llOwnerSay("Corrade is sitting!");
+        return;
+    }
+    // Corrade is not sitting
+    llOwnerSay("Corrade is not sitting!");
+}</code></pre>
+<p>which will tell the owner if Corrade is sitting or not.</p>

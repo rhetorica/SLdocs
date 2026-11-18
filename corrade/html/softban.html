@@ -1,0 +1,223 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "softban",
+  "kind": "command",
+  "title": "softban",
+  "page_title": "Soft-Ban Group Members",
+  "summary": "The softban command can be used to soft-ban, soft-unban and query the soft-ban list for a given group.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [
+    "ban"
+  ],
+  "status": [],
+  "permissions": [
+    "group",
+    "mute"
+  ],
+  "group_abilities": [
+    "Membership→Eject Members from this Group",
+    "Roles→Remove Members from Roles"
+  ],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "avatars",
+      "required": true
+    },
+    {
+      "name": "action",
+      "required": null,
+      "table": "parameter",
+      "values": [
+        {
+          "value": "ban",
+          "optional_parameter": "time",
+          "value_2": "A CSV list of minutes.",
+          "description": "Soft-ban avatars from a group as well as optionally adding them to the built-in (grid) group ban list for the specified period of time (in minutes)."
+        },
+        {
+          "value": "schedule",
+          "optional_parameter": "time",
+          "value_2": "A CSV list of minutes.",
+          "description": "Change the period for which avatars will be added to the server-side (grid) group ban list."
+        },
+        {
+          "value": "unban",
+          "description": "Soft-unban an avatar from the group."
+        },
+        {
+          "value": "list",
+          "description": "Return a CSV list of avatar names by UUIDs."
+        },
+        {
+          "value": "import",
+          "parameter": "entity",
+          "value_2": "group",
+          "description": "Import the calling group's ban list into the Corrade-managed soft-ban list."
+        },
+        {
+          "value": "import",
+          "parameter": "entity",
+          "value_2": "mute",
+          "description": "Import the agents muted by the account Corrade is connected on into the Corrade-managed soft-ban list for the calling group."
+        },
+        {
+          "value": "export",
+          "parameter": "entity",
+          "value_2": "group",
+          "description": "Add all agents from the Corrade-managed soft-ban list to the group ban list. Corrade will fail and report an error in case the group ban list bounds would be overstepped."
+        },
+        {
+          "value": "export",
+          "parameter": "entity",
+          "value_2": "mute",
+          "optional_parameter": "flags",
+          "description": "Make Corrade add all the avatars in the soft-ban list to the Corrade mute list - optionally with flags set to one or more MuteFlags."
+        }
+      ]
+    },
+    {
+      "name": "target",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "A group name or UUID.",
+          "description": "The group to act upon. If this parameter is omitted, then the command acts upon the configured group passed to the group parameter."
+        }
+      ]
+    }
+  ],
+  "since": "9.117",
+  "changelog": [
+    {
+      "date": "22 October 2016",
+      "entries": [
+        "Release 9.138 - changed the meaning of the command."
+      ]
+    },
+    {
+      "date": "21 August 2016",
+      "entries": [
+        "Release 9.118 - added the import and export actions."
+      ]
+    },
+    {
+      "date": "21 August 2016",
+      "entries": [
+        "Release 9.117 - added."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/softban",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/softban",
+      "revision": "2022-12-07T06:31:03+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "group_abilities_text": "* If the eject parameter is set to True: * Membership→Eject Members from this Group * Roles→Remove Members from Roles",
+  "index_entry": {
+    "parameters": "group, password, avatars",
+    "permissions": "group, mute",
+    "changes": "Release 9.138 - changed the meaning of the command."
+  }
+}
+-->
+<p><strong>22 October 2016</strong></p>
+<ul>
+<li>Release 9.138 - changed the meaning of the command.</li>
+</ul>
+<p><strong>21 August 2016</strong></p>
+<ul>
+<li>Release 9.118 - added the <code>import</code> and <code>export</code> actions.</li>
+</ul>
+<p><strong>21 August 2016</strong></p>
+<ul>
+<li>Release 9.117 - added.</li>
+</ul>
+<p>The <code>softban</code> command can be used to soft-ban, soft-unban and query the soft-ban list for a given group. Contrasted to the <a href="ban.html">ban</a> command, the soft-ban command acts upon a separate list that Corrade maintains that is independent of the server-side (grid) group ban list but is also able to temporarily add an avatar to the server-side (grid) group ban list.</p>
+<p>The <code>softban</code> command, when invoked with the <code>action</code> parameter set to <code>ban</code> adds agents to Corrade's internal soft-ban list. Additionally, if a list of minutes is passed to the <code>time</code> parameter, then Corrade will additionally add the avatars to the server-side (grid) group ban list and will remove the ban from the server-side (grid) group ban list after the specified time has elapsed. In case the time passed to the <code>time</code> parameter has elapsed, then Corrade removes the avatar from the server-side (grid) group ban list but keeps the avatar in the soft-ban list. In case the avatar joins the group again, then the avatar will be ejected and added again to the server-side (grid) group ban list until the next expiration. In case a <code>time</code> parameter has not been supplied when banning with <code>action</code> set to <code>ban</code>, Corrade will just add the avatars to its internal soft-ban list and eject them every time they rejoin the group. <code>softban</code> is meant as a wrapper to the Linden Lab group ban functionality since group ban entries are limited to 500 avatars. By using <code>softban</code> you can prevent banned avatars from quickly rejoining the group and also avoid the 500 entry limitation.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Required Group Abilities</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>softban</code></td><td><code>group</code>, <code>password</code>, <code>avatars</code></td><td><code>group</code>, <code>mute</code></td><td>* If the <code>eject</code> parameter is set to <code>True</code>: * <code>Membership→Eject Members from this Group</code><br/>
+* <code>Roles→Remove Members from Roles</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "softban",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            // ban some avatars
+            "action", "ban",
+            "avatars", wasURLEscape(
+                wasListToCSV(
+                    [
+                        "Philip Linden",
+                        // ban by UUID
+                        "ff19c6b5-4824-4de3-995a-d739d588cf18"
+                    ]
+                )
+            ),
+            // A list of minutes for which the avatars should
+            // be added to the built-in (grid) group ban list.
+            "time", wasListToCSV(
+                [
+                    2, // minutes to ban avatar "Philip Linden"
+                    10 // minutes to ban avatar "ff19c6b5-4824-4de3-995a-d739d588cf18"
+                ]
+            ),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Parameter</th><th>Possible Value</th><th>Parameter</th><th>Possible Value</th><th>Optional Parameter</th><th>Possible Value</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td rowspan="8"><code>action</code></td><td><code>ban</code></td><td></td><td></td><td><code>time</code></td><td>A CSV list of minutes.</td><td>Soft-ban avatars from a group as well as optionally adding them to the built-in (grid) group ban list for the specified period of <code>time</code> (in minutes).</td>
+</tr><tr>
+<td><code>schedule</code></td><td rowspan="3"></td><td rowspan="3"></td><td><code>time</code></td><td>A CSV list of minutes.</td><td>Change the period for which avatars will be added to the server-side (grid) group ban list.</td>
+</tr><tr>
+<td><code>unban</code></td><td></td><td></td><td>Soft-unban an avatar from the group.</td>
+</tr><tr>
+<td><code>list</code></td><td></td><td></td><td>Return a CSV list of avatar names by UUIDs.</td>
+</tr><tr>
+<td rowspan="2"><code>import</code></td><td><code>entity</code></td><td><code>group</code></td><td></td><td></td><td>Import the calling group's ban list into the Corrade-managed soft-ban list.</td>
+</tr><tr>
+<td><code>entity</code></td><td><code>mute</code></td><td></td><td></td><td>Import the agents muted by the account Corrade is connected on into the Corrade-managed soft-ban list for the calling group.</td>
+</tr><tr>
+<td rowspan="2"><code>export</code></td><td><code>entity</code></td><td><code>group</code></td><td></td><td></td><td>Add all agents from the Corrade-managed soft-ban list to the group ban list. Corrade will fail and report an error in case the group ban list bounds would be overstepped.</td>
+</tr><tr>
+<td><code>entity</code></td><td><code>mute</code></td><td><code>flags</code></td><td></td><td>Make Corrade add all the avatars in the soft-ban list to the Corrade mute list - optionally with <code>flags</code> set to one or more <a href="http://libopenmetaverse.grimore.org/html/T_OpenMetaverse_MuteFlags.htm">MuteFlags</a>.</td>
+</tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Optional Parameter</th><th>Possible Value</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>target</code></td><td>A group name or UUID.</td><td>The group to act upon. If this parameter is omitted, then the command acts upon the configured group passed to the <code>group</code> parameter.</td>
+</tr></tbody></table>
+<p>The command will return a list of avatars that could not be soft-banned, soft-unbanned or ejected from the the group.</p>

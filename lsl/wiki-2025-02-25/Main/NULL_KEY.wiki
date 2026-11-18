@@ -1,0 +1,42 @@
+{{Issues/SVC-5772}}{{LSL_Constant/string}}{{LSL Constant
+|name=NULL_KEY
+|type=string
+|value="00000000-0000-0000-0000-000000000000"
+|desc=<span style="color:red;">'''NULL_KEY is a [[string]].'''</span> However it is only really useful as a [[key]].
+
+Despite fitting the syntax criteria to be a valid [[key]], when fed to a {{LSLGC|Conditional}} as a key it executes as [[FALSE]].
+|examples=
+<source lang="lsl2">integer isKey(key in) {
+    if(in) return 2;
+    return (in == NULL_KEY);
+}//returns 2 if it's a valid key, 1 if it's NULL_KEY</source>
+<source lang="lsl2">// NULL_KEY itself is evaluated as FALSE only when it is casted as a key.
+default {
+    state_entry() {
+        if (NULL_KEY) { llOwnerSay("NULL_KEY is TRUE");  }// Correct.
+        else          { llOwnerSay("NULL_KEY is FALSE"); }// Never.
+        
+        if ((key) NULL_KEY) { llOwnerSay("Casted NULL_KEY is TRUE");  }// Never.
+        else                { llOwnerSay("Casted NULL_KEY is FALSE"); }// Correct.
+    }
+}</source>
+|notes=In most situations NULL_KEY isn't needed; an empty string ("") will suffice. To take advantage of this certain practices have to be avoided. In many applications keys are checked against NULL_KEY to determine if they are valid; this is bad practice.
+
+LSL makes it easy to check if a key is valid. Simply use the key as the parameter for a conditional.
+
+That is, instead of <code>if(uuid != NULL_KEY)</code>, use <code>if(uuid)</code>. <code>if(uuid)</code> will only return [[TRUE]] if it is a valid key that is also not a null key.
+|functions=
+{{LSL DefineRow||[[llAvatarOnSitTarget]]|}}
+{{LSL DefineRow||[[llDetectedKey]]|}}
+{{LSL DefineRow||[[llGetNotecardLine]]|}}
+{{LSL DefineRow||[[llGetLandOwnerAt]]|}}
+{{LSL DefineRow||[[llGetPermissionsKey]]|}}
+{{LSL DefineRow||[[llGetTexture]]|}}
+{{LSL DefineRow||[[llListen]]|}}
+|events=
+{{LSL DefineRow||[[attach]]|}}
+|cat1=Key
+|cat2
+|cat3
+|cat4
+}}

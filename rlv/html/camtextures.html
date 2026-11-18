@@ -1,0 +1,119 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "camtextures",
+  "kind": "behaviour",
+  "title": "@camtextures",
+  "summary": "Replaces every in-world texture (except on attachments) with grey or a given texture.",
+  "aliases": [],
+  "categories": [
+    "Camera and vision"
+  ],
+  "related": [
+    "setcam_textures",
+    "getcam_textures",
+    "camdrawmax"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "=add/rem"
+  ],
+  "options": [
+    "texture UUID (optional)"
+  ],
+  "supported_by": [
+    "marine-2.09.35.00",
+    "coolvl-2.09.29.30"
+  ],
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "473"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "621-649"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llvovolume.cpp",
+      "lines": "5430-5470"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llface.cpp",
+      "lines": "1403-1412"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/lldrawpoolterrain.cpp",
+      "lines": "207, 660-669"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/lldrawpoolwater.cpp",
+      "lines": "116-141"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/lldrawpoolalpha.cpp",
+      "lines": "712-718"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/mkrlinterface.cpp",
+      "lines": "701-727"
+    },
+    {
+      "type": "spec",
+      "ref": "rlv/RestrainedLoveAPI.txt",
+      "lines": "345-354"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@camtextures</code> is active the viewer stops showing the textures of the world. Every face of every non-attachment object,
+the terrain and the water are drawn with a single replacement texture: the default grey, or the texture given as option. Avatars (skins,
+clothing, bakes) and anything attached to an avatar are drawn normally. Shapes and lighting remain, so the avatar can “feel” the world but not
+read it. <a href="setcam_textures.html">@setcam_textures</a> is a synonym.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@camtextures[:&lt;texture_uuid&gt;]=&lt;y/n&gt;</code></pre>
+<h2>Specification</h2>
+<ul>
+<li>Affected surfaces: object faces (their colour is also forced to white), PBR/GLTF materials (ignored altogether), terrain, water. Phantom alpha
+surfaces that are not attachments are not drawn at all.</li>
+<li>The restriction is active if any <code>camtextures…</code> or <code>setcam_textures…</code> entry exists, with or without option.</li>
+<li>The replacement texture is whatever was set by the <em>last</em> add or remove that touched one of these names: a UUID option sets it to that
+texture, a plain <code>camtextures</code> resets it to the default grey. <span class="unverified">Removing a UUID variant sets the texture to that UUID again, so if a plain restriction is still active from another object the removed texture keeps being used.</span></li>
+<li><a href="getcam_textures.html">@getcam_textures</a> reports the UUID of the current replacement texture.</li>
+<li>Setting it forces all objects to refresh (they are deselected).</li>
+</ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@camtextures=n");
+// Or use a specific texture everywhere
+llOwnerSay("@camtextures:89556747-24cb-43ed-920b-47caed15465f=n");</code></pre>
+<h2>See also</h2>
+<ul><li><a href="setcam_textures.html">@setcam_textures</a></li><li><a href="getcam_textures.html">@getcam_textures</a></li></ul>
+<h2>Implementation notes</h2>
+<ul><li>Flag: <code>mContainsCamTextures = containsSubstr("camtextures") || containsSubstr("setcam_textures")</code>, <code>RRInterface.cpp:473</code>
+(prefix match, so it also catches the UUID forms). Texture selection: <code>:621-649</code>.</li>
+<li>Rendering: <code>llvovolume.cpp:5430-5470</code>, <code>llface.cpp:1403-1412</code>, <code>lldrawpoolterrain.cpp:207, 660-669</code>,
+<code>lldrawpoolwater.cpp:116-141</code>, <code>lldrawpoolalpha.cpp:712-718</code>.</li></ul>
+<h2>Client differences</h2>
+<ul><li>In CoolVL (<code>mkrlinterface.cpp:701-727</code>) adding a plain <code>@camtextures</code> does not reset the replacement texture; only a
+variant with an option changes it (an invalid UUID resets it to grey).</li>
+<li>CoolVL's rendering hooks are in different places (<code>llface.cpp:1240, 1313</code>, <code>lldrawpoolterrain.cpp</code>, <code>lldrawpoolwater.cpp</code>);
+<span class="unverified">the set of affected surfaces was not compared in detail</span>.</li></ul>

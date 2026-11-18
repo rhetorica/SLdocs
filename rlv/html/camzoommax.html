@@ -1,0 +1,101 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "camzoommax",
+  "kind": "behaviour",
+  "title": "@camzoommax",
+  "summary": "Limits how far the user can zoom in (Ctrl-0): the zoom multiplier cannot exceed the given value.",
+  "aliases": [],
+  "categories": [
+    "Camera and vision"
+  ],
+  "related": [
+    "camzoommin",
+    "setcam_fovmin",
+    "setcam_fovmax",
+    "setcam_fov",
+    "getcam_zoommax",
+    "getcam_fovmin"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "=add/rem"
+  ],
+  "options": [
+    "max multiplier"
+  ],
+  "supported_by": [
+    "marine-2.09.35.00",
+    "coolvl-2.09.29.30"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "6338-6500",
+      "note": "updateCameraLimits"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llviewercamera.cpp",
+      "lines": "817-832",
+      "note": "setDefaultFOV clamp"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "1306-1314"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/mkrlinterface.cpp",
+      "lines": "7503-7525"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/llviewercamera.cpp",
+      "lines": "794-812"
+    },
+    {
+      "type": "spec",
+      "ref": "rlv/RestrainedLoveAPI.txt",
+      "lines": "254-257"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@camzoommax</code> caps the camera zoom. Zoom is expressed as a multiplier of the default 60° vertical field of view: 1.0 is normal,
+2.0 is a 30° view. With this restriction the user cannot zoom in (Ctrl-0, mouse zoom) beyond the given multiplier.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@camzoommax:&lt;max_multiplier&gt;=&lt;y/n&gt;</code></pre>
+<h2>Parameters</h2>
+<dl><dt><var>max_multiplier</var></dt><dd>Positive number. 0 (or non-numeric text) means “no limit”; an omitted option counts as 1.5.</dd></dl>
+<h2>Specification</h2>
+<ul>
+<li>With several objects the smallest value wins. <a href="setcam_fovmin.html">@setcam_fovmin</a> is folded into the same limit
+(fovmin <var>f</var> is equivalent to a max multiplier of 60°/<var>f</var>), again keeping the most restrictive.</li>
+<li>The limit is applied whenever the viewer sets the field of view, and the current view is re-clamped immediately when the restriction is added.</li>
+<li>If <a href="camzoommin.html">@camzoommin</a> ends up above this limit, the minimum is lowered to it.</li>
+<li>Read the effective value with <a href="getcam_zoommax.html">@getcam_zoommax</a> (or as a FOV with <a href="getcam_fovmin.html">@getcam_fovmin</a>).</li>
+</ul>
+<h2>Caveats</h2>
+<ul><li>The viewer's own FOV range (<code>getMinView()</code>/<code>getMaxView()</code>) is applied first, so values beyond what the viewer allows have no extra effect.</li>
+<li>Removing the restriction does not change the current zoom back.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@camzoommax:1=n");  // no zooming in beyond the default view</code></pre>
+<h2>See also</h2>
+<ul><li><a href="camzoommin.html">@camzoommin</a></li><li><a href="setcam_fovmin.html">@setcam_fovmin</a></li><li><a href="setcam_fov.html">@setcam_fov</a></li><li><a href="getcam_zoommax.html">@getcam_zoommax</a></li></ul>
+<h2>Implementation notes</h2>
+<ul><li>Stored by the generic <code>add()</code>/<code>remove()</code>; any behaviour starting with <code>cam</code> or <code>setcam</code> triggers <code>updateCameraLimits()</code> (<code>RRInterface.cpp:1306-1314</code>, <code>:1418-1420</code>), which recomputes every limit from scratch (<code>:6338-6500</code>) and then calls <code>checkCameraLimits(true)</code> (<code>:6312-6336</code>).</li><li>Values are aggregated with <code>getMin()</code>/<code>getMax()</code> (<code>:940-1006</code>).</li><li>Aggregation and the 0 = unlimited rule: <code>RRInterface.cpp:6348-6372</code>. Enforcement: <code>LLViewerCamera::setDefaultFOV()</code>
+<code>llviewercamera.cpp:817-832</code>; immediate re-clamp in <code>add()</code> <code>RRInterface.cpp:1309-1313</code>.</li></ul>
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL (<code>mkrlinterface.cpp:7503-7525</code>, <code>llviewercamera.cpp:794-812</code>).
+CoolVL also re-applies the FOV from <code>refreshCachedVariable()</code> (<code>:730-733</code>), i.e. on removal too.</p>

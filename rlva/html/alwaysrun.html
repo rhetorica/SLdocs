@@ -1,0 +1,94 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "alwaysrun",
+  "kind": "behaviour",
+  "title": "@alwaysrun",
+  "summary": "Prevents the user from switching on always-run mode, and turns it off if it's on.",
+  "aliases": [],
+  "categories": [
+    "Movement"
+  ],
+  "related": [
+    "temprun",
+    "fly"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y"
+  ],
+  "options": [
+    "none"
+  ],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "94"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvui.cpp",
+      "lines": "55"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvui.cpp",
+      "lines": "101-112"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llagent.cpp",
+      "lines": "4005-4010"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llmoveview.cpp",
+      "lines": "475"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "note": "User's command table for RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@alwaysrun=n</code> stops the avatar from running permanently. When the restriction is applied, always-run is switched off if it was on. While the restriction is active, the Run button in the movement floater is disabled and the viewer won't enter always-run mode.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@alwaysrun=&lt;n|add|y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Only the always-run toggle is affected. Temporary running (holding the run modifier or double-tapping) is controlled separately by <a href="temprun.html">@temprun</a>.</li>
+<li>The behaviour is reference-counted across objects.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Hobble: no running at all
+llOwnerSay("@alwaysrun=n,temprun=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered with <code>RLV_OPTION_NONE</code> (rlvhelper.cpp:94).</li>
+<li>Toggle handling: <code>RlvUIEnabler::onToggleMovement()</code> is bound to <code>RLV_BHVR_ALWAYSRUN</code> (rlvui.cpp:55). It calls <code>gAgent.clearAlwaysRun()</code> if always-run is on (rlvui.cpp:101-112).</li>
+<li><code>LLAgent::setAlwaysRun()</code> only sets the flag when the behaviour is inactive (llagent.cpp:4005-4010). The movement floater disables its Run button (llmoveview.cpp:475).</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="temprun.html">@temprun</a></li>
+<li><a href="fly.html">@fly</a></li>
+</ul>

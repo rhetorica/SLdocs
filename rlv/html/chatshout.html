@@ -1,0 +1,57 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "chatshout",
+  "kind": "behaviour",
+  "title": "@chatshout",
+  "summary": "Prevents shouting on the public channel: shouts are sent at normal volume instead.",
+  "aliases": [],
+  "categories": ["Chat"],
+  "related": ["chatnormal", "chatwhisper", "sendchat", "redirchat"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "401-404"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "899-920"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llchatbar.cpp", "lines": "677-698"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llchatbar.cpp", "lines": "1267-1290"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "335-340"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While active, anything the user shouts on channel 0 is sent as normal chat instead (20 m range instead of 100 m). The text itself isn't changed. Only the chat type is.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@chatshout=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>This is a global restriction: one object issuing it is enough, and every object that issued it must lift it.</li>
+<li>Only channel 0 is affected. Shouting on other channels isn't changed.</li>
+<li>The conversion happens in the viewer's "send chat" path, so it covers text typed in the nearby chat bar or floater (including Ctrl+Enter shouts). It does not change script-generated chat from the user's own objects.</li>
+<li>Combined with <a href="chatnormal.html">@chatnormal</a>, a shout becomes normal and is then turned into a whisper.</li>
+<li>The chat animation follows the final type, because the type is changed before the animation request.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@chatshout=n");   // no more shouting
+llOwnerSay("@chatshout=y");   // allowed again</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="chatnormal.html">@chatnormal</a>, <a href="chatwhisper.html">@chatwhisper</a>, <a href="sendchat.html">@sendchat</a>, <a href="redirchat.html">@redirchat</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>Marine: <code>LLFloaterIMNearbyChat::sendChatFromViewer()</code> (llfloaterimnearbychat.cpp 899-920) and the legacy <code>LLChatBar</code> path (llchatbar.cpp 677-698), only when <code>channel == 0</code>:</p>
+<pre><code class="language-cpp">if (type == CHAT_TYPE_WHISPER &amp;&amp; contains("chatwhisper")) type = CHAT_TYPE_NORMAL;
+if (type == CHAT_TYPE_SHOUT   &amp;&amp; contains("chatshout"))   type = CHAT_TYPE_NORMAL;
+if ((type == CHAT_TYPE_SHOUT || type == CHAT_TYPE_NORMAL) &amp;&amp; contains("chatnormal")) type = CHAT_TYPE_WHISPER;</code></pre>
+<p>There is no handling in <code>RRInterface.cpp</code> itself. The restriction is just stored and tested with <code>contains()</code>.</p>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL (CoolVL llchatbar.cpp 1267-1290). CoolVL lists <code>chatshout</code> as blacklistable (mkrlinterface.cpp 335-340). Marine's blacklist is disabled.</p>

@@ -1,0 +1,111 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "attachthis_except",
+  "kind": "behaviour",
+  "title": "@attachthis_except",
+  "summary": "Exception to @attachthis/@attachallthis folder locks from the same object, for one folder only.",
+  "aliases": [],
+  "categories": [
+    "Shared folders",
+    "Attach",
+    "Exceptions"
+  ],
+  "related": [
+    "attachthis",
+    "attachallthis",
+    "attachallthis_except",
+    "detachthis_except",
+    "detachallthis_except",
+    "permissive"
+  ],
+  "status": [],
+  "forms": [
+    "=add/rem",
+    "=n/y"
+  ],
+  "options": [
+    "folder path"
+  ],
+  "supported_by": [
+    "marine-2.09.35.00",
+    "coolvl-2.09.29.30"
+  ],
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "1106-1164",
+      "note": "isFolderLockedWithoutException"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "1166-1238",
+      "note": "isFolderLockedWithoutExceptionAux"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "5644-5725",
+      "note": "canAttachCategoryAux"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/mkrlinterface.cpp",
+      "lines": "1127-1300"
+    },
+    {
+      "type": "spec",
+      "ref": "rlv/RestrainedLoveAPI.txt",
+      "lines": "1267-1291"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@attachthis_except</code> adds an exception to the folder locks created by <a href="attachthis.html">@attachthis</a> and
+<a href="attachallthis.html">@attachallthis</a>, so that the user can wear the given folder even though a parent folder is locked.
+It only cancels locks issued by the <strong>same object</strong>; it has no effect on another object's locks.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@attachthis_except:&lt;folder1/.../folderN&gt;=&lt;add/rem&gt;     (=n / =y work the same)</code></pre>
+<h2>Parameters</h2>
+<dl><dt><var>folder path</var></dt><dd>A path under <code>#RLV</code>, resolved with the same fuzzy, case-insensitive matching as
+<a href="attach.html">@attach</a>. Only paths are meaningful here; attachment point and layer names are not interpreted.</dd></dl>
+<h2>Specification</h2>
+<p>When the viewer asks whether a folder may be worn, for each object holding an <code>attachthis:…</code>/<code>attachallthis:…</code>
+lock that covers the folder it walks from the folder up towards the inventory root, looking only at that object's own rules:</p>
+<ul>
+<li>On the folder itself: <code>attachthis_except</code> or <code>attachallthis_except</code> pointing at it marks it as excepted (and the walk
+continues); an <code>attachthis</code> or <code>attachallthis</code> pointing at it makes it locked, full stop.</li>
+<li>On a parent: only <code>attachallthis_except</code> counts as an exception; an <code>attachallthis</code> lock there ends the walk, as
+“locked with exception” if an exception was seen on the way up, otherwise “locked”.</li>
+</ul>
+<p>So the nearest rule wins, and this exception covers only the named folder; a subfolder of it is judged by the next rule above it, i.e. the parent's lock still applies to it.</p>
+<h2>Caveats</h2>
+<ul>
+<li>Exceptions are always per-object. If two objects lock the same tree, each needs its own exception.</li>
+<li>“Locked with exception” folders can be worn, but are still treated as locked for renaming/moving/deleting, because that check
+(<code>isFolderLocked()</code>) only asks whether any lock exists.</li>
+<li>The exception does not make the folder pass checks that ignore exceptions (<code>canAttachCategory(…, false)</code>).
+<span class="unverified">Which UI paths use that mode was not traced.</span></li>
+</ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Everything under Jewelry is locked except Jewelry/Gold (but not its subfolders)
+llOwnerSay("@attachallthis:Jewelry=n,attachthis_except:Jewelry/Gold=add");</code></pre>
+<h2>See also</h2>
+<ul><li><a href="attachthis.html">@attachthis</a></li><li><a href="attachallthis.html">@attachallthis</a></li>
+<li><a href="attachallthis_except.html">@attachallthis_except</a></li><li><a href="detachthis_except.html">@detachthis_except</a></li>
+<li><a href="detachallthis_except.html">@detachallthis_except</a></li></ul>
+<h2>Implementation notes</h2>
+<ul><li><code>isFolderLockedWithoutException()</code> <code>RRInterface.cpp:1106-1164</code> finds objects whose lock covers the folder;
+<code>isFolderLockedWithoutExceptionAux()</code> <code>:1166-1238</code> walks the hierarchy for that object's own rules (the decision table
+is at <code>:1210-1230</code>). Used by <code>canAttachCategoryAux()</code> <code>:5644-5725</code>.</li>
+<li>The exception is stored by the generic <code>add()</code>; it is only consulted during that walk, so on its own it does nothing.</li></ul>
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL (<code>mkrlinterface.cpp:1127-1300</code> is the same algorithm).</p>

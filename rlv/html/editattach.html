@@ -1,0 +1,50 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "editattach",
+  "kind": "behaviour",
+  "title": "@editattach",
+  "summary": "Prevents the user from editing attachments (including HUDs), while still allowing in-world objects to be edited.",
+  "aliases": [],
+  "categories": ["Building", "Editing"],
+  "related": ["edit", "editworld", "editobj", "detach"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "816-819"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6142-6151"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7282-7315"},
+    {"type": "other", "repo": "coolvl", "ref": "doc/RestrainedLoveReadme.txt", "lines": "219-220"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While active, the user can't select or edit any attachment: their own worn objects, HUDs, and attachments on other avatars. In-world objects stay editable.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@editattach=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>The check is on <code>isAttachment()</code>, which is true for HUD attachments too. The spec wording ("any object that is not rezzed in-world and that is not a HUD") suggests HUDs are spared. <span class="unverified">According to the code they aren't.</span></li>
+<li>No exceptions. Works only through <code>canEdit()</code>.</li>
+<li>Added in RLV 2.9.29. In CoolVL 2.09.29.30 it is effectively broken (see Client differences).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Stop the wearer from fiddling with the restraint's prims
+llOwnerSay("@editattach=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="editworld.html">@editworld</a>, <a href="edit.html">@edit</a>, <a href="editobj.html">@editobj</a>, <a href="detach.html">@detach</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>RRInterface.cpp 6147: <code>if (object-&gt;isAttachment() &amp;&amp; contains("editattach")) return false;</code>.</p>
+
+<h2>Client differences</h2>
+<p>In CoolVL (mkrlinterface.cpp 7282-7315) the check only runs when <code>@edit</code> is also active, and it is reversed: <code>if (!is_attachment &amp;&amp; contains("editattach")) return false;</code>. It therefore blocks <em>in-world</em> objects, and only those holding an <code>@edit:&lt;uuid&gt;</code> exception. This contradicts the spec and Henri's own readme (lines 219-220). <span class="unverified">Code reading; not tested in-world.</span></p>

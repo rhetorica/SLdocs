@@ -1,0 +1,211 @@
+{{LSL Header|ml=*}}
+=Prim Properties=
+Prim properties are attributes of a prim which are set via scripts, yet are retained by the prim even after the script is deleted from the prim.
+
+{| class="mw-collapsible wikitable"
+|+ style="white-space:nowrap; border:1px solid; padding:3px;" | Prim Properties
+|-
+! scope="col" | Prim Property
+! scope="col" | Associated LSL
+! scope="col" | Additional Notes
+|-
+! colspan="2" | Hidden properties
+|-
+| Context Menu Text (Touch) || [[llSetTouchText]] || Changes the string used for the context (pie) menu Touch action.
+|-
+| Context Menu Text (Sit) || [[llSetSitText]] || Changes the string used for the context (pie) menu Sit action.
+|-
+| Prim Text || [[PRIM_TEXT]],[[llSetText]],[[llSetLinkText]] || Aka "Hovertext".
+|-
+| Texture Animation || [[llSetTextureAnim]],[[llSetLinkTextureAnim]] || Sets the texture to animate according to params specified.
+|-
+| Prim Omega || [[PRIM_OMEGA]],[[llTargetOmega]] || Sets the prim rotating.
+|-
+| Particle System || [[llParticleSystem]],[[llLinkParticleSystem]] || Configures params for a particle emitter.
+|-
+| Sound Radius || [[llSetSoundRadius]] || Establishes a hard cut-off for sounds played by the object.
+|-
+| Sound Queueing || [[llSetSoundQueueing]] || Flags if sounds are added to a playback queue when invoked via LSL, or are played instantly.
+|-
+| Sound Playback (Looped) || [[llLoopSound]],[[llLoopSoundMaster]],[[llLoopSoundSlave]] || Initiates playback of a sound sample, which is played indefinitely. (Until stopped by [[llStopSound]])
+|-
+| Camera Position || [[llSetCameraAtOffset]],[[llSetLinkCamera]] || Sets the location where an avatar's camera will be positioned when sat on the object.
+|-
+| Camera Focus || [[llSetCameraEyeOffset]],[[llSetLinkCamera]] || Sets the location where an avatar's camera will focus on when sat on the object.
+|-
+| Force Mouselook || [[llForceMouselook]] || Will force an avatar's camera into mouselook mode when sitting down on the object.
+|-
+| Sit Target || [[llSitTarget]],[[PRIM_SIT_TARGET]] || Dictates where the avatar sits on the object.
+|-
+| Scripted Sit Only || [[PRIM_SCRIPTED_SIT_ONLY]] || '''[[:Category:Experience Tools|Experience]] only:''' Prevents an avatar manually sitting on the object.
+|-
+| Allow Unsit || [[PRIM_ALLOW_UNSIT]] || '''[[:Category:Experience Tools|Experience]] only:''' Prevents an avatar from getting up manually.
+|-
+| Keyframed Motion'''*''' || [[llSetKeyframedMotion]] || '''*'''Only when [[KFM_LOOP]] or [[KFM_PING_PONG]] is set.
+|-
+| Prim Center of Mass'''*''' || [[llGetCenterOfMass]] || '''*'''Calculated when the object has physics enabled (via [[llSetPrimitiveParams|llSLPPF]] and [[PRIM_PHYSICS]], [[llSetStatus]] and [[STATUS_PHYSICS]] or the Build floater) flag is set. If the object has never been set as physical, the object's region position is returned instead.
+|-
+| Character || [[llCreateCharacter]], [[:Category:LSL Pathfinding|Pathfinding]] || Establishes the prim as a dynamic [[:Category:LSL Pathfinding|pathfinding]] character.
+|-
+! colspan="2" | Exposed in Build floater
+|-
+| Physical || [[PRIM_PHYSICS]], [[STATUS_PHYSICS]] || Determines if the physics engine will act upon this prim, or if it is anchored (static).
+|-
+| Temporary || [[PRIM_TEMP_ON_REZ]] || Flags the prim for removal by the region on it's next garbage collection run.
+|-
+| Point Light || [[PRIM_POINT_LIGHT]] || Flags whether the prim is a light emitter, along with some params for the light emitted.
+|-
+| Projector Light || [[PRIM_PROJECTOR]] || Works in tandem with [[PRIM_POINT_LIGHT]].
+|-
+! colspan="2" | Unusable properties
+|-
+| Physics Restitution || [[RESTITUTION]] || Dynamic value of how much 'energy' is retained after a collision.
+|}
+
+= Reset Properties =
+
+As prim properties are "remembered" by the prim, even after the script is stopped or removed, it is necessary to manually reset these properties.
+The below scripts will reset their respective properties when ran inside the prim or linkset.
+
+'''Note that some properties do not have 'defaults', and are therefore not included. (e.g. Prim Position)'''
+
+== By Prim ==
+<div class="toccolours mw-collapsible mw-collapsed" style="width:35%; overflow:auto;">
+=== <div> Remove Floating Text ([[llSetText]]) </div> ===
+<div class="mw-collapsible-content">
+<syntaxhighlight lang="lsl2">default {
+    state_entry() {
+        llSetText("", <0.0,0.0,0.0>, 0.0);
+        llRemoveInventory(llGetScriptName());
+    }
+}</syntaxhighlight>
+</div></div>
+<br>
+<div class="toccolours mw-collapsible mw-collapsed" style="width:35%; overflow:auto;">
+=== <div> Remove Particles ([[llParticleSystem]]) </div> ===
+<div class="mw-collapsible-content">
+<syntaxhighlight lang="lsl2">default {
+    state_entry() {
+        llParticleSystem([]);
+        llRemoveInventory(llGetScriptName());
+    }
+}</syntaxhighlight>
+</div></div>
+<br>
+<div class="toccolours mw-collapsible mw-collapsed" style="width:35%; overflow:auto;">
+=== <div> Remove Texture Animation ([[llSetTextureAnim]]) </div> ===
+<div class="mw-collapsible-content">
+<syntaxhighlight lang="lsl2">default {
+    state_entry() {
+        llSetTextureAnim(FALSE, ALL_SIDES, 0, 0, 0.0, 0.0, 1.0);
+        llRemoveInventory(llGetScriptName());
+    }
+}</syntaxhighlight>
+</div></div>
+<br>
+<div class="toccolours mw-collapsible mw-collapsed" style="width:35%; overflow:auto;">
+=== <div> Remove Sit Target ([[llSitTarget]]) </div> ===
+<div class="mw-collapsible-content">
+<syntaxhighlight lang="lsl2">default {
+    state_entry() {
+        llSitTarget(ZERO_VECTOR, ZERO_ROTATION);
+        llRemoveInventory(llGetScriptName());
+    }
+}</syntaxhighlight>
+</div></div>
+<br>
+<div class="toccolours mw-collapsible mw-collapsed" style="width:35%; overflow:auto;">
+=== <div> Remove Forced Mouselook on Sit ([[llForceMouselook]]) </div> ===
+<div class="mw-collapsible-content">
+<syntaxhighlight lang="lsl2">default {
+    state_entry() {
+        llForceMouselook(FALSE);
+        llRemoveInventory(llGetScriptName());
+    }
+}</syntaxhighlight>
+</div></div>
+<br>
+<div class="toccolours mw-collapsible mw-collapsed" style="width:35%; overflow:auto;">
+=== <div> Reset Context Menu "Sit" Text ([[llSetSitText]]) </div> ===
+<div class="mw-collapsible-content">
+<syntaxhighlight lang="lsl2">default {
+    state_entry() {
+        llSetSitText("");
+        llRemoveInventory(llGetScriptName());
+    }
+}</syntaxhighlight>
+</div></div>
+<br>
+<div class="toccolours mw-collapsible mw-collapsed" style="width:35%; overflow:auto;">
+=== <div> Reset Context Menu "Touch" Text ([[llSetTouchText]]) </div> ===
+<div class="mw-collapsible-content">
+<syntaxhighlight lang="lsl2">default {
+    state_entry() {
+        llSetTouchText("");
+        llRemoveInventory(llGetScriptName());
+    }
+}</syntaxhighlight>
+</div></div>
+
+<!--
+===Reset to Default Prim Status ({{Anchor|llSetStatus|[[llSetStatus]]}})===
+<syntaxhighlight lang="lsl2">default {
+    state_entry() {
+        llSetStatus( STATUS_PHYSICS | STATUS_PHANTOM, FALSE);
+        llSetStatus( STATUS_ROTATE_X | STATUS_ROTATE_Y | STATUS_ROTATE_Z, TRUE);
+        llRemoveInventory(llGetScriptName());
+    }
+}</syntaxhighlight>
+-->
+==By Linkset==
+
+When dropped onto an object, theses scripts will remove the designated property from all prims and delete the script from the object's inventory.
+
+
+<div class="toccolours mw-collapsible mw-collapsed" style="width:35%; overflow:auto;">
+=== <div> Remove Floating Text ([[PRIM_TEXT]]) </div> ===
+<div class="mw-collapsible-content">
+<syntaxhighlight lang="lsl2">default {
+    state_entry() {
+        llSetLinkPrimitiveParamsFast(LINK_SET, [PRIM_TEXT, "", <0.0,0.0,0.0>, 0.0]);
+        llRemoveInventory(llGetScriptName());
+    }
+}</syntaxhighlight>
+</div></div>
+<br>
+<div class="toccolours mw-collapsible mw-collapsed" style="width:35%; overflow:auto;">
+=== <div> Remove Particles ([[llLinkParticleSystem]]) </div> ===
+<div class="mw-collapsible-content">
+<syntaxhighlight lang="lsl2">default {
+    state_entry() {
+        llLinkParticleSystem(LINK_SET, []);
+        llRemoveInventory(llGetScriptName());
+    }
+}</syntaxhighlight>
+</div></div>
+<br>
+<div class="toccolours mw-collapsible mw-collapsed" style="width:35%; overflow:auto;">
+=== <div> Remove Texture Animation ([[llSetLinkTextureAnim]]) </div> ===
+<div class="mw-collapsible-content">
+<syntaxhighlight lang="lsl2">default {
+    state_entry() {
+        llSetLinkTextureAnim(LINK_SET, FALSE, ALL_SIDES, 0, 0, 0.0, 0.0, 1.0);
+        llRemoveInventory(llGetScriptName());
+    }
+}</syntaxhighlight>
+</div></div>
+<br>
+<div class="toccolours mw-collapsible mw-collapsed" style="width:35%; overflow:auto;">
+=== <div> Reset Object Status Flags ([[llSetStatus]]) </div> ===
+<div class="mw-collapsible-content">
+<syntaxhighlight lang="lsl2">default {
+    state_entry() {
+        llSetStatus( STATUS_PHYSICS | STATUS_PHANTOM, FALSE);
+        llSetStatus( STATUS_ROTATE_X | STATUS_ROTATE_Y | STATUS_ROTATE_Z, TRUE);
+        llRemoveInventory(llGetScriptName());
+    }
+}</syntaxhighlight>
+</div></div>
+<br>
+
+[[Category:LSL Examples]]

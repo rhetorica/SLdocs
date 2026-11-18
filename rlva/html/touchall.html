@@ -1,0 +1,61 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "touchall",
+  "kind": "behaviour",
+  "title": "@touchall",
+  "summary": "Prevents touching any rezzed object or any body attachment (the user's own or other avatars'); HUD attachments stay touchable.",
+  "aliases": [],
+  "categories": ["Touch", "World interaction"],
+  "related": ["touchworld", "touchattach", "touchhud", "touchthis", "touchme", "fartouch", "interact"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "173"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "573-656"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/lltoolpie.cpp", "lines": "461-466, 907-912, 932-937"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/lltoolgrab.cpp", "lines": "190-198, 457"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llviewermenu.cpp", "lines": "3680, 3806, 4115"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llfloaterpathfindinglinksets.cpp", "lines": "562-578"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@touchall=n</code> stops the user from touching (clicking or grabbing) any rezzed object and any attachment worn on an avatar body, their own included. Their own HUD attachments can still be touched; use <a href="touchhud.html">@touchhud</a> for those.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@touchall=&lt;n|add&gt;
+@touchall=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>). There are no exceptions for <code>@touchall</code> itself, but an object that holds <a href="touchme.html">@touchme</a> stays touchable.</p>
+
+<h2>Caveats</h2>
+<p>These points apply to all the touch restrictions (<code>@touchall</code>, <code>@touchworld</code>, <code>@touchattach</code>, <code>@touchattachself</code>, <code>@touchattachother</code>, <code>@touchhud</code>, <code>@touchthis</code>, <code>@fartouch</code>). They all go through <code>RlvActions::canTouch</code>:</p>
+<ul>
+<li><strong>Linkset-wide.</strong> Exceptions and <code>@touchthis</code> are matched against the root prim of the clicked linkset, never the child prim.</li>
+<li><strong>What is blocked:</strong> left-click touches (the click falls through to the default tool, so no <code>touch_start</code> is sent), grabbing and dragging (a grab in progress is also aborted if the object becomes untouchable), the "Touch" pie/context menu entry, the HUD "Touch" menu, the object inspector's Touch button, and Firestorm's area-search and chat-command touch. The grab/hand cursor is suppressed on hover.</li>
+<li><strong>Override:</strong> if the click would be refused and any object holds <code>@touchme</code>, the click is allowed when the clicked linkset is that object's linkset.</li>
+<li>Firestorm's pathfinding floaters disable their edit controls while <code>@touchall</code>, <code>@touchworld</code>, <code>@touchthis</code> or <code>@touchme</code> is active.</li>
+</ul>
+<p>For <code>@touchall</code> specifically: it is tested first for every non-HUD object, before any exception handling, so <a href="touchworld.html">@touchworld</a> and <a href="touchattach.html">@touchattach</a> exceptions do not punch holes in it.</p>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Hands off everything except our own HUDs and this object
+llOwnerSay("@touchall=n,touchme=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="touchworld.html">@touchworld</a>, <a href="touchattach.html">@touchattach</a>, <a href="touchhud.html">@touchhud</a>, <a href="touchthis.html">@touchthis</a>, <a href="touchme.html">@touchme</a>, <a href="fartouch.html">@fartouch</a>, <a href="interact.html">@interact</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 173 – <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE&gt;</code>.</li>
+<li>Check: <code>RlvActions::canTouch</code>, <code>rlvactions.cpp</code> 573-656. The comment block at 578-612 is Kitty's own specification of the rules; <code>@touchall</code> is the short-circuit test <code>(pObj-&gt;isHUDAttachment()) || (!hasBehaviour(RLV_BHVR_TOUCHALL))</code>.</li>
+<li>Call sites: <code>lltoolpie.cpp</code> 464, 909, 934; <code>lltoolgrab.cpp</code> 193, 457; <code>llviewermenu.cpp</code> 3680, 3806, 4115; <code>llinspectobject.cpp</code> 368; <code>fsareasearch.cpp</code> 1940, 2293; <code>chatbar_as_cmdline.cpp</code> 974.</li>
+</ul>

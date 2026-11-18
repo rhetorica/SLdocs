@@ -1,0 +1,152 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "setdebug_",
+  "kind": "force",
+  "title": "@setdebug_…",
+  "summary": "Changes one of a small whitelist of viewer debug settings.",
+  "aliases": [
+    "setdebug_avatarsex",
+    "setdebug_renderresolutiondivisor"
+  ],
+  "categories": [
+    "Debug settings"
+  ],
+  "related": [
+    "getdebug_",
+    "setdebug",
+    "setenv_"
+  ],
+  "status": [],
+  "forms": [
+    "=force"
+  ],
+  "options": {
+    "setting": "see table",
+    "value": "type of the setting"
+  },
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvextensions.cpp",
+      "lines": "33-52"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvextensions.cpp",
+      "lines": "67-121"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvextensions.cpp",
+      "lines": "124-206"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvextensions.cpp",
+      "lines": "209-276"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1560-1565"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "438-450"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2900-2902"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18",
+  "settings": [
+    {
+      "name": "AvatarSex",
+      "get": true,
+      "set": true
+    },
+    {
+      "name": "AspectRatio",
+      "get": true,
+      "set": false
+    },
+    {
+      "name": "RenderResolutionDivisor",
+      "get": true,
+      "set": true
+    },
+    {
+      "name": "RestrainedLoveForbidGiveToRLV",
+      "get": true,
+      "set": false
+    },
+    {
+      "name": "RestrainedLoveNoSetEnv",
+      "get": true,
+      "set": false
+    },
+    {
+      "name": "WindLightUseAtmosShaders",
+      "get": true,
+      "set": false
+    }
+  ]
+}
+-->
+<p><code>@setdebug_&lt;setting&gt;:&lt;value&gt;=force</code> writes a viewer debug setting. Only the settings marked writable in RLVa's whitelist can be set; this is a family of commands handled by RLVa's <code>RlvExtGetSet</code> extension rather than by the behaviour dictionary.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@setdebug_&lt;setting&gt;:&lt;value&gt;=force</code></pre>
+
+<h2>Settings</h2>
+<table>
+<thead><tr><th>Setting</th><th>Get</th><th>Set</th><th>Type / value</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>AvatarSex</code></td><td>yes</td><td>yes</td><td>boolean (pseudo)</td><td>Not a real setting. Get returns the last value set through <code>@setdebug_avatarsex</code> (the stored text, verbatim) or, if none, <code>1</code> for a male shape and <code>0</code> otherwise. Setting it changes nothing on the avatar; it only stores the value for this session.</td></tr>
+<tr><td><code>AspectRatio</code></td><td>yes</td><td>no</td><td>float (pseudo)</td><td>World view width ÷ height, formatted <code>%.3f</code>.</td></tr>
+<tr><td><code>RenderResolutionDivisor</code></td><td>yes</td><td>yes</td><td>U32</td><td>Renders the 3D scene at 1/n resolution (pixelation). Ignored by the renderer unless n &gt; 1 and smaller than the window size.</td></tr>
+<tr><td><code>RestrainedLoveForbidGiveToRLV</code></td><td>yes</td><td>no</td><td>boolean</td><td>User setting: forbid giving folders into <code>#RLV</code>.</td></tr>
+<tr><td><code>RestrainedLoveNoSetEnv</code></td><td>yes</td><td>no</td><td>boolean</td><td>User setting that disables <a href="setenv.html">@setenv</a>.</td></tr>
+<tr><td><code>WindLightUseAtmosShaders</code></td><td>yes</td><td>no</td><td>boolean</td><td>Deprecated setting, always true in this viewer.</td></tr>
+</tbody></table>
+<p>Setting names are matched case-insensitively. Booleans are reported as <code>0</code>/<code>1</code>.</p>
+
+<h2>Specification</h2>
+<ul>
+<li>Fails with <code>RLV_RET_FAILED_LOCK</code> if an object <em>other than the sender</em> holds <a href="setdebug.html">@setdebug</a>.</li>
+<li>Unknown or read-only settings give <code>RLV_RET_FAILED_UNKNOWN</code>; a value that does not parse for the setting's type gives <code>RLV_RET_FAILED_OPTION</code>.</li>
+<li>U32 values use <code>LLStringUtil::convertToU32</code>, booleans <code>convertToBOOL</code> (accepts forms such as <code>1</code>/<code>0</code>/<code>true</code>/<code>false</code>).</li>
+<li>Persistence: after a write, the setting only persists if it is back at its default and was persistent to begin with. Non-default values set through RLV are therefore not saved across sessions.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setdebug_renderresolutiondivisor:4=force"); // blurry world
+llOwnerSay("@setdebug_renderresolutiondivisor:1=force"); // back to normal</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="getdebug_.html">@getdebug_…</a>, <a href="setdebug.html">@setdebug</a>, <a href="setenv_.html">@setenv_…</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Not in the behaviour dictionary: <code>setdebug_x</code> resolves to <code>RLV_BHVR_UNKNOWN</code> (<code>rlvhelper.cpp:436-458</code>), so <code>processForceCommand</code> passes it to the registered command handlers (<code>rlvhandler.cpp:2900-2902</code>, <code>438-450</code>). <code>RlvEnvironment</code> and <code>RlvExtGetSet</code> are registered at <code>rlvhandler.cpp:1563-1564</code>.</li>
+<li>Name parsing: the text up to the first <code>_</code> must be <code>getdebug</code>/<code>setdebug</code> and something must follow the <code>_</code> (<code>rlvextensions.cpp:67-96</code>).</li>
+<li>Whitelist <code>rlvextensions.cpp:33-52</code>; write <code>rlvextensions.cpp:209-276</code>.</li>
+</ul>
