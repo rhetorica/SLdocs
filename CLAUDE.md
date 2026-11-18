@@ -39,7 +39,18 @@ git clone --depth 1 https://bitbucket.org/marinekelley/rlv.git /home/user/marine
 - Public Bitbucket repo. Default branch `master`. Other branches: `Merge_26_4`, `Merge_26_5`, `RLV-hg`, `RLV_2_9_34_Shared_Folders`, `ca_viewer_26_3`, `root_av_center`.
 - Core RLV implementation: `indra/newview/RRInterface.cpp`, `RRInterface.h`, `RRInterfaceHelper.h`, `RRInterfaceVersion.h`.
 - **Contamination caveat:** this tree also contains RLVa-derived code. `rlveffects.{cpp,h}` is copyright Kitty Barnett (2021, LGPL), and `kokuarlvfloaters.{cpp,h}` came from the Kokua viewer. There are also `floater_rlv_*.xml` skins and an `inv_folder_RLVa.tga` texture. Treat anything not in `RRInterface*` with suspicion: confirm where it came from before attributing its behaviour to "RLV".
-- CoolVL (Henri Beauchamp) also carries Marine's code; tarballs at https://sldev.pages-perso.free.fr/sources/ (not yet fetched).
+- RLV version per `RRInterfaceVersion.h`: **2.09.35.00**. `RRInterface.cpp` includes `kokuarlvfloaters.h`, and `@setsphere` is implemented (presumably via the RLVa-derived `rlveffects`).
+
+### RLV source: CoolVL (Henri Beauchamp)
+
+```bash
+mkdir -p /home/user/coolvl/src && cd /home/user/coolvl && curl -sSO https://sldev.pages-perso.free.fr/sources/CoolVLViewer-src-132526.tar.bz2 && tar -xjf CoolVLViewer-src-132526.tar.bz2 -C src
+```
+
+- Plain `curl` works. As of 2026-11-18 the directory lists two tarballs, `-132456` and `-132526`; check the listing for newer ones.
+- Tree root is `src/linden/`. The RLV implementation is `indra/newview/mkrlinterface.{cpp,h}` (renamed from Marine's `RRInterface`), plus `hbfloaterrlv.{cpp,h}` (Henri's UI). User-facing readme: `doc/RestrainedLoveReadme.txt` (Marine's readme, edited by Henri).
+- RLV version per `mkrlinterface.h`: **2.09.29.30**, so it's behind Marine's 2.09.35.00.
+- **Diverged from Marine's tree:** no `rlveffects`, no Kokua floaters, no "Kitty Barnett" copyright headers, and no `@setsphere`. It does have strings that Marine's `RRInterface.cpp` lacks (`sendchannel_except`, `tprequest`). This is based on crude string counts, so verify it properly.
 
 ## Tooling notes
 
