@@ -1,0 +1,76 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "standtp",
+  "kind": "behaviour",
+  "title": "@standtp",
+  "summary": "When the avatar stands up, teleports it back to where it was standing before it sat down.",
+  "aliases": [],
+  "categories": ["Sitting", "Teleportation"],
+  "related": ["unsit", "sit", "sittp", "sitground", "tplocal"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "425"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1347-1353"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1427-1430"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1537-1542"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1974-1984"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "1216-1238"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "1633-1641"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "4955-5000"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llvoavatar.cpp", "lines": "8080-8105"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llstartup.cpp", "lines": "2607-2619"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llnavigationbar.cpp", "lines": "557-566"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2152-2182"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2259-2295"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1590-1601"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/lloverlaybar.cpp", "lines": "733-755"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llagent.cpp", "lines": "6720-6760"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llstartup.cpp", "lines": "2755-2766"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llappviewer.cpp", "lines": "1980-1990"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "630-633"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@standtp=n</code> is in force, the viewer remembers where the avatar was standing when it last sat down (its "last standing location"). When the avatar stands up, the viewer teleports it straight back there. This stops a captive sitting on something next to a wall and standing up on the other side.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@standtp=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>The location is also recorded when the restriction is added</strong>, even if the avatar is already sitting. A grabber can sit a victim, move them into a cell, have the cell issue <code>@standtp</code>, and then unsit them; the victim stays in the cell (spec).</li>
+<li>The location is updated each time the avatar sits down from standing: through the menu, <a href="sit.html">@sit=force</a> or a ground sit.</li>
+<li>The snap-back is a local teleport to global coordinates, keeping the avatar's facing. It is skipped (Marine) or refused (CoolVL) on parcels with a landing point or with teleport routing blocked, because the avatar would land elsewhere.</li>
+<li>The location is saved per account and survives relogging. If the user logs out while it is set, Marine teleports them back there at the next login. This stops people escaping by relogging.</li>
+<li>Removing <code>@standtp</code> while sitting doesn't clear the stored location (only removal while standing, or <code>@clear</code> while standing, does). <span class="unverified">In Marine, the stale location then survives in the per-account settings, and the next login teleports the avatar back to it even though no restriction is active any more.</span></li>
+<li>The snap-back bypasses <a href="tploc.html">@tploc</a>, <a href="sittp.html">@sittp</a> and <a href="unsit.html">@unsit</a>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// In a cell: wearer can sit on the bench but can't use it to escape
+llOwnerSay("@standtp=n,sittp=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: cached in <code>mContainsStandtp</code> (RRInterface.cpp:425). <code>add()</code> stores the position in <code>mLastStandingLocation</code> and in the per-account setting <code>RestrainedLoveLastStandingLocation</code> (RRInterface.cpp:1347-1353). <code>remove()</code> and <code>clear()</code> wipe it only while standing (RRInterface.cpp:1427-1430, 1537-1542).</li>
+<li>Recording on sit: <code>force_sit</code> (RRInterface.cpp:1974-1984), <code>LLAgent::sitDown</code> (llagent.cpp:1633-1641) and <code>handle_object_sit</code> in llviewermenu.cpp.</li>
+<li>Snap-back: <code>LLAgent::standUp()</code> (llagent.cpp:1216-1238) and <code>LLVOAvatar::sitDown(false)</code> (llvoavatar.cpp:8080-8105). The latter covers stand-ups caused by the server, such as <code>llUnSit</code> or the seat being deleted. Both teleport only if <code>mParcelLandingType == L_DIRECT</code>, as set by the navigation bar (llnavigationbar.cpp:557-566). The teleport goes through <code>teleportViaLocationLookAt</code> with <code>mSnappingBackToLastStandingLocation</code> set, which skips the RLV checks and clears the stored location (llagent.cpp:4955-5000).</li>
+<li>Login: llstartup.cpp:2607-2619 teleports to any non-zero saved location.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL calls <code>backToLastStandingLoc()</code> (mkrlinterface.cpp:2259-2295) only from the Stand button and menu, from <a href="unsit.html">@unsit=force</a>, and at login. <span class="unverified">It has no hook for stand-ups started by the server (llUnSit, seat deleted), so those don't snap back in CoolVL.</span></li>
+<li>On a parcel with a landing point or blocked teleports, CoolVL doesn't teleport, and instead shows the parcel owner a one-time warning ("RLVStandtpFailsOnRoutedParcel").</li>
+<li>When logging out, CoolVL clears the saved location unless <code>@standtp</code> is still active (<code>validateLastStandingLoc</code>, llappviewer.cpp:1980-1990). That avoids Marine's stale-location relog teleport.</li>
+<li><span class="unverified">In CoolVL the <a href="tplocal.html">@tplocal</a> distance check in <code>teleportViaLocationLookAt</code> isn't skipped for the snap-back (llagent.cpp:6720-6760), so a short <code>@tplocal</code> limit can stop the snap-back within the same region.</span> Marine skips it.</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="unsit.html">@unsit</a>, <a href="sittp.html">@sittp</a>, <a href="sit.html">@sit</a></li></ul>

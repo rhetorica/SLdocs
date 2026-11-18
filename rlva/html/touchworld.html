@@ -1,0 +1,58 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "touchworld",
+  "kind": "behaviour",
+  "title": "@touchworld",
+  "summary": "Prevents touching rezzed (in-world) objects, with optional per-object exceptions; attachments are unaffected.",
+  "aliases": [],
+  "categories": ["Touch", "World interaction"],
+  "related": ["touchall", "touchattach", "touchthis", "touchme", "fartouch"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["none", "uuid: exception (root prim of an object that stays touchable)"],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "181"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "1816-1826"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "573-656"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@touchworld=n</code> stops the user from touching objects rezzed in-world. Attachments, whether on the user, on other avatars or on the HUD, are not affected. <code>@touchworld:&lt;uuid&gt;=n</code> exempts one object.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@touchworld=&lt;n|y&gt;
+@touchworld:&lt;uuid&gt;=&lt;n|y&gt;     add/remove an exception</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var> (optional)</dt>
+<dd>Key of the object to exempt. It must be the <strong>root</strong> prim's key, because the check compares exceptions against the clicked linkset's root. Exceptions are not reference counted and don't restrict anything on their own.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>Exceptions are matched permissively: an exception from any object counts, and there is no <code>_sec</code> form.</li>
+<li>An exception doesn't override <a href="touchall.html">@touchall</a> or <a href="touchthis.html">@touchthis</a>, which are tested first, nor <a href="fartouch.html">@fartouch</a>, which is tested together with it.</li>
+<li>See <a href="touchall.html">@touchall</a> for what "touch" covers in the viewer.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Allow touching only this (rezzed) object
+llOwnerSay("@touchworld=n");
+llOwnerSay("@touchworld:" + (string)llGetLinkKey(LINK_ROOT) + "=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="touchall.html">@touchall</a>, <a href="touchattach.html">@touchattach</a>, <a href="touchme.html">@touchme</a>, <a href="touchthis.html">@touchthis</a>, <a href="fartouch.html">@fartouch</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 181 – <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE_OR_EXCEPTION&gt;</code>.</li>
+<li>Check (case 1, rezzed object): <code>rlvactions.cpp</code> 622-628 – <code>(!hasBehaviour(RLV_BHVR_TOUCHWORLD)) || isException(RLV_BHVR_TOUCHWORLD, idRoot, Permissive)</code>, combined with the <code>@fartouch</code> distance test.</li>
+</ul>

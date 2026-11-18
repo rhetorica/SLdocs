@@ -1,0 +1,57 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "sendimto",
+  "kind": "behaviour",
+  "title": "@sendimto",
+  "summary": "Prevents sending instant messages to one specific avatar, or to a named group chat or all group chats.",
+  "aliases": [],
+  "categories": ["IM"],
+  "related": ["sendim", "recvimfrom", "startimto"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["<uuid>", "<group_name>", "allgroups"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimsession.cpp", "lines": "343-369"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llavataractions.cpp", "lines": "548-558"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llavataractions.cpp", "lines": "1400-1415"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "6874-6886"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7246-7269"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "533-537"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@sendimto:&lt;target&gt;=n</code> applies the <a href="sendim.html">@sendim</a> treatment to a single recipient or group chat: messages to it are replaced by the "IM blocked" notice.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sendimto:&lt;uuid&gt;=&lt;y|n&gt;
+@sendimto:&lt;group_name&gt;=&lt;y|n&gt;
+@sendimto:allgroups=&lt;y|n&gt;</code></pre>
+
+<h2>Specification</h2>
+<ul>
+<li><var>uuid</var>: IMs to that avatar are replaced by <code>RestrainedLoveSendimMessage</code>. The messages in teleport requests, friendship requests and teleport offers to them become <code>(Hidden)</code>.</li>
+<li><var>group_name</var> / <code>allgroups</code>: messages written in that group chat (or any group chat) are replaced.</li>
+</ul>
+<p>@sendim exceptions don't override @sendimto, and <a href="permissive.html">@permissive</a> doesn't affect it.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>L$ payment messages aren't checked against @sendimto.</li>
+<li>Some call sites use a prefix match (<code>containsSubstr("sendimto:" + uuid)</code>). That makes no practical difference for full UUIDs.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@sendimto:" + (string)ex + "=n");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="sendim.html">@sendim</a>, <a href="recvimfrom.html">@recvimfrom</a>, <a href="startimto.html">@startimto</a></li></ul>
+
+<h2>Implementation notes</h2>
+<p>Marine: <code>contains("sendimto:" + id)</code> in llfloaterimsession.cpp:351-362, and <code>containsSubstr</code> in llavataractions.cpp:550, 1405 and llviewermessage.cpp:6880.</p>
+
+<h2>Client differences</h2>
+<p>CoolVL's <code>canSendGroupIM</code> blocks a group only when <em>both</em> <code>sendimto:allgroups</code> and <code>sendimto:&lt;group&gt;</code> are present (mkrlinterface.cpp:7265-7266). <span class="unverified">So <code>@sendimto:&lt;group&gt;=n</code> on its own probably has no effect in CoolVL, and <code>@sendimto:allgroups=n</code> on its own doesn't block every group.</span> The UUID form behaves the same as in Marine.</p>

@@ -1,0 +1,67 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "detachallthis",
+  "kind": "mixed",
+  "title": "@detachallthis",
+  "summary": "Locks a #RLV folder and all its subfolders against removal (=n/y), or force-removes such a folder tree (=force).",
+  "aliases": [],
+  "categories": ["Clothing and attachments", "Shared folders"],
+  "related": ["detachthis", "detachallthis_except", "detachthis_except", "attachallthis", "detachall"],
+  "status": [],
+  "forms": ["=n/y", "=force"],
+  "options": [
+    {"name": "attachpt", "type": "string", "optional": true, "desc": "Folders of objects worn on this point."},
+    {"name": "layer", "type": "string", "optional": true, "desc": "Folders of clothing worn on this layer."},
+    {"name": "path", "type": "string", "optional": true, "desc": "=n/y only: folder path under #RLV."},
+    {"name": "uuid", "type": "key", "optional": true, "desc": "=force only: folder of this worn object."}
+  ],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1214-1235"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1279-1293"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2135-2149"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1106-1238"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5756-5846"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2564-2585"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "6833-6968"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Like <a href="detachthis.html">@detachthis</a>, but recursive. As a restriction it locks the selected folder <em>and every folder below it</em>. As a force command it removes the selected folder tree, as <a href="detachall.html">@detachall</a> does.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@detachallthis[:&lt;attachpt&gt;|&lt;layer&gt;|&lt;path&gt;]=&lt;n|y&gt;
+@detachallthis[:&lt;attachpt&gt;|&lt;layer&gt;|&lt;uuid&gt;]=force</code></pre>
+
+<h2>Specification</h2>
+<p>When checking whether a folder can be removed, the viewer checks the folder itself for <code>@detachthis</code>-style locks, then walks up through each parent folder looking for <code>@detachallthis</code> locks (by object, point, layer or path), up to <code>#RLV</code>. Option meanings are the same as for <code>@detachthis</code>. With no option, the folder holding the issuing object, and everything under it, is locked, and so is the issuing object.</p>
+<p>Exceptions: within one object's own restrictions, the closest rule up the folder hierarchy wins. An <a href="detachallthis_except.html">@detachallthis_except</a> or <a href="detachthis_except.html">@detachthis_except</a> closer to the folder unlocks it. A closer <code>@detachallthis</code> locks it again.</p>
+<p><code>=force</code> resolves the paths as for <code>@detachthis=force</code> and calls the recursive detach on each.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><code>@detachallthis:=n</code> (empty path) freezes the whole <code>#RLV</code> tree.</li>
+<li>Spec discrepancy: the spec lists only <code>attachpt</code> and <code>layer</code> for the force form. The code also accepts a UUID, in both clients.</li>
+<li>Spec discrepancy: the spec's worked example lifts parts of the tree with <code>@detachallthis:Jewelry/Gold=add</code>. In the code, <code>=add</code> is the same as <code>=n</code>, so that adds another lock. Use <code>@detachallthis_except:Jewelry/Gold=add</code>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Freeze everything under #RLV except the Jewelry/Gold branch
+llOwnerSay("@detachallthis:=n,detachallthis_except:Jewelry/Gold=add");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="detachthis.html">@detachthis</a>, <a href="detachallthis_except.html">@detachallthis_except</a>, <a href="detachthis_except.html">@detachthis_except</a>, <a href="attachallthis.html">@attachallthis</a>, <a href="detachall.html">@detachall</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Force: RRInterface.cpp 2135-2149 (<code>forceDetachByName(path, true)</code>).</li>
+<li>Parent walk: the last statement of <code>canDetachCategoryAux()</code> (5841-5844) recurses into the parent with <code>in_parent = true</code>, which switches the checked behaviour to <code>detachallthis</code>. The option-less special case is at 5814. Exception resolution: <code>isFolderLockedWithoutExceptionAux()</code> 1166-1238.</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>Same differences as <a href="detachthis.html">@detachthis</a> (CoolVL has no <code>root</code> alias, no exemption for newly received folders, and checks <code>nostrip</code> on every folder).</p>

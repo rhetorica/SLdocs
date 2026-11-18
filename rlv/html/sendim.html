@@ -1,0 +1,84 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "sendim",
+  "kind": "behaviour",
+  "title": "@sendim",
+  "summary": "Prevents the user from sending instant messages: outgoing IM text is replaced by a fixed notice, with exceptions per avatar UUID or group name.",
+  "aliases": ["sendim_sec"],
+  "categories": ["IM"],
+  "related": ["sendimto", "recvim", "startim", "permissive"],
+  "status": [],
+  "forms": ["=n/y", "=add/rem"],
+  "options": ["<uuid> (exception)", "<group_name> (exception)", "allgroups (exception)"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimsession.cpp", "lines": "335-381"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llavataractions.cpp", "lines": "548-558"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llavataractions.cpp", "lines": "1400-1415"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterpay.cpp", "lines": "594-603"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterpreference.cpp", "lines": "1633-1637"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "6874-6886"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "120-122"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7246-7269"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llfloaterim.cpp", "lines": "1330-1350"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "513-531"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@sendim=n</code> stops the user from sending IMs. Instead of the typed text, the recipient (and the user's own IM window) gets a fixed notice, by default <code>*** IM blocked by sender's viewer</code>. Exceptions can be given per avatar or per group chat. <code>@sendim_sec</code> is the secure variant, which only honours exceptions from the same object.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sendim=&lt;y|n&gt;
+@sendim_sec=&lt;y|n&gt;
+@sendim:&lt;uuid&gt;=&lt;add|rem&gt;
+@sendim:&lt;group_name&gt;=&lt;add|rem&gt;
+@sendim:allgroups=&lt;add|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var></dt><dd>An avatar the user may still IM normally.</dd>
+<dt><var>group_name</var></dt><dd>A group chat the user may still write in. Matching is case-insensitive. Commas can't be used, because they separate commands.</dd>
+<dt><code>allgroups</code></dt><dd>Allows writing in every group chat.</dd>
+</dl>
+
+<h2>Specification</h2>
+<p>In Marine's viewer:</p>
+<ul>
+<li><strong>One-to-one IMs</strong> to a restricted recipient are sent with the text replaced by the setting <code>RestrainedLoveSendimMessage</code> (default <code>*** IM blocked by sender's viewer</code>).</li>
+<li><strong>Group IMs</strong> are replaced when <code>@sendim</code> applies to the group name <em>and</em> to <code>allgroups</code> (that is, neither is an exception), or when <a href="sendimto.html">@sendimto</a> names the group or <code>allgroups</code>.</li>
+<li>The message in a teleport request, a friendship request, or a teleport offer becomes <code>(Hidden)</code>. The message attached to a L$ payment is removed.</li>
+<li>The "Do Not Disturb" auto-response text field in Preferences is disabled.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Teleport offers ignore exceptions:</strong> the check for <code>(Hidden)</code> uses <code>containsWithoutException("sendim")</code> with no target, so any @sendim hides the offer text even for excepted avatars. When several avatars are invited at once, one restricted recipient hides the text for all of them.</li>
+<li>Payment messages are only checked against @sendim, not @sendimto.</li>
+<li>Marine's group-name sanitising only strips <code>;</code> from the session name; the comma-stripping step is overwritten (bug).</li>
+<li>Starting IM sessions is controlled separately by <a href="startim.html">@startim</a>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@sendim=n,sendim:" + (string)ownerKey + "=add,sendim:allgroups=add");</code></pre>
+
+<h2>Notes</h2>
+<p>Spec discrepancy: the spec says typed text is "discarded and a bogus message sent". That matches the code. The extra places that are filtered (lure, friendship and teleport-request messages, payment notes, DND response) aren't in the spec.</p>
+
+<h2>See also</h2>
+<ul><li><a href="sendimto.html">@sendimto</a>, <a href="recvim.html">@recvim</a>, <a href="startim.html">@startim</a>, <a href="permissive.html">@permissive</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: <code>LLFloaterIMSession::sendMsg</code> (llfloaterimsession.cpp:335-381); teleport request (llavataractions.cpp:550); friendship (1405); pay (llfloaterpay.cpp:598); DND response (llfloaterpreference.cpp:1634); lure (llviewermessage.cpp:6880).</li>
+<li><code>sendim_sec</code> is handled by <code>containsWithoutException</code> (RRInterface.cpp:1053-1091).</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL centralises the checks in <code>canSendIM</code>/<code>canSendGroupIM</code> (mkrlinterface.cpp:7246-7269). Its group rule is: restricted if <code>@sendim</code> applies to <code>allgroups</code> <em>or</em> to the group name, or if <code>sendimto:allgroups</code> <em>and</em> <code>sendimto:&lt;group&gt;</code> are both present. <span class="unverified">So in CoolVL a group probably needs both the <code>allgroups</code> and the group-name exception to be writable, the opposite of Marine, where either is enough.</span></li>
+<li>CoolVL also applies <code>canSendGroupIM</code> to <em>incoming</em> group messages (see <a href="recvim.html">@recvim</a>).</li>
+<li>CoolVL reads <code>RestrainedLoveSendimMessage</code> per account.</li>
+</ul>
