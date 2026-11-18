@@ -1,0 +1,158 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "if",
+  "kind": "flow-control",
+  "title": "if",
+  "summary": "There seems to be no limit anymore (or very high > 120) for else-if chains.",
+  "aliases": [
+    "else"
+  ],
+  "categories": [
+    "Flow Control",
+    "Conditional"
+  ],
+  "related": [
+    "integer",
+    "float",
+    "string",
+    "llStringLength",
+    "key",
+    "NULL_KEY",
+    "vector",
+    "ZERO_VECTOR",
+    "rotation",
+    "ZERO_ROTATION",
+    "list",
+    "llGetListLength"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "If",
+      "revision": "2015-01-22T09:03:44Z"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<h2>if ( <var>condition</var> ) <var>branch</var></h2>
+<table>
+<tr>
+<td></td><td>condition</td><td>If this executes as true then <var>branch</var> is executed.</td></tr><tr>
+<td></td><td>branch</td><td>Can be either a single statement, a block statement, or a null statement.</td></tr></table>
+<h2>if ( <var>condition</var> ) <var>branch_true</var> else <var>branch_false</var></h2>
+<table>
+<tr>
+<td></td><td>condition</td><td>If this executes as true then <var>branch_true</var> is executed otherwise <var>branch_false</var> is executed.</td></tr><tr>
+<td></td><td>branch_true</td><td>Can be either a single statement, a block statement, or a null statement.</td></tr><tr>
+<td></td><td>branch_false</td><td>Can be either a single statement, a block statement, or a null statement.</td></tr></table>
+<p>There seems to be no limit anymore (or very high &gt; 120) for else-if chains.</p>
+<h2>Specification</h2>
+<p><strong> <b>Conditional Types</b></strong></p><table>
+<tr>
+<th>Type</th><th>Condition</th></tr><tr>
+<td><a href="integer.html">integer</a></td><td>True if it is not zero.</td></tr><tr>
+<td><a href="float.html">float</a></td><td>True if it is not zero.<sup>[1]</sup></td></tr><tr>
+<td><a href="string.html">string</a></td><td>True if its <a href="llStringLength.html">length</a> is not zero.</td></tr><tr>
+<td><a href="key.html">key</a></td><td>True only if it is a valid key and not <a href="NULL_KEY.html">NULL_KEY</a>.</td></tr><tr>
+<td><a href="vector.html">vector</a></td><td>True if the vector is not <a href="ZERO_VECTOR.html">ZERO_VECTOR</a>.</td></tr><tr>
+<td><a href="rotation.html">rotation</a></td><td>True if the rotation is not <a href="ZERO_ROTATION.html">ZERO_ROTATION</a>.</td></tr><tr>
+<td><a href="list.html">list</a></td><td>True if the <a href="llGetListLength.html">length</a> is not zero.  Note that correct behavior is only seen with Mono-compiled scripts; LSO-compiled scripts incorrectly resolve to <a href="https://wiki.secondlife.com/wiki/False">false</a> if the list is non-empty: BUG-230728</td></tr></table>
+<table>
+<tr><td>Operators in LSL do NOT <a href="http://en.wikipedia.org/wiki/Short-circuit_evaluation">short circuit</a>. For example:
+<pre><code class="language-lsl">// A simple method to say if the method was called.
+integer test()
+{
+    llOwnerSay("Test method called!");
+    return TRUE;
+}
+
+default
+{
+    touch_start(integer total_number)
+    {
+        if (FALSE &amp;&amp; test())
+        { // If short-circuit optimized then the test() should never be called.
+          // Will never get here.
+        }
+    }
+}</code></pre></td></tr></table>
+<p>In a short-circuited language if the left-hand side of a logical AND (&amp;&amp;) is FALSE the right-hand side is never tested since the entire test would always return a FALSE output no matter what the value of the right-hand side. Since LSL is not short circuited, both the left and the right-hand sides are tested all the time.
+This can be simulated by using a nested if structure:</p>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer total_number)
+    {
+        if (FALSE)
+        {
+            if (test())
+            {
+              // Will never get here.
+            }
+        }
+    }
+}</code></pre>
+<h2>Examples</h2>
+<p>Simple inline if statement:</p>
+<pre><code class="language-lsl">if (a == 1) c = b;</code></pre>
+<p>Simple block if statement:</p>
+<pre><code class="language-lsl">if (a == 1)
+{
+    // Do something here.
+}</code></pre>
+<p>Complex if/else block (only one line of text will be said by this example)</p>
+<pre><code class="language-lsl">if (a == "Loren") {
+    llSay(0, "Lorem ipsum sic amet!");
+} else if (a == "Bob") {
+    llSay(0, "Babble dabble rabble rouse.");
+} else {
+    llSay(0, "Gobbledygook?  or English?");
+}</code></pre>
+<p>Compounded if statement:</p>
+<pre><code class="language-lsl">if (a == 1 &amp;&amp; b == c)
+{
+    // more here.
+}</code></pre>
+<p>Nested if statements:</p>
+<pre><code class="language-lsl">if (a == 1)
+{
+    if (b == c)
+    {
+        // more here.
+    }
+}</code></pre>
+<p>Watch out for misplaced semicolons.  They can, and will, cause strange things to happen.
+For instance: If you place a semicolon between an if statement and a code block, the if statement will not control the execution of the block.</p>
+<pre><code class="language-lsl">if (a == "Loren");
+{
+    llSay(0, "Lorem ipsum sic amet!");
+}</code></pre>
+<p>This code will execute in the following order:</p>
+<ol><li>The line <code>if (a == "Loren");</code> will execute; the semicolon will tell LSL that this is a simple inline if statement.</li><li>Next it meets the start of the code block and will execute the contents, in this case saying "Lorem ipsum sic amet!", no matter what the outcome of the above if statement.</li></ol>
+<p>Another problem happens when someone forgets to use the curly braces.</p>
+<pre><code class="language-lsl">if (a == "Loren")
+    llSay(0, "Lorem ipsum sic amet!");
+    llSay(0, "I don't know what it means either...");</code></pre>
+<p>The assumption is that because the indentation makes it "look" like both llSay commands are controlled by the if statement, that they are.  In fact, if <code>a</code> was equal to "Joe" then all that would be said is "I don't know what it means either..."</p>
+<h3>The =/== Mistakes</h3>
+<p>There is common error to mistake  == operator for =, due to  ignorance or simply mistyping, e.g.</p>
+<pre><code class="language-lsl">if (av_id = llGetOwner())//&lt;-- This is likely a mistake
+         llSay(0,"It's my owner!");</code></pre>
+<p>will send message regardles what value of va_id was , because it equal to if(llGetOwner()).</p>
+<p>There is trick , invented by C programmers ages ago how to avoid this bug  -  to make habit to put constant or other expression to which you cannot assign value(e.g. function call or  result of some operation) in front of comparison - that will save you from mistake. It's very nasty error to make and hard to debug in big code.</p>
+<pre><code class="language-lsl">if(llGetOwner() == av_id)
+          llSay(0,"It's my owner!");</code></pre>
+<p>In this case mistake will result in compile error.</p>
+<pre><code class="language-lsl">if(llGetOwner() = av_id)//&lt;-- will not compile
+          llSay(0,"It's my owner!");</code></pre>
+<p>The syntax checker <a href="https://wiki.secondlife.com/wiki/Lslint">lslint</a> will report a warning when it encounters this usage (to silence the warning wrap the statement in parentheses).
+However the best way to communicate the intended behavior to the reader is to place a comment on the same line.</p>
+<pre><code class="language-lsl">if ((av_id = llGetOwner()))//&lt;-- This syntax communicates to the syntax checker that this is the intended behavior.
+         llSay(0,"It's my owner!");</code></pre>
+<h2>Deep Notes</h2>
+<h2>Footnotes</h2>
+<ol>
+<li>The OpenSim LSL compiler will not do this implicitly. You will need to use an explicit check.</li>
+</ol>

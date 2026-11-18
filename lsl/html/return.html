@@ -1,0 +1,80 @@
+<!--sldocs
+{
+  "project": "lsl",
+  "name": "return",
+  "kind": "flow-control",
+  "title": "return",
+  "summary": "Used to return execution to the previous scope along with a value.",
+  "aliases": [],
+  "categories": [
+    "Flow Control"
+  ],
+  "related": [
+    "jump",
+    "state"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "wiki",
+      "ref": "Return",
+      "revision": "2016-03-05T08:41:18Z"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<h2>Syntax</h2>
+<pre><code class="language-lsl">return value;</code></pre>
+<table>
+<tr>
+<td>type</td><td>value</td><td>value or variable to be returned by the function, the type must be the same as that to be returned by the function.</td></tr></table>
+<p>Used to return execution to the previous scope along with a value.</p>
+<h4>Functions</h4>
+<dl><dd>Exits the function and continues script execution in the previous scope.</dd></dl>
+<h4>Events</h4>
+<dl><dd>Causes the script to crash. Events cannot return a value. Use the next form of this keyword instead.</dd></dl>
+<h3>return;</h3>
+<p>Used to prematurely return execution to the previous scope before reaching the end of the function/event.
+You do not need to use this at the end of an event or function, as it is assumed by the compiler.</p>
+<h4>Functions</h4>
+<dl><dd>Exits the function and continues script execution in the previous scope.</dd></dl>
+<h4>Events</h4>
+<dl><dd>Exits the event and removes it from the event queue. If there is another event in the queue, that event is triggered.</dd></dl>
+<h2>Caveats</h2>
+<ul><li>There is a bug in the compiler and it will let you return a value with events, which when encountered at runtime will cause the script to crash.
+<ul><li>Do not try to return a value in the event scope if you do not wish your script to crash.</li></ul></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">string get_name(key uuid)
+{
+    return llKey2Name(uuid); // Returns the value of llKey2Name().
+}
+
+// Usage within the script:
+
+llOwnerSay("Name: " + get_name( llDetectedKey(0) ) ); // Tell owner what the name is. </code></pre>
+<pre><code class="language-lsl">integer Calc (string cmd, integer a, integer b)
+{
+    // The user function has been declared as returning an integer,
+    // so every return within the function must return an integer
+    if (cmd == "+")    return a + b;
+    // We don't need to code 'else' here, as the preceding statement resulted in 'return' when true
+    if (cmd == "-")    return a - b;
+    if (cmd == "*")    return a * b;
+    if (cmd == "/")    return a / b;
+    // We must return a value here too, we can't omit the final return
+    return -1;   
+}
+default
+{
+    state_entry()
+    {
+        llSay(0, llList2CSV ( [ Calc("+",1,2), Calc ("-",5,3), Calc ("*",3,4), Calc("/",18,6) ] ) );
+    }
+}</code></pre>
+<h2>See also</h2>
+<h4>Keywords</h4>
+<table>
+<tr>
+<td></td><td><a href="jump.html">jump</a></td><td></td></tr><tr>
+<td></td><td><a href="state.html">state</a></td><td></td></tr></table>

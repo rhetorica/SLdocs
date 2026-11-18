@@ -770,7 +770,7 @@ class Expander:
         if key == "plural":
             return argn(0) if _num(first_s) == 1 else argn(1, argn(0))
         self.unknown["#" + key.lstrip("#")] += 1
-        return first_s
+        return "%s(%s)" % (key.lstrip("#"), first_s)
 
 
 PF_MAGIC = {"lc", "uc", "lcfirst", "ucfirst", "padleft", "padright", "anchorencode", "urlencode",
