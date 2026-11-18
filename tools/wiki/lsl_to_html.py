@@ -991,6 +991,111 @@ def tpl_getset(ex, a):
     return a.s(2) + (a.s(4) or "/") + a.s(3)
 
 
+@override("CL")
+def tpl_cl(ex, a):
+    t = a.s(1)
+    return "[[:Category:%s|%s]]" % (t, a.s(2) or t)
+
+
+@override("U")
+def tpl_u(ex, a):
+    n = a.s(1)
+    return "[[User:%s|%s]]" % (n, a.s(2) or n) if n else ""
+
+
+@override("Unicode")
+def tpl_unicode(ex, a):
+    return "U+" + a.s(1)
+
+
+@override("String")
+def tpl_string(ex, a):
+    return '<code>"%s"</code>' % a.s(1)
+
+
+@override("Maybe", "NoWrap", "Nowrap", "LL", "Date", "GreenText", "SLH", "BytesHover", "CopyAsComment", "Hint",
+          "Abbr", "Red", "Green", "Blue", "Color")
+def tpl_first(ex, a):
+    return a.s(1) or a.s("content") or a.s("text")
+
+
+@override("Em")
+def tpl_em(ex, a):
+    return "<em>%s</em>" % a.s(1)
+
+
+@override("Samp")
+def tpl_samp(ex, a):
+    t = a.s(1)
+    if "\n" in t:
+        return make_marker("pre", "", t)
+    return "<code>%s</code>" % t
+
+
+@override("K", "Keypress", "KeyCombo", "Key press")
+def tpl_keys(ex, a):
+    keys = [k.strip() for k in a.positional() if k.strip()]
+    return "+".join("<kbd>%s</kbd>" % k for k in keys)
+
+
+@override("Issues")
+def tpl_issues_bare(ex, a):
+    i = a.s(1)
+    if i and all(x != i for x, _ in ex.issues):
+        ex.issues.append((i, a.s(2)))
+    return ""
+
+
+@override("LSL Const/ja")
+def tpl_const_ja(ex, a):
+    return ex.invoke("LSL Const", {k: a.get(k) for k in a.args})
+
+
+@override("HistoryRow")
+def tpl_historyrow(ex, a):
+    return tpl_definerow(ex, _Static({"1": a.s(1), "2": a.s(2), "3": a.s(3), "4": a.s(4)}))
+
+
+@override("Interval/Hover", "Interval/Text", "Interval/Text2")
+def tpl_interval2(ex, a):
+    return tpl_interval(ex, a)
+
+
+@override("RFC")
+def tpl_rfc(ex, a):
+    n = a.s(1)
+    t = a.s("target")
+    return "[https://www.rfc-editor.org/rfc/rfc%s%s RFC %s]" % (n, ("#" + t) if t else "", n)
+
+
+@override("Quote")
+def tpl_quote(ex, a):
+    return "\n<blockquote>%s</blockquote>\n" % (a.s(1) or a.s("text"))
+
+
+@override("SourceLink/github", "SourceLink")
+def tpl_sourcelink(ex, a):
+    repo, path = a.s(1), a.s(2)
+    line = a.s("line")
+    if not path:
+        return repo
+    url = "https://github.com/secondlife/%s/blob/main/%s%s" % (repo, path, ("#L" + line) if line else "")
+    return "[%s %s%s]" % (url, path, (":" + line) if line else "")
+
+
+@override("Collapsible Table/Simple")
+def tpl_colsimple(ex, a):
+    title = a.s("title")
+    content = re.sub(r"^\|\s*", "", a.s("content"))
+    head = ("<p><b>%s</b></p>\n" % title) if title else ""
+    return "\n" + head + content + "\n"
+
+
+@override("CustomToggle", "CustomToggle/Collapsible", "Mrg", "Mrm", "Mra", "KBvideo")
+def tpl_drop(ex, a):
+    return ""
+
+
 @override("User")
 def tpl_user(ex, a):
     n = a.s(1)

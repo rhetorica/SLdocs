@@ -1,0 +1,51 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "relayed",
+  "kind": "behaviour",
+  "title": "@relayed",
+  "summary": "CoolVL-only flag marking the rest of a command line as coming through an RLV relay, so items and folders tagged \"norelay\" are protected from it.",
+  "aliases": [],
+  "categories": ["Miscellaneous"],
+  "related": ["getinv", "detach", "attach"],
+  "status": [],
+  "forms": ["(flag inside a command list)"],
+  "options": [],
+  "supported_by": ["coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "327"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1302-1326"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1765-1768"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1992-2012"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2125-2150"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "3526-3533"},
+    {"type": "code", "repo": "coolvl", "ref": "doc/RestrainedLoveReadme.txt", "lines": "577-580"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@relayed</code> is a CoolVL extension, proposed on Marine's issue tracker (issue 61) but not implemented in Marine's viewer. A relay script puts it in front of the commands it forwards on behalf of other people's objects. For those commands, CoolVL refuses to touch #RLV folders and items whose name contains <code>norelay</code>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@relayed,&lt;command&gt;,&lt;command&gt;,…</code></pre>
+<p><code>relayed</code> takes no <code>=</code> part. A command line that consists of <code>@relayed</code> alone does nothing.</p>
+
+<h2>Specification</h2>
+<ul>
+<li>When a comma-separated command line contains <code>relayed</code>, the issuing object's UUID is marked as a relay, starting at that point in the queue. A hidden "end relayed" marker is queued after the last command of the line, which clears the mark.</li>
+<li>While the mark is set, any command whose option contains <code>norelay</code> is treated as blacklisted (ignored), and folders whose name contains <code>norelay</code> are left out of <code>@getinv</code>-style listings.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// In a relay, forwarding a request from a trap
+llOwnerSay("@relayed," + forwardedCommands);</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="getinv.html">@getinv</a></li></ul>
+
+<h2>Implementation notes</h2>
+<p>CoolVL: command table entry (mkrlinterface.cpp:327), queue handling (2125-2150), flag set and cleared (1992-2012), <code>mHandleNoRelay</code> (1767), blacklist check (1322-1326), and folder listing filter (3531-3532).</p>
+
+<h2>Client differences</h2>
+<p>Marine's viewer 2.09.35.00 doesn't implement <code>@relayed</code>. A command line containing <code>relayed</code> without <code>=</code> is rejected as an unknown command, and the other commands in the line are processed normally.</p>

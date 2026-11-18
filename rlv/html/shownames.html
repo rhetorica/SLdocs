@@ -14,7 +14,7 @@
   "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
   "confidence": "medium",
   "sources": [
-    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "470-471"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "474"},
     {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "505-527"},
     {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "896-912"},
     {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1053-1091"},
@@ -59,7 +59,7 @@
 <li>Name censoring is a text substitution. Every avatar the viewer currently knows about (in the object list, with a name cached) has its username, legacy name and display name replaced, as whole words. Avatars out of range, or whose names aren't cached yet, aren't censored.</li>
 <li><strong>Exceptions only apply to text.</strong> In both clients, avatar name tags are hidden for <em>everyone</em> while <code>@shownames</code> is active; excepted avatars are not given their tags back (Marine llvoavatar.cpp:3453-3480). Exceptions affect chat sender names and the text substitutions.</li>
 <li><strong>Secure variant:</strong> <code>@shownames_sec</code> sets the same restriction. For the sender name of avatar chat, Marine uses <code>containsWithoutException</code>, so a <code>_sec</code> restriction only honours exceptions issued by the same object, and <a href="permissive.html">@permissive</a> narrows plain exceptions the same way. The other censoring paths (hovertext, object chat, notifications) build one exception list from <code>shownames:</code>, <code>shownames_sec:</code> and <code>shownametags:</code> entries from <em>any</em> object. There, <code>_sec</code> gives no extra protection.</li>
-<li><span class="unverified">Marine quirk: the cached flag is computed as "any behaviour string starts with <code>shownames</code>" (<code>containsSubstr</code>, RRInterface.cpp:471). An exception <code>@shownames:&lt;uuid&gt;=add</code> on its own, with no <code>@shownames=n</code>, therefore turns on the name-tag hiding and text censoring for everyone except that avatar.</span> CoolVL doesn't have this quirk.</li>
+<li><span class="unverified">Marine quirk: the cached flag is computed as "any behaviour string starts with <code>shownames</code>" (<code>containsSubstr</code>, RRInterface.cpp:474). An exception <code>@shownames:&lt;uuid&gt;=add</code> on its own, with no <code>@shownames=n</code>, therefore turns on the name-tag hiding and text censoring for everyone except that avatar.</span> CoolVL doesn't have this quirk.</li>
 <li>Giving inventory by drag-and-drop onto an avatar is refused while the restriction is active, so that "X accepted your inventory offer" messages don't reveal names.</li>
 <li>Your own name is censored too (spec).</li>
 </ul>
@@ -71,7 +71,7 @@ llOwnerSay("@shownames_sec=n,shownames_sec:" + (string)owner + "=add");</code></
 
 <h2>Implementation notes</h2>
 <ul>
-<li>Marine: <code>mContainsShownames = containsSubstr("shownames")</code> is recomputed on every restriction change (RRInterface.cpp:470-471). <code>containsSubstr</code> is a prefix match (RRInterface.cpp:896-912), so it matches <code>shownames</code>, <code>shownames_sec</code> and any <code>shownames:...</code>/<code>shownames_sec:...</code> entry. Adding or removing any of these refreshes the speaker list, the People panel and the name tags (RRInterface.cpp:505-527), and refreshes all hovertexts (RRInterface.cpp:1297-1306).</li>
+<li>Marine: <code>mContainsShownames = containsSubstr("shownames")</code> is recomputed on every restriction change (RRInterface.cpp:474). <code>containsSubstr</code> is a prefix match (RRInterface.cpp:896-912), so it matches <code>shownames</code>, <code>shownames_sec</code> and any <code>shownames:...</code>/<code>shownames_sec:...</code> entry. Adding or removing any of these refreshes the speaker list, the People panel and the name tags (RRInterface.cpp:505-527), and refreshes all hovertexts (RRInterface.cpp:1297-1306).</li>
 <li>Marine: <code>getDummyName</code> (RRInterface.cpp:3984-4031) has 28 possible names. <code>getCensoredMessage</code> (RRInterface.cpp:4033-4124) first resolves <code>secondlife:///app/agent/&lt;uuid&gt;/...</code> links to usernames, then substitutes the names of every avatar in <code>gObjectList</code> that isn't in the exception list.</li>
 <li>Marine chat handling: llviewermessage.cpp:2669-2716. If an attachment imitates its owner's name, its name is scrambled too. The sender name of avatar chat is scrambled unless <code>containsWithoutException("shownames", uuid)</code> finds an exception.</li>
 <li>CoolVL: <code>mContainsShownames</code> is set from an exact <code>contains()</code> of whichever of <code>shownames</code>/<code>shownames_sec</code> was just changed (mkrlinterface.cpp:631-640). The exception set <code>mExceptions</code> is rebuilt only when <code>shownames</code>, <code>shownames_sec</code> or <code>shownametags</code> itself is added or removed (mkrlinterface.cpp:740-766). Adding the restriction also hides the active-speakers panel (mkrlinterface.cpp:1390-1395).</li>

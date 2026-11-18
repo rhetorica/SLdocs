@@ -1,0 +1,50 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "rlvstarted",
+  "kind": "query",
+  "title": "@rlvstarted",
+  "summary": "Replies \"started\" on a channel once the viewer has finished logging in and is executing RLV commands (Marine's viewer only).",
+  "aliases": [],
+  "categories": ["Information"],
+  "related": ["version", "versionnum", "getstatusall"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1749-1834"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@rlvstarted=&lt;channel&gt;</code> makes the viewer answer <code>started</code> on the channel. Unlike the <a href="version.html">@version</a> queries, which Marine's viewer answers immediately even during login, this one goes through the normal command queue, so the answer only arrives once RLV is actually executing commands.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@rlvstarted=&lt;channel&gt;</code></pre>
+
+<h2>Return value</h2>
+<p>The string <code>started</code>.</p>
+
+<h2>Specification</h2>
+<p>During login (startup state before <code>STATE_CLEANUP</code>), and while an automatic re-attachment of a locked object is pending, every command except the <code>@version*</code> family is queued and executed later. <code>@rlvstarted</code> is handled after that queue, so a script can send <code>@version</code> to detect RLV quickly, then <code>@rlvstarted</code> to learn when its restrictions will actually take effect.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Not in the spec copy, and not in CoolVL. Other viewers don't answer, so use a timeout.</li>
+<li>Channel 0 is refused for objects, as for every query.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llListen(5555, "", llGetOwner(), "started");
+llOwnerSay("@rlvstarted=5555");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="version.html">@version</a>, <a href="versionnum.html">@versionnum</a></li></ul>
+
+<h2>Implementation notes</h2>
+<p>RRInterface.cpp:1834, <code>else if (behav=="rlvstarted") return answerOnChat (param, "started");</code>, placed after the early version handling (1772-1782) and the retention queue (1792-1813). Version queries are only answered early when the setting <code>RestrainedLoveDoNotQueueVersionRequests</code> is true, which is its default.</p>
+
+<h2>Client differences</h2>
+<p>CoolVL doesn't implement <code>@rlvstarted</code>: it has no handler in mkrlinterface.cpp and no entry in its command table.</p>
