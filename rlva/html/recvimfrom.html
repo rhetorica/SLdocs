@@ -1,0 +1,57 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "recvimfrom",
+  "kind": "behaviour",
+  "title": "@recvimfrom",
+  "summary": "Blocks instant messages from one specific avatar or group.",
+  "aliases": ["recvimfrom_sec"],
+  "categories": ["IM"],
+  "related": ["recvim", "sendimto", "startimto", "recvchatfrom"],
+  "status": [],
+  "forms": ["=n/y", "=add/rem"],
+  "options": ["<uuid> (required: avatar or group)"],
+  "flags": ["strict"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "130"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "1796-1813"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "172-181"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llimview.cpp", "lines": "5069-5081"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@recvimfrom:&lt;uuid&gt;=n</code> blocks IMs from one avatar (or one group's chat), using the same handling as <a href="recvim.html">@recvim</a>: the message is replaced by a blocked notice and the sender gets an automatic "not received" reply.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@recvimfrom:&lt;uuid&gt;=&lt;n|add&gt;
+@recvimfrom:&lt;uuid&gt;=&lt;y|rem&gt;
+@recvimfrom_sec:&lt;uuid&gt;=...</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var></dt>
+<dd>Required. Avatar key, or a group key to refuse that group's chat sessions.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li><code>@recvimfrom</code> wins over <code>@recvim</code> exceptions: <code>canReceiveIM</code> requires both checks to pass.</li>
+<li>Offline IMs and messages from Lindens are not blocked.</li>
+<li>Entries are reference-counted and pooled; <span class="unverified">the <code>_sec</code> form appears to make no practical difference</span> because the behaviour always carries an option.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@recvimfrom:" + (string)ex + "=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 130 (<code>RLV_OPTION_EXCEPTION</code>, <code>BHVR_STRICT</code>). Check in <code>RlvActions::canReceiveIM</code>, <code>rlvactions.cpp</code> 172-181; call sites as listed for <a href="recvim.html">@recvim</a>.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="recvim.html">@recvim</a>, <a href="sendimto.html">@sendimto</a>, <a href="recvchatfrom.html">@recvchatfrom</a></li>
+</ul>

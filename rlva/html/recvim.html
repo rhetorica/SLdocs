@@ -1,0 +1,76 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "recvim",
+  "kind": "behaviour",
+  "title": "@recvim",
+  "summary": "Blocks incoming instant messages, with per-sender (or per-group) exceptions and an optional distance window inside which IMs are still received.",
+  "aliases": ["recvim_sec"],
+  "categories": ["IM"],
+  "related": ["recvimfrom", "sendim", "startim", "recvchat", "permissive"],
+  "status": [],
+  "forms": ["=n/y", "=add/rem"],
+  "options": ["<uuid> (exception: avatar or group)", "<min>[;<max>] (distance window in metres)"],
+  "modifiers": [
+    {"name": "RecvIM Distance (Min)", "type": "float (stored squared)", "default": "F32_MAX", "combine": "maximum"},
+    {"name": "RecvIM Distance (Max)", "type": "float (stored squared)", "default": "F32_MAX", "combine": "minimum"}
+  ],
+  "flags": ["strict"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "127-129"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "273-314, 2224-2276"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "152-181"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llimprocessing.cpp", "lines": "975-990, 1160-1172, 2088-2100"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llimview.cpp", "lines": "4749, 5069-5081"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llviewermessage.cpp", "lines": "6161-6192"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@recvim=n</code> stops the user from reading instant messages. Blocked one-to-one IMs are replaced by a "blocked" notice, and the sender receives an automatic busy-style reply saying the message was not received. Exceptions name avatars (or groups) whose IMs still get through; a distance option lets IMs through from avatars standing within a given range.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@recvim=&lt;n|add&gt;                    block incoming IMs
+@recvim=&lt;y|rem&gt;
+@recvim:&lt;uuid&gt;=&lt;add|rem&gt;          exception for an avatar or group
+@recvim:&lt;min&gt;[;&lt;max&gt;]=&lt;n|y&gt;       block, except from avatars between min and max metres away
+@recvim_sec=&lt;n|y&gt;                  strict form</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var></dt>
+<dd>Avatar key (one-to-one and conference IMs) or group key (group chat).</dd>
+<dt><var>min</var>, <var>max</var></dt>
+<dd>Non-negative floats in metres. Any option that is not a UUID is parsed as a distance list; more than two values, negative values or unparsable text fail with an option error.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>The distance form is itself a restriction.</strong> <code>@recvim:20=n</code> is reference-counted, so on its own it blocks IMs from everyone outside the window, i.e. further than 20 m, off-region, or offline. Remove it with the same option and <code>=y</code>.</li>
+<li>Distance semantics (<code>rlvCheckAvatarIMDistance</code>): the window only applies once a minimum is set. An IM passes if <code>min &lt;= distance &lt;= max</code> and <code>min &lt; max</code>; without a max, the upper bound is unlimited. Avatars not found in the viewer's world (other regions out of range) count as infinitely far. With several objects, the largest minimum and the smallest maximum win.</li>
+<li><strong>Group chat:</strong> invitations to a group session are ignored unless the group's UUID is an exception. <strong>Conference (ad-hoc) chat</strong> is not blocked, but lines from senders who aren't exceptions are replaced by the blocked notice.</li>
+<li>Offline IMs and IMs from Lindens are never blocked. Auto-responses (busy/away/autorespond) are not sent to senders the user can't receive from.</li>
+<li>Inventory offers, teleport offers and similar dialogs from a blocked sender have their message text replaced by a "hidden" notice.</li>
+<li>Exceptions are pooled across objects unless the <code>_sec</code> form or <a href="permissive.html">@permissive</a> applies. Objects that only hold the distance form do not count towards the strict check.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Only people in the same room (within 10 m) can IM
+llOwnerSay("@recvim:0;10=n");
+
+// No IMs except from the keyholder
+llOwnerSay("@recvim=n,recvim:" + (string)keyholder + "=add");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 127-129 with <code>RlvBehaviourRecvSendStartIMHandler</code> and two modifiers (min uses <code>CompMax</code>, max uses <code>CompMin</code>). The handler (<code>rlvhandler.cpp</code> 2224-2276) first tries the UUID form, then the distance list, storing squared distances.</li>
+<li><code>RlvActions::canReceiveIM</code> and the distance helper: <code>rlvactions.cpp</code> 152-181.</li>
+<li>Call sites: <code>llimprocessing.cpp</code> 975-990 (autoresponse), 1160-1172 (block and busy reply), 2088-2100 (dialog censoring); <code>llimview.cpp</code> 4749 and 5069-5081 (group/conference); <code>llviewermessage.cpp</code> 6161-6192.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="recvimfrom.html">@recvimfrom</a>, <a href="sendim.html">@sendim</a>, <a href="startim.html">@startim</a>, <a href="permissive.html">@permissive</a></li>
+</ul>

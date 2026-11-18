@@ -1,0 +1,58 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "rediremote",
+  "kind": "behaviour",
+  "title": "@rediremote",
+  "summary": "Redirects the user's public emotes to one or more private channels instead of showing them in nearby chat.",
+  "aliases": [],
+  "categories": ["Chat"],
+  "related": ["redirchat", "emote", "recvemote", "sendchannel"],
+  "status": [],
+  "forms": ["=n/y", "=add/rem"],
+  "options": ["<channel> (required, positive integer)"],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "132"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "1306-1334, 1683-1694"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "815-830, 977-1022"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/fsnearbychathub.cpp", "lines": "180-215"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@rediremote:&lt;channel&gt;=n</code> is the emote counterpart of <a href="redirchat.html">@redirchat</a>: anything the user types into nearby chat that starts with <code>/me </code> or <code>/me'</code> is sent to <var>channel</var> (and every other redirect channel) instead of being shown publicly.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@rediremote:&lt;channel&gt;=&lt;n|add&gt;
+@rediremote:&lt;channel&gt;=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>channel</var></dt>
+<dd>Required. A positive integer other than <code>DEBUG_CHANNEL</code>.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>Unlike <code>@redirchat</code>, every emote is redirected, with no filter pre-check; the full original text (including <code>/me</code>) is sent.</li>
+<li>Redirected emotes are shouted on each channel that <a href="sendchannel.html">@sendchannel</a> allows; if none is allowed the emote is lost.</li>
+<li>Non-emote chat is not affected. Truncation and splitting follow <code>RLVaSplitRedirectChat</code> as for <code>@redirchat</code>.</li>
+<li>Emotes typed on <code>DEBUG_CHANNEL</code> are refused while it is held.</li>
+<li>No <code>_sec</code> form.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@rediremote:31338=add");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 132; shares its legacy add/rem handling (<code>rlvhandler.cpp</code> 1683-1694) and <code>redirectChatOrEmote</code> (1306-1334) with <code>@redirchat</code>, which selects the behaviour from <code>RlvUtil::isEmote</code>.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="redirchat.html">@redirchat</a>, <a href="emote.html">@emote</a>, <a href="recvemote.html">@recvemote</a></li>
+</ul>

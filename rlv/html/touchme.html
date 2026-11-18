@@ -1,0 +1,52 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "touchme",
+  "kind": "behaviour",
+  "title": "@touchme",
+  "summary": "Exception issued by an object about itself: that object stays touchable whatever touch restrictions are in force.",
+  "aliases": [],
+  "categories": ["Touch"],
+  "related": ["touchall", "touchworld", "touchattach", "touchattachself", "touchattachother", "touchhud", "touchthis", "touchfar"],
+  "status": [],
+  "forms": ["=add/rem"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6153-6164"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "854-879"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7317-7336"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1333-1336"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@touchme=add</code> lets the object that sends it be touched despite any touch restriction: <a href="touchall.html">@touchall</a>, <a href="touchworld.html">@touchworld</a>, the attachment and HUD restrictions, <a href="touchthis.html">@touchthis</a> and the reach limit. It takes no key; it always applies to the sender itself.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@touchme=&lt;add|rem&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li><code>canTouch()</code> looks the exception up under the <em>root</em> prim of the object clicked. The command is recorded under the key of the prim that sent it, so it must be sent from a script in the root prim. <span class="unverified">A @touchme sent from a child prim will not take effect.</span></li>
+<li>Because <code>touchme</code> is stored as a restriction owned by the object, the garbage collector removes it once the object is gone. While it is in place, the object also counts as an "RLV restricting" object (for example in <a href="getstatus.html">@getstatus</a>).</li>
+<li>It doesn't override <a href="interact.html">@interact</a>'s other effects (editing, rezzing), only touching.</li>
+<li><code>=n</code>/<code>=y</code> work the same as <code>=add</code>/<code>=rem</code>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// In a collar's root prim: stay clickable even under @touchall/@touchattachself
+default
+{
+    attach(key id) { if (id) llOwnerSay("@touchme=add"); }
+}</code></pre>
+
+<h2>Implementation notes</h2>
+<p>Marine: the first test in <code>canTouch()</code> is <code>if (!isAllowed(rootID, "touchme")) return true;</code> (RRInterface.cpp:6153-6164). <code>isAllowed</code> (RRInterface.cpp:854-879) returns false when that object holds the given behaviour, so the presence of <code>touchme</code> on the root object grants the touch.</p>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL (CoolVL: mkrlinterface.cpp:7317-7336).</p>
+
+<h2>See also</h2>
+<ul><li><a href="touchall.html">@touchall</a> (order of checks), <a href="touchthis.html">@touchthis</a></li></ul>

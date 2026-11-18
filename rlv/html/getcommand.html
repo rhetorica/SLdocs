@@ -1,0 +1,62 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getcommand",
+  "kind": "query",
+  "title": "@getcommand",
+  "summary": "CoolVL only: replies with the list of RLV commands the viewer supports and has not blacklisted, optionally filtered.",
+  "aliases": [],
+  "categories": ["Queries", "Blacklist"],
+  "related": ["getblacklist", "versionnumbl", "version"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [{"name": "partial_name", "type": "string", "optional": true, "desc": "Only commands whose name contains this text are listed."}],
+  "supported_by": ["coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1824-1827"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "3208-3231"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "296-545"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2081-2111"},
+    {"type": "other", "repo": "coolvl", "ref": "doc/RestrainedLoveReadme.txt", "lines": "320"},
+    {"type": "other", "repo": "coolvl", "ref": "doc/RestrainedLoveReadme.txt", "lines": "623-630"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>A CoolVL extension. It replies with the names of the RLV commands the viewer knows and has <em>not</em> blacklisted, so a script can discover features without relying on version numbers.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getcommand[:&lt;partial_name&gt;]=&lt;channel&gt;</code></pre>
+
+<h2>Return value</h2>
+<p>A list of names, each preceded by <code>/</code>, in alphabetical order (e.g. <code>/detach/detach%f/detachall%f/…</code>). Each name is listed as follows:</p>
+<ul>
+<li><code>behav</code>: the restriction form <code>@behav=n/y</code> (or a query or miscellaneous command) exists;</li>
+<li><code>behav%f</code>: the force form <code>@behav=force</code> exists;</li>
+<li>families appear as their prefix with a trailing underscore: <code>getenv_</code>, <code>getdebug_</code>, <code>getcam_</code>, <code>setcam_</code>, <code>setdebug_%f</code>, <code>setenv_%f</code>.</li>
+</ul>
+<p>With a filter, only names containing it are returned. Blacklisted names are left out.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Not supported by Marine's viewer.</strong> There, <code>@getcommand=&lt;ch&gt;</code> isn't recognised and falls through to the generic handling, which rejects the numeric parameter, so there is no reply. Always use a timeout.</li>
+<li>The list comes from CoolVL's internal command table, which isn't complete. Some implemented behaviours aren't in it (for example the <code>getcam_*</code> commands appear only as <code>getcam_</code>). <code>setenv</code> entries are absent when <code>RestrainedLoveNoSetEnv</code> is on.</li>
+<li>Like <code>@version*</code>, it is answered immediately even during login, rather than queued.</li>
+<li>Reply length is capped (1022 characters on positive channels, 253 on negative), and the full list is longer than that. Use a filter, or a positive channel and accept truncation.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getcommand:sit=81234");
+// e.g. "/sit/sit%f/sitground%f/sittp/unsit/unsit%f"</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getblacklist.html">@getblacklist</a>, <a href="versionnumbl.html">@versionnumbl</a>, <a href="version.html">@version</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>CoolVL: dispatch at mkrlinterface.cpp 1824-1827. <code>getCommand()</code> (3208-3231) iterates <code>sCommandsMap</code>, a <code>std::map</code> so the order is alphabetical, filled in <code>init()</code> (296-545). Not queued: <code>queueCommand()</code> 2081-2111.</p>
+
+<h2>Client differences</h2>
+<p>CoolVL only. Marine's RLV 2.09.35.00 has no <code>getcommand</code> handling.</p>

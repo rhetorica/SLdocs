@@ -1,0 +1,72 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "setdebug_",
+  "kind": "force",
+  "title": "@setdebug_…",
+  "summary": "Family of force commands that set one of a short whitelist of viewer debug settings (AvatarSex, RenderResolutionDivisor).",
+  "aliases": ["setdebug_avatarsex", "setdebug_renderresolutiondivisor"],
+  "categories": ["Viewer control"],
+  "related": ["setdebug", "getdebug_", "setenv_"],
+  "status": [],
+  "forms": ["=force"],
+  "options": ["<value>"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "790-793"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2296-2306"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5228-5318"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "270-273"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "6195-6265"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1469-1478"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@setdebug_&lt;setting&gt;:&lt;value&gt;=force</code> changes a viewer debug setting. Only whitelisted settings can be changed; any other name is ignored.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@setdebug_&lt;setting&gt;:&lt;value&gt;=force</code></pre>
+
+<h2>Parameters</h2>
+<table>
+<thead><tr><th>Command</th><th>Setting</th><th>Type</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><code>@setdebug_avatarsex:&lt;0|1&gt;=force</code></td><td><code>AvatarSex</code></td><td>U32</td><td>0 female, 1 male (the avatar-creation gender setting)</td></tr>
+<tr><td><code>@setdebug_renderresolutiondivisor:&lt;n&gt;=force</code></td><td><code>RenderResolutionDivisor</code></td><td>U32</td><td>Renders the world at 1/<var>n</var> resolution, a "blur" effect. 1 is normal.</td></tr>
+</tbody>
+</table>
+<p>The setting name is case-insensitive. The value is parsed according to the setting's type: <code>atoi</code> for integers and booleans, <code>atof</code> for floats, or the raw string, which is lower case because the whole command is lower-cased.</p>
+
+<h2>Specification</h2>
+<ul>
+<li>Ignored while another object holds <a href="setdebug.html">@setdebug</a>. The issuing object's own @setdebug is temporarily lifted for the change.</li>
+<li>For <code>RenderResolutionDivisor</code>, Marine makes the change non-persistent unless it is set back to the default, so a blur doesn't survive a relog.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li>Large divisors make the viewer nearly unusable; always restore with <code>:1</code>.</li>
+<li>Unknown setting names fail silently (no reply, no error).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setdebug_renderresolutiondivisor:6=force");   // blurry
+llSleep(30.0);
+llOwnerSay("@setdebug_renderresolutiondivisor:1=force");   // normal</code></pre>
+
+<h2>Notes</h2>
+<p>The <code>@getdebug_…</code> whitelist is longer (it adds <code>RestrainedLoveForbidGiveToRLV</code>, <code>RestrainedLoveNoSetEnv</code> and, in Marine's viewer, <code>WindLightUseAtmosShaders</code>). Those can be read but not set; see <a href="getdebug_.html">@getdebug_…</a>.</p>
+
+<h2>See also</h2>
+<ul><li><a href="setdebug.html">@setdebug</a>, <a href="getdebug_.html">@getdebug_…</a>, <a href="setenv_.html">@setenv_…</a></li></ul>
+
+<h2>Implementation notes</h2>
+<p><code>RRInterface::forceDebugSetting</code> (RRInterface.cpp:5228-5318) looks the name up case-insensitively in <code>mAllowedSetDebug</code> and switches on the control type. VEC3, COL and RECT types are stubs that do nothing. The persistence tweak (KKA-668, noted "adapted from RLVa") is at 5306-5310.</p>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL marks every forced setting as non-persistent (<code>setPersist(false)</code>). Marine does this only for <code>RenderResolutionDivisor</code>, and only while it is non-default.</li>
+<li>CoolVL parses F32 settings with <code>atoi</code> (fractions are dropped); this doesn't matter for the current whitelist. CoolVL logs a warning for unsupported types.</li>
+</ul>

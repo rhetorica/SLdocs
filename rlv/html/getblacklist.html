@@ -1,0 +1,64 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getblacklist",
+  "kind": "query",
+  "title": "@getblacklist",
+  "summary": "Replies with the viewer's list of blacklisted (ignored) RLV commands, optionally filtered by a substring.",
+  "aliases": [],
+  "categories": ["Blacklist", "Queries"],
+  "related": ["versionnumbl", "getcommand", "version"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [{"name": "filter", "type": "string", "optional": true, "desc": "Only blacklist entries containing this text are returned."}],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "85-107"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1835"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6883-6909"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llstartup.cpp", "lines": "515-516"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "581-600"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1803-1807"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "3258-3274"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1303-1358"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llimmgr.cpp", "lines": "1795-1815"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Replies with the comma-separated contents of the viewer's RLV blacklist: commands the user has chosen to have ignored. If a filter is given, only entries containing it are listed. Blacklisted commands still report "success" to scripts. They just have no effect.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getblacklist[:&lt;filter&gt;]=&lt;channel&gt;
+@getblacklist                       (sent as an IM from an avatar, see below)</code></pre>
+
+<h2>Return value</h2>
+<p>Blacklist entries separated by commas, e.g. <code>sendim,recvim</code>. Entries for force commands carry a <code>%f</code> suffix (e.g. <code>sit%f</code>). The reply is empty when the blacklist is empty or nothing matches.</p>
+
+<h2>Specification</h2>
+<p>The IM form: when another avatar sends the exact text <code>@getblacklist</code> in an instant message, the viewer replies with the blacklist (unfiltered) by IM, as a busy-mode-style auto-response. The incoming message isn't shown to the user.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Marine's viewer always replies with an empty list.</strong> Its blacklist is deliberately disabled: <code>sBlacklist</code> is set to <code>""</code> at startup, and the setting read is commented out "so we can't use the blacklist to remove capabilities". Nothing is ever blacklisted there.</li>
+<li>In CoolVL, informational and miscellaneous commands (<code>version*</code>, <code>get*</code>, <code>notify</code>, <code>clear</code>, <code>emote</code>, <code>detachme</code>, …) can never be blacklisted, even if listed. The reply still shows the raw setting text, so it can include such entries. Commands with a <code>_suffix</code> are checked by their family prefix (e.g. <code>setcam_</code>, <code>setdebug_</code>), except <code>_sec</code> and <code>_except</code>. If <code>RestrainedLoveNoSetEnv</code> is on, CoolVL also treats every <code>setenv*</code> command as blacklisted.</li>
+<li>The filter is a plain substring of each entry. It is lowercased like the rest of the command.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getblacklist:im=81234");   // e.g. "sendim,recvim,startim"</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="versionnumbl.html">@versionnumbl</a>, <a href="getcommand.html">@getcommand</a>, <a href="version.html">@version</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: RRInterface.cpp 1835 calls <code>getBlacklist(option)</code> (6895-6909), filtering <code>parse(sBlacklist, ",")</code>. <code>sBlacklist</code> is forced to <code>""</code> in llstartup.cpp 515-516. The IM reply is in llimprocessing.cpp 581-600.</li>
+<li><code>isBlacklisted()</code> (6883-6893) would match <code>,action,</code> or <code>,action%f,</code>, but never does because the list is empty.</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>CoolVL reads the blacklist from the <code>RestrainedLoveBlacklist</code> setting and enforces it (mkrlinterface.cpp 1303-1358). Its UI offers preset "role-play" and "vanilla" lists. In Marine's viewer the blacklist is always empty. Both answer the IM form (CoolVL: llimmgr.cpp 1795-1815).</p>

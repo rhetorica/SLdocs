@@ -608,7 +608,11 @@ class Expander:
             return self.unknown_template(short, Call(self, args, frame))
         if title not in self.tree_cache:
             self.tree_cache[title] = parse_tree(strip_raw(for_transclusion(src.rstrip())))
-        return self.expand(self.tree_cache[title], Frame(title, args, frame))
+        out = self.expand(self.tree_cache[title], Frame(title, args, frame))
+        # MediaWiki prepends a newline when a template's output starts with block syntax
+        if re.match(r"\{\||[:;#*]", out):
+            out = "\n" + out
+        return out
 
     def unknown_template(self, name, call):
         self.unknown[name] += 1
@@ -1827,6 +1831,7 @@ class Renderer:
             return tpl_footnote(self.ex, _Static({"handle": ("ref:" + nm.group(1).strip()) if nm else ""}))
         text = re.sub(r"<ref(\s[^>]*)/>", ref_reuse, text, flags=re.I)
         text = re.sub(r"</?references\s*/?>", "", text, flags=re.I)
+        text = re.sub(r"(?m)^\|\s*(?=\{\|)", "", text)
         text = self.rows(text, force_list)
         text = re.sub(r"__[A-Z]+__", "", text)
         text = escape_text(text)
@@ -2005,6 +2010,17 @@ def sanitize(h, mode="section"):
     return out.strip()
 
 
+def mask_literal_markup(body):
+    """Encode literal '[[', '{{' and \'\'\' (present in the source as nowiki text) as entities
+    outside <pre>, so they cannot be mistaken for unconverted wiki markup."""
+    parts = re.split(r"(<pre>.*?</pre>)", body, flags=re.S)
+    for i in range(0, len(parts), 2):
+        p = parts[i]
+        p = p.replace("[[", "&#91;&#91;").replace("{{", "&#123;&#123;").replace("\'\'\'", "&#39;&#39;&#39;")
+        parts[i] = p
+    return "".join(parts)
+
+
 def plain(h):
     return re.sub(r"\s+", " ", BeautifulSoup(h, "html.parser").get_text("")).strip()
 
@@ -2116,7 +2132,10 @@ def see_also(pg, R, ex, groups, header="", footer=""):
         blocks.append(R.render(header))
     for title, txt in groups:
         if nonempty(txt):
-            h = R.render(txt, force_list=True)
+            if re.search(r"(?m)^\s*(\|-|\|\||!)", txt) and not re.search(r"(?m)^\s*\{\|", txt):
+                h = R.render("{|\n" + txt + "\n|}")
+            else:
+                h = R.render(txt, force_list=True)
             if h:
                 blocks.append("<h3>%s</h3>\n%s" % (title, h))
     if footer.strip():
@@ -2628,6 +2647,7 @@ class Converter:
 
     def write(self, it, meta, body):
         js = json.dumps(meta, indent=2, ensure_ascii=False).replace("--", "\\u002d\\u002d")
+        body = mask_literal_markup(body)
         txt = "<!--sldocs\n" + js + "\n-->\n" + body.strip() + "\n"
         with open(os.path.join(self.out, it["file"]), "w", encoding="utf-8", newline="\n") as f:
             f.write(txt)

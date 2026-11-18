@@ -1,0 +1,63 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "touchhud",
+  "kind": "behaviour",
+  "title": "@touchhud",
+  "summary": "Stops the user touching their HUD attachments; @touchhud:<uuid>=add exempts one HUD.",
+  "aliases": [],
+  "categories": ["Touch"],
+  "related": ["touchall", "touchthis", "touchme", "showhovertexthud", "permissive"],
+  "status": [],
+  "forms": ["=n/y", ":<uuid>=add/rem"],
+  "options": ["<uuid> (exception: root key of a HUD that stays touchable)"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "449"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6182-6193"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1053-1091"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llstartup.cpp", "lines": "1905-1915"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7347-7353"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/hbfloaterrlv.cpp", "lines": "255-273"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1361-1364"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@touchhud=n</code> is in force, the user can't click their HUD attachments. Other restrictions (<a href="touchall.html">@touchall</a>, <a href="touchattach.html">@touchattach</a>) never cover HUDs, so this is the only general way to lock them.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@touchhud=&lt;n|y&gt;
+@touchhud:&lt;hud_uuid&gt;=&lt;add|rem&gt;     exception</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>hud_uuid</var></dt><dd>The key of the HUD's <em>root</em> prim.</dd></dl>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Spec discrepancy:</strong> the spec says <code>@touchhud:&lt;uuid&gt;</code> prevents touching <em>only</em> that HUD. In both clients the code checks HUDs with <code>containsWithoutException("touchhud", root_id)</code>, so <code>touchhud:&lt;uuid&gt;</code> works as an <strong>exception</strong> to <code>@touchhud</code>, letting that HUD be touched. With no plain <code>@touchhud</code> in force, the form with a key does nothing. To lock a single HUD, use <a href="touchthis.html">@touchthis:&lt;uuid&gt;</a>.</li>
+<li>Exceptions follow the non-secure rules: an exception from any object counts unless <a href="permissive.html">@permissive</a> is active. There is no <code>touchhud_sec</code>, but the generic exception routine also honours a <code>touchhud_sec</code> restriction if one is set.</li>
+<li>A HUD can always exempt itself with <a href="touchme.html">@touchme</a>.</li>
+<li>Marine only applies the check when it can find the HUD in the user's inventory. <span class="unverified">A HUD that isn't in the inventory (for example a temporary experience HUD) is not blocked by @touchhud in Marine.</span></li>
+<li>Marine special case: during the login blinding period, before the first garbage-collector pass, HUDs named "Tiny Empires…" by a particular creator are exempt.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Lock all HUDs except this one
+llOwnerSay("@touchhud=n,touchhud:" + (string)llGetKey() + "=add");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine caches <code>mContainsTouchhud</code> (RRInterface.cpp:449), but <code>canTouch()</code> uses <code>containsWithoutException("touchhud", sRootID)</code> in its HUD branch, inside the <code>getItem()</code> test (RRInterface.cpp:6182-6193).</li>
+<li>Marine's strict login-blinding set includes <code>touchhud=n</code> (llstartup.cpp:1905-1915).</li>
+<li>CoolVL lists <code>touchhud</code> among the behaviours that take exceptions (hbfloaterrlv.cpp:255-273).</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL (mkrlinterface.cpp:7347-7353) applies the check to every HUD, whether or not it is in the inventory, and has no "Tiny Empires" exemption.</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="touchthis.html">@touchthis</a>, <a href="touchme.html">@touchme</a>, <a href="touchall.html">@touchall</a>, <a href="showhovertexthud.html">@showhovertexthud</a></li></ul>

@@ -1,0 +1,68 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getdebug_",
+  "kind": "query",
+  "title": "@getdebug_<setting>",
+  "summary": "Replies with the value of one of a few whitelisted viewer debug settings.",
+  "aliases": ["getdebug_avatarsex", "getdebug_renderresolutiondivisor", "getdebug_restrainedloveforbidgivetorlv", "getdebug_restrainedlovenosetenv", "getdebug_windlightuseatmosshaders"],
+  "categories": ["Viewer control", "Queries"],
+  "related": ["setdebug_", "setdebug", "getenv_", "setenv"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1480-1491"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "780-785"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1866"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5320-5396"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "265-269"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1884-1887"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "6265-6354"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Replies with the current value of a viewer debug setting. Only a short whitelist of settings can be read. Any other name gives an empty reply.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getdebug_&lt;setting&gt;=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<table>
+<thead><tr><th>Setting (case-insensitive)</th><th>Type</th><th>Meaning</th><th>Marine</th><th>CoolVL</th></tr></thead>
+<tbody>
+<tr><td><code>AvatarSex</code></td><td>U32</td><td>0 = female, 1 = male (the gender chosen at avatar creation; doesn't reflect the shape)</td><td>yes</td><td>yes</td></tr>
+<tr><td><code>RenderResolutionDivisor</code></td><td>U32</td><td>Screen blur factor, 1 = none</td><td>yes</td><td>yes</td></tr>
+<tr><td><code>RestrainedLoveForbidGiveToRLV</code></td><td>Boolean</td><td>1 = folders given with a <code>#RLV/~</code> name are not put under <code>#RLV</code></td><td>yes</td><td>yes</td></tr>
+<tr><td><code>RestrainedLoveNoSetEnv</code></td><td>Boolean</td><td>1 = <code>@setenv</code> commands are ignored</td><td>yes</td><td>yes</td></tr>
+<tr><td><code>WindLightUseAtmosShaders</code></td><td>Boolean</td><td>1 = atmospheric shaders on</td><td>yes</td><td><strong>no</strong></td></tr>
+</tbody>
+</table>
+
+<h2>Return value</h2>
+<p>The value as text: integers in decimal, booleans as <code>0</code>/<code>1</code>. For a setting that isn't whitelisted, or doesn't exist, an empty string is still sent on the channel.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Not affected by <a href="setdebug.html">@setdebug</a> restrictions. Reading is always allowed.</li>
+<li><code>RestrainedLoveNoSetEnv</code> and <code>RestrainedLoveForbidGiveToRLV</code> report the <em>saved</em> setting. The viewer only applies changes to them after a restart, so the reply may not match current behaviour.</li>
+<li>Only <code>AvatarSex</code> and <code>RenderResolutionDivisor</code> can also be <em>set</em> (<a href="setdebug_.html">@setdebug_</a>).</li>
+<li>Usual query channel rules (no reply on channel 0).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getdebug_renderresolutiondivisor=-81234");   // "1" when not blurred</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="setdebug_.html">@setdebug_</a>, <a href="setdebug.html">@setdebug</a>, <a href="getenv_.html">@getenv_</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>Whitelist <code>mAllowedGetDebug</code> is built in the <code>RRInterface</code> constructor (RRInterface.cpp 780-785). Dispatch: 1866 (any behaviour starting with <code>getdebug_</code>). <code>getDebugSetting()</code> (5320-5396) strips the 9-character prefix, compares case-insensitively with the whitelist, and formats according to the control type.</p>
+
+<h2>Client differences</h2>
+<p>CoolVL's whitelist (mkrlinterface.cpp 265-269) lacks <code>WindLightUseAtmosShaders</code>, although Henri's readme says it was added. In CoolVL <code>@getdebug_windlightuseatmosshaders</code> returns an empty string. Formatting is otherwise the same (CoolVL 6265-6354).</p>

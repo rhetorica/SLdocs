@@ -1,0 +1,65 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "tplocal",
+  "kind": "behaviour",
+  "title": "@tplocal",
+  "summary": "Limits local teleports (destinations under 256 m away horizontally) to a maximum distance, 1.5 m by default.",
+  "aliases": [],
+  "categories": ["Teleport", "Movement"],
+  "related": ["tploc", "sittp", "tplm", "unsit"],
+  "status": ["experimental"],
+  "forms": ["=n/y"],
+  "options": ["none", "float: maximum distance in metres (modifier, capped at 256)"],
+  "modifiers": [{"name": "Local Teleport Distance", "type": "float", "default": 1.5, "max": 256, "add_default_on_empty": true, "combine": "minimum"}],
+  "flags": ["experimental"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "184-185"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvdefines.h", "lines": "84-85"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "355-397"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/lltoolpie.cpp", "lines": "706, 784"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llfloaterpathfindinglinksets.cpp", "lines": "578"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@tplocal=n</code> limits short-range teleports, such as double-click teleport, a map click nearby, or Firestorm's "teleport to" commands, to destinations within a small radius of the avatar: 1.5 m by default. A numeric option sets a different radius.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@tplocal=&lt;n|y&gt;
+@tplocal:&lt;distance&gt;=&lt;n|y&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>distance</var> (optional)</dt>
+<dd>Float, in metres. Values are kept per object in the "Local Teleport Distance" modifier, and the smallest is used. The effective value is capped at 256 m. The plain form adds the default of 1.5 m.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Experimental:</strong> only available while <code>RLVaExperimentalCommands</code> is on (the default).</li>
+<li>A teleport is "local" if the destination is less than 256 m away <em>horizontally</em>. The <code>@tplocal</code> limit is then measured in <em>3D</em> (a Firestorm change, so straight-up teleports can't bypass it), and the distance must be strictly less than the limit.</li>
+<li>Non-local teleports are not affected; use <a href="tploc.html">@tploc</a> for those.</li>
+<li>Restrictions held by the object whose command is being processed are ignored, so the object can still move the user with <a href="tpto.html">@tpto</a>.</li>
+<li>The default is 1.5 m in this tree (<code>RLV_MODIFIER_TPLOCAL_DEFAULT</code>, Firestorm FIRE-37059).</li>
+<li>Firestorm's pathfinding floaters behave as if nothing were selected while <code>@tplocal</code> is active (to stop their teleport-to function).</li>
+<li>No exceptions, no <code>_sec</code> form.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@tplocal=n");      // only tiny hops
+llOwnerSay("@tplocal:10=n");   // a different object allows up to 10 m - the 1.5 m still wins</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="tploc.html">@tploc</a>, <a href="sittp.html">@sittp</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 184 – <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE_OR_MODIFIER&gt;("tplocal", RLV_BHVR_TPLOCAL, BHVR_EXPERIMENTAL)</code>; modifier at 185 (<code>RlvBehaviourModifierCompMin</code>).</li>
+<li>Constants: <code>rlvdefines.h</code> 84-85 (default 1.5, max 256).</li>
+<li>Check: <code>RlvActions::canTeleportToLocal</code>, <code>rlvactions.cpp</code> 355-381 (<code>llmin(value, RLV_MODIFIER_TPLOCAL_MAX)</code>); local classification <code>isLocalTp</code> 390-397.</li>
+</ul>

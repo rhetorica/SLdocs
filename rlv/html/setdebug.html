@@ -1,0 +1,63 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "setdebug",
+  "kind": "behaviour",
+  "title": "@setdebug",
+  "summary": "Prevents the user from changing the few debug settings that RLV can force (AvatarSex, RenderResolutionDivisor) and blocks forced changes from other objects.",
+  "aliases": [],
+  "categories": ["Viewer control"],
+  "related": ["setdebug_", "getdebug_", "setenv"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "434"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "784-793"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1286-1291"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2296-2306"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloatersettingsdebug.cpp", "lines": "118-142"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloatersettingsdebug.cpp", "lines": "205-215"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2785-2801"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1463-1466"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@setdebug=n</code> locks the debug settings that RLV is allowed to force through <a href="setdebug_.html">@setdebug_…=force</a>. RLV uses a whitelist, so only those settings are protected; every other debug setting stays editable.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@setdebug=&lt;y|n&gt;</code></pre>
+
+<h2>Specification</h2>
+<ul>
+<li>In the Debug Settings floater, changes to whitelisted settings (<code>AvatarSex</code>, <code>RenderResolutionDivisor</code>) are ignored, and "Reset to default" is disabled for <em>every</em> setting.</li>
+<li><code>VertexShaderEnable</code> and <code>WindLightUseAtmosShaders</code> can't be changed in the floater while @setdebug or <a href="setenv.html">@setenv</a> is active. When @setdebug is added, both are switched on (unless <code>RestrainedLoveNoSetEnv</code> is set) (Marine).</li>
+<li><code>@setdebug_…=force</code> commands are ignored while any object holds @setdebug, <em>except</em> when the force comes from an object whose own @setdebug is the only one: the issuer's restriction is lifted for the duration of the command and then re-added.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li>Lifting and re-adding the issuer's own restriction emits <code>/setdebug=y</code> and <code>/setdebug=n</code> to <a href="notify.html">@notify</a> listeners.</li>
+<li>The lock only covers the debug-settings floater. <span class="unverified">Other UI that writes the same settings (for example the appearance editor for <code>AvatarSex</code>) isn't checked.</span></li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setdebug=n,setdebug_renderresolutiondivisor:8=force");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="setdebug_.html">@setdebug_…</a>, <a href="getdebug_.html">@getdebug_…</a>, <a href="setenv.html">@setenv</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Whitelist <code>mAllowedSetDebug</code> is built in the constructor (RRInterface.cpp:791-793). Floater checks: llfloatersettingsdebug.cpp:121-141 and 211-214.</li>
+<li>Force bypass for the issuing object: RRInterface.cpp:2296-2306 (<code>isAllowed</code>/<code>remove</code>/<code>contains</code>/<code>add</code>).</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL has the same force bypass logic (mkrlinterface.cpp:2785-2801). <span class="unverified">CoolVL's debug-settings floater checks weren't compared.</span></li>
+<li>Marine's add hook forcing <code>VertexShaderEnable</code>/<code>WindLightUseAtmosShaders</code> on doesn't exist in CoolVL.</li>
+</ul>

@@ -1,0 +1,70 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "setenv",
+  "kind": "behaviour",
+  "title": "@setenv",
+  "summary": "Prevents the user from changing their environment (sky, water, day cycle) and blocks @setenv_ force commands from other objects.",
+  "aliases": [],
+  "categories": ["Environment", "Viewer control"],
+  "related": ["setenv_", "getenv_", "setdebug"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "145-163"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "433"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1272-1285"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2283-2295"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "423-430"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llinventorybridge.cpp", "lines": "8230-8252"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "10570-10720"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llstartup.cpp", "lines": "504"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "538-555"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1317-1320"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1431-1435"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2768-2784"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1494-1497"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@setenv=n</code> stops the user from changing their local environment, so that environment effects forced by a script (see <a href="setenv_.html">@setenv_…</a>) stay in place.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@setenv=&lt;y|n&gt;</code></pre>
+
+<h2>Specification</h2>
+<p>In Marine's viewer, while @setenv is active:</p>
+<ul>
+<li>the environment floaters (fixed sky, fixed water, day-cycle editor, "My Environments", "Adjust current environment", post-process) are closed when the restriction is added and can't be reopened;</li>
+<li>the World &gt; Environment menu entries and applying environment settings from inventory are disabled;</li>
+<li><code>VertexShaderEnable</code> and <code>WindLightUseAtmosShaders</code> are switched on when the restriction is added, and can't be switched off in Debug Settings;</li>
+<li><code>@setenv_…=force</code> from other objects is ignored. The issuing object can still force changes, because its own @setenv is lifted around the change.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li>If the user enabled the debug setting <code>RestrainedLoveNoSetEnv</code>, <code>@setenv=n</code> is silently not stored (Marine) or blacklisted (CoolVL), and all <code>@setenv_…</code> commands are ignored. Check with <code>@getdebug_restrainedlovenosetenv</code>.</li>
+<li>The self-bypass for force commands emits <code>/setenv=y</code> then <code>/setenv=n</code> to <a href="notify.html">@notify</a> listeners.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setenv=n,setenv_preset:midnight=force");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="setenv_.html">@setenv_…</a>, <a href="getenv_.html">@getenv_…</a>, <a href="setdebug.html">@setdebug</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Cached flag <code>mContainsSetenv</code> (RRInterface.cpp:433). The floater blocking is in <code>RRHelper::preventFloater</code> (145-163). The add hook is at 1272-1285, and returns before storing when <code>sRRNoSetEnv</code> is set.</li>
+<li>Enforcement is spread over llagent.cpp (<code>enable_environment</code> param <code>setenv</code>), llviewermenu.cpp, llinventorybridge.cpp, llenvmanager.cpp, and the environment floaters.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>When the restriction is added, CoolVL turns off <code>UseLocalEnvironment</code> and <code>UseParcelEnvironment</code> (mkrlinterface.cpp:1431-1435). Marine instead closes the environment floaters and forces the shader settings on.</li>
+<li>With <code>RestrainedLoveNoSetEnv</code>, CoolVL treats every <code>setenv*</code> command as blacklisted and doesn't even register it in its command table. Marine accepts the command but doesn't store or execute it.</li>
+</ul>

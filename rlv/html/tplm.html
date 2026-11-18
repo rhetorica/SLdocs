@@ -1,0 +1,54 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "tplm",
+  "kind": "behaviour",
+  "title": "@tplm",
+  "summary": "Stops the user teleporting by landmark, which also blocks teleporting home.",
+  "aliases": [],
+  "categories": ["Teleportation"],
+  "related": ["tploc", "tplocal", "tplure", "unsit", "showloc"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "4729-4750"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "665-674"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "145-161"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "399-410"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterdestinations.cpp", "lines": "60-80"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llagent.cpp", "lines": "6555-6570"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "735-738"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "594-597"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@tplm=n</code> is in force, the user can't teleport using a landmark. Teleporting home is also a landmark teleport in the viewer, so <strong>"Teleport Home" is blocked as well</strong>. In Marine's viewer the Destinations guide is closed and disabled too.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@tplm=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>The spec says <code>@tplm</code> also covers picks and "any other preset location". In the code, it blocks only teleports made through <code>teleportViaLandmark</code>: landmarks, and home (the null landmark). Teleports from picks, search results and SLURLs normally go through location teleports, which <a href="tploc.html">@tploc</a> controls.</li>
+<li>Landmark teleports are also refused while the avatar is seated under <a href="unsit.html">@unsit</a>, and (Marine) before login has completed.</li>
+<li>Scripts can still send the avatar elsewhere with <a href="tpto.html">@tpto</a>, which <code>@tplm</code> doesn't block.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@tplm=n,tploc=n,tplure=n");   // no self-teleporting at all</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: <code>LLAgent::doTeleportViaLandmark()</code> returns early when the startup state isn't <code>STATE_STARTED</code>, when <code>contains("tplm")</code>, or when sitting under <code>@unsit</code> (llagent.cpp:4729-4750).</li>
+<li><code>tplm</code> feeds the combined flag <code>mContainsTp</code> (RRInterface.cpp:665-674), which disables the "destinations" toolbar action (llagent.cpp:399-410), refuses the Destinations floater (RRInterface.cpp:145-161) and closes it (llfloaterdestinations.cpp:60-80).</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>The semantics are the same. CoolVL (llagent.cpp:6555-6570) also refuses while the teleport/progress screen is showing. It keeps <code>mContainsTp</code> (mkrlinterface.cpp:735-738) as a per-account setting, <code>RestrainedLoveTPOK</code>, for use at login, and has no Destinations guide.</p>
+
+<h2>See also</h2>
+<ul><li><a href="tploc.html">@tploc</a>, <a href="tplocal.html">@tplocal</a>, <a href="tplure.html">@tplure</a>, <a href="tpto.html">@tpto</a></li></ul>

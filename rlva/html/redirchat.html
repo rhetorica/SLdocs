@@ -1,0 +1,77 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "redirchat",
+  "kind": "behaviour",
+  "title": "@redirchat",
+  "summary": "Redirects the user's public chat to one or more private channels instead of saying it aloud.",
+  "aliases": [],
+  "categories": ["Chat"],
+  "related": ["rediremote", "sendchat", "sendchannel", "emote"],
+  "status": [],
+  "forms": ["=n/y", "=add/rem"],
+  "options": ["<channel> (required, positive integer)"],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "131"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "1261-1298, 1306-1334, 1683-1694"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "815-830, 977-1022"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/fsnearbychathub.cpp", "lines": "180-215"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "188-213"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvcommon.cpp", "lines": "726-758"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@redirchat:&lt;channel&gt;=n</code> intercepts what the user types into nearby chat (channel 0) and sends it to <var>channel</var> instead, where a script can listen, rewrite it (for a gag, say) and relay it. Several redirect channels can be active at once; the text goes to all of them.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@redirchat:&lt;channel&gt;=&lt;n|add&gt;
+@redirchat:&lt;channel&gt;=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>channel</var></dt>
+<dd>Required. A positive integer other than <code>DEBUG_CHANNEL</code>. Each distinct channel is a separate entry.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>Only public chat that <a href="sendchat.html">@sendchat</a> would filter is redirected. Text that passes the chat filter, i.e. <code>((OOC))</code> (if allowed by settings) and lines starting with <code>/</code> of up to 7 characters, is said normally. Emotes are not redirected by <code>@redirchat</code>; see <a href="rediremote.html">@rediremote</a>.</li>
+<li>Redirected text is sent unfiltered and shouted (100 m range) on each channel, and is <strong>not</strong> said in public at all, even if every redirect channel is blocked by <a href="sendchannel.html">@sendchannel</a>; then the message simply vanishes.</li>
+<li>Long messages are truncated to 1023 bytes, unless the <code>RLVaSplitRedirectChat</code> debug setting (default off) is on, in which case they are split on spaces into several messages.</li>
+<li>Chat volume (whisper/shout) is ignored for the redirect, and no chat animation is played.</li>
+<li>While redirected, the typing indicator is not sent unless the <code>RLVaShowRedirectChatTyping</code> setting (default off) is enabled.</li>
+<li>Chat typed directly on <code>DEBUG_CHANNEL</code> is refused while <code>@redirchat</code> is held (for non-emotes), because viewers show it like public chat.</li>
+<li>Gestures that speak on channel 0 go through the same path, <span class="unverified">so their chat is redirected as well</span>.</li>
+<li>No <code>_sec</code> form. The channel entry is stored in RLVa's exception table, but it is reference-counted as a restriction.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer CH = 31337;
+default
+{
+    state_entry()
+    {
+        llListen(CH, "", llGetOwner(), "");
+        llOwnerSay("@redirchat:" + (string)CH + "=add");
+    }
+    listen(integer c, string n, key id, string msg)
+    {
+        llSay(0, llGetDisplayName(llGetOwner()) + " mumbles: mmmph mmph");
+    }
+}</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 131 as a plain <code>RLV_TYPE_ADDREM</code> entry; legacy handling in <code>rlvhandler.cpp</code> 1683-1694 (<code>VERIFY_OPTION_REF</code>, <code>addException(obj, bhvr, channel)</code>).</li>
+<li>Redirect: <code>RlvHandler::redirectChatOrEmote</code>, <code>rlvhandler.cpp</code> 1306-1334, called from <code>send_chat_from_viewer</code> (<code>llfloaterimnearbychat.cpp</code> 977-1022; Firestorm's <code>fsnearbychathub.cpp</code> 180-215). Sending via <code>RlvUtil::sendChatReply</code>/<code>sendChatReplySplit</code>, <code>rlvcommon.cpp</code> 726-758.</li>
+<li>Typing indicator: <code>RlvActions::canSendTypingStart</code>, <code>rlvactions.cpp</code> 207-213. Channel checks: <code>canSendChannel</code>, 188-193.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="rediremote.html">@rediremote</a>, <a href="sendchat.html">@sendchat</a>, <a href="sendchannel.html">@sendchannel</a>, <a href="emote.html">@emote</a></li>
+</ul>

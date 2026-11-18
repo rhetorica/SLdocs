@@ -1,0 +1,49 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "touchthis",
+  "kind": "behaviour",
+  "title": "@touchthis",
+  "summary": "Stops the user touching one particular object (in-world, attachment or HUD), given by its key.",
+  "aliases": [],
+  "categories": ["Touch"],
+  "related": ["touchme", "touchworld", "touchhud", "touchall", "editobj"],
+  "status": [],
+  "forms": [":<uuid>=add/rem"],
+  "options": ["<uuid> (root key of the object that may not be touched)"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6196-6199"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7355-7358"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1327-1330"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@touchthis:&lt;uuid&gt;=add</code> stops the user touching the object with that key. It works on in-world objects, attachments and HUDs. Because the target is named in the command, one object can lock another.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@touchthis:&lt;uuid&gt;=&lt;add|rem&gt;     (=n/=y also work)</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>uuid</var></dt><dd>Key of the object's <em>root</em> prim. The check compares this with the root of whatever prim was clicked, so a child prim's key won't match.</dd></dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>The target object can override this with <a href="touchme.html">@touchme</a>, which is checked first.</li>
+<li>This is also the way to lock a single HUD. The form <code>@touchhud:&lt;uuid&gt;</code> is an exception, not a restriction (see <a href="touchhud.html">@touchhud</a>).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// A cage controller makes its door unclickable for the captive
+llOwnerSay("@touchthis:" + (string)door_root_key + "=add");</code></pre>
+
+<h2>Implementation notes</h2>
+<p>Marine: the last test in <code>canTouch()</code> is <code>contains("touchthis:" + rootID)</code> (RRInterface.cpp:6196-6199).</p>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL. CoolVL tests it earlier in the sequence (mkrlinterface.cpp:7355-7358), with the same result.</p>
+
+<h2>See also</h2>
+<ul><li><a href="touchme.html">@touchme</a>, <a href="touchhud.html">@touchhud</a>, <a href="touchworld.html">@touchworld</a>, <a href="touchall.html">@touchall</a></li></ul>

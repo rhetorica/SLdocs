@@ -1,0 +1,60 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "tprequest",
+  "kind": "behaviour",
+  "title": "@tprequest",
+  "summary": "Automatically declines incoming teleport requests (requests to be teleported to the user), except from exception avatars.",
+  "aliases": ["tprequest_sec"],
+  "categories": ["Teleport", "Communication"],
+  "related": ["tplure", "accepttprequest", "showloc", "permissive"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["none", "uuid: exception (avatar whose requests are still allowed)"],
+  "flags": ["strict", "extended"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "187"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "326-329"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llimprocessing.cpp", "lines": "2081-2098"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@tprequest=n</code> stops other residents from successfully asking to be teleported to the user. Incoming teleport requests (<code>IM_TELEPORT_REQUEST</code>) are dropped, and the requester gets an automatic reply. <code>@tprequest:&lt;uuid&gt;=n</code> lets requests from that avatar through.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@tprequest=&lt;n|y&gt;
+@tprequest:&lt;uuid&gt;=&lt;n|y&gt;      add/remove an exception
+@tprequest_sec=&lt;n|y&gt;         strict version</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var> (optional)</dt>
+<dd>Avatar key whose requests are still shown. Not reference counted.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>The blocked requester receives the same busy-mode reply as for <a href="tplure.html">@tplure</a> ("The Resident is currently prevented from accepting. Please try again later."), and the user sees nothing.</li>
+<li>Unlike <code>@tplure</code>, this check doesn't involve <a href="unsit.html">@unsit</a>. Granting a request moves the other person, not the user.</li>
+<li>Sending teleport requests is not restricted by this behaviour.</li>
+<li>Requests that get through have their message replaced by <code>(Hidden)</code> under <a href="showloc.html">@showloc</a>.</li>
+<li>Strict mode works as for <a href="tplure.html">@tplure</a>.</li>
+<li>Flagged <code>BHVR_EXTENDED</code> (part of RLVa's extended set; no runtime effect).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@tprequest=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="tplure.html">@tplure</a>, <a href="accepttprequest.html">@accepttprequest</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 187 – <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE_OR_EXCEPTION&gt;("tprequest", RLV_BHVR_TPREQUEST, BHVR_STRICT | BHVR_EXTENDED)</code>.</li>
+<li>Check: <code>RlvActions::canAcceptTpRequest</code>, <code>rlvactions.cpp</code> 326-329; enforced at <code>llimprocessing.cpp</code> 2084-2091.</li>
+</ul>
