@@ -645,8 +645,6 @@ class Expander:
             na, nb = _num(a), _num(b)
             eq = (na == nb) if (na is not None and nb is not None) else (a == b)
             return argn(1) if eq else argn(2)
-        if key == "#iferror":
-            return argn(1, first_s) if 'class="error"' in first_s else (argn(1) if len(rest) > 1 and False else (argn(1, first_s) if 'class="error"' in first_s else (argn(1) if False else (rest and len(rest) > 1 and argn(1)) or first_s if False else (argn(1) if len(rest) > 1 and not False else first_s) if 'class="error"' not in first_s and len(rest) > 1 and False else (first_s if len(rest) < 2 else argn(1)))))
         if key == "#expr":
             try:
                 return fmt_num(eval_expr(first_s))
@@ -776,11 +774,7 @@ PF_MAGIC = {"lc", "uc", "lcfirst", "ucfirst", "padleft", "padright", "anchorenco
             "int", "ns", "formatnum", "plural"}
 
 
-def _fix_iferror(self, key, first, rest, frame):
-    pass
-
-
-# The #iferror line above is unreadable; replace with a clean implementation.
+# #iferror is implemented as a wrapper.
 _orig_pf = Expander.parser_function
 
 
@@ -1033,13 +1027,6 @@ def tpl_issue(ex, a, ident):
 @override("LSL Function/Head")
 def tpl_head(ex, a):
     capture_head(ex, a)
-    return ""
-
-
-@override("LSL Function", "LSL Function/Headless", "LSL Event", "LSL Constant", "LSL Generic")
-def tpl_page(ex, a):
-    # Page-level templates are only emulated when invoked from the page itself.
-    builder = PAGE_BUILDERS[ex._current_page_tpl] if getattr(ex, "_current_page_tpl", None) else None
     return ""
 
 
