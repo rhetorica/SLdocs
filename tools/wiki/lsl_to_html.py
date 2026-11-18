@@ -1096,6 +1096,12 @@ def tpl_drop(ex, a):
     return ""
 
 
+@override("Quaternion")
+def tpl_quaternion(ex, a):
+    # Template:Quaternion is not in the snapshot; on the Quaternion page it stands for the keyword itself.
+    return "<b>quaternion</b>"
+
+
 @override("User")
 def tpl_user(ex, a):
     n = a.s(1)
@@ -1175,6 +1181,8 @@ def run_mode(ex, a):
     elif mode == "user":
         ex.vars["moded"] = "u" + ex.V("moded")
     if a.s("deprecated"):
+        ex.vars["_deprecated_by"] = a.s("deprecated")
+        ex.vars["_deprecated_text"] = a.s("deprecated_text")
         ex.invoke("LSL Generic/deprecated", {"1": a.s("deprecated"), "text": a.s("deprecated_text")})
     a("inject-2")
 
@@ -1395,7 +1403,7 @@ def build_constant(ex, a):
     ex.vars["issues"] = ex.V("issues") + "\n" + a("issues")
     ex.vars["also_tests"] = ex.V("also_tests") + "\n" + a("also_tests")
     doc = dict(kind="constant", name=name, type=typ, subtype=a.s("subtype"), value=ex.V("rvalue"),
-               hvalue=ex.V("hvalue"), cvalue=ex.V("cvalue"), comment=a.s("comment") or ex.V("comment"),
+               hvalue=ex.V("hvalue"), cvalue=ex.V("cvalue"), comment=a.s("comment"),
                desc="\n".join(x for x in (a("desc").strip(), ex.V("desc").strip()) if x),
                float=a("float") + ex.V("float"),
                blocks=[x for x in (a("pa") + ex.V("pa"), a("pb") + ex.V("pb"), a("pc") + ex.V("pc"), a("pd") + ex.V("pd")) if x.strip()],
@@ -1638,7 +1646,12 @@ class Renderer:
         text = do_quotes(text) + trail
         href = self.resolve(t)
         if href is None:
-            return text
+            anc = t.split("#", 1)[1].strip() if "#" in t else ""
+            if anc and norm_title(anc) in self.local:
+                href = self.local[norm_title(anc)]
+                self.links.append(href)
+            else:
+                return text
         return self.tok('<a href="%s">%s</a>' % (html.escape(href), text))
 
     def elink(self, m):
@@ -1904,8 +1917,12 @@ class Renderer:
     # ---- markers ------------------------------------------------------------
     @staticmethod
     def restore_markers(h):
+        def raw(m):
+            return MARKER_RE.sub(raw, MARKERS[int(m.group(2))][2])
+
         def rep(m):
             tag, attrs, content = MARKERS[int(m.group(2))]
+            content = MARKER_RE.sub(raw, content)
             if tag in ("syntaxhighlight", "source"):
                 lm = re.search(r"lang\s*=\s*[\"']?([\w+#-]+)", attrs or "")
                 lang = CODE_LANGS.get(lm.group(1).lower(), "text") if lm else "lsl"
@@ -2007,6 +2024,13 @@ def sanitize(h, mode="section"):
         cls = t.get("class") or []
         if "display:none" in st or "hidden-text" in cls:
             t.decompose()
+    for tbl in soup.find_all("table"):
+        if tbl.parent is not None and tbl.parent.name in ("tr", "table", "tbody", "thead"):
+            td = soup.new_tag("td")
+            tbl.wrap(td)
+            if td.parent.name != "tr":
+                tr = soup.new_tag("tr")
+                td.wrap(tr)
     for t in soup.find_all(True):
         if t.decomposed:
             continue
@@ -2083,6 +2107,9 @@ def sanitize(h, mode="section"):
             nxt = nxt.next_sibling
         if nxt is None and par is not None and par.name in ("p", "li", "dd", "td", "th", "[document]"):
             br.decompose()
+    for h in soup.find_all(["h2", "h3", "h4"]):
+        if not h.get_text(strip=True):
+            h.decompose()
     for tr in soup.find_all("tr"):
         if not tr.find(["td", "th"]):
             tr.decompose()
@@ -2206,11 +2233,24 @@ class Page:
                 if nxt is None or (nm and int(nm.group(1)) <= int(m.group(1))):
                     continue
             res.append(p)
-        return sanitize("\n".join(res), "none")
+        out = sanitize("\n".join(res), "none")
+        for a_, b_ in (("See Also", "See also"), ("Deep Notes", "Deep notes"), ("Useful Snippets", "Useful snippets")):
+            out = re.sub(r"<h([234])>\s*%s\s*</h\1>" % a_, r"<h\1>%s</h\1>" % b_, out)
+        return out
 
 
 def nonempty(*xs):
     return any(x and re.sub(r"\x01ROW\x02[\x02\s]*\x01", "", x).strip() for x in xs)
+
+
+def unmark(text):
+    """Replace strip markers by their raw content (for text placed in code blocks)."""
+    for _ in range(5):
+        n = MARKER_RE.sub(lambda m: MARKERS[int(m.group(2))][2], text)
+        if n == text:
+            break
+        text = n
+    return html.unescape(text)
 
 
 def signature_for(head, kind):
@@ -2221,7 +2261,7 @@ def signature_for(head, kind):
         sig = "%s %s(%s);" % (head.get("return_type") or "void", head["func"], " " + ps + " " if ps else "")
     if head.get("signature_extra"):
         sig += "\n" + head["signature_extra"]
-    return sig
+    return unmark(sig)
 
 
 def params_dl(R, params):
@@ -2238,13 +2278,28 @@ def params_dl(R, params):
     return "\n".join(out)
 
 
+def has_toplevel_rows(txt):
+    depth = 0
+    for line in txt.split("\n"):
+        t = line.strip()
+        if re.match(r":*\s*\{\|", t):
+            depth += 1
+        elif t.startswith("|}"):
+            depth -= 1
+            if depth < 0:
+                return True
+        elif depth == 0 and t[:1] in ("|", "!"):
+            return True
+    return False
+
+
 def see_also(pg, R, ex, groups, header="", footer=""):
     blocks = []
     if header.strip():
         blocks.append(R.render(header))
     for title, txt in groups:
         if nonempty(txt):
-            if re.search(r"(?m)^\s*[|!]", txt):
+            if has_toplevel_rows(txt):
                 opens = 1 + len(re.findall(r"(?m)^\s*:*\s*\{\|", txt))
                 closes = len(re.findall(r"(?m)^\s*\|\}", txt))
                 h = R.render("{|\n" + txt + "\n|}" * max(0, opens - closes))
@@ -2303,7 +2358,12 @@ def notice_html(R, ex, kind_word):
     if "r" in moded:
         out.append("<p><strong>LSL feature request.</strong> The described %s does not exist. This article is a feature request.</p>" % kind_word)
     if "d" in moded:
-        out.append("<p><strong>Deprecated.</strong></p>")
+        by = ex.V("_deprecated_by")
+        txt = "This %s has been deprecated" % kind_word
+        if by and by != "none":
+            txt += ", please use [[%s]] instead" % by
+        txt += ". " + ex.V("gd_text") + ex.V("_deprecated_text")
+        out.append(re.sub(r"^<p>", "<p><strong>Deprecated.</strong> ", R.render(txt), count=1))
     return "\n".join(out)
 
 
@@ -2316,6 +2376,25 @@ def statuses(ex):
     return st
 
 
+def facts_html(head, kind):
+    bits = []
+    if kind == "function":
+        if head.get("sleep"):
+            bits.append("Forced delay: %s seconds" % html.escape(head["sleep"]))
+        elif head.get("sleep_frame"):
+            bits.append("Forced delay: %s frame(s)" % html.escape(head["sleep_frame"]))
+        if head.get("complexity"):
+            bits.append("Complexity: %s" % html.escape(head["complexity"]))
+        if head.get("energy"):
+            bits.append("Energy: %s" % html.escape(head["energy"]))
+    else:
+        if head.get("event_id"):
+            bits.append("Event ID: %s" % html.escape(head["event_id"]))
+        if head.get("delay"):
+            bits.append("Delay: %s" % html.escape(head["delay"]))
+    return ("<p>%s.</p>" % ". ".join(bits)) if bits else ""
+
+
 def head_block(pg, R, head, kind, multi):
     """Syntax / Parameters / Return value for one head."""
     lvl = "h3" if not multi else "h4"
@@ -2324,6 +2403,7 @@ def head_block(pg, R, head, kind, multi):
         if head.get("desc", "").strip():
             pg.add(R.render(head["desc"]))
         pg.add('<pre><code class="language-lsl">%s</code></pre>' % html.escape(signature_for(head, kind)))
+        pg.add(facts_html(head, kind))
         if head["params"]:
             pg.add("<h4>Parameters</h4>")
             pg.add(params_dl(R, head["params"]))
@@ -2338,6 +2418,7 @@ def head_block(pg, R, head, kind, multi):
         return
     pg.h2("Syntax")
     pg.add('<pre><code class="language-lsl">%s</code></pre>' % html.escape(signature_for(head, kind)))
+    pg.add(facts_html(head, kind))
     if head["params"]:
         pg.h2("Parameters")
         pg.add(params_dl(R, head["params"]))
@@ -2444,7 +2525,7 @@ def assemble_constant(conv, item, ex, R, leftover):
         sig += "//" + plain(R.render(d["comment"], "inline"))
     if d["signature_extra"]:
         sig += "\n" + d["signature_extra"]
-    pg.add('<pre><code class="language-lsl">%s</code></pre>' % html.escape(sig))
+    pg.add('<pre><code class="language-lsl">%s</code></pre>' % html.escape(unmark(sig)))
     if d["blocks"]:
         pg.h2("Usage")
         for b in d["blocks"]:
@@ -2516,9 +2597,36 @@ def assemble_generic(conv, item, ex, R, leftover):
     return pg
 
 
+STD_H2 = {"specification", "caveats", "examples", "notes", "see also", "deep notes", "useful snippets", "constants",
+          "comments"}
+
+
+def syntax_headings(h):
+    """LSL Conditional pages put each syntax form in an <h2>; turn those into a Syntax section."""
+    soup = BeautifulSoup(h, "html.parser")
+    first = True
+    for el in soup.find_all("h2", recursive=False):
+        if el.get_text().strip().lower() in STD_H2:
+            break
+        pre = soup.new_tag("pre")
+        code = soup.new_tag("code", attrs={"class": "language-lsl"})
+        code.string = re.sub(r"\s+", " ", el.get_text()).strip()
+        pre.append(code)
+        if first:
+            hh = soup.new_tag("h2")
+            hh.string = "Syntax"
+            el.insert_before(hh)
+            first = False
+        el.replace_with(pre)
+    return str(soup)
+
+
 def assemble_freeform(conv, item, ex, R, text):
     pg = Page(conv, item)
-    pg.add(R.render(text, "freeform"))
+    h = R.render(text, "freeform")
+    if item.get("tpl") is None and item["kind"] == "flow-control" and ex.doc is None:
+        h = syntax_headings(h)
+    pg.add(h)
     footnotes_section(pg, R, ex)
     return pg
 
@@ -2712,9 +2820,34 @@ class Converter:
         # summary
         summary = ""
         sb = BeautifulSoup(body, "html.parser")
-        for p in sb.find_all("p", recursive=False):
-            t = re.sub(r"\s+", " ", p.get_text("")).strip()
-            if t and not t.startswith("Requires God Mode") and not t.startswith("Deprecated.") and not t.startswith("LSL feature request"):
+        skip = ("Requires God Mode", "Deprecated.", "LSL feature request")
+        section = None
+        cands = {None: [], "Syntax": [], "Return value": [], "*": []}
+        for el in sb.find_all(recursive=False):
+            if el.name == "h2":
+                section = el.get_text().strip()
+                continue
+            if el.name == "p" and section != "Examples":
+                t = re.sub(r"\s+", " ", el.get_text("")).strip()
+                if t and not t.startswith(skip):
+                    cands["*"].append(t)
+            if section in cands:
+                if el.name == "p":
+                    t = re.sub(r"\s+", " ", el.get_text("")).strip()
+                    if t and not t.startswith(skip):
+                        cands[section].append(t)
+                elif el.name == "table" and section == "Syntax":
+                    tds = el.find("tr").find_all("td") if el.find("tr") else []
+                    if tds:
+                        cands[section].append(re.sub(r"\s+", " ", tds[-1].get_text("")).strip())
+        if doc.get("kind") == "constant" and doc.get("desc", "").strip():
+            cands[None] = [plain(R.render(doc["desc"]))] + cands[None]
+        if doc.get("kind") == "function" and len(doc.get("heads", [])) > 1:
+            h = next((x for x in doc["heads"] if x["func"] == it["name"]), None)
+            if h and h.get("desc", "").strip():
+                cands[None] = [plain(R.render(h["desc"]))] + cands[None]
+        for t in cands[None] + cands["Syntax"] + cands["Return value"] + cands["*"]:
+            if t:
                 summary = first_sentence(t)
                 break
         st = statuses(ex)

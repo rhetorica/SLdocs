@@ -35,7 +35,7 @@ The very first bytes of each file are an HTML comment holding one JSON object:
 -->
 ```
 
-- It must be valid JSON. HTML comments can't contain `--`, so write that sequence inside JSON strings as `--`. A parser can take everything between `<!--sldocs` and the first `-->` and run `json.loads` on it.
+- It must be valid JSON. HTML comments can't contain `--`, so inside JSON strings write each hyphen of a double hyphen as the JSON escape `\u002d` (backslash, u, 0, 0, 2, d), giving `\u002d\u002d`. A parser can take everything between `<!--sldocs` and the first `-->` and run `json.loads` on it.
 - **Common keys** (all pages): `project` (`lsl`|`corrade`|`rlv`|`rlva`), `name`, `kind`, `title`, `summary` (one plain-text sentence), `aliases`, `categories`, `related` (names of other pages in the same project), `status` (any of `deprecated`, `unimplemented`, `god-mode`, `experimental`, `broken`, `removed`, `pre-release`), `sources`, `generated` (ISO date).
 - `kind` values:
   - LSL: `function`, `event`, `constant`, `type`, `operator`, `keyword`, `flow-control`
