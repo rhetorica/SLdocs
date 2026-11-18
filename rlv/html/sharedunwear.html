@@ -1,0 +1,49 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "sharedunwear",
+  "kind": "behaviour",
+  "title": "@sharedunwear",
+  "summary": "Prevents removing worn clothing, body parts or attachments whose inventory folder is inside the #RLV shared folder.",
+  "aliases": [],
+  "categories": ["Inventory", "Locking"],
+  "related": ["sharedwear", "unsharedunwear", "unsharedwear", "detachthis", "remoutfit"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5727-5754"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5848-5864"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5959-6067"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "6810-6830"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "398-405"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1040-1043"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@sharedunwear=n</code> locks on everything worn from the <code>#RLV</code> folder: items whose inventory folder is under #RLV can't be taken off. Items worn from elsewhere can still be removed (see <a href="unsharedunwear.html">@unsharedunwear</a>).</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sharedunwear=&lt;y|n&gt;</code></pre>
+
+<h2>Specification</h2>
+<ul>
+<li>Applies through <code>canDetachCategory(parent folder)</code>, which is consulted for attachments (<code>canDetach</code>, explained as "folder locked") and for clothing (<code>canUnwear</code>).</li>
+<li>Because detach and remove force commands check the same functions, <code>@detach…=force</code> and <code>@remoutfit=force</code> can't remove these items either.</li>
+<li>Items in a newly received folder are exempt unless the folder name starts with <code>~</code> (temporary #RLV folders).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@sharedunwear=n");   // everything worn from #RLV stays on</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="sharedwear.html">@sharedwear</a>, <a href="unsharedunwear.html">@unsharedunwear</a>, <a href="detachthis.html">@detachthis</a></li></ul>
+
+<h2>Implementation notes</h2>
+<p>Marine: <code>canDetachCategory</code> (RRInterface.cpp:5727-5754) returns false when the folder is shared and <code>contains("sharedunwear")</code>. It is called from <code>canUnwear(item)</code> (5848-5864), <code>canDetach(item)</code> (5959-5990) and <code>canDetachWithExplanation</code> (6000-6067).</p>
+
+<h2>Client differences</h2>
+<p>The enforcement in CoolVL is the same (mkrlinterface.cpp:6823-6826). However, CoolVL's command table registers <code>sharedwear</code>, <code>unsharedwear</code> and <code>unsharedunwear</code> but <em>not</em> <code>sharedunwear</code> (mkrlinterface.cpp:401-405). <span class="unverified">So in CoolVL, @sharedunwear probably can't be blacklisted and doesn't appear in <code>@getcommand</code> replies, although it still works.</span></p>
