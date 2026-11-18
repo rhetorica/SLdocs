@@ -1,0 +1,54 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "showhovertext",
+  "kind": "behaviour",
+  "title": "@showhovertext",
+  "summary": "Hides the floating hover text (llSetText) of one specific prim.",
+  "aliases": [],
+  "categories": ["Names", "Vision"],
+  "related": ["showhovertextall", "showhovertexthud", "showhovertextworld", "showloc", "shownames"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["<uuid>"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "698-708"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1304-1306"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1404-1406"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llhudtext.cpp", "lines": "268-285"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llhudtext.cpp", "lines": "585-595"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1452-1455"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1422-1425"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@showhovertext:&lt;uuid&gt;=n</code> blanks the hover text above one prim, for example to hide a status display from the wearer while others can still read it.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@showhovertext:&lt;uuid&gt;=&lt;y|n&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>uuid</var></dt><dd>The UUID of the prim that carries the text (the prim that called <code>llSetText</code>, which may be a child prim, not necessarily the root).</dd></dl>
+
+<h2>Specification</h2>
+<ul>
+<li>When the restriction is added or removed, that prim's text is refreshed at once. While it is active, any text set on that prim is replaced by an empty string.</li>
+<li>Applies to in-world objects and HUDs alike.</li>
+<li>Without a UUID option, the restriction is stored but matches nothing, so it has no effect.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// From inside the prim whose text should be hidden from its wearer
+llOwnerSay("@showhovertext:" + (string)llGetKey() + "=n");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="showhovertextall.html">@showhovertextall</a>, <a href="showhovertexthud.html">@showhovertexthud</a>, <a href="showhovertextworld.html">@showhovertextworld</a></li></ul>
+
+<h2>Implementation notes</h2>
+<p>Marine: <code>LLHUDText::setString</code> (llhudtext.cpp:280) tests <code>contains("showhovertext:" + mSourceObject-&gt;getID())</code>. The add/remove hooks call <code>updateOneHudText</code> (RRInterface.cpp:698-708) for the given UUID.</p>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL.</p>

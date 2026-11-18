@@ -1,0 +1,56 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "viewnote",
+  "kind": "behaviour",
+  "title": "@viewnote",
+  "summary": "Stops the user opening notecards; notecards already open stay open.",
+  "aliases": [],
+  "categories": ["Inventory"],
+  "related": ["viewscript", "viewtexture", "showinv"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "453"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llpreviewnotecard.cpp", "lines": "91-100"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llinventorybridge.cpp", "lines": "7040-7050"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llpanelobjectinventory.cpp", "lines": "1055-1060"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "1318-1330"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewertexteditor.cpp", "lines": "1188-1192"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llinventoryactions.cpp", "lines": "1281"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llpanelinventory.cpp", "lines": "1230-1236"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "768-771"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@viewnote=n</code> is in force, the user can't open notecards: from their inventory, from an object's contents, or from the "Open" button of a received inventory offer. Notecard windows that are already open are not closed.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@viewnote=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Marine typo:</strong> the check for notecards embedded in another notecard tests the behaviour <code>viewnotecard</code>, not <code>viewnote</code> (llviewertexteditor.cpp:1188-1192). It therefore never matches. <span class="unverified">Clicking an embedded notecard still reaches the "copy to inventory" dialog, but the preview window refuses to build anyway (see Implementation notes), so the user still can't read it.</span> Sending <code>@viewnotecard=n</code> happens to activate that one check.</li>
+<li>Already open notecards stay readable. Issue the restriction before handing over a notecard.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@viewnote=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: cached in <code>mContainsViewNote</code> (RRInterface.cpp:453). <code>LLPreviewNotecard::postBuild()</code> force-closes any new notecard preview while it is set (llpreviewnotecard.cpp:91-100). This is the catch-all.</li>
+<li>Earlier checks avoid opening at all: the inventory bridge (llinventorybridge.cpp:7040-7050), object contents (llpanelobjectinventory.cpp:1055-1060) and offer "Open" (llviewermessage.cpp:1318-1330, a crash fix noted as KKA-879).</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL checks <code>@viewnote</code> when opening from the inventory (llinventoryactions.cpp:1281) and from object contents (llpanelinventory.cpp:1230-1236). Its preview floater has no catch-all, and no check for embedded notecards or offer "Open" buttons was found. <span class="unverified">Notecards may therefore still be openable by those routes in CoolVL.</span></li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="viewscript.html">@viewscript</a>, <a href="viewtexture.html">@viewtexture</a>, <a href="showinv.html">@showinv</a></li></ul>
