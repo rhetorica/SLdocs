@@ -1,0 +1,62 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "viewscript",
+  "kind": "behaviour",
+  "title": "@viewscript",
+  "summary": "Stops the user opening scripts; in both clients it also closes the viewer's own RLV status/console window.",
+  "aliases": [],
+  "categories": ["Inventory"],
+  "related": ["viewnote", "viewtexture", "showinv", "edit"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "445"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "564-569"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "154"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llpreviewscript.cpp", "lines": "528-536"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llpreviewscript.cpp", "lines": "1829-1837"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llpreviewscript.cpp", "lines": "2253-2261"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llinventorybridge.cpp", "lines": "7808-7814"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llpanelobjectinventory.cpp", "lines": "966-971"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "1389-1394"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewertexteditor.cpp", "lines": "1194-1198"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llinventoryactions.cpp", "lines": "1459"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llpanelinventory.cpp", "lines": "1112"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/hbfloaterrlv.cpp", "lines": "528-535"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "774-777"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@viewscript=n</code> is in force, the user can't open scripts, whether from their inventory, from an object's contents, as an embedded item, or by "Open" on a received offer. Script windows that are already open are not closed.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@viewscript=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Not in the spec:</strong> both clients also use this restriction to shut the user out of the viewer's own RLV inspection window. In Marine's viewer that is the RLV console floater (<code>rlv_console</code>, Kokua-derived), which is closed and refused while <code>@viewscript</code> is active, unless the command came from the console itself. In CoolVL it is Henri's RLV status floater (<code>HBFloaterRLV</code>), which closes on every draw.</li>
+<li>In Marine's viewer the restriction is enforced when the script editor is built (<code>postBuild</code>), so new and "live" (in-object) script editors are also refused.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@viewscript=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: cached in <code>mContainsViewScript</code> (RRInterface.cpp:445). <code>postBuild</code> of <code>LLScriptEdCore</code>, <code>LLPreviewLSL</code> and <code>LLLiveLSLEditor</code> force-closes the window (llpreviewscript.cpp:528-536, 1829-1837, 2253-2261). There are earlier checks in the inventory bridge, object contents, offer "Open" and embedded items (see sources).</li>
+<li>The RLV console is closed by <code>refreshCachedVariable</code> (RRInterface.cpp:564-569) and refused by <code>RRHelper::preventFloater</code> (RRInterface.cpp:154). That console is part of the Kokua-derived <code>kokuarlvfloaters</code> code shipped in Marine's tree.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL checks only when opening from the inventory (llinventoryactions.cpp:1459) and from object contents (llpanelinventory.cpp:1112). <span class="unverified">There is no catch-all in its script editor, so other routes (embedded items, offers) may remain open.</span></li>
+<li>The window it closes is CoolVL's own RLV floater (hbfloaterrlv.cpp:528-535), not a console.</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="viewnote.html">@viewnote</a>, <a href="viewtexture.html">@viewtexture</a>, <a href="showinv.html">@showinv</a></li></ul>
