@@ -1,0 +1,88 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "setenv",
+  "kind": "behaviour",
+  "title": "@setenv",
+  "summary": "Locks the environment: only the holding object can change it, and the user's environment editors are closed and disabled.",
+  "aliases": [],
+  "categories": [
+    "Environment"
+  ],
+  "related": [
+    "setenv_",
+    "getenv_",
+    "setdebug"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y"
+  ],
+  "options": {
+    "type": "RLV_OPTION_NONE"
+  },
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "145"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "358-360"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "470-502"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2495-2535"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "403-407"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@setenv=n</code> is held:</p>
+<ul>
+<li>the environment floaters (<code>env_adjust_snapshot</code>, <code>env_edit_extdaycycle</code>, the fixed sky and water editors including Firestorm's variants, and My Environments) are closed and cannot be opened;</li>
+<li>RLVa copies the current local sky into the viewer's "edit" environment slot and selects it, which also locks out third-party tools (quick preferences, Phototools) that change the environment;</li>
+<li>only the holder can use <a href="setenv_.html">@setenv_…=force</a>, and its changes go to that private copy.</li>
+</ul>
+<p>When the restriction is released, the edit slot is cleared and the user's own local environment is selected again.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@setenv=&lt;n|y|add|rem&gt;</code></pre>
+<h2>Caveats</h2>
+<ul>
+<li>Only one object can hold <code>@setenv</code> at a time; a second <code>@setenv=n</code>, from any object including the holder, fails with <code>RLV_RET_FAILED_LOCK</code>.</li>
+<li>If the user enabled <code>RestrainedLoveNoSetEnv</code> (read at start-up), the behaviour is flagged blocked and <code>@setenv=n</code> fails with <code>RLV_RET_FAILED_DISABLED</code>. The <code>@setenv_…</code> force commands are not blocked by that setting.</li>
+</ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setenv=n,setenv_daytime:0=force");</code></pre>
+<h2>See also</h2>
+<ul><li><a href="setenv_.html">@setenv_…</a>, <a href="getenv_.html">@getenv_…</a>, <a href="setdebug.html">@setdebug</a></li></ul>
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourGenericToggleProcessor&lt;RLV_BHVR_SETENV, RLV_OPTION_NONE&gt;("setenv")</code>, <code>rlvhelper.cpp:145</code>; NoSetEnv blocking <code>rlvhelper.cpp:358-360</code>.</li>
+<li>Single-holder lock <code>rlvhandler.cpp:496-502</code>; blocked check <code>rlvhandler.cpp:470-474</code>; toggle <code>rlvhandler.cpp:2495-2535</code>.</li>
+</ul>

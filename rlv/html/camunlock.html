@@ -1,0 +1,116 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "camunlock",
+  "kind": "behaviour",
+  "title": "@camunlock",
+  "summary": "Prevents unlocking the camera from the avatar (no Alt-focus, orbiting or camera presets).",
+  "aliases": [],
+  "categories": [
+    "Camera and vision"
+  ],
+  "related": [
+    "setcam_unlock",
+    "camdistmax",
+    "camdistmin"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "=add/rem"
+  ],
+  "options": [],
+  "supported_by": [
+    "marine-2.09.35.00",
+    "coolvl-2.09.29.30"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "455-459"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "650-654"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llagentcamera.cpp",
+      "lines": "402-410"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/lltoolfocus.cpp",
+      "lines": "220-240"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llfloatercamera.cpp",
+      "lines": "653-660"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llviewermenu.cpp",
+      "lines": "7325"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/mkrlinterface.cpp",
+      "lines": "1436-1439"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/llagent.cpp",
+      "lines": "572-580"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/lltoolfocus.cpp",
+      "lines": "180-190"
+    },
+    {
+      "type": "spec",
+      "ref": "rlv/RestrainedLoveAPI.txt",
+      "lines": "327-336"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@camunlock</code> is active the camera stays locked behind the avatar: the user cannot Alt-click to focus elsewhere, cannot orbit
+or pan away from the avatar, and cannot switch camera presets. Because the simulator keeps a locked camera in line of sight of the avatar, this is
+an effective way to stop people looking through walls. <a href="setcam_unlock.html">@setcam_unlock</a> is a synonym (either one locks the camera).</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@camunlock=&lt;y/n&gt;</code></pre>
+<h2>Specification</h2>
+<ul>
+<li>When the restriction is added (or removed) Marine's viewer switches to the rear-view camera preset and resets the view.</li>
+<li><code>unlockView()</code> is refused, so focusing on objects is impossible. Alt-dragging with the camera tool is refused; <span class="unverified">plain left-click dragging on one's own avatar or attachments in third person gets special handling in the focus tool and may still be allowed</span>.</li>
+<li>The camera floater's preset buttons do nothing, and the corresponding menu entries are disabled.</li>
+<li>Any option is ignored by the checks: only the bare name counts.</li>
+</ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@camunlock=n");</code></pre>
+<h2>See also</h2>
+<ul><li><a href="setcam_unlock.html">@setcam_unlock</a></li><li><a href="camdistmax.html">@camdistmax</a></li></ul>
+<h2>Implementation notes</h2>
+<ul><li>Cached as <code>mContainsCamunlock</code>/<code>mContainsSetcamUnlock</code>, combined into <code>mContainsLockedCamera</code>
+(<code>RRInterface.cpp:455-459</code>); preset switch and view reset at <code>:650-654</code> (runs on add and on remove).</li>
+<li>Checks: <code>llagentcamera.cpp:402-410</code> (<code>unlockView</code>), <code>lltoolfocus.cpp:220-240</code>, <code>llfloatercamera.cpp:653-660</code>,
+<code>llviewermenu.cpp:7325</code>.</li></ul>
+<h2>Client differences</h2>
+<ul><li>CoolVL only calls <code>resetView()</code> when the restriction is added (<code>mkrlinterface.cpp:1436-1439</code>), with no preset switch and nothing
+on removal; its checks use <code>contains("camunlock") || contains("setcam_unlock")</code> directly (<code>llagent.cpp:572-580</code>,
+<code>lltoolfocus.cpp:180-190</code>). <span class="unverified">CoolVL does not appear to have a camera-preset floater to block.</span></li></ul>

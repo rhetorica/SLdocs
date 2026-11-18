@@ -1,0 +1,107 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "camavdist",
+  "kind": "behaviour",
+  "title": "@camavdist",
+  "summary": "Renders every other avatar beyond the given distance as a black silhouette.",
+  "aliases": [],
+  "categories": [
+    "Camera and vision"
+  ],
+  "related": [
+    "camdrawmax",
+    "camdrawalphamax",
+    "shownames",
+    "shownametags"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "=add/rem"
+  ],
+  "options": [
+    "distance in metres"
+  ],
+  "supported_by": [
+    "marine-2.09.35.00",
+    "coolvl-2.09.29.30"
+  ],
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "6338-6500",
+      "note": "updateCameraLimits"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llvoavatar.cpp",
+      "lines": "4408-4428"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llvoavatar.cpp",
+      "lines": "11280-11310"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llvoavatar.cpp",
+      "lines": "11360-11373"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/mkrlinterface.cpp",
+      "lines": "7487-7497"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/mkrlinterface.cpp",
+      "lines": "7766-7807",
+      "note": "avatarVisibility"
+    },
+    {
+      "type": "spec",
+      "ref": "rlv/RestrainedLoveAPI.txt",
+      "lines": "339-342"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@camavdist</code> makes all other avatars further away than the given distance look as if they were visually muted: drawn as a flat
+silhouette (impostor) with no detail, coloured black.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@camavdist:&lt;distance_m&gt;=&lt;y/n&gt;</code></pre>
+<h2>Parameters</h2>
+<dl><dt><var>distance_m</var></dt><dd>Distance in metres; the smallest value issued wins. An omitted option counts as 1.5 m; 0 turns every other
+avatar into a silhouette.</dd></dl>
+<h2>Specification</h2>
+<ul>
+<li>Distance is measured head to head (the user's head to the other avatar's head), not from the camera.</li>
+<li>Only fully rezzed avatars are affected. The user's own avatar never is.</li>
+<li>Impostor rendering is forced on while the restriction exists, even if the user set the impostor limit to “no limit”.</li>
+<li>If camdraw spheres are fully opaque (alphamax ≥ 1) and the avatar is beyond them, it is not rendered at all rather than as a silhouette.</li>
+</ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Can only make out people within 5 m
+llOwnerSay("@camavdist:5=n");</code></pre>
+<h2>See also</h2>
+<ul><li><a href="camdrawmax.html">@camdrawmax</a></li><li><a href="shownames.html">@shownames</a></li></ul>
+<h2>Implementation notes</h2>
+<ul><li>Stored by the generic <code>add()</code>/<code>remove()</code>; any behaviour starting with <code>cam</code> or <code>setcam</code> triggers <code>updateCameraLimits()</code> (<code>RRInterface.cpp:1306-1314</code>, <code>:1418-1420</code>), which recomputes every limit from scratch (<code>:6338-6500</code>) and then calls <code>checkCameraLimits(true)</code> (<code>:6312-6336</code>).</li><li>Values are aggregated with <code>getMin()</code>/<code>getMax()</code> (<code>:940-1006</code>).</li><li><code>mShowavsDistMax = getMin("camavdist")</code>, <code>RRInterface.cpp:6341</code>; impostors forced at <code>:6484-6496</code>.</li>
+<li>Silhouette decision: <code>LLVOAvatar::computeUpdatePeriod()</code> <code>llvoavatar.cpp:4408-4428</code> (sets <code>mRenderAsSilhouette</code>),
+used by <code>shouldImpostor()</code>/<code>needsImpostorUpdate()</code> <code>:11280-11310</code>; “no limit” override <code>:11360-11373</code>.</li></ul>
+<h2>Client differences</h2>
+<ul><li>CoolVL uses <code>avatarVisibility()</code> (<code>mkrlinterface.cpp:7766-7807</code>) to mark avatars as RLV-muted (jelly-doll style).
+Its distance is computed as <code>getPositionGlobal() - posGlobal(avatar) - getPositionGlobal()</code>, i.e. the negated <em>global</em> position of the
+other avatar rather than a distance from the user. <span class="unverified">If that reading is right, in CoolVL @camavdist (and the camdrawmax
+visibility test) effectively affects every avatar regardless of how close it is.</span></li>
+<li>CoolVL measures from the avatar's character position, not the head.</li></ul>
