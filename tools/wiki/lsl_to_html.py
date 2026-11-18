@@ -2477,7 +2477,9 @@ def assemble_generic(conv, item, ex, R, leftover):
     pg = Page(conv, item)
     pg.add(notice_html(R, ex, item["kind"]))
     if leftover.strip():
-        pg.add(R.render(leftover))
+        lo = R.render(leftover, "freeform")
+        lo = re.sub(r"^\s*<h2>\s*Description\s*</h2>\s*", "", lo)
+        pg.add(lo)
     title = ex.V("alt_title") or ex.V("header_title")
     if title.strip():
         pg.h2("Syntax")
