@@ -1,0 +1,105 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "setcam_avdistmin",
+  "kind": "behaviour",
+  "title": "@setcam_avdistmin",
+  "summary": "Sets a minimum distance between the camera and the avatar (experimental).",
+  "aliases": [
+    "camdistmin"
+  ],
+  "categories": [
+    "Camera"
+  ],
+  "related": [
+    "setcam_avdistmax",
+    "getcam_avdistmin",
+    "setcam_origindistmin",
+    "setcam"
+  ],
+  "status": [
+    "experimental"
+  ],
+  "forms": [
+    "=n/y"
+  ],
+  "options": {
+    "type": "RLV_OPTION_MODIFIER",
+    "value": "float (metres)"
+  },
+  "flags": [
+    "experimental"
+  ],
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "199-202"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "223-224"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "48-92"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llagentcamera.cpp",
+      "lines": "2176-2250"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2284-2290"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18",
+  "modifiers": [
+    "Camera - Avatar Distance (Min)"
+  ]
+}
+-->
+<p><code>@setcam_avdistmin:&lt;distance&gt;=n</code> keeps the camera at least <var>distance</var> metres from your avatar's head while in third-person or follow mode.</p>
+<p>This is an <strong>experimental</strong> RLVa command. It exists only while the viewer setting <code>RLVaExperimentalCommands</code> is enabled (the default is on); the setting is read when the behaviour dictionary is built at start-up.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@setcam_avdistmin:&lt;distance&gt;=&lt;n|y|add|rem&gt;
+@camdistmin:&lt;distance&gt;=&lt;n|y&gt;      (deprecated synonym)</code></pre>
+<h2>Parameters</h2>
+<dl><dt><var>distance</var></dt><dd>Required float, metres.</dd></dl>
+<h2>Specification</h2>
+<p><strong>How the clamp works</strong> (third-person and follow camera modes only):</p>
+<ul>
+<li>Avatar distance (<code>setcam_avdistmin</code>/<code>max</code>) is measured from your avatar's head. Origin distance (<a href="setcam_origindistmin.html">setcam_origindistmin</a>/<a href="setcam_origindistmax.html">max</a>) is measured from the default camera focus point.</li>
+<li>If avatar min equals avatar max, the camera is "slammed" to that distance from the head and origin limits are ignored.</li>
+<li><span class="unverified">Otherwise, if any origin limit is set, only the origin limits are applied and the avatar limits are skipped entirely</span>; if no origin limit is set, the avatar limits apply.</li>
+<li>Focus offset changes (for example alt-zoom) that would move past the limit are refused, to stop the camera warping.</li>
+</ul><p><strong>Several objects:</strong> each object's value is kept separately (keyed by object and option text) and one value is chosen as the effective one: <strong>largest</strong> minimum wins. Removing the restriction needs the same option text with <code>=y</code>; an object's values are also dropped when it releases all its restrictions.</p><p><strong>Under <a href="setcam.html">@setcam</a>:</strong> when an object holds <code>@setcam</code> it becomes the "primary object" for all camera modifiers, and its own value takes precedence over values from other objects, whatever the normal min/max ordering would say.</p>
+<h2>Caveats</h2>
+<ul>
+<li>The deprecated synonym <code>camdistmin</code> is <em>not</em> flagged experimental, so it keeps working even when <code>RLVaExperimentalCommands</code> is off and <code>setcam_avdistmin</code> is not available.</li>
+<li>Any non-zero effective minimum also prevents mouselook, and the camera is kicked out of mouselook when the value changes.</li>
+</ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setcam_avdistmin:2=n");</code></pre>
+<h2>See also</h2>
+<ul><li><a href="setcam_avdistmax.html">@setcam_avdistmax</a>, <a href="getcam_avdistmin.html">@getcam_avdistmin</a>, <a href="setcam_origindistmin.html">@setcam_origindistmin</a>, <a href="setcam.html">@setcam</a></li></ul>
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_MODIFIER&gt;("setcam_avdistmin", …, BHVR_EXPERIMENTAL)</code> with modifier "Camera - Avatar Distance (Min)" (default 0, no auto-add, CompMax; handler kicks out of mouselook), <code>rlvhelper.cpp:199-200</code>; synonym <code>rlvhelper.cpp:223</code>.</li>
+<li>Limits: <code>RlvActions::getCameraAvatarDistanceLimits</code>, <code>rlvactions.cpp:79-92</code>; clamp in <code>llagentcamera.cpp:2176-2207</code>; focus guard <code>llagentcamera.cpp:2235-2250</code>. Mouselook: <code>rlvactions.cpp:48-57</code>, <code>rlvhandler.cpp:2284-2290</code>, <code>llagentcamera.cpp:2490-2493</code>.</li>
+</ul>

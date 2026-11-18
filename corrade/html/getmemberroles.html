@@ -1,0 +1,155 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "getmemberroles",
+  "kind": "command",
+  "title": "getmemberroles",
+  "page_title": "Get Member Roles",
+  "summary": "The getmemberroles command returns a CSV list of role names that a group member belongs to.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [],
+  "status": [],
+  "permissions": [
+    "group"
+  ],
+  "group_abilities": [],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "firstname",
+      "required": true
+    },
+    {
+      "name": "lastname",
+      "required": true,
+      "note": "or agent by agent UUID"
+    },
+    {
+      "name": "agent",
+      "required": true,
+      "alternative_to": [
+        "firstname",
+        "lastname"
+      ]
+    },
+    {
+      "name": "target",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "A group name or UUID.",
+          "description": "The group to act upon. If this parameter is omitted, then the command acts upon the configured group passed to the group parameter."
+        }
+      ]
+    }
+  ],
+  "since": "7.34",
+  "changelog": [
+    {
+      "date": "21 May 2016",
+      "entries": [
+        "Release 9.78 - added optional parameter target."
+      ]
+    },
+    {
+      "date": "21 December 2014",
+      "entries": [
+        "Release 7.34 - added."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/getmemberroles",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/getmemberroles",
+      "revision": "2025-10-29T07:14:22+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "required_parameters_text": "group, password, firstname, lastname (or agent by agent UUID)",
+  "index_entry": {
+    "parameters": "group, password, firstname, lastname (or agent by agent UUID)",
+    "permissions": "group",
+    "changes": "Release 9.78 - added optional parameter target."
+  }
+}
+-->
+<p><strong>21 May 2016</strong></p>
+<ul>
+<li>Release 9.78 - added optional parameter <code>target</code>.</li>
+</ul>
+<p><strong>21 December 2014</strong></p>
+<ul>
+<li>Release 7.34 - added.</li>
+</ul>
+<p>The <code>getmemberroles</code> command returns a CSV list of role names that a group member belongs to.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>getmemberroles</code></td><td><code>group</code>, <code>password</code>, <code>firstname</code>, <code>lastname</code> (or <code>agent</code> by agent UUID)</td><td><code>group</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            // returns the roles that the
+            // avatar named "Johnny Bravo"
+            // belongs to for the given group
+            "command", "getmemberroles",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "firstname", "Johnny",
+            "lastname", "Bravo",
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Optional Parameter</th><th>Possible Value</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>target</code></td><td>A group name or UUID.</td><td>The group to act upon. If this parameter is omitted, then the command acts upon the configured group passed to the <code>group</code> parameter.</td>
+</tr></tbody></table>
+<h2 id="tutorial">Tutorial</h2>
+<p>The Linden Lab / Second Life grid protocol states that everyone inside a group is in the <code>Everyone</code> role regardless of what other roles they may be in. Similarly, you can only remove someone from the <code>Everyone</code> role by ejecting them from the group.</p>
+<p>It would be superfluous for Corrade to tell you that someone is in the <code>Everyone</code> role - because if they are not, then that person is not inside the group in the first place.</p>
+<p>The following is a short pseudocode to determine:</p>
+<ul>
+<li>if an agent is in the group</li>
+<li>the roles of that agent</li>
+</ul>
+<p>given an issued <code>getmemberroles</code> command.</p>
+<pre><code class="language-text">if(success == False) {
+     if(status == 19862) {
+        // agent is not in group
+        return;
+    }
+    // some other error occurred with status not 19862
+    return;
+}
+if(success == True) {
+    // agent is in group
+    if(data is empty or undefined) {
+        // agent is only in Everyone role
+        return;
+    }
+    // agent is in the Everyone role and other roles
+    return;
+}</code></pre>
+<p>Note that the correct way to branch on Corrade error messages is to test the <code>status</code> key for the numeric value because the numeric values are and will be unique regardless of the Corrade version whereas the English message <code>agent not in group</code> may change or be localised.</p>

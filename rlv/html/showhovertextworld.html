@@ -1,0 +1,51 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "showhovertextworld",
+  "kind": "behaviour",
+  "title": "@showhovertextworld",
+  "summary": "Hides all hovertext that isn't on a HUD: in-world objects and worn attachments.",
+  "aliases": [],
+  "categories": ["Name tags and hovertext"],
+  "related": ["showhovertextall", "showhovertexthud", "showhovertext"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llhudtext.cpp", "lines": "278-283"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "440"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1297-1306"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llstartup.cpp", "lines": "1905-1920"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llhudtext.cpp", "lines": "583-595"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1434-1437"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@showhovertextworld=n</code> is in force, every hovertext that isn't on a HUD attachment is blanked. That covers rezzed objects and the attachments worn by the user and by other avatars. Hovertext over the user's HUDs stays readable.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@showhovertextworld=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>The spec says the restriction hides hovertext "over their in-world objects". In the code it covers <em>all</em> non-HUD hovertext, whoever owns the object.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Keep HUD status readable but hide all floating labels in the world
+llOwnerSay("@showhovertextworld=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Cached in <code>mContainsShowhovertextworld</code> (RRInterface.cpp:440). <code>LLHUDText::setString()</code> blanks the text when <code>!mOnHUDAttachment</code> and the flag is on (llhudtext.cpp:278-283).</li>
+<li>Marine's viewer also issues this behaviour as part of the temporary "login blinding" set (llstartup.cpp:1905-1920, comment "KKA-810 / RLV_146"). At login the viewer applies a batch of restrictions under a randomly generated "Viewer Startup" object UUID, and the garbage collector removes them once the real attachments have sent their own restrictions.</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>The logic is the same. The refresh caveat described on <a href="showhovertextall.html">@showhovertextall</a> applies to CoolVL. CoolVL has no login-blinding restriction set; it queues all commands until the avatar is fully rezzed instead.</p>
+
+<h2>See also</h2>
+<ul><li><a href="showhovertextall.html">@showhovertextall</a>, <a href="showhovertexthud.html">@showhovertexthud</a>, <a href="showhovertext.html">@showhovertext</a></li></ul>

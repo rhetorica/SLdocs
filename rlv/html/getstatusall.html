@@ -1,0 +1,96 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getstatusall",
+  "kind": "query",
+  "title": "@getstatusall",
+  "summary": "Replies on a chat channel with every restriction currently held by any object, optionally filtered by a substring and joined with a custom separator.",
+  "aliases": [],
+  "categories": ["Information"],
+  "related": ["getstatus", "notify", "clear"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": ["[<part_of_rule>][;<separator>]"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1749-1842"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2396-2451"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2606-2640"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1816-1823"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2922-2970"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "3167-3200"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "205-210"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@getstatusall</code> asks the viewer for the full list of RLV restrictions the avatar is under, regardless of which object issued them. It is the all-objects counterpart of <a href="getstatus.html">@getstatus</a>, which only lists the restrictions held by the calling object. The viewer replies immediately on the given channel.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getstatusall[:&lt;part_of_rule&gt;[;&lt;separator&gt;]]=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>part_of_rule</var></dt>
+<dd>Optional. Only restrictions whose stored text <em>contains</em> this string (anywhere, not only at the start) are listed. For example <code>tp</code> matches <code>tploc</code>, <code>tplure</code>, <code>sittp</code> and <code>notify:2222;tp</code>.</dd>
+<dt><var>separator</var></dt>
+<dd>Optional. Replaces the default <code>/</code> separator. It is everything after the first <code>;</code> in the option. An empty separator falls back to <code>/</code>.</dd>
+<dt><var>channel</var></dt>
+<dd>The channel the reply is sent on. Use a non-zero integer.</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>A string with each restriction <em>preceded</em> by the separator, so a non-empty reply always starts with the separator (for example <code>/fly/sendim/sendim:1234…/tploc</code>). An empty string means no matching restrictions. Each entry is the restriction as stored: the behaviour name, plus <code>:</code> and the option if one was given (for example <code>recvim:&lt;uuid&gt;</code> or <code>notify:2222;tp</code>). Because commands are lower-cased before they are stored, every entry is lower case. Entries are listed in the order of the internal map, which is sorted by the issuing object's UUID; restrictions from the same object appear together, but the UUIDs themselves are not included.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The reply always starts with the separator. <code>llParseString2List</code> handles this, <code>llParseStringKeepNulls</code> gives an empty first element.</li>
+<li>To give a separator without a filter, the colon is still needed: <code>@getstatusall:;#=2222</code>.</li>
+<li>Replies on positive channels are sent as shouted chat from the avatar and truncated to 1023 characters (Marine) or 1022 characters (CoolVL). Replies on negative channels go through <code>ScriptDialogReply</code> and are truncated to 254 (Marine) or 253 (CoolVL) characters. Avatars under many restrictions can easily exceed this; use <var>part_of_rule</var> to narrow the query.</li>
+<li>The reply includes the restrictions held by the viewer's own temporary "Viewer Startup" pseudo-object during login, until the garbage collector clears them.</li>
+<li>The commas that separate several commands in one <code>llOwnerSay</code> are split before parsing, so a separator cannot be a comma.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer CHAN = 98765;
+default
+{
+    state_entry()
+    {
+        llListen(CHAN, "", llGetOwner(), "");
+        llOwnerSay("@getstatusall:tp=" + (string)CHAN);
+        llSetTimerEvent(30.0);   // non-RLV viewers never answer
+    }
+    listen(integer c, string n, key id, string msg)
+    {
+        list rules = llParseString2List(msg, ["/"], []);
+        llOwnerSay("Teleport-related restrictions: " + llList2CSV(rules));
+        llSetTimerEvent(0.0);
+    }
+    timer() { llSetTimerEvent(0.0); }
+}</code></pre>
+
+<h2>Notes</h2>
+<p>A query is not stored as a restriction and is not reported by <a href="notify.html">@notify</a>.</p>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getstatus.html">@getstatus</a>: the same list, limited to the calling object.</li>
+<li><a href="notify.html">@notify</a>: get told when restrictions change instead of polling.</li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: <code>RRInterface::reallyHandleCommand</code> (RRInterface.cpp:1839-1842) handles <code>getstatusall</code> by nulling the caller UUID and calling <code>getStatus</code>. <code>getStatus</code> (2606-2640) iterates over the whole <code>mSpecialObjectBehaviours</code> multimap when the UUID is null and does a substring match (<code>find(rule) != -1</code>) on each entry.</li>
+<li>The separator is split at the first <code>;</code> of the option (2611-2619). An empty separator becomes <code>/</code>, with the comment "Prevent a hack to force the avatar to say something".</li>
+<li><code>answerOnChat</code> (2396-2451): a channel of 0 is only accepted when the command came from the avatar itself (the Kokua-derived RLV console); for objects it is refused. Positive channels use <code>ChatFromViewer</code> with <code>CHAT_TYPE_SHOUT</code>; negative channels use <code>ScriptDialogReply</code>.</li>
+<li>During login (startup state before <code>STATE_CLEANUP</code>), commands are queued in <code>mRetainedCommands</code> and answered later (1792-1813). Only <code>@version*</code> queries are answered early.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL (mkrlinterface.cpp:1820-1823, 3167-3200) has the same logic and output.</li>
+<li>CoolVL refuses channel 0 from every source. Marine accepts channel 0 when the avatar itself issues the command, and sends the reply to its RLV console.</li>
+<li>Truncation limits differ by one character (Marine 1023/254, CoolVL 1022/253).</li>
+</ul>

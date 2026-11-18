@@ -1,0 +1,65 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "versionnum",
+  "kind": "query",
+  "title": "@versionnum",
+  "summary": "Replies with the RLV API version as a single integer on a chat channel.",
+  "aliases": [],
+  "categories": ["Version checking"],
+  "related": ["version", "versionnew", "versionnumbl"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterfaceVersion.h"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1773-1832"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.h", "lines": "34-35"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1793-1796"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "66-71"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@versionnum=&lt;channel&gt;</code> makes the viewer say the version of the RLV API it implements, as a bare integer. This is the recommended way to detect RLV and to check which features it has. The number is the API version, not the host viewer's version.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@versionnum=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>channel</var></dt><dd>A non-zero integer. A negative channel is recommended so the user can't fake the reply from the chat bar.</dd></dl>
+
+<h2>Return value</h2>
+<p>For API version X.Y.Z.P the reply is X·10<sup>6</sup> + Y·10<sup>4</sup> + Z·10<sup>2</sup> + P, written as an integer with no separators. Marine 2.09.35.00 replies <code>2093500</code>. CoolVL 2.09.29.30 replies <code>2092930</code>. Neither reply includes the blacklist; use <a href="versionnumbl.html">@versionnumbl</a> for that.</p>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer CH = -99331;
+default
+{
+    state_entry()
+    {
+        llListen(CH, "", llGetOwner(), "");
+        llOwnerSay("@versionnum=" + (string)CH);
+        llSetTimerEvent(60.0);
+    }
+    listen(integer c, string n, key id, string m)
+    {
+        llSetTimerEvent(0.0);
+        if ((integer)m &gt;= 2092900) llOwnerSay("API 2.9.29 or later: @sitground is available");
+    }
+    timer() { llSetTimerEvent(0.0); llOwnerSay("No RLV."); }
+}</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine replies with the literal <code>RR_VERSION_NUM</code> from RRInterfaceVersion.h (<code>"2093500"</code>). It goes through the early version path in <code>reallyHandleCommand</code> (RRInterface.cpp:1773-1832).</li>
+<li>CoolVL replies with <code>RL_VERSION_NUM</code> (<code>"2092930"</code>, mkrlinterface.h:34) from <code>handleCommand</code> (mkrlinterface.cpp:1793-1796).</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>The two clients report different numbers (2093500 and 2092930) because they implement different API versions. Otherwise there are no differences, apart from the shared channel and early-reply handling described on <a href="version.html">@version</a>.</p>
+
+<h2>See also</h2>
+<ul><li><a href="versionnumbl.html">@versionnumbl</a>, <a href="versionnew.html">@versionnew</a>, <a href="version.html">@version</a></li></ul>

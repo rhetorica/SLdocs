@@ -1,0 +1,76 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "edit",
+  "kind": "behaviour",
+  "title": "@edit",
+  "summary": "Prevents the user from editing objects, with optional per-object exceptions.",
+  "aliases": [],
+  "categories": ["Building", "World interaction"],
+  "related": ["editobj", "editattach", "editworld", "rez", "interact", "fartouch", "showloc"],
+  "status": [],
+  "forms": ["=n/y", "=add/rem"],
+  "options": ["<uuid> (exception: an object that may still be edited)"],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "108"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "1796-1826, 2060-2083"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "415-426, 436-483, 681-686"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvcommon.cpp", "lines": "858-883"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llselectmgr.cpp", "lines": "5168-5185"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/lltoolselect.cpp", "lines": "88-110"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@edit=n</code> stops the user from editing (selecting in build mode) any object, rezzed or attached. Exceptions added with <code>@edit:&lt;uuid&gt;=add</code> name individual linksets that remain editable.</p>
+<p>It is the umbrella of a family of four edit restrictions that all feed the same check (<code>RlvActions::canEdit</code>): <a href="editobj.html">@editobj</a> (block specific objects), <a href="editattach.html">@editattach</a> (block attachments) and <a href="editworld.html">@editworld</a> (block rezzed objects).</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@edit=&lt;n|add&gt;               restrict editing
+@edit=&lt;y|rem&gt;               lift the restriction
+@edit:&lt;uuid&gt;=&lt;add|n&gt;       allow editing the object &lt;uuid&gt;
+@edit:&lt;uuid&gt;=&lt;rem|y&gt;       remove that exception</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var></dt>
+<dd>Optional. The UUID of an object that stays editable. The check compares it with the <em>root</em> prim of the object being edited (<code>getRootEdit()</code>), so give the root prim's key to cover a whole linkset. The option must parse as a UUID or the command fails with an option error.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>The option type is <code>RLV_OPTION_NONE_OR_EXCEPTION</code>: the plain form is reference-counted as a restriction, the exception form is not. Exceptions are stored globally, so an exception added by any object applies against every object's <code>@edit</code>.</li>
+<li><code>@edit</code> has no <code>_sec</code> variant, and <a href="permissive.html">@permissive</a> has no effect on it: exceptions are always honoured permissively.</li>
+<li>When the restriction first comes into force the viewer turns off <em>Highlight Transparent</em>, closes the beacons floater and leaves build mode. While it is held the beacons floater cannot be opened and Highlight Transparent stays unavailable (<code>canHighlightTransparent</code> also checks <a href="showloc.html">@showloc</a>).</li>
+<li>The build floater remains reachable as long as the user may still rez (<code>RlvActions::canBuild</code> requires both <code>@edit</code> and <a href="rez.html">@rez</a> to block it).</li>
+<li>Deleting and returning objects is also blocked for objects the user owns or can modify while <code>@edit</code> or <code>@rez</code> is held (<code>rlvCanDeleteOrReturn</code>).</li>
+<li>Edit checks are deliberately not subject to <a href="fartouch.html">@fartouch</a> distance checks inside <code>canEdit</code>; however the selection tool separately refuses to select objects beyond the fartouch range.</li>
+<li>Selecting an object that cannot be edited is turned into a deselect; rectangle (drag) selection is disabled entirely when nothing at all can be edited (<code>@edit</code> without exceptions, or <code>@editattach</code> plus <code>@editworld</code>).</li>
+<li>Inventory actions that open an object's contents (e.g. "Open" on a prim, editing worn items from inventory) use the same per-object check.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// No editing, except this very object's linkset
+llOwnerSay("@edit=n,edit:" + (string)llGetLinkKey(LINK_ROOT) + "=add");</code></pre>
+
+<h2>Notes</h2>
+<ul>
+<li>Per-object rule (<code>RlvActions::canEdit(pObj)</code>): an object is editable if (no <code>@edit</code>, or its root is an <code>@edit</code> exception) and (no <code>@editobj</code>, or its root is not listed by <code>@editobj</code>) and (it is an attachment and <code>@editattach</code> is not held, or it is rezzed and <code>@editworld</code> is not held).</li>
+<li>An <code>@edit</code> exception does not override <code>@editobj</code>, <code>@editattach</code> or <code>@editworld</code>.</li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 108 as <code>RlvBehaviourGenericToggleProcessor&lt;RLV_BHVR_EDIT, RLV_OPTION_NONE_OR_EXCEPTION&gt;</code>; option handling in <code>rlvhandler.cpp</code> 1796-1826; toggle handler 2060-2083.</li>
+<li>Checks: <code>rlvactions.cpp</code> 436-483 (<code>canEdit</code> for check types All/Some/Nothing and per-object), 415-426 (<code>canBuild</code>), 681-686 (<code>canHighlightTransparent</code>); <code>rlvcommon.cpp</code> 858-883 (delete/return).</li>
+<li>Call sites include <code>llselectmgr.cpp</code> 5168-5185, <code>lltoolselect.cpp</code> 88-110, <code>lltoolface.cpp</code> 113, <code>llglsandbox.cpp</code> 85 and 272, <code>llviewermenu.cpp</code> 4208, <code>llfloateropenobject.cpp</code> 109 and <code>llviewerobject.cpp</code> 7341.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="editobj.html">@editobj</a>, <a href="editattach.html">@editattach</a>, <a href="editworld.html">@editworld</a></li>
+<li><a href="rez.html">@rez</a>, <a href="interact.html">@interact</a>, <a href="fartouch.html">@fartouch</a></li>
+</ul>

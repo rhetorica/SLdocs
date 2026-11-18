@@ -1,0 +1,384 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "directorysearch",
+  "kind": "command",
+  "title": "directorysearch",
+  "page_title": "Search Directory Services",
+  "summary": "Corrade is able to search directory services for classifieds, events, groups, land, people and places.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [
+    "getparcelinfodata"
+  ],
+  "status": [],
+  "permissions": [
+    "directory"
+  ],
+  "group_abilities": [],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "type",
+      "required": true,
+      "values": [
+        {
+          "value": "classified, event, group, land, people, places",
+          "description": "The directory search type."
+        },
+        {
+          "value": "classified",
+          "optional_parameter": "data",
+          "structure": "Classified"
+        },
+        {
+          "value": "classified",
+          "optional_parameter": "name",
+          "structure": "A string to search the name by."
+        },
+        {
+          "value": "event",
+          "optional_parameter": "data",
+          "structure": "Event Search Data"
+        },
+        {
+          "value": "event",
+          "optional_parameter": "name",
+          "structure": "A string to search the name by."
+        },
+        {
+          "value": "group",
+          "optional_parameter": "data",
+          "structure": "Group Search Data"
+        },
+        {
+          "value": "group",
+          "optional_parameter": "name",
+          "structure": "A string to search the name by."
+        },
+        {
+          "value": "land",
+          "optional_parameter": "data",
+          "structure": "Directory Parcel"
+        },
+        {
+          "value": "land",
+          "optional_parameter": "flags",
+          "structure": "Optional land find flags. Assumed to be set to SortAsc if not supplied."
+        },
+        {
+          "value": "land",
+          "optional_parameter": "search",
+          "structure": "Optional search type flags. Assumed to be set to Any if not supplied."
+        },
+        {
+          "value": "land",
+          "optional_parameter": "price",
+          "structure": "An optional maximum price to search land parcels by."
+        },
+        {
+          "value": "land",
+          "optional_parameter": "area",
+          "structure": "An optional minimum land area to search parcels by."
+        },
+        {
+          "value": "land",
+          "optional_parameter": "page",
+          "structure": "A required parameter as the index of the data returned (please see the Notes section)."
+        },
+        {
+          "value": "people",
+          "optional_parameter": "data",
+          "structure": "Agent Search Data"
+        },
+        {
+          "value": "people",
+          "optional_parameter": "name",
+          "structure": "A string to search the name by."
+        },
+        {
+          "value": "places",
+          "optional_parameter": "data",
+          "structure": "Directory Parcel"
+        },
+        {
+          "value": "places",
+          "optional_parameter": "name",
+          "structure": "A string to search the name by."
+        }
+      ]
+    },
+    {
+      "name": "name",
+      "required": true
+    }
+  ],
+  "since": null,
+  "changelog": [
+    {
+      "date": "1 March 2019",
+      "entries": [
+        "C10 - added the optional flags, search, price and area parameters for land searches and require the page parameter for land searches."
+      ]
+    },
+    {
+      "date": "4 February 2015",
+      "entries": [
+        "Release 7.62 - The directorysearch now returns the full list of matches based on the supplied criteria - the old behavior is that only the first most relevant (based on a scoring system) match would be returned. This means that the directorysearch command can now be used to return a list of matches instead of a single match. The results are still sorted in the order of relevant with most relevant being returned first. Since the results can now be rather large depending on the search criteria, it is recommended to use sifting to return only partial results.",
+        "Release 7.62 - The timeout parameter is no longer used."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/directorysearch",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/directorysearch",
+      "revision": "2025-10-29T07:14:22+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "index_entry": {
+    "parameters": "group, password, type, name (The name parameter is optional for classified and event search type but required for all other search types.)",
+    "permissions": "directory",
+    "changes": "Release 7.62 - now returns a full list of matches."
+  }
+}
+-->
+<p><strong>1 March 2019</strong></p>
+<ul>
+<li>C10 - added the optional <code>flags</code>, <code>search</code>, <code>price</code> and <code>area</code> parameters for land searches and require the <code>page</code> parameter for land searches.</li>
+</ul>
+<p><strong>4 February 2015</strong></p>
+<ul>
+<li>Release 7.62 - The <code>directorysearch</code> now returns the full list of matches based on the supplied criteria - the old behavior is that only the first most relevant (based on a scoring system) match would be returned. This means that the <code>directorysearch</code> command can now be used to return a list of matches instead of a single match. The results are still sorted in the order of relevant with most relevant being returned first. Since the results can now be rather large depending on the search criteria, it is recommended to use <a href="https://grimore.org/secondlife/scripted_agents/corrade/tutorials/sifting">sifting</a> to return only partial results.</li>
+<li>Release 7.62 - The <code>timeout</code> parameter is no longer used.</li>
+</ul>
+<p>Corrade is able to search directory services for classifieds, events, groups, land, people and places.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>directorysearch</code></td><td><code>group</code>, <code>password</code>, <code>type</code>, <code>name</code><sup>1)</sup></td><td><code>directory</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "directorysearch",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "type", "event",
+            "name", "hunt"
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Parameter</th><th>Possible Values</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>type</code></td><td><code>classified</code>, <code>event</code>, <code>group</code>, <code>land</code>, <code>people</code>, <code>places</code></td><td>The directory search type.</td>
+</tr></tbody></table>
+<p>The results can be filtered using the optional <code>data</code> parameter which follows the libopenmetaverse data structures of each search type. In order to do so, supply a <code>CSV</code> list to the <code>data</code> parameter containing pairs of fields or properties and the desired value.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th><th>Possible Values</th><th>Optional Parameter</th><th>Structure</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td rowspan="16"><code>type</code></td><td rowspan="2"><code>classified</code></td><td><code>data</code></td><td><a href="http://libopenmetaverse.grimore.org/html/T_OpenMetaverse_DirectoryManager_Classified.htm">Classified</a></td><td rowspan="2"><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "directorysearch",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "type", "classified",
+            "name", "hunt",
+            "timeout", 10000,
+            "data", wasListToCSV(
+                [
+                    "Price",
+                    73888
+                ]
+            ),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr><tr>
+<td><code>name</code></td><td>A string to search the name by.</td>
+</tr><tr>
+<td rowspan="2"><code>event</code></td><td><code>data</code></td><td><a href="http://libopenmetaverse.grimore.org/html/T_OpenMetaverse_DirectoryManager_EventsSearchData.htm">Event Search Data</a></td><td rowspan="2"><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "directorysearch",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "type", "event",
+            "name", "hunt",
+            "timeout", 10000,
+            "data", wasListToCSV(
+                [
+                    "Owner",
+                    "fc785fe9-f15b-431d-9f2f-3104811095b"
+                ]
+            ),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr><tr>
+<td><code>name</code></td><td>A string to search the name by.</td>
+</tr><tr>
+<td rowspan="2"><code>group</code></td><td><code>data</code></td><td><a href="http://libopenmetaverse.grimore.org/html/T_OpenMetaverse_DirectoryManager_GroupSearchData.htm">Group Search Data</a></td><td rowspan="2"><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "directorysearch",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "type", "group",
+            "name", "Wizardry",
+            "timeout", 10000,
+            "data", wasListToCSV(
+                [
+                    "Members",
+                    17
+                ]
+            ),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr><tr>
+<td><code>name</code></td><td>A string to search the name by.</td>
+</tr><tr>
+<td rowspan="6"><code>land</code></td><td><code>data</code></td><td><a href="http://libopenmetaverse.grimore.org/html/T_OpenMetaverse_DirectoryManager_DirectoryParcel.htm">Directory Parcel</a></td><td rowspan="6"><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "directorysearch",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "type", "land",
+            "timeout", 10000,
+            "page", 1,
+            "data", wasListToCSV(
+                [
+                    "ActualArea",
+                    4096,
+                    "SalePrice",
+                    1
+                ]
+            ),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr><tr>
+<td><code>flags</code></td><td>Optional <a href="http://libopenmetaverse.grimore.org/html/T_OpenMetaverse_DirectoryManager_DirFindFlags.htm">land find flags</a>.  Assumed to be set to <code>SortAsc</code> if not supplied.</td>
+</tr><tr>
+<td><code>search</code></td><td>Optional <a href="http://libopenmetaverse.grimore.org/html/T_OpenMetaverse_DirectoryManager_SearchTypeFlags.htm">search type  flags</a>.  Assumed to be set to <code>Any</code> if not supplied.</td>
+</tr><tr>
+<td><code>price</code></td><td>An optional maximum price to search land parcels by.</td>
+</tr><tr>
+<td><code>area</code></td><td>An optional minimum land area to search parcels by.</td>
+</tr><tr>
+<td><code>page</code></td><td>A required parameter as the index of the data returned (please see the Notes section).</td>
+</tr><tr>
+<td rowspan="2"><code>people</code></td><td><code>data</code></td><td><a href="http://libopenmetaverse.grimore.org/html/T_OpenMetaverse_DirectoryManager_AgentSearchData.htm">Agent Search Data</a></td><td rowspan="2"><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "directorysearch",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "type", "people",
+            "name", "Roger",
+            "timeout", 10000,
+            "data", wasListToCSV(
+                [
+                    "Online",
+                    "True"
+                ]
+            ),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr><tr>
+<td><code>name</code></td><td>A string to search the name by.</td>
+</tr><tr>
+<td rowspan="2"><code>places</code></td><td><code>data</code></td><td><a href="http://libopenmetaverse.grimore.org/html/T_OpenMetaverse_DirectoryManager_DirectoryParcel.htm">Directory Parcel</a></td><td rowspan="2"><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "directorysearch",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "type", "place",
+            "name", "love",
+            "timeout", 10000,
+            "data", wasListToCSV(
+                [
+                    "ActualArea",
+                    4096
+                ]
+            ),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr><tr>
+<td><code>name</code></td><td>A string to search the name by.</td>
+</tr></tbody></table>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>When searching for land (<code>type</code>→<code>land</code>) on the SecondLife grid, the data server returns results zero-indexed by the <code>page</code> parameter (ie: <code>page</code>→<code>0</code> will return the first batch of results, <code>page</code>→<code>1</code> returns the second batch of results, etc…). Note that land searches in SecondLife are throttled as $1$ search per $5$ seconds. It is up to the user to ensure that searches are not performed more often than the official throttle.</li>
+<li>Flags are passed as a CSV list, for instance, the following call will retrieve land parcels, sort them in ascending order, limited by area, including all maturity ratings larger than $4096m^{2}$ and just on the main land:</li>
+</ul>
+<pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "directorysearch",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "type", "land",
+            "flags", wasListToCSV(
+                [
+                    "SortAsc",
+                    "PerMeterSort",
+                    "LimitByArea",
+                    "IncludePG",
+                    "IncludeMature",
+                    "IncludeAdult"
+                ]
+            ),
+            "page", 2,
+            "area", "4096",
+            "search", wasListToCSV(
+                [
+                    "Mainland"
+                ]
+            ),
+            "timeout", 600000,
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre>
+<ul>
+<li>In case the command is sent without a <code>data</code> parameter, then the whole structure is returned. To ensure that the stride of the returned CSV list is know before issuing the command, make sure that a <code>data</code> parameter is sent along with the command.</li>
+<li>In case land is searched, this command will not return the location of any found parcel (either region identifiers or global positions). However, if the location is needed, then the parcel UUID can be fed further to the <a href="getparcelinfodata.html">getparcelinfodata</a> command.</li>
+</ul>
+<hr/>
+<p><sup>1)</sup>
+The <code>name</code> parameter is optional for <code>classified</code> and <code>event</code> search <code>type</code> but required for all other search types.</p>

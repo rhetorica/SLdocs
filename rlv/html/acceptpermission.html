@@ -1,0 +1,119 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "acceptpermission",
+  "kind": "behaviour",
+  "title": "@acceptpermission",
+  "summary": "Makes the viewer silently grant take-controls, attach and (while sitting) animation permission requests.",
+  "aliases": [],
+  "categories": [
+    "Permissions"
+  ],
+  "related": [
+    "denypermission",
+    "permissive",
+    "addattach"
+  ],
+  "status": [],
+  "forms": [
+    "=add/rem",
+    "=n/y"
+  ],
+  "options": [],
+  "supported_by": [
+    "marine-2.09.35.00",
+    "coolvl-2.09.29.30"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llviewermessage.cpp",
+      "lines": "6322-6366",
+      "note": "process_script_question"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llviewermessage.cpp",
+      "lines": "6463-6469",
+      "note": "auto-response"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/llviewermessage.cpp",
+      "lines": "5545-5582"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/llviewermessage.cpp",
+      "lines": "5662-5670"
+    },
+    {
+      "type": "spec",
+      "ref": "rlv/RestrainedLoveAPI.txt",
+      "lines": "1003-1006"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While at least one object holds <code>@acceptpermission</code>, the viewer answers certain script permission requests
+(<code>llRequestPermissions()</code>) with “Yes” automatically, without showing the dialog.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@acceptpermission=&lt;add/rem&gt;     (=n / =y work the same)</code></pre>
+<h2>Specification</h2>
+<p>A request is granted automatically only if <strong>all</strong> of these hold:</p>
+<ul>
+<li>It asks for nothing but <code>PERMISSION_TAKE_CONTROLS</code>, <code>PERMISSION_ATTACH</code> and/or
+<code>PERMISSION_TRIGGER_ANIMATION</code>. If any other permission is in the same request (debit, camera, teleport, …), nothing is
+auto-granted and the normal dialog appears.</li>
+<li>If animation permission is requested, the avatar is sitting.</li>
+<li>If attach permission is requested, the requesting object is owned by the user (owner name compared with the user's name, with or
+without “ Resident”).</li>
+<li>None of the requested permissions is a “caution” permission while the viewer's <code>PermissionsCautionEnabled</code> setting is on.</li>
+</ul>
+<p>Requests from muted objects are dropped before this check, as usual. Auto-granted requests bypass the viewer's per-owner throttle.</p>
+<p>The option is ignored by the lookup: only a plain <code>acceptpermission</code> entry counts, so <code>@acceptpermission:x=add</code>
+has no effect.</p>
+<h2>Caveats</h2>
+<ul>
+<li>Experience permission requests go through the same function; <span class="unverified">whether experience prompts are also
+auto-accepted was not traced.</span></li>
+<li>The spec mentions only attach and take-controls; the code also covers animation permission, but only while sitting.</li>
+<li>Combining <code>PERMISSION_TRIGGER_ANIMATION</code> with take-controls in one request while standing makes the whole request fall
+back to the dialog.</li>
+</ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">default
+{
+    attach(key id)
+    {
+        if (id) llOwnerSay("@acceptpermission=add");
+    }
+    run_time_permissions(integer p) { }
+}
+// In another script of the same object:
+// llRequestPermissions(llGetOwner(), PERMISSION_TAKE_CONTROLS); // granted silently</code></pre>
+<h2>Notes</h2>
+<ul><li><a href="denypermission.html">@denypermission</a> was deprecated in v1.16.2 and is not implemented in either client; the spec's remark
+that @acceptpermission “does not supercede @denypermission” is therefore moot.</li></ul>
+<h2>See also</h2>
+<ul><li><a href="permissive.html">@permissive</a></li><li><a href="addattach.html">@addattach</a></li></ul>
+<h2>Implementation notes</h2>
+<ul><li><code>process_script_question()</code>, <code>llviewermessage.cpp:6322-6366</code> computes <code>auto_acceptable_permission</code>;
+<code>:6463-6469</code> force-responds “Yes”. Throttle bypass at <code>:6374-6393</code>.</li>
+<li>Independent of RLV restrictions, the debug setting <code>RestrainedLoveAutoTempAttach</code> (Marine) auto-grants a request that is
+<em>exactly</em> attach permission, from any object owner (<code>:6361-6366</code>).</li></ul>
+<h2>Client differences</h2>
+<ul>
+<li>Attach from objects not owned by the user: Marine never auto-grants it under @acceptpermission, but has the separate
+<code>RestrainedLoveAutoTempAttach</code> setting that grants attach-only requests from anyone even without @acceptpermission. CoolVL instead
+has <code>RestrainedLoveRelaxedTempAttach</code>, which only lifts the ownership condition while @acceptpermission is active
+(<code>llviewermessage.cpp:5572-5579</code>).</li>
+<li>CoolVL drops requests from objects muted by name or whose owner (agent or group) is muted; Marine checks only the object mute.</li>
+<li>CoolVL's ownership test appends “ Resident” only when logged into Second Life.</li>
+</ul>

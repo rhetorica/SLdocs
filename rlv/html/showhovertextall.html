@@ -1,0 +1,58 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "showhovertextall",
+  "kind": "behaviour",
+  "title": "@showhovertextall",
+  "summary": "Hides every hovertext (floating prim text), in-world and on the HUD.",
+  "aliases": [],
+  "categories": ["Name tags and hovertext"],
+  "related": ["showhovertext", "showhovertexthud", "showhovertextworld", "showloc", "shownames"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llhudtext.cpp", "lines": "267-302"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "438-440"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "678-708"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1297-1306"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1397-1406"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llhudtext.cpp", "lines": "576-616"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "166-201"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1444-1453"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1416-1419"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@showhovertextall=n</code> is in force, the user can't read any hovertext: neither the floating text set with <code>llSetText</code> on in-world objects and attachments, nor text shown over HUD objects. Hovertexts that are already displayed are blanked as soon as the restriction is added, and come back when it is lifted.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@showhovertextall=&lt;n|y&gt;      (also =add / =rem)</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>This is the broadest hovertext restriction. When it is active it overrides the narrower ones (<a href="showhovertexthud.html">@showhovertexthud</a>, <a href="showhovertextworld.html">@showhovertextworld</a>, <a href="showhovertext.html">@showhovertext:&lt;uuid&gt;</a>), and the location and name censoring done by <a href="showloc.html">@showloc</a> and <a href="shownames.html">@shownames</a> no longer matters, because the text is empty anyway.</li>
+<li>Avatar name tags are not hovertexts and aren't affected. Use <a href="shownames.html">@shownames</a> or <a href="shownametags.html">@shownametags</a> for those.</li>
+<li>The viewer blanks the text locally. The object's text is unchanged on the server, so other people still see it.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Blindfold that also hides all floating text
+llOwnerSay("@showhovertextall=n");
+// ...later
+llOwnerSay("@showhovertextall=y");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>The restriction is cached in <code>mContainsShowhovertextall</code> (RRInterface.cpp:438). <code>LLHUDText::setString()</code> (llhudtext.cpp:267-302) replaces the text with an empty string while the flag is set. This check comes before the HUD, world and per-object tests.</li>
+<li>On add or remove, <code>updateAllHudTexts()</code> (RRInterface.cpp:678-695) re-applies <code>setString(mLastMessageText)</code> to every hovertext whose source isn't an avatar. That is how existing texts disappear and reappear without waiting for an update from the simulator (RRInterface.cpp:1297-1306, 1397-1406). Marine also calls <code>LLVOAvatar::invalidateNameTags()</code> at this point.</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>The effect is the same. CoolVL's <code>updateAllHudTexts()</code> (mkrlinterface.cpp:166-184) only refreshes texts that fade (<code>getDoFade()</code>), and it doesn't invalidate avatar name tags. <span class="unverified">So a non-fading hovertext that was already showing when the restriction was issued may stay visible in CoolVL until the object updates its text.</span></p>
+
+<h2>See also</h2>
+<ul><li><a href="showhovertext.html">@showhovertext</a>, <a href="showhovertexthud.html">@showhovertexthud</a>, <a href="showhovertextworld.html">@showhovertextworld</a></li></ul>

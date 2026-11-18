@@ -1,0 +1,53 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "showminimap",
+  "kind": "behaviour",
+  "title": "@showminimap",
+  "summary": "Closes and blocks the mini-map, including the mini-maps embedded in the People panel and the radar.",
+  "aliases": [],
+  "categories": ["Location", "UI"],
+  "related": ["showworldmap", "showloc", "shownearby"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "156"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvui.cpp", "lines": "66, 193-237"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@showminimap=n</code> hides the mini-map and stops it from being opened.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@showminimap=&lt;n|add&gt;
+@showminimap=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>When the restriction starts, the <code>mini_map</code> floater is hidden if it was open, and the floater name is put on RLVa's generic floater filter, so attempts to open it are refused.</li>
+<li>The mini-map embedded in the People panel and the one in Firestorm's standalone radar (<code>fs_radar</code>) are hidden too: their link to the <code>ShowRadarMinimap</code> setting is cut while the restriction is active and restored afterwards.</li>
+<li>When the restriction ends, the floating mini-map is reopened if it was visible when the restriction started. The "was visible" flag is a single static, so with several toggles <span class="unverified">the restore may not match what the user had open</span>.</li>
+<li>No exceptions, no <code>_sec</code> form.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@showminimap=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="showworldmap.html">@showworldmap</a>, <a href="showloc.html">@showloc</a>, <a href="shownearby.html">@shownearby</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 156 – <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE&gt;</code>; the work happens through the behaviour-toggle signal.</li>
+<li>Handler: <code>RlvUIEnabler::onToggleShowMinimap</code>, <code>rlvui.cpp</code> 193-237 (registered at line 66). The embedded instances are the <code>minimaplayout</code> panels of <code>panel_people</code> and <code>fs_radar</code>.</li>
+</ul>

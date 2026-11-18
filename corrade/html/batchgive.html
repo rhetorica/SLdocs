@@ -1,0 +1,225 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "batchgive",
+  "kind": "command",
+  "title": "batchgive",
+  "page_title": "Batch Give Inventory Items",
+  "summary": "The batchgive command can be used to send multiple items from Corrade's inventory to an agent or object.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [
+    "give"
+  ],
+  "status": [],
+  "permissions": [
+    "inventory"
+  ],
+  "group_abilities": [],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "item",
+      "required": true
+    },
+    {
+      "name": "entity",
+      "required": true,
+      "values": [
+        {
+          "value": "avatar",
+          "additional_parameters": "firstname",
+          "description": "The first name of the avatar to give the item to."
+        },
+        {
+          "value": "avatar",
+          "additional_parameters": "lastname",
+          "description": "The second name of the avatar to give the item to."
+        },
+        {
+          "value": "avatar",
+          "additional_parameters": "agent",
+          "description": "The key of the agent if more convenient than firstname and lastname"
+        },
+        {
+          "value": "avatar",
+          "additional_parameters": "item",
+          "description": "A CSV list of UUID or path to items in Corrade's inventory."
+        },
+        {
+          "value": "object",
+          "additional_parameters": "range",
+          "description": "The range in which to find the object to give the item to."
+        },
+        {
+          "value": "object",
+          "additional_parameters": "target",
+          "description": "A name or UUID of the object to give the inventory item to."
+        },
+        {
+          "value": "object",
+          "additional_parameters": "item",
+          "description": "A CSV list of UUID or path to items in Corrade's inventory."
+        },
+        {
+          "value": "object",
+          "additional_parameters": "selection",
+          "description": "Either attached, rezzed or all for selecting only primitives or objects attached to avatars, primitives or objects rezzed in-world or all primitives or objects respectively."
+        }
+      ]
+    }
+  ],
+  "since": "9.163",
+  "changelog": [
+    {
+      "date": "31 July 2019",
+      "entries": [
+        "C10 - added the selection optional parameter."
+      ]
+    },
+    {
+      "date": "30 April 2027",
+      "entries": [
+        "Release 9.163 - added."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/batchgive",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/batchgive",
+      "revision": "2025-10-29T07:14:21+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "index_entry": {
+    "parameters": "group, password, item, entity",
+    "permissions": "inventory",
+    "changes": "Release 9.163 - added."
+  }
+}
+-->
+<p><strong>31 July 2019</strong></p>
+<ul>
+<li>C10 - added the <code>selection</code> optional parameter.</li>
+</ul>
+<p><strong>30 April 2027</strong></p>
+<ul>
+<li>Release 9.163 - added.</li>
+</ul>
+<p>The <code>batchgive</code> command can be used to give multiple items from inventory to an agent or object.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>batchgive</code></td><td><code>group</code>, <code>password</code>, <code>item</code>, <code>entity</code></td><td><code>inventory</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "batchgive",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "entity", "avatar",
+            // send three items
+            "item", wasListToCSV(
+                [
+                    // an inventory item by path
+                    wasURLEscape("/My Inventory/Objects/Carrot"),
+                    wasURLEscape("/My Inventory/Objects/Rabbit"),
+                    // an inventory item's UUID
+                    "8fa764dd-56cd-4de7-bc06-f0af3b890d9c"
+                ]
+            ),
+            // or "agent", "69ce412b-dffc-436d-86ff-d788bfa66d9d"
+            "firstname", "Bugs",
+            "lastname", "Bunny"
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<p><code>item</code> is a CSV list of inventory paths or inventory item UUIDs (please note that inventory item UUIDs are different from asset UUIDs and also different from in-world object UUIDs - you need to specify an inventory UUID, not the latter).</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th><th>Possible Value</th><th>Additional Parameters</th><th>Description</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td rowspan="8"><code>entity</code></td><td rowspan="4"><code>avatar</code></td><td><code>firstname</code></td><td>The first name of the avatar to give the <code>item</code> to.</td><td rowspan="4"></td>
+</tr><tr>
+<td><code>lastname</code></td><td>The second name of the avatar to give the <code>item</code> to.</td>
+</tr><tr>
+<td><code>agent</code></td><td>The key of the agent if more convenient than <code>firstname</code> and <code>lastname</code></td>
+</tr><tr>
+<td><code>item</code></td><td>A CSV list of <code>UUID</code> or path to items in Corrade's inventory.</td>
+</tr><tr>
+<td rowspan="4"><code>object</code></td><td><code>range</code></td><td>The range in which to find the object to give the item to.</td><td rowspan="4"><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "batchgive",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            // list of items to give.
+            "item", wasListToCSV(
+                [
+                    wasURLEscape("/My Inventory/Gestures/smile"),
+                    wasURLEscape("/My Inventory/Textures/me")
+                ]
+            ),
+            // give the item to an object
+            // instead of an avatar.
+            "entity", "object",
+            // object name or uuid to give
+            // the item to.
+            "target", "Face",
+            // the range in which to find
+            // the object to give the item to.
+            "range", 3,
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr><tr>
+<td><code>target</code></td><td>A name or <code>UUID</code> of the object to give the inventory item to.</td>
+</tr><tr>
+<td><code>item</code></td><td>A CSV list of <code>UUID</code> or path to items in Corrade's inventory.</td>
+</tr><tr>
+<td><code>selection</code></td><td>Either <code>attached</code>, <code>rezzed</code> or <code>all</code> for selecting only primitives or objects attached to avatars, primitives or objects rezzed in-world or all primitives or objects respectively.</td>
+</tr></tbody></table>
+<p>The permissions on the item can be set by passing a <code>permissions</code> key with the permissions set in <a href="https://grimore.org/secondlife/scripted_agents/corrade/scripting_considerations#the_permission_system_notation">Corrade permission notation</a>. For example, to change the next-owner permissions to only <code>copy</code> when sending items, you would issue:</p>
+<pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "batchgive",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "entity", "avatar",
+            "item", wasListToCSV(
+                [
+                    wasURLEscape("/My Inventory/Objects/Carrot"),
+                    wasURLEscape("/My Inventory/Objects/Bunny")
+                ]
+            ),
+            // or "agent", "69ce412b-dffc-436d-86ff-d788bfa66d9d"
+            "firstname", "Bugs",
+            "lastname", "Bunny",
+            // set permissions to copy only
+            "permissions", "c--mvt------------c---v-c--mvt"
+        ]
+    )
+);</code></pre>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>The command is the plural form of <a href="give.html">the give command</a> that hands out a single inventory item.</li>
+</ul>

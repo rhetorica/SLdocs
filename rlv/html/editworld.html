@@ -1,0 +1,49 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "editworld",
+  "kind": "behaviour",
+  "title": "@editworld",
+  "summary": "Prevents the user from editing objects rezzed in-world, while still allowing attachments to be edited.",
+  "aliases": [],
+  "categories": ["Building", "Editing"],
+  "related": ["edit", "editattach", "editobj", "rez"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "810-813"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6142-6151"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7282-7315"},
+    {"type": "other", "repo": "coolvl", "ref": "doc/RestrainedLoveReadme.txt", "lines": "219-220"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While active, the user can't select or edit any object that isn't an attachment (anything rezzed in-world). Attachments, including HUDs, stay editable.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@editworld=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>No exceptions: <code>@edit:&lt;uuid&gt;</code> exceptions don't apply to it.</li>
+<li>Works only through <code>canEdit()</code> (selection and the Edit/Open menu items). It doesn't close an open Build floater or touch beacons the way <a href="edit.html">@edit</a> does.</li>
+<li>Added in RLV 2.9.29. In CoolVL 2.09.29.30 it is effectively broken (see Client differences).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@editworld=n");   // can still adjust own attachments</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="editattach.html">@editattach</a>, <a href="edit.html">@edit</a>, <a href="editobj.html">@editobj</a>, <a href="rez.html">@rez</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>RRInterface.cpp 6146: <code>if (!object-&gt;isAttachment() &amp;&amp; contains("editworld")) return false;</code>.</p>
+
+<h2>Client differences</h2>
+<p>In CoolVL (mkrlinterface.cpp 7282-7315), <code>canEdit()</code> first returns true if no <code>@edit</code> is active, so <code>@editworld</code> alone does nothing. The test is also reversed: <code>if (is_attachment &amp;&amp; contains("editworld")) return false;</code>. Where it does apply (only for an object with an <code>@edit:&lt;uuid&gt;</code> exception while <code>@edit</code> is active), it blocks <em>attachments</em>, not in-world objects. This contradicts both the spec and Henri's own readme (lines 219-220), which describe Marine's meaning. <span class="unverified">Code reading; not tested in-world.</span></p>

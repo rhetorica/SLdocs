@@ -1,0 +1,166 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "exportoar",
+  "kind": "command",
+  "title": "exportoar",
+  "page_title": "Export an Object to an OAR File",
+  "summary": "The exportoar command can be used to export an object (including those attached to avatars), along with all the necessary textures to an OAR (OpenSim ARchive).",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [],
+  "status": [],
+  "permissions": [
+    "interact",
+    "system"
+  ],
+  "group_abilities": [],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "item",
+      "required": true
+    },
+    {
+      "name": "entity",
+      "required": true
+    },
+    {
+      "name": "range",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "A range in meters.",
+          "description": "The spherical distance from Corrade in which to locate the item."
+        }
+      ]
+    },
+    {
+      "name": "selection",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "attached, rezzed or all (default: all)",
+          "description": "Either attached, rezzed or all for selecting only primitives or objects attached to avatars, primitives or objects rezzed in-world or all primitives or objects respectively."
+        }
+      ]
+    },
+    {
+      "name": "path",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "A path-name ending in a file name (e.g.: C:\\\\Data\\\\OARs\\\\Mouse.oar, or /mnt/data/Mouse.oar)",
+          "description": "If a path is specified, then the asset will be saved to the file name indicated by the path."
+        }
+      ]
+    }
+  ],
+  "since": "9.155",
+  "changelog": [
+    {
+      "date": "31 July 2019",
+      "entries": [
+        "C10 - added the selection parameter."
+      ]
+    },
+    {
+      "date": "25 February 2017",
+      "entries": [
+        "Release 9.155 - added."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/exportoar",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/exportoar",
+      "revision": "2025-10-29T07:14:22+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "permissions_conditions": {
+    "system": "if path is specified"
+  },
+  "permissions_text": "interact, system (if path is specified)",
+  "index_entry": {
+    "parameters": "group, password, item, entity",
+    "permissions": "interact, system (if path is specified)",
+    "changes": "Release 9.155 - added."
+  }
+}
+-->
+<p><strong>31 July 2019</strong></p>
+<ul>
+<li>C10 - added the <code>selection</code> parameter.</li>
+</ul>
+<p><strong>25 February 2017</strong></p>
+<ul>
+<li>Release 9.155 - added.</li>
+</ul>
+<p>The <code>exportoar</code> command can be used to export an object (including those attached to avatars), along with all the necessary textures to an OAR (OpenSim ARchive).</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>exportoar</code></td><td><code>group</code>, <code>password</code>, <code>item</code>, <code>entity</code></td><td><code>interact</code>, <code>system</code> (if <code>path</code> is specified)</td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            // Export an object named "Mouse"
+            "command", "exportoar",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "entity", "object",
+            // NOTE: or an UUID can be passed
+            // NOTE: this must be the name or
+            // the UUID of an object (a root primitive).
+            "item", "Mouse",
+            "range", 5
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Optional Parameter</th><th>Possible Value</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>range</code></td><td>A range in meters.</td><td>The spherical distance from Corrade in which to locate the item.</td>
+</tr><tr>
+<td><code>selection</code></td><td><code>attached</code>, <code>rezzed</code> or <code>all</code> (default: <code>all</code>)</td><td>Either <code>attached</code>, <code>rezzed</code> or <code>all</code> for selecting only primitives or objects attached to avatars, primitives or objects rezzed in-world or all primitives or objects respectively.</td>
+</tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Optional Parameter</th><th>Possible Value</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>path</code></td><td>A path-name ending in a file name (e.g.: <code>C:\\Data\\OARs\\Mouse.oar</code>, or <code>/mnt/data/Mouse.oar</code>)</td><td>If a path is specified, then the asset will be saved to the file name indicated by the path.</td>
+</tr></tbody></table>
+<p>In case the <code>path</code> optional parameter is not specified, then the OAR will be created, encoded as a Base64 string, then URI escaped and then placed as the value to the <code>data</code> key from the callback. If the <code>path</code> parameter is specified, then the data will be saved to the indicated path.</p>
+<h3 id="remarks">Remarks</h3>
+<ul>
+<li>An OAR file is a Tar archive (tape archive) with a specific structure that can be imported into OpenSim.</li>
+<li>Contrary to <code>exportdae</code> and <code>exportxml</code>, OAR archives can contain object contents - one level deep. In other words, you can export an object that contains assets (such as clothes, textures, sounds, etc…) but the <code>exportoar</code> command will not be able to export objects contained within objects (that applies to bunched objects as well).</li>
+<li>Contrary to some distinguished viewers, Corrade will only return data if it has succeeded in downloading all the assets, and successfully created an OAR archive. If at any point there is a failure, Corrade will break execution and return the error. To that effect, the <code>exportoar</code> command does not return partial-results, as in exports with missing assets but will only return completely successful exports.</li>
+<li>Setting the <code>selection</code> parameter appropriately when it is known beforehand whether the sought object is either attached to an avatar or rezzed in-world can greatly improve the search time and speed up the command.</li>
+</ul>

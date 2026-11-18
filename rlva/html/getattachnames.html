@@ -1,0 +1,61 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "getattachnames",
+  "kind": "query",
+  "title": "@getattachnames",
+  "summary": "Replies with a comma-separated list of the names of attachment points that currently hold at least one attachment.",
+  "aliases": [],
+  "categories": ["Attachments", "Query"],
+  "related": ["getaddattachnames", "getremattachnames", "getattach", "getoutfitnames"],
+  "status": ["experimental"],
+  "forms": ["=<channel>"],
+  "options": ["head|torso|arms|legs|hud (optional attachment group filter)"],
+  "flags": ["experimental"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "311, 1990-2025"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "3484-3488, 3650-3694"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/fslslbridge.h", "lines": "41"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@getattachnames[:&lt;group&gt;]=&lt;channel&gt;</code> lists, by name, every attachment point on the user's avatar that has something attached to it.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getattachnames[:&lt;group&gt;]=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>group</var></dt>
+<dd>Optional. One of <code>head</code>, <code>torso</code>, <code>arms</code>, <code>legs</code>, <code>hud</code> (exact, lower case) restricts the list to points in that attachment group (the <code>group</code> attribute of the avatar skeleton's attachment points). <strong>Any other value, including a misspelling, is silently treated as "no filter"</strong> and all points are listed.</dd>
+<dt><var>channel</var></dt>
+<dd>Positive reply channel.</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>Attachment point names as the viewer knows them (for example <code>Chest,Skull,Left Hand,HUD Top Right</code>), in attachment-point index order, joined with commas. Empty if nothing is attached (or no point in the group is used).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Points are listed regardless of locks; compare with <a href="getremattachnames.html">@getremattachnames</a> for points that can actually be emptied.</li>
+<li>Firestorm-specific: the LSL bridge's point (<code>Center 2</code>) does not count the bridge itself, so it is only listed if something else is also attached there.</li>
+<li>Unlike <a href="getattach.html">@getattach</a>, this query ignores the <code>RLVaHideLockedAttachments</code> setting.</li>
+<li>Experimental command: it only exists when the <code>RLVaExperimentalCommands</code> debug setting is on (default on) at startup; otherwise it is an unknown command.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getattachnames:hud=4242"); // which HUD slots are in use?</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 311 (<code>RLV_TYPE_REPLY</code>, <code>BHVR_EXPERIMENTAL</code>); experimental entries are dropped from the dictionary in <code>addEntry</code> (376-394) when <code>RLVaExperimentalCommands</code> is off.</li>
+<li>Shared handler <code>RlvHandler::onGetAttachNames</code>, <code>rlvhandler.cpp</code> 3650-3694 (bridge correction 3669-3675). Group mapping: <code>rlvAttachGroupFromIndex</code> / <code>rlvAttachGroupFromString</code>, <code>rlvhelper.cpp</code> 1990-2025.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getaddattachnames.html">@getaddattachnames</a>, <a href="getremattachnames.html">@getremattachnames</a>, <a href="getattach.html">@getattach</a>, <a href="getoutfitnames.html">@getoutfitnames</a></li>
+</ul>

@@ -1,0 +1,91 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "accepttprequest",
+  "kind": "behaviour",
+  "title": "@accepttprequest",
+  "summary": "Automatically answers teleport requests from the given avatar (or anyone) by sending them a teleport offer.",
+  "aliases": [],
+  "categories": [
+    "Teleport"
+  ],
+  "related": [
+    "accepttp",
+    "tprequest",
+    "tpto",
+    "tprequest",
+    "recvim",
+    "showloc",
+    "unsit"
+  ],
+  "status": [],
+  "forms": [
+    "=add/rem",
+    "=n/y"
+  ],
+  "options": [
+    "avatar UUID (optional)"
+  ],
+  "supported_by": [
+    "marine-2.09.35.00",
+    "coolvl-2.09.29.30"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llimprocessing.cpp",
+      "lines": "1561-1572, 1658-1674, 1703-1713"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/llimmgr.cpp",
+      "lines": "2697-2782"
+    },
+    {
+      "type": "spec",
+      "ref": "rlv/RestrainedLoveAPI.txt",
+      "lines": "737-740"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@accepttprequest</code> makes the viewer act on incoming teleport requests without asking the user. With a UUID it applies only to that avatar; without
+one it applies to everybody.</p>
+<p>When someone asks the user to send them a teleport (a “teleport request”, the reverse of an offer), the viewer immediately sends that person a teleport offer with the message “Automatic teleport offer”, without asking the user.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@accepttprequest[:&lt;avatar_uuid&gt;]=&lt;add/rem&gt;     (=n / =y work the same)</code></pre>
+<h2>Parameters</h2>
+<dl><dt><var>avatar_uuid</var></dt><dd>The key of the avatar whose teleport requests are accepted. It is compared as a lower-case UUID string (the whole
+command is lower-cased), so any normal key format works. Omit it to accept from anyone, which is risky.</dd></dl>
+<h2>Specification</h2>
+<ul>
+<li>Requests from muted avatars are ignored as usual.</li>
+<li>Do Not Disturb (busy) mode does not stop an auto-accepted teleport request (the busy auto-response may still be sent).</li>
+<li>If <a href="tprequest.html">@tprequest</a> applies to the sender, the request is refused with an automatic IM before auto-acceptance is considered.</li>
+<li>If <a href="recvim.html">@recvim</a> blocks the sender, or <a href="showloc.html">@showloc</a> is active, the accompanying message is shown as
+“(Hidden)”.</li>
+<li>Any object can grant this for the user; several objects may add different UUIDs. The exception list is the union of all of them.</li>
+</ul>
+<h2>Caveats</h2>
+<ul>
+<li>Like every RLV rule it is lost on relog and when the object is detached.</li>
+<li>The user does not move: the requester receives an ordinary teleport offer to the user's location, which they still have to accept.</li>
+</ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">key gOwner = "01234567-89ab-cdef-0123-456789abcdef";
+// Accept teleport requests from the keyholder only
+llOwnerSay("@accepttprequest:" + (string)gOwner + "=add");</code></pre>
+<h2>See also</h2>
+<ul><li><a href="accepttp.html">@accepttp</a></li><li><a href="tprequest.html">@tprequest</a></li><li><a href="tpto.html">@tpto</a></li></ul>
+<h2>Implementation notes</h2>
+<ul><li>Marine: <code>llimprocessing.cpp</code>, case <code>IM_LURE_USER</code>/<code>IM_TELEPORT_REQUEST</code>: the auto-accept test at
+<code>:1561-1572</code> (<code>contains("accepttprequest:"+from_id) || contains("accepttprequest")</code>), the refusal checks at <code>:1641-1674</code>, and the
+action at <code>:1703-1713 (<code>send_lures()</code> with a dummy notification)</code>.</li></ul>
+<h2>Client differences</h2>
+<ul><li>CoolVL implements the same logic in <code>llimmgr.cpp:2697-2782</code>. In Marine's viewer, if the user's “only friends and groups can
+call or IM me” option (<code>VoiceCallsFriendsOnly</code>) is on and the sender is not a friend, the teleport request is dropped before RLV gets to act, even
+with @accepttprequest; <span class="unverified">CoolVL has no such check.</span></li></ul>

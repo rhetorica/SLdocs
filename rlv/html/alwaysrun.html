@@ -1,0 +1,106 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "alwaysrun",
+  "kind": "behaviour",
+  "title": "@alwaysrun",
+  "summary": "Prevents switching on “always run” mode (Ctrl-R / Run).",
+  "aliases": [],
+  "categories": [
+    "Movement"
+  ],
+  "related": [
+    "temprun",
+    "fly"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "=add/rem"
+  ],
+  "options": [],
+  "supported_by": [
+    "marine-2.09.35.00",
+    "coolvl-2.09.29.30"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "444",
+      "note": "cached flag"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "612-620",
+      "note": "stop running on add"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llviewermenu.cpp",
+      "lines": "7177-7208"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llmoveview.cpp",
+      "lines": "324-338"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/mkrlinterface.cpp",
+      "lines": "693-696"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/mkrlinterface.cpp",
+      "lines": "1414-1425"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/llviewermenu.cpp",
+      "lines": "8600-8620"
+    },
+    {
+      "type": "spec",
+      "ref": "rlv/RestrainedLoveAPI.txt",
+      "lines": "226-229"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@alwaysrun</code> is in force the user cannot turn on “always run” mode. Tapping an arrow key twice to run
+temporarily is controlled separately by <a href="temprun.html">@temprun</a>; use both to stop running completely.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@alwaysrun=&lt;y/n&gt;</code></pre>
+<h2>Specification</h2>
+<ul>
+<li>When the restriction is added and the avatar is in always-run mode, the mode is switched off, running stops and the simulator is told.</li>
+<li>The World ▸ Always Run menu item / Ctrl-R can only switch the mode off.</li>
+<li>In Marine's viewer the Run button of the movement controls is refused too (it is refused by @temprun as well).</li>
+<li>Removing the restriction does not turn running back on.</li>
+</ul>
+<h2>Caveats</h2>
+<ul><li>A script with <code>PERMISSION_TAKE_CONTROLS</code> or animations can still make the avatar look like it runs; this only affects the viewer's run mode.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Walking only
+llOwnerSay("@alwaysrun=n,temprun=n");</code></pre>
+<h2>See also</h2>
+<ul><li><a href="temprun.html">@temprun</a></li><li><a href="fly.html">@fly</a></li></ul>
+<h2>Implementation notes</h2>
+<ul><li>Cached as <code>mContainsAlwaysRun</code> in <code>refreshCachedVariable()</code>, <code>RRInterface.cpp:444</code>; the stop-running action
+is at <code>:612-620</code> and runs whenever the variable is refreshed while the restriction is present.</li>
+<li>Menu handler <code>LLWorldAlwaysRun</code>, <code>llviewermenu.cpp:7177-7208</code> (forces the toggle to the “off” branch);
+movement floater <code>llmoveview.cpp:324-338</code>.</li></ul>
+<h2>Client differences</h2>
+<ul><li>CoolVL stops running in <code>add()</code> (<code>mkrlinterface.cpp:1414-1425</code>) and blocks only the menu toggle
+(<code>llviewermenu.cpp:8600-8620</code>); it has no equivalent of Marine's movement-floater Run button check. Otherwise the same.</li></ul>

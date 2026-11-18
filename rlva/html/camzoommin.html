@@ -1,0 +1,112 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "camzoommin",
+  "kind": "behaviour",
+  "title": "@camzoommin",
+  "summary": "Deprecated: sets a field-of-view minimum of 60 degrees divided by the given multiplier, as a semi-synonym of @setcam_fovmin.",
+  "aliases": [],
+  "categories": [
+    "Camera"
+  ],
+  "related": [
+    "setcam_fovmin",
+    "camzoommax",
+    "getcam_fovmin",
+    "setcam"
+  ],
+  "status": [
+    "deprecated"
+  ],
+  "forms": [
+    "=n/y"
+  ],
+  "options": [
+    "none",
+    "float (zoom multiplier)"
+  ],
+  "flags": [
+    "deprecated"
+  ],
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "213-216"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "226-227"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3722-3746"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2354-2400"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvdefines.h",
+      "lines": "246-247"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "109-121"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "note": "User's command table for RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@camzoommin</code> is a deprecated (<code>BHVR_DEPRECATED</code>, but not a plain synonym) command that RLVa maps onto the field-of-view clamp used by <a href="setcam_fovmin.html">@setcam_fovmin</a>. The option is a <em>zoom multiplier</em> <var>m</var>. RLVa converts it to an angle of <code>DEFAULT_FIELD_OF_VIEW / m</code> (the default vertical FOV is 60&#176;, about 1.047 radians) and adds that as a minimum FOV.</p>
+<p>A minimum FOV caps how far you can zoom <em>in</em>: <code>@camzoommin:2=n</code> keeps the FOV at 30&#176; or more, so you can't zoom past 2&#215;. <span class="unverified">Despite the name, then, camzoommin limits maximum zoom.</span></p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@camzoommin=&lt;n|add|y|rem&gt;
+@camzoommin:&lt;multiplier&gt;=&lt;n|add|y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>multiplier</var> (optional)</dt>
+<dd>A float. The default is 1.0 (FOV minimum of 60&#176;). It isn't range-checked: a value of 0 divides by zero, and a negative value gives a negative angle.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>Both <code>RLV_BHVR_CAMZOOMMIN</code> and <code>RLV_BHVR_SETCAM_FOVMIN</code> are reference-counted. So <code>@getstatus</code>-style checks and <code>@getcam_fovmin</code> see an active FOV clamp, but the user's FOV is <em>not</em> saved and restored the way it is with <code>@setcam_fovmin</code>. <span class="unverified">Releasing it may leave the camera at the clamped angle.</span></li>
+<li>Combined minimums follow <code>CompMax</code> (the largest minimum wins). If an object holds <a href="setcam.html">@setcam</a>, only its values count.</li>
+<li>Remove the restriction with the same option you added it with.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@camzoommin:2=n");
+// Preferred modern form (angle in radians):
+llOwnerSay("@setcam_fovmin:0.5236=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered as <code>RlvBehaviourProcessor&lt;RLV_BHVR_CAMZOOMMIN, RlvBehaviourCamZoomMinMaxHandler&gt;("camzoommin", BHVR_DEPRECATED)</code> (rlvhelper.cpp:226).</li>
+<li>Handler: rlvhandler.cpp:3722-3746. It parses an optional float, adds or removes <code>DEFAULT_FIELD_OF_VIEW / nMult</code> on <code>RLV_MODIFIER_SETCAM_FOVMIN</code>, adjusts <code>m_Behaviours[RLV_BHVR_SETCAM_FOVMIN]</code> by hand, and sets <code>fRefCount = true</code>.</li>
+<li>The persistence and restore logic of the real <code>@setcam_fovmin</code> handler (rlvhandler.cpp:2354-2385) is bypassed. FOV clamping happens through <code>RlvActions::getCameraFOVLimits()</code> (rlvactions.cpp:109-121).</li>
+<li>rlvdefines.h:246-247 describe these as enforcing a "minimum/maximum - vertical - FOV angle of 60&#176; / multiplier".</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="setcam_fovmin.html">@setcam_fovmin</a></li><li><a href="camzoommax.html">@camzoommax</a></li><li><a href="getcam_fovmin.html">@getcam_fovmin</a></li><li><a href="setcam.html">@setcam</a></li></ul>

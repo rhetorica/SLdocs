@@ -1,0 +1,104 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "camavdist",
+  "kind": "behaviour",
+  "title": "@camavdist",
+  "summary": "Deprecated synonym of @setcam_avdist: other avatars further than the given distance from you are drawn as silhouettes.",
+  "aliases": [],
+  "categories": [
+    "Camera"
+  ],
+  "related": [
+    "setcam_avdist",
+    "setcam",
+    "getcam_avdist"
+  ],
+  "status": [
+    "deprecated"
+  ],
+  "forms": [
+    "=n/y"
+  ],
+  "options": [
+    "modifier (float, metres)"
+  ],
+  "flags": [
+    "synonym",
+    "deprecated"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "197-198"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "222"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1828-1856"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llvoavatar.cpp",
+      "lines": "4878-4908"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvmodifiers.h",
+      "lines": "56-74"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "note": "User's command table for RLVa 2.4.2.74783"
+    }
+  ],
+  "synonym_of": "setcam_avdist",
+  "generated": "2026-11-18"
+}
+-->
+<p>This is a <strong>deprecated synonym</strong> (<code>BHVR_SYNONYM | BHVR_DEPRECATED</code>). It still works and has exactly the same effect as <a href="setcam_avdist.html">@setcam_avdist</a>. New scripts should use the <code>setcam_*</code> name.</p>
+<p>While the restriction is active, every other avatar more than <var>distance</var> metres away from your avatar is rendered as a silhouette (an impostor) instead of normally. Your own avatar, and animesh attached to it, are never silhouetted.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@camavdist:&lt;distance&gt;=&lt;n|add|y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>distance</var> (required)</dt>
+<dd>A float, in metres, parsed with <code>std::stof</code>. The option type is <code>RLV_OPTION_MODIFIER</code>, so the bare <code>@camavdist=n</code> fails with an option error.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>When several objects set a distance, the modifier sorts values with <code>RlvBehaviourModifierCompMax</code>, so the <strong>largest</strong> distance (the least restrictive) wins. <span class="unverified">That's surprising for a restriction.</span></li>
+<li>If an object holds <a href="setcam.html">@setcam</a>, only that object's values count.</li>
+<li>To remove the restriction, use the same option you added it with, because the command is stored with its option (<code>@camavdist:5=y</code> removes <code>@camavdist:5=n</code>).</li>
+<li>Silhouette status is recalculated at most every 0.5 seconds for each avatar.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@camavdist:8=n");   // prefer @setcam_avdist:8=n
+llOwnerSay("@camavdist:8=y");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered as <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_MODIFIER&gt;("camavdist", RLV_BHVR_SETCAM_AVDIST, BHVR_SYNONYM | BHVR_DEPRECATED)</code> (rlvhelper.cpp:222). The modifier "Camera - Silhouette Distance" has default 0, no default-on-empty and <code>CompMax</code> (rlvhelper.cpp:197-198).</li>
+<li>Enforced in <code>LLVOAvatar::isRlvSilhouette()</code> (llvoavatar.cpp:4878-4908).</li>
+<li>Because synonyms aren't put in the behaviour-to-info map (rlvhelper.cpp:343-355), <span class="unverified"><code>@getstatus</code> reports the name exactly as it was issued (<code>camavdist</code>)</span>, since status strings come from the stored command text.</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="setcam_avdist.html">@setcam_avdist</a></li><li><a href="setcam.html">@setcam</a></li><li><a href="getcam_avdist.html">@getcam_avdist</a></li></ul>

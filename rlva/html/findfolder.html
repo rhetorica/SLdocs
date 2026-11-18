@@ -1,0 +1,81 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "findfolder",
+  "kind": "query",
+  "title": "@findfolder",
+  "summary": "Replies with the path of the deepest shared (#RLV) folder whose name contains all the given search terms.",
+  "aliases": [],
+  "categories": ["Inventory", "Shared folders", "Query"],
+  "related": ["findfolders", "getinv", "getpath", "getpathnew", "attach"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": ["<criteria> (required; terms separated by &&)"],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "306"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "3449-3466, 3499-3502, 3556-3563, 3573-3612"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvinventory.h", "lines": "178-220"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvinventory.cpp", "lines": "198-212, 322-348"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvcommon.h", "lines": "339-343"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@findfolder:&lt;criteria&gt;=&lt;channel&gt;</code> searches the whole shared <code>#RLV</code> tree for folders whose names contain every search term, and says the path (relative to <code>#RLV</code>, separated by <code>/</code>) of the deepest match on <var>channel</var>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@findfolder:&lt;term1&gt;[&amp;&amp;&lt;term2&gt;...]=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>criteria</var></dt>
+<dd>One or more substrings separated by <code>&amp;&amp;</code>. A folder matches if its name contains all of them. Required: an empty option fails (<code>RLV_RET_FAILED_OPTION</code>), though an empty reply is still sent.</dd>
+<dt><var>channel</var></dt>
+<dd>Positive integer chat channel for the reply (channel 0 only from the RLVa console; <code>DEBUG_CHANNEL</code> is refused).</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>A path such as <code>Outfits/Red dress</code>, or an empty string if nothing matched or there is no <code>#RLV</code> folder.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Case quirk:</strong> the folder name is lower-cased before comparison but the search terms are not. Terms containing upper-case letters therefore never match anything. Always send lower-case terms.</li>
+<li>Folders whose names start with <code>.</code> (hidden) or <code>~</code> (pending "give to #RLV"), or contain <code>/</code>, never match. <span class="unverified">Non-hidden folders nested inside hidden folders are still searched and can match</span>, since the whole subtree is walked.</li>
+<li>"Deepest" means the path with the most <code>/</code> characters; among equally deep matches the first one found wins (inventory model order, <span class="unverified">not alphabetical</span>).</li>
+<li>Replies are sent as chat on the given channel with shout range, truncated to the maximum chat message length (1023 bytes).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer CH = 7171;
+default
+{
+    state_entry()
+    {
+        llListen(CH, "", llGetOwner(), "");
+        llOwnerSay("@findfolder:gag&amp;&amp;ball=" + (string)CH);
+    }
+    listen(integer c, string n, key id, string msg)
+    {
+        if (msg != "") llOwnerSay("@attach:" + msg + "=force");
+    }
+}</code></pre>
+
+<h2>Notes</h2>
+<ul>
+<li>See <a href="findfolders.html">@findfolders</a> to get every match instead of only the deepest one.</li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 306 as a plain <code>RLV_TYPE_REPLY</code> entry, handled by the legacy switch in <code>RlvHandler::processReplyCommand</code> (<code>rlvhandler.cpp</code> 3499-3502) and <code>onFindFolder</code> (3573-3612).</li>
+<li>Matching functor <code>RlvCriteriaCategoryCollector</code>: <code>rlvinventory.h</code> 178-220. Search: <code>RlvInventory::findSharedFolders</code>, <code>rlvinventory.cpp</code> 198-212. Paths: <code>getSharedPath</code>, 322-348.</li>
+<li>The legacy reply path sends only on channels &gt; 0 and otherwise writes into the RLVa console (<code>rlvhandler.cpp</code> 3556-3563); reply channel validation in <code>rlvcommon.h</code> 339-343.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="findfolders.html">@findfolders</a>, <a href="getinv.html">@getinv</a>, <a href="getpath.html">@getpath</a>, <a href="attach.html">@attach</a></li>
+</ul>

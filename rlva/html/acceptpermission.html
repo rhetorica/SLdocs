@@ -1,0 +1,103 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "acceptpermission",
+  "kind": "behaviour",
+  "title": "@acceptpermission",
+  "summary": "While active, the viewer silently grants a script's request for the take-controls permission (and attach, for your own rezzed objects) without showing a dialog.",
+  "aliases": [],
+  "categories": [
+    "Permissions"
+  ],
+  "related": [
+    "addattach",
+    "tploc"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y"
+  ],
+  "options": [
+    "none"
+  ],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "88"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llviewermessage.cpp",
+      "lines": "7570-7600"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvcommon.cpp",
+      "lines": "619-638"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "note": "User's command table for RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@acceptpermission=n</code> makes the viewer auto-accept certain script permission requests. Despite its <code>=n/=y</code> form it is not really a restriction on the user: while any object holds it, permission requests that ask <em>only</em> for permissions RLVa is willing to auto-grant are answered "Yes" immediately, without a dialog.</p>
+<p>RLVa auto-grants only two permissions:</p>
+<ul>
+<li><code>PERMISSION_TAKE_CONTROLS</code>, from any object;</li>
+<li><code>PERMISSION_ATTACH</code>, only when the requesting object is owned by you <em>and</em> is not an attachment (that is, a rezzed in-world object that wants to attach itself).</li>
+</ul>
+<p>If the request also asks for anything else (animation, debit, teleport and so on), the normal permission dialog is shown.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@acceptpermission=&lt;n|add&gt;
+@acceptpermission=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None. The behaviour takes no option (<code>RLV_OPTION_NONE</code>). If you add one, for example <code>@acceptpermission:foo=n</code>, the command fails with an option error.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Auto-granting only happens when nothing outside the two bits above is left to ask about, the request isn't flagged as a "caution" permission, and it doesn't come from an Experience.</li>
+<li>When the requesting object is <em>not</em> owned by you, the viewer sets an <code>rlv_notify</code> flag in the request. <span class="unverified">This makes the "permissions granted" notice appear in local chat, listing the permissions even if they aren't normally caution permissions.</span></li>
+<li>RLVa filters the request before <code>@acceptpermission</code> is considered. <code>PERMISSION_ATTACH</code> is stripped when no attachment point can be attached to (for example under a global <a href="addattach.html">@addattach=n</a>), and <code>PERMISSION_TELEPORT</code> is stripped under <a href="tploc.html">@tploc=n</a>.</li>
+<li>The behaviour is reference-counted: it stays active until every object that set it has removed it.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// A cage that grabs the wearer's controls without a dialog
+default
+{
+    state_entry()
+    {
+        llOwnerSay("@acceptpermission=n");
+        llRequestPermissions(llGetOwner(), PERMISSION_TAKE_CONTROLS);
+    }
+    run_time_permissions(integer perm)
+    {
+        if (perm &amp; PERMISSION_TAKE_CONTROLS)
+            llTakeControls(CONTROL_FWD | CONTROL_BACK, TRUE, FALSE);
+    }
+}</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered as <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE&gt;("acceptpermission", RLV_BHVR_ACCEPTPERMISSION)</code> with no flags (rlvhelper.cpp:88).</li>
+<li>Enforced in <code>process_script_question()</code> (llviewermessage.cpp:7570-7600). <code>RlvUtil::filterScriptQuestions()</code> runs first (rlvcommon.cpp:619-638). Then, if <code>RLV_BHVR_ACCEPTPERMISSION</code> is active and the object can be found, the TAKE_CONTROLS bit is cleared from the pending questions, along with the ATTACH bit when <code>permYouOwner() &amp;&amp; !isAttachment()</code>. If no questions are left, the notification is force-answered with "Yes" and the payload's (already filtered) question set is granted.</li>
+<li><code>rlv_notify</code> is consumed at llviewermessage.cpp:7240-7243 and 7360.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="addattach.html">@addattach</a></li>
+<li><a href="tploc.html">@tploc</a></li>
+</ul>

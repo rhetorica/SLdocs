@@ -1,0 +1,54 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "rediremote",
+  "kind": "behaviour",
+  "title": "@rediremote",
+  "summary": "Redirects the user's public emotes (/me ...) to one or more private channels instead of channel 0.",
+  "aliases": [],
+  "categories": ["Chat", "Emote"],
+  "related": ["redirchat", "recvemote", "sendchannel", "emote"],
+  "status": [],
+  "forms": ["=add/rem", "=n/y"],
+  "options": ["<channel>"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "1093-1160"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llchatbar.cpp", "lines": "121-180"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "463-466"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@rediremote:&lt;channel&gt;=add</code> is the emote counterpart of <a href="redirchat.html">@redirchat</a>: emotes typed in local chat are sent on the given channel(s) instead of channel 0.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@rediremote:&lt;channel&gt;=&lt;add|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>channel</var></dt><dd>Target channel, 1 to 2147483646. Other values are skipped, but the emote is still swallowed.</dd></dl>
+
+<h2>Specification</h2>
+<ul>
+<li>A message counts as an emote if it starts with <code>/me </code> or <code>/me's</code> (Marine), or <code>/me </code> or <code>/me'</code> (CoolVL). MU-style <code>:pose</code> input is converted to <code>/me </code> beforehand when the viewer's <code>AllowMUpose</code> option is on.</li>
+<li>The full emote text, including the <code>/me</code> prefix, is sent unmodified on each <code>rediremote:&lt;ch&gt;</code> channel that isn't blocked by <a href="sendchannel.html">@sendchannel</a>/<a href="sendchannel_except.html">@sendchannel_except</a>, and is not said on channel 0.</li>
+<li>Non-emote chat is unaffected unless @redirchat is also active.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li><a href="sendchat.html">@sendchat</a> truncation runs before redirection when no @redirchat is active, so with @sendchat + @rediremote the redirected emote may already be truncated to 20 characters, unless <a href="emote.html">@emote</a> is set. <span class="unverified">This follows from the order in <code>sendChat</code> (crunch first, then <code>send_chat_from_viewer</code>).</span></li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@rediremote:-9100=add");   // a script on -9100 rewrites emotes</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="redirchat.html">@redirchat</a>, <a href="recvemote.html">@recvemote</a>, <a href="sendchannel.html">@sendchannel</a></li></ul>
+
+<h2>Implementation notes</h2>
+<p>Marine: llfloaterimnearbychat.cpp:1103-1112 picks the <code>rediremote:</code> prefix for emotes, then shares the loop at 1121-1154 with @redirchat.</p>
+
+<h2>Client differences</h2>
+<p>CoolVL recognises <code>/me'</code> as an emote prefix (Marine: only <code>/me's</code>). Otherwise no differences found between Marine's RLV and CoolVL.</p>

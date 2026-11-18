@@ -1,0 +1,88 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "showloc",
+  "kind": "behaviour",
+  "title": "@showloc",
+  "summary": "Hides the user's current location: region and parcel names, coordinates, maps, landmarks and anything else that would reveal where they are.",
+  "aliases": [],
+  "categories": ["Location"],
+  "related": ["showworldmap", "showminimap", "shownames", "tplm", "tploc", "tplure", "showhovertextall"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "428"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "571-590"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "145-161"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1297-1306"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "3936-3983"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llhudtext.cpp", "lines": "285-292"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "2826-2834"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "2865-2882"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "6855-6863"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "6960-6971"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "519-530"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "1683-1689"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "1277-1283"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "4641-4647"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagentui.cpp", "lines": "109-117"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llappviewer.cpp", "lines": "4053-4058"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lllocationinputctrl.cpp", "lines": "646-673"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llpaneltopinfobar.cpp", "lines": "217-290"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llteleporthistory.cpp", "lines": "145-150"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "7793-7799"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "8142-8148"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llpanellandmarks.cpp", "lines": "508-515"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterland.cpp", "lines": "261-268"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterregioninfo.cpp", "lines": "698-705"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llnetmap.cpp", "lines": "866-872"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "5087-5100"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llviewermessage.cpp", "lines": "2390-2420"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llviewermessage.cpp", "lines": "5944-5955"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1385-1388"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@showloc=n</code> is in force, the viewer tries to hide where the user is. The region and parcel names disappear from the top bar and navigation bar. The world map, About Land, Region/Estate and area-search floaters close and refuse to open. The user can't create landmarks, buy land, file abuse reports or add picks with a location. Region and parcel names in object chat, IMs from objects, notifications and hovertext are replaced with <code>(Region hidden)</code> and <code>(Parcel hidden)</code>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@showloc=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>Censoring is a whole-word, case-insensitive text substitution. Only the <em>current</em> region's name and the <em>current</em> parcel's name are replaced, so a message that names a neighbouring region is not censored.</li>
+<li><strong>Spec discrepancy:</strong> the spec says <code>llOwnerSay</code> messages are not obfuscated. In both clients, owner-say text that isn't an RLV command (doesn't start with <code>@</code>) passes through the same censoring as other object chat. Region and parcel names in it are replaced. Commands themselves are not affected. A radar or HUD that reports the region name with <code>llOwnerSay</code> will show <code>(Region hidden)</code>.</li>
+<li>Avatar chat (from people) is not censored, only object chat.</li>
+<li>Marine's viewer refuses to send teleport offers (lures) while <code>@showloc</code> is active (llviewermessage.cpp:6855-6863, 6960-6971). In the profile menu the offer item is still enabled when there is a <code>@tplure</code> exception for that avatar, but the send path refuses anyway. CoolVL allows offers and shows <code>(Hidden)</code> as the region in the offer dialog.</li>
+<li>Teleport offers received by the user have their message text replaced with <code>(Hidden)</code>.</li>
+<li>Teleporting itself is not restricted. Combine with <a href="tploc.html">@tploc</a>, <a href="tplm.html">@tplm</a> etc. if needed.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Typical "kidnap" set
+llOwnerSay("@showloc=n,showworldmap=n,showminimap=n,tploc=n,tplm=n");</code></pre>
+
+<h2>Notes</h2>
+<p>Other effects in Marine's viewer include: the teleport history isn't recorded and teleport notices aren't put into local chat (llteleporthistory.cpp:145-150, llagent.cpp:4641-4647); SLURL building returns "(Parcel hidden)"/"(Region hidden)" and coordinates 9999 (llagentui.cpp:109-117); the About box and crash/system info hide region and position (llappviewer.cpp:4053-4058); the mini-map tooltip shows "(Region hidden)" (llnetmap.cpp:866-872); snapshots to profile omit the location; experience profiles hide their SLURL; and the god-tools panels hide the region name.</p>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Cached in <code>mContainsShowloc</code> (RRInterface.cpp:428). When it is added, <code>refreshCachedVariable</code> refreshes the navigation bar, hides the mini-location panel, the world map, the Places panel and the area-search floater, and turns off <code>ShowMiniLocationPanel</code> (RRInterface.cpp:571-590). <code>RRHelper::preventFloater</code> refuses <code>area_search</code> and <code>floaterland</code> (RRInterface.cpp:145-161).</li>
+<li>Censoring uses <code>stringReplaceWholeWord(str, mParcelName, "(Parcel hidden)")</code> and the current region name (RRInterface.cpp:3936-3983). <code>mParcelName</code> is kept up to date by the navigation bar (llnavigationbar.cpp:557).</li>
+<li>Chat censoring: llviewermessage.cpp:2826-2834 (owner chat that isn't a command) and 2865-2882 (other object chat). IMs and notifications: llimprocessing.cpp:519-530 and others. Hovertext: llhudtext.cpp:285-292. Existing hovertexts are refreshed on add and remove (RRInterface.cpp:1297-1306).</li>
+<li>Many other UI sites check the flag. There are about 30 files in Marine's tree, including lllocationinputctrl.cpp, llpaneltopinfobar.cpp, llviewermenu.cpp (buy land, report abuse, landmark creation), llfloaterland.cpp and llfloaterregioninfo.cpp.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>Teleport offers: Marine blocks them under <code>@showloc</code>; CoolVL allows them but hides the region name in the offer dialog (llviewermessage.cpp:5944-5955).</li>
+<li>Censoring: CoolVL's <code>getCensoredLocation</code> (mkrlinterface.cpp:5087-5100) also does a whole-word, case-insensitive replacement (<code>stringReplace</code>, mkrlinterface.cpp:4856-4914). It first decodes <code>%20</code> to spaces, so region names inside URL-encoded SLURLs are caught too.</li>
+<li>The UI coverage differs in detail because the interfaces differ (CoolVL's v1-style status bar, its own teleport history floater, Lua automation hooks). The intent is the same.</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="showworldmap.html">@showworldmap</a>, <a href="showminimap.html">@showminimap</a>, <a href="shownames.html">@shownames</a>, <a href="tploc.html">@tploc</a></li></ul>

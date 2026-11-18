@@ -1,0 +1,58 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "showhovertextall",
+  "kind": "behaviour",
+  "title": "@showhovertextall",
+  "summary": "Hides all hover text, on in-world objects and on HUD attachments alike.",
+  "aliases": [],
+  "categories": ["Display", "Hover text"],
+  "related": ["showhovertext", "showhovertexthud", "showhovertextworld"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "151"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "1786-1795"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "556-571"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvui.cpp", "lines": "47-51, 93-97"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llhudtext.cpp", "lines": "330-358"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@showhovertextall=n</code> hides the hover text of every prim: rezzed objects, attachments worn by anyone, and the user's own HUD attachments.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@showhovertextall=&lt;n|add&gt;
+@showhovertextall=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>); an option makes the command fail.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>There are no exceptions. Neither <a href="showhovertext.html">@showhovertext</a> nor anything else can re-enable the text of a single prim while this is active.</li>
+<li>When the restriction is added or the last instance removed, the viewer calls <code>LLHUDText::refreshAllObjectText()</code>, so existing text disappears or reappears at once.</li>
+<li>Only volume prims are filtered (see <a href="showhovertext.html">@showhovertext</a>).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@showhovertextall=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="showhovertextworld.html">@showhovertextworld</a> – everything except HUDs</li>
+<li><a href="showhovertexthud.html">@showhovertexthud</a> – HUDs only</li>
+<li><a href="showhovertext.html">@showhovertext</a> – one prim</li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 151 – <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE&gt;</code>, no flags.</li>
+<li>Check: <code>rlvactions.cpp</code> 556-571; applied in <code>LLHUDText::setString</code> (<code>llhudtext.cpp</code> 330-358), which replaces the text with an empty string.</li>
+<li>Refresh on toggle: <code>rlvui.cpp</code> 47-51 register <code>onRefreshHoverText</code> (93-97) for <code>@showloc</code> and the three <code>@showhovertext*</code> globals.</li>
+</ul>

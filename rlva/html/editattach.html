@@ -1,0 +1,55 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "editattach",
+  "kind": "behaviour",
+  "title": "@editattach",
+  "summary": "Prevents the user from editing attachments (their own or anyone else's) while leaving rezzed objects editable.",
+  "aliases": [],
+  "categories": ["Building", "World interaction"],
+  "related": ["edit", "editobj", "editworld"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "109"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "1784-1794"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "436-483"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@editattach=n</code> prevents editing any object that is an attachment. Rezzed (in-world) objects are unaffected unless <a href="editworld.html">@editworld</a> is also in force.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@editattach=&lt;n|add&gt;
+@editattach=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>). Any option makes the command fail.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The test is <code>pObj-&gt;isAttachment()</code>, which covers HUDs and attachments worn by other avatars as well as the user's own.</li>
+<li><a href="edit.html">@edit</a> exceptions do not lift <code>@editattach</code>: the per-object check requires every applicable restriction to pass.</li>
+<li>No exceptions and no <code>_sec</code> form.</li>
+<li>With both <code>@editattach</code> and <code>@editworld</code> held the viewer treats the user as unable to edit anything at all: rectangle selection is disabled and the edit menus are greyed (<code>canEdit(ERlvCheckType::Nothing)</code>).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@editattach=n"); // can't fiddle with worn items
+</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 109 as <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE&gt;</code>; pure record-keeping, no toggle code.</li>
+<li>Enforced only through <code>RlvActions::canEdit</code> (<code>rlvactions.cpp</code> 436-483); see <a href="edit.html">@edit</a> for the call sites.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="edit.html">@edit</a>, <a href="editobj.html">@editobj</a>, <a href="editworld.html">@editworld</a></li>
+</ul>

@@ -1,0 +1,130 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "setcam_eyeoffsetscale",
+  "kind": "mixed",
+  "title": "@setcam_eyeoffsetscale",
+  "summary": "Overrides the camera offset scale of RLVa's camera preset, either as a held restriction or as a one-off force.",
+  "aliases": [],
+  "categories": [
+    "Camera"
+  ],
+  "related": [
+    "setcam_eyeoffset",
+    "setcam_focusoffset",
+    "setcam"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "=force"
+  ],
+  "options": {
+    "type": "RLV_OPTION_MODIFIER",
+    "value": "float"
+  },
+  "flags": [],
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "209-210"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "293"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2292-2352"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3006-3063"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "41-47"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llagentcamera.cpp",
+      "lines": "232-238"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llagentcamera.cpp",
+      "lines": "2303-2328"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llagentcamera.cpp",
+      "lines": "2785-2806"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18",
+  "modifiers": [
+    "Camera - Eye Offset Scale"
+  ]
+}
+-->
+<p><code>@setcam_eyeoffsetscale</code> controls the camera offset scale used by RLVa's own camera preset: a multiplier applied to the eye offset, like the stock <code>CameraOffsetScale</code> setting (it is also used when RLVa computes origin-distance limits). It has two forms that work quite differently:</p>
+<ul>
+<li><strong>Restriction</strong> (<code>:&lt;value&gt;=n</code>): the value is held as a modifier while the restriction is in place. The camera is switched to RLVa's preset (<code>CAMERA_RLV_SETCAM_VIEW</code>) and the user cannot change presets. When the last of <code>@setcam_eyeoffset</code>, <code>@setcam_eyeoffsetscale</code> and <code>@setcam_focusoffset</code> has no value left, the preset is released (unless <a href="setcam.html">@setcam</a> still holds it).</li>
+<li><strong>Force</strong> (<code>[:&lt;value&gt;]=force</code>): writes the value straight into the setting <code>CameraOffsetScaleRLVa</code> once; with no option the setting is reset to its default. The preset is switched on if any of the three settings is non-default, and off otherwise.</li>
+</ul>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@setcam_eyeoffsetscale:&lt;scale&gt;=&lt;n|y|add|rem&gt;
+@setcam_eyeoffsetscale[:&lt;scale&gt;]=force</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt>value</dt><dd>a float. The restriction form requires it; a missing or malformed value gives <code>RLV_RET_FAILED_OPTION</code>.</dd></dl>
+
+<h2>Specification</h2>
+<ul>
+<li>When RLVa's preset is switched on, the current preset's eye offset, focus offset and offset scale are copied in as the defaults of the three RLVa settings. "Reset to default" therefore means "back to what the camera was using when the RLVa preset was activated".</li>
+<li>The RLVa settings are declared in code, are hidden from the debug settings editor, and are never persisted.</li>
+<li><strong>Several objects (restriction form):</strong> the modifier has no ordering comparator, so values are kept in the order they were added and the <em>oldest</em> value wins (apart from the <code>@setcam</code> primary object, whose value always comes first). <span class="unverified">A later object's value only takes effect once the earlier ones are removed.</span></li>
+<li><strong>Force form lock:</strong> the force command fails with <code>RLV_RET_FAILED_LOCK</code> if another object holds <a href="setcam.html">@setcam</a>, or if <em>any</em> object (including the sender) holds the restriction form of <code>@setcam_eyeoffset</code>, <code>@setcam_eyeoffsetscale</code> or <code>@setcam_focusoffset</code>.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li>Forced values are not tied to the object: they stay after the object detaches, until something resets them or the user leaves the RLVa preset. <span class="unverified">Leaving is only possible once nothing locks the preset.</span></li>
+<li>The user's table lists this behaviour twice (a modifier row and a y/n + force row); both match the code.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setcam_eyeoffsetscale:0.5=n");   // hold
+llOwnerSay("@setcam_eyeoffsetscale:0.5=y");   // release (same option text)
+llOwnerSay("@setcam_eyeoffsetscale:0.5=force"); // one-off
+llOwnerSay("@setcam_eyeoffsetscale=force");      // reset</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="setcam_eyeoffset.html">@setcam_eyeoffset</a>, <a href="setcam_focusoffset.html">@setcam_focusoffset</a>, <a href="setcam.html">@setcam</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Restriction: <code>RlvBehaviourGenericToggleProcessor&lt;…, RLV_OPTION_MODIFIER, RlvBehaviourCamEyeFocusOffsetHandler&gt;("setcam_eyeoffsetscale")</code> plus modifier "Camera - Eye Offset Scale" (no comparator), <code>rlvhelper.cpp:209-210</code>. Toggle handler <code>rlvhandler.cpp:2292-2310</code>; value handler <code>rlvhandler.cpp:2326-2338</code>.</li>
+<li>Force: <code>RlvForceProcessor&lt;…, RlvForceCamEyeFocusOffsetHandler&gt;</code>, <code>rlvhelper.cpp:293</code>; handler <code>rlvhandler.cpp:3006-3063</code>; lock check <code>RlvActions::canChangeCameraPreset</code>, <code>rlvactions.cpp:41-47</code>.</li>
+<li>Settings declared in <code>llagentcamera.cpp:232-238</code>; used in <code>llagentcamera.cpp:2303-2328</code>; preset switch copies defaults in <code>llagentcamera.cpp:2785-2806</code>.</li>
+</ul>

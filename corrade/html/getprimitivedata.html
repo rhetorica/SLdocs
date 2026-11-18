@@ -1,0 +1,194 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "getprimitivedata",
+  "kind": "command",
+  "title": "getprimitivedata",
+  "page_title": "Get Primitive Data",
+  "summary": "Corrade can query data on primitives using the getprimitivedata command.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [
+    "getprimitivesdata"
+  ],
+  "status": [],
+  "permissions": [
+    "interact"
+  ],
+  "group_abilities": [],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "item",
+      "required": true
+    },
+    {
+      "name": "data",
+      "required": true
+    },
+    {
+      "name": "range",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "A range in meters.",
+          "description": "The spherical distance from Corrade in which to locate the item."
+        }
+      ]
+    },
+    {
+      "name": "selection",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "attached, rezzed or all (default: all)",
+          "description": "Either attached, rezzed or all for selecting only primitives or objects attached to avatars, primitives or objects rezzed in-world or all primitives or objects respectively."
+        }
+      ]
+    }
+  ],
+  "since": null,
+  "changelog": [
+    {
+      "date": "31 July 2019",
+      "entries": [
+        "C10 - added the selection optional parameter."
+      ]
+    },
+    {
+      "date": "19 May 2015",
+      "entries": [
+        "Release 8.12 - range is now an optional parameter and not required to locate the item."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/getprimitivedata",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/getprimitivedata",
+      "revision": "2022-05-27T20:00:58+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "index_entry": {
+    "parameters": "group, password, item, data",
+    "permissions": "interact",
+    "changes": "Release 8.12 - range is now an optional parameter and not required to locate the item."
+  }
+}
+-->
+<p><strong>31 July 2019</strong></p>
+<ul>
+<li>C10 - added the <code>selection</code> optional parameter.</li>
+</ul>
+<p><strong>19 May 2015</strong></p>
+<ul>
+<li>Release 8.12 - <code>range</code> is now an optional parameter and not required to locate the item.</li>
+</ul>
+<p>Corrade can query data on primitives using the <code>getprimitvedata</code> command.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>getprimitivedata</code></td><td><code>group</code>, <code>password</code>, <code>item</code>, <code>data</code></td><td><code>interact</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "getprimitivedata",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "item", "Vendor",
+            // searches in a 5m range
+            "range", "5",
+            // returns the position and primitive text as CSV
+            "data", wasListToCSV(
+                [
+                    "Position",
+                    "Text"
+                ]
+            ),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<p>The <code>data</code> parameter follows the <a href="http://libopenmetaverse.grimore.org/html/T_OpenMetaverse_Primitive.htm">libopenmetaverse Primitive structure</a> and sub-structures.</p>
+<table>
+<thead>
+<tr>
+<th>Optional Parameter</th><th>Possible Value</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>range</code></td><td>A range in meters.</td><td>The spherical distance from Corrade in which to locate the item.</td>
+</tr><tr>
+<td><code>selection</code></td><td><code>attached</code>, <code>rezzed</code> or <code>all</code> (default: <code>all</code>)</td><td>Either <code>attached</code>, <code>rezzed</code> or <code>all</code> for selecting only primitives or objects attached to avatars, primitives or objects rezzed in-world or all primitives or objects respectively.</td>
+</tr></tbody></table>
+<p>the return values are a <code>CSV</code> list of fields or properties to their corresponding values. For example, suppose you wanted to query the rotation and overhead text of a primitive. In that case you would issue:</p>
+<pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "getprimitivedata",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "item", "Vendor",
+            // searches in a 5m range
+            "range", "5",
+            // returns the rotation and primitive text
+            "data", wasListToCSV(
+                [
+                    "Rotation",
+                    "Text"
+                ]
+            ),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre>
+<p>and Corrade would return the string:</p>
+<pre><code class="language-text">group=MyGroup&amp;success=True&amp;data=Rotation,"&lt;0, 0, 0, 1&gt;",Text,"Good day!"</code></pre>
+<p>Now to extract the value of the text component “Good day!”, we process the data in <code>http_request</code>:</p>
+<pre><code class="language-lsl">http_request(key id, string method, string body) {
+    // always confirm reception or the request will time-out
+    llHttpResponse(id, 200, "Ok");
+    // de-serialize the value of the "data" key to a list
+    list data = wasCSVToList(
+        wasURLUnescape(
+            wasKeyValueGet(
+                "data",
+                body
+            )
+        )
+    );
+    // now "data" will look like:
+    // data = [ "rotation", "&lt;0, 0, 0, 1&gt;", "text", "Good day!" ];
+    // and since we want to grab the "text", we search the data
+    // list for the string "text" and return the value
+    string text = llList2String(
+        data,
+        llListFindList(
+            data,
+            ["Text"]
+        )+1
+    );
+    // now we have the text and can do something with it
+    llOwnerSay(text);
+}</code></pre>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>This command is the singular form of <a href="getprimitivesdata.html">getprimitivesdata</a>.</li>
+<li><a href="https://grimore.org/secondlife/scripted_agents/corrade/scripting_considerations#referencing_in-world_visual_elements">This command is radar-bound</a>.</li>
+</ul>

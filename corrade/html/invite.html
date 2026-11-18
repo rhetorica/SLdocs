@@ -1,0 +1,234 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "invite",
+  "kind": "command",
+  "title": "invite",
+  "page_title": "Invite an Avatar",
+  "summary": "The invite command can be used to invite an agent to a group and optionally to set them to a certain provided role.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [
+    "getroles"
+  ],
+  "status": [],
+  "permissions": [
+    "group"
+  ],
+  "group_abilities": [
+    "Membership→Invite People to this Group",
+    "Roles→Assign Members to Assigner's Roles",
+    "Roles→Assign Members to Any Role",
+    "Membership→Manage ban list"
+  ],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "firstname",
+      "required": true
+    },
+    {
+      "name": "lastname",
+      "required": true,
+      "note": "or agent by UUID"
+    },
+    {
+      "name": "agent",
+      "required": true,
+      "alternative_to": [
+        "firstname",
+        "lastname"
+      ]
+    },
+    {
+      "name": "role",
+      "required": false,
+      "table": "optional parameters"
+    },
+    {
+      "name": "target",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "A group name or UUID.",
+          "description": "The group to act upon. If this parameter is omitted, then the command acts upon the configured group passed to the group parameter."
+        }
+      ]
+    },
+    {
+      "name": "verify",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "True or False.",
+          "description": "If the verify parameter is set to True, then Corrade will check whether the avatar is already in the group and will not send an invite if they are."
+        }
+      ]
+    },
+    {
+      "name": "soft",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "True or False",
+          "description": "In case an avatar is invited but is also present on the soft-ban list then Corrade will refuse to invite the avatar. By setting soft to True, Corrade will soft-unban the avatar and then invite."
+        }
+      ]
+    }
+  ],
+  "since": null,
+  "changelog": [
+    {
+      "date": "21 August 2016",
+      "entries": [
+        "Release 9.118 - added the optional soft parameter to soft-unban an avatar before sending the invite; the command now uses the target group, if specified, instead of the command-group."
+      ]
+    },
+    {
+      "date": "29 June 2016",
+      "entries": [
+        "Release 9.96 - Corrade now checks for permission to manage the group ban list before inviting someone that has been banned."
+      ]
+    },
+    {
+      "date": "20 June 2016",
+      "entries": [
+        "Release 9.94 - removed the force parameter in favour of the verify parameter - commands should set verify to True if they want Corrade to check that the avatar is not inside the group to invite before inviting."
+      ]
+    },
+    {
+      "date": "19 June 2016",
+      "entries": [
+        "Release 9.93 - added the optional force parameter."
+      ]
+    },
+    {
+      "date": "21 May 2016",
+      "entries": [
+        "Release 9.78 - added optional parameter target."
+      ]
+    },
+    {
+      "date": "21 December 2014",
+      "entries": [
+        "Release 7.34 - added group Corrade permissions."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/invite",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/invite",
+      "revision": "2025-10-29T07:14:22+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "required_parameters_text": "group, password, firstname, lastname (or agent by UUID)",
+  "group_abilities_text": "* For inviting to the default Everyone role: Membership→Invite People to this Group * For inviting to Corrade's role in the group: Roles→Assign Members to Assigner's Roles * For inviting to any role in the group: Roles→Assign Members to Any Role * For inviting banned agents by unbanning them: Membership→Manage ban list",
+  "index_entry": {
+    "parameters": "group, password, firstname, lastname (or agent by UUID)",
+    "permissions": "group",
+    "changes": "Release 9.118 - added the optional soft parameter to soft-unban an avatar before sending the invite; the command now uses the target group, if specified, instead of the command-group."
+  }
+}
+-->
+<p><strong>21 August 2016</strong></p>
+<ul>
+<li>Release 9.118 - added the optional <code>soft</code> parameter to soft-unban an avatar before sending the invite; the command now uses the <code>target</code> group, if specified, instead of the command-group.</li>
+</ul>
+<p><strong>29 June 2016</strong></p>
+<ul>
+<li>Release 9.96 - Corrade now checks for permission to manage the group ban list before inviting someone that has been banned.</li>
+</ul>
+<p><strong>20 June 2016</strong></p>
+<ul>
+<li>Release 9.94 - removed the <code>force</code> parameter in favour of the <code>verify</code> parameter - commands should set <code>verify</code> to <code>True</code> if they want Corrade to check that the avatar is not inside the group to invite before inviting.</li>
+</ul>
+<p><strong>19 June 2016</strong></p>
+<ul>
+<li>Release 9.93 - added the optional <code>force</code> parameter.</li>
+</ul>
+<p><strong>21 May 2016</strong></p>
+<ul>
+<li>Release 9.78 - added optional parameter <code>target</code>.</li>
+</ul>
+<p><strong>21 December 2014</strong></p>
+<ul>
+<li>Release 7.34 - added <code>group</code> Corrade permissions.</li>
+</ul>
+<p>The <code>invite</code> command can be used to invite an agent to a group and optionally to set them to a certain provided role. Note that the default behaviour for this command is to invite the avatar to the group regardless if they already are in the group or have been banned (Second Life behaviour). In order to check that the agent is not already in the group you need to the <code>verify</code> parameter as <code>True</code> along with the command.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Required Group Abilities</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>invite</code></td><td><code>group</code>, <code>password</code>, <code>firstname</code>, <code>lastname</code> (or <code>agent</code> by UUID)</td><td><code>group</code></td><td>* For inviting to the default <code>Everyone</code> role: <code>Membership→Invite People to this Group</code><br/>
+ * For inviting to Corrade's role in the group: <code>Roles→Assign Members to Assigner's Roles</code><br/>
+ * For inviting to any role in the group: <code>Roles→Assign Members to Any Role</code><br/>
+ * For inviting banned agents by unbanning them: <code>Membership→Manage ban list</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "invite",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            // or "agent", "69ce412b-dffc-436d-86ff-d788bfa66d9d"
+            "firstname", "Corrade",
+            "lastname", "Resident",
+            // Soft-unban the agent before inviting.
+            "soft", "True"
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Optional Parameters</th><th>Examples</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>role</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "invite",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            // or "agent", "69ce412b-dffc-436d-86ff-d788bfa66d9d"
+            "firstname", "Corrade",
+            "lastname", "Resident",
+            "role", "Officers"
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Optional Parameter</th><th>Possible Value</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>target</code></td><td>A group name or UUID.</td><td>The group to act upon. If this parameter is omitted, then the command acts upon the configured group passed to the <code>group</code> parameter.</td>
+</tr><tr>
+<td><code>verify</code></td><td><code>True</code> or <code>False</code>.</td><td>If the <code>verify</code> parameter is set to <code>True</code>, then Corrade will check whether the avatar is already in the group and will not send an invite if they are.</td>
+</tr><tr>
+<td><code>soft</code></td><td><code>True</code> or <code>False</code></td><td>In case an avatar is invited but is also present on the soft-ban list then Corrade will refuse to invite the avatar. By setting <code>soft</code> to <code>True</code>, Corrade will soft-unban the avatar and then invite.</td>
+</tr></tbody></table>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Note that in the Linden protocol, role names are not unique, such that a command sending a role name instead of a role UUID would be ambiguous in a context where two roles with the same name exist. In other words, in case you have multiple roles with the same name, it is better to previously issue a <a href="getroles.html">getroles</a> command to retrieve a list of roles and their corresponding UUIDs and then issue the command by setting <code>role</code> to an UUID instead of a name.</li>
+</ul>

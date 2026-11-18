@@ -1,0 +1,58 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "recvimfrom",
+  "kind": "behaviour",
+  "title": "@recvimfrom",
+  "summary": "Prevents reading instant messages from one specific avatar, or from a named group chat or all group chats.",
+  "aliases": [],
+  "categories": ["IM"],
+  "related": ["recvim", "sendimto", "recvchatfrom"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["<uuid>", "<group_name>", "allgroups"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "778-805"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimprocessing.cpp", "lines": "1466-1495"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llimview.cpp", "lines": "4408-4414"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7253-7282"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "579-583"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@recvimfrom:&lt;target&gt;=n</code> applies the <a href="recvim.html">@recvim</a> treatment to one sender or one group chat only.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@recvimfrom:&lt;uuid&gt;=&lt;y|n&gt;
+@recvimfrom:&lt;group_name&gt;=&lt;y|n&gt;
+@recvimfrom:allgroups=&lt;y|n&gt;</code></pre>
+
+<h2>Specification</h2>
+<ul>
+<li><var>uuid</var>: IMs from that avatar are replaced by <code>...</code> and the sender gets the <code>RestrainedLoveRecvimMessage</code> auto-reply, exactly as under @recvim. Lure and friendship-offer messages from them are shown as <code>(Hidden)</code>, and conference invitations from them are dropped.</li>
+<li><var>group_name</var> / <code>allgroups</code>: messages in that group chat (or in every group chat) appear as <code>...</code>, with no auto-reply.</li>
+</ul>
+<p>Exceptions (<code>@recvim:&lt;uuid&gt;=add</code>) don't override <code>@recvimfrom</code>, and <a href="permissive.html">@permissive</a> doesn't affect it.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>A UUID target matches the sender in group chats as well: a group message from that avatar becomes <code>...</code>, unless the group name or <code>allgroups</code> is an exception to <code>@recvim</code>. See the group test on <a href="recvim.html">@recvim</a>.</li>
+<li>The L$ payment-message blanking only checks <code>@recvim</code>, not <code>@recvimfrom</code>.</li>
+<li>As with @recvim, object IMs are not filtered in Marine's viewer.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@recvimfrom:" + (string)rival + "=n");
+llOwnerSay("@recvimfrom:allgroups=n");   // no group chat at all</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="recvim.html">@recvim</a>, <a href="sendimto.html">@sendimto</a>, <a href="recvchatfrom.html">@recvchatfrom</a></li></ul>
+
+<h2>Implementation notes</h2>
+<p>Marine tests <code>contains("recvimfrom:" + from_id)</code> next to each <code>@recvim</code> check, and <code>contains("recvimfrom:" + group_name)</code> / <code>contains("recvimfrom:allgroups")</code> for group sessions (llimprocessing.cpp:1481-1485).</p>
+
+<h2>Client differences</h2>
+<p>CoolVL's <code>canReceiveIM</code> covers the UUID form. Its group helper <code>canReceiveGroupIM</code> requires <em>both</em> <code>recvimfrom:allgroups</code> and <code>recvimfrom:&lt;group&gt;</code> to block a group, but it is never called (mkrlinterface.cpp:7271-7282). <span class="unverified">So the group forms of @recvimfrom probably have no effect in CoolVL.</span></p>

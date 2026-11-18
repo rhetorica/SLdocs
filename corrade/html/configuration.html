@@ -1,0 +1,293 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "configuration",
+  "kind": "command",
+  "title": "configuration",
+  "page_title": "Change Configuration File",
+  "summary": "The configuration command allows an authenticated group that has the system permission to read and write Corrade's configuration file.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [],
+  "status": [],
+  "permissions": [
+    "system"
+  ],
+  "group_abilities": [],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "action",
+      "required": true,
+      "values": [
+        {
+          "value": "read",
+          "description": "Read the entire configuration file and pass it to the data key."
+        },
+        {
+          "value": "write",
+          "secondary_parameters": "data",
+          "description": "Write all the data passed through the data key to the configuration file."
+        },
+        {
+          "value": "get",
+          "secondary_parameters": "path, namespace",
+          "description": "Get the inner XML of a node specified by the XPath path."
+        },
+        {
+          "value": "set",
+          "secondary_parameters": "path, namespace",
+          "description": "Write the inner XML of a node specified by the XPath by value CSV contained in path to the configuration file."
+        },
+        {
+          "value": "remove",
+          "secondary_parameters": "path, namespace",
+          "description": "Remove a node specified by the XPath path"
+        }
+      ]
+    },
+    {
+      "name": "namespace",
+      "required": true
+    }
+  ],
+  "since": "7.28",
+  "changelog": [
+    {
+      "date": "15 March 2022",
+      "entries": [
+        "C11 - changed the semantics of the command to process lists of XPaths via CSV formatting."
+      ]
+    },
+    {
+      "date": "11 March 2022",
+      "entries": [
+        "C11 - add proper namespace handling."
+      ]
+    },
+    {
+      "date": "15 June 2018",
+      "entries": [
+        "C10 - the remove action parameter has been introduced."
+      ]
+    },
+    {
+      "date": "2 April 2014",
+      "entries": [
+        "Release 7.93 - added the set and get options and removed the Base64 requirement."
+      ]
+    },
+    {
+      "date": "14 December 2014",
+      "entries": [
+        "Release 7.28 - added."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/configuration",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/configuration",
+      "revision": "2022-03-15T22:06:44+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "index_entry": {
+    "parameters": "group, password, action, namespace",
+    "permissions": "system",
+    "changes": "C11 - add proper namespace handling."
+  }
+}
+-->
+<p><strong>15 March 2022</strong></p>
+<ul>
+<li>C11 - changed the semantics of the command to process lists of XPaths via CSV formatting.</li>
+</ul>
+<p><strong>11 March 2022</strong></p>
+<ul>
+<li>C11 - add proper namespace handling.</li>
+</ul>
+<p><strong>15 June 2018</strong></p>
+<ul>
+<li>C10 - the <code>remove</code> <code>action</code> parameter has been introduced.</li>
+</ul>
+<p><strong>2 April 2014</strong></p>
+<ul>
+<li>Release 7.93 - added the <code>set</code> and <code>get</code> options and removed the Base64 requirement.</li>
+</ul>
+<p><strong>14 December 2014</strong></p>
+<ul>
+<li>Release 7.28 - added.</li>
+</ul>
+<p>The <code>configuration</code> command allows an authenticated group that has the <code>system</code> permission to read and write Corrade's configuration file. Note that when the configuration file is written to, Corrade reloads its configuration file automatically such that this command can be used to configure Corrade dynamically.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>configuration</code></td><td><code>group</code>, <code>password</code>, <code>action</code>, <code>namespace</code></td><td><code>system</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            // read and return Corrade's 
+            // configuration file as part
+            // of the "data" return key
+            "command", "configuration",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "action", "read",
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Parameter</th><th>Value</th><th>Secondary Parameters</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td rowspan="5"><code>action</code></td><td><code>read</code></td><td></td><td>Read the entire configuration file and pass it to the <code>data</code> key.</td>
+</tr><tr>
+<td><code>write</code></td><td><code>data</code></td><td>Write all the data passed through the <code>data</code> key to the configuration file.</td>
+</tr><tr>
+<td><code>get</code></td><td><code>path</code>, <code>namespace</code></td><td>Get the inner XML of a node specified by the XPath <code>path</code>.</td>
+</tr><tr>
+<td><code>set</code></td><td><code>path</code>, <code>namespace</code></td><td>Write the inner XML of a node specified by the XPath by value CSV contained in <code>path</code> to the configuration file.</td>
+</tr><tr>
+<td><code>remove</code></td><td><code>path</code>, <code>namespace</code></td><td>Remove a node specified by the XPath <code>path</code></td>
+</tr></tbody></table>
+<p>The <code>get</code> and <code>set</code> actions allow you to manipulate the XML nodes individually which eases the configuration of Corrade under size constraints (such as LSL). Both of them require two secondary parameters <code>path</code> that is an XPath to a node whose inner XML you wish to modify and <code>namespace</code> that is the default namespace for the XPath. <code>set</code> additionally takes an XML snippet and will replace the node specified by <code>path</code> with <code>data</code>.</p>
+<h2 id="tutorials">Tutorials</h2>
+<p>The <code>configuration</code> command is very powerful and could be exactly the type of command you would need in order to create some shared-dynamic hosting of Corrade bots. The command gives you access to Corrade's configuration file, allowing you to get and set raw XML and set the value of any key in Corrade's configuration.</p>
+<h3 id="selecting_xml_nodes_chunks_of_data">Selecting XML Nodes (Chunks of Data)</h3>
+<p>In some applications you may want to retrieve the currently configured groups as a chunk of XML and then process it. You could, for instance, select “the first group”:</p>
+<pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "configuration",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "action", "get",
+            "namespace", "x",
+            "path", wasURLEscape(
+                "/x:CorradeConfiguration/
+                    x:Groups/
+                        x:Group[1]"
+            ),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre>
+<p>which will return the inner-XML of the first group in the configuration.</p>
+<p>Otherwise, to retrieve all the groups as an XML chunk, you would do:</p>
+<pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "configuration",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "action", "get",
+            "namespace", "x",
+            "path", wasURLEscape(
+                "/x:CorradeConfiguration/
+                    x:Groups"
+            ),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre>
+<p>which will return all the inner-XML inside the <code>Groups</code> tag:</p>
+<pre><code class="language-text">&lt;Group&gt;
+    &lt;Name&gt;One Group&lt;/Name&gt;
+    ...
+&lt;/Group&gt;
+&lt;Group&gt;
+    &lt;Name&gt;Wizardry and Steamworks&lt;/Name&gt;
+    ...
+&lt;/Group&gt;
+&lt;Group&gt;
+    &lt;Name&gt;Chocolat&lt;/Name&gt;
+    ...
+&lt;/Group&gt;</code></pre>
+<p>this XML can then be processed, modified and then updated by using the <code>set</code> action and passing the XML to the <code>data</code> key.</p>
+<h3 id="querying_group_information">Querying Group Information</h3>
+<p>Since Corrade uses XML XPath semantics for <code>get</code> and <code>set</code> actions, it is possible to determine specific configuration keys for a given group. For instance, suppose that we wanted to whether group members should be cached via the option <code>CacheMembers</code> for a configured group named <code>Wizardry and Steamworks</code>. In order to do that, we would issue the command:</p>
+<pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "configuration",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "action", "get",
+            "namespace", "x",
+            "path", wasURLEscape(
+                "/x:CorradeConfiguration/
+                    x:Groups/
+                        x:Group[x:Name='Wizardry and Steamworks']/
+                            x:CacheMembers"
+            ),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre>
+<p>This command reads as: “select from root <code>Configuration</code> the <code>Group</code> sub-node and select the sub-sub-node <code>Group</code>  where the <code>Name</code> tag is equal to <code>Wizardry and Steamworks</code>. The return to the callback will be a an integer that corresponds to the <code>CacheMembers</code> configured for the group <code>Wizardry and Steamworks</code>.</p>
+<p>Let's say that we wanted to enable the <code>CacheMembers</code> setting now. We issue:</p>
+<pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "configuration",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "action", "set",
+            "namespace", "x",
+            // Set CorradeConfiguration -&gt; Groups -&gt; Wizardry and Steamworks -&gt; CacheMebers to 1
+            "path", wasListToCSV([
+                wasURLEscape(
+                    "/x:CorradeConfiguration/
+                        x:Groups/
+                            x:Group[x:Name='Wizardry and Steamworks']/
+                                x:CacheMembers"
+                ), 1
+            ]),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre>
+<p>which would perform the same steps to select the <code>CacheMembers</code> sub-sub-node of the <code>Wizardry and Steamworks</code> group and then set its value to <code>1</code>.</p>
+<h2 id="batch-setting_values_using_lists_of_xpaths">Batch-Setting Values using Lists of XPaths</h2>
+<p>The actions <code>set</code>, <code>get</code> and <code>remove</code> all process CSV lists such that multiple changes can be performed in one go. For instance, the following command:</p>
+<pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            // query two configuration parameters
+            // by x-path using a CSV list of paths
+            "command", "configuration",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "action", "get",
+            "namespace", "x",
+            "path", wasListToCSV([
+                wasURLEscape("/x:CorradeConfiguration/x:Groups/x:Group[x:Name = '[Wizardry and Steamworks]:Support']/x:CacheMembers"), "0",
+                wasURLEscape("/x:CorradeConfiguration/x:Range"), "99"
+            ]),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre>
+<p>will:</p>
+<ul>
+<li>set <code>CorradeConfiguration</code>→<code>Groups</code>→the <code>[Wizardry and Steamworks]:Support</code> group→<code>CacheMembers</code> to <code>0</code></li>
+<li>set <code>CorradeConfiguration</code>→<code>Range</code> to <code>99</code></li>
+</ul>

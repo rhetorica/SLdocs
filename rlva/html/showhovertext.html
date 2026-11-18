@@ -1,0 +1,67 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "showhovertext",
+  "kind": "behaviour",
+  "title": "@showhovertext",
+  "summary": "Hides the floating hover text (llSetText) of one specific prim.",
+  "aliases": [],
+  "categories": ["Display", "Hover text"],
+  "related": ["showhovertextall", "showhovertexthud", "showhovertextworld", "showloc", "shownames", "shownearby"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["uuid (required): the prim whose hover text is hidden"],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "150"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "2537-2558"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "556-571"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llhudtext.cpp", "lines": "330-358"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@showhovertext:&lt;uuid&gt;=n</code> hides the hover text (the floating text set with <code>llSetText</code>) of the prim with that UUID. Other prims, including other prims of the same linkset, are not affected.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@showhovertext:&lt;uuid&gt;=&lt;n|add&gt;
+@showhovertext:&lt;uuid&gt;=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var></dt>
+<dd>Key of the prim whose text should be hidden. Required: without a valid UUID the command fails with an option error. There is no option-less form; use <a href="showhovertextall.html">@showhovertextall</a> to hide all hover text.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Per prim, not per linkset.</strong> The check compares against the prim's own ID (<code>pObj-&gt;getID()</code>), not the root's. The code calls this out deliberately as the opposite of the touch restrictions, which are linkset-wide. To hide text on several prims, send one command per prim.</li>
+<li>The text is cleared at once if the prim is in view (the handler calls <code>setString("")</code>) and restored on <code>=y</code>. Text that arrives later is filtered when it is set.</li>
+<li>Internally the UUID is stored as an <em>exception</em> entry for <code>RLV_BHVR_SHOWHOVERTEXT</code> and, unusually for an exception, it is reference counted, so it shows up as an active restriction. The lookup is a permissive check: any object listing the prim is enough; <code>_sec</code>/<code>@permissive</code> play no part.</li>
+<li>Only volume prims are filtered. Text attached to other kinds of object (for instance debug beacons) is never hidden.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Hide this prim's own floating text from the wearer
+llOwnerSay("@showhovertext:" + (string)llGetKey() + "=n");</code></pre>
+
+<h2>Notes</h2>
+<ul>
+<li>The user's table leaves every column blank for this behaviour. In the code it is a normal restriction (<code>=n/=y</code>, <code>=add/=rem</code>) handled by a dedicated <code>RlvBehaviourProcessor</code>, which is why it has no generic option type.</li>
+<li>When hover text is shown, it is still subject to <a href="showloc.html">@showloc</a> (location filtering), <a href="shownames.html">@shownames</a> and <a href="shownearby.html">@shownearby</a> (name filtering).</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="showhovertextall.html">@showhovertextall</a>, <a href="showhovertexthud.html">@showhovertexthud</a>, <a href="showhovertextworld.html">@showhovertextworld</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 150 – <code>RlvBehaviourProcessor&lt;RLV_BHVR_SHOWHOVERTEXT&gt;("showhovertext")</code>, no flags.</li>
+<li>Handler: <code>rlvhandler.cpp</code> 2537-2558. Parses the option as a UUID, adds/removes the exception, then clears or restores <code>pObj-&gt;mText</code> for that object, and sets <code>fRefCount = true</code>.</li>
+<li>Check: <code>RlvActions::canShowHoverText</code>, <code>rlvactions.cpp</code> 556-571, uses <code>isException(RLV_BHVR_SHOWHOVERTEXT, pObj-&gt;getID(), ERlvExceptionCheck::Permissive)</code>.</li>
+<li>Filtering point: <code>LLHUDText::setString</code>, <code>llhudtext.cpp</code> 330-358.</li>
+</ul>

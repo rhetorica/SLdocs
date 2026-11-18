@@ -1,0 +1,67 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "unsharedwear",
+  "kind": "behaviour",
+  "title": "@unsharedwear",
+  "summary": "Prevents wearing or attaching anything stored outside the shared #RLV folder tree.",
+  "aliases": [],
+  "categories": ["Inventory", "Outfit", "Shared folders"],
+  "related": ["unsharedunwear", "sharedwear", "sharedunwear", "attachthis"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "flags": [],
+  "confidence": "medium",
+  "since": "RLVa-1.3.0g",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "189"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "1660-1681"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvlocks.cpp", "lines": "1011-1017, 1149-1214"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvlocks.h", "lines": "426-435, 514-519"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@unsharedwear=n</code> stops the user from wearing or attaching any item that is <em>not</em> inside the shared <code>#RLV</code> folder tree. Everything under <code>#RLV</code> stays wearable, so an outfit system can limit the wearer to the clothing it manages. It is the counterpart of <a href="sharedwear.html">@sharedwear</a>; the "remove" half is <a href="unsharedunwear.html">@unsharedunwear</a>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@unsharedwear=&lt;n|add&gt;
+@unsharedwear=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None. Any option makes the command fail.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Internally the command places <strong>two</strong> folder locks owned by the issuing object: a deny "add" lock on the inventory root (subtree scope) and an allow "add" lock on the <code>#RLV</code> root (subtree scope). The allow lock is what keeps <code>#RLV</code> wearable.</li>
+<li>Root-folder locks are not stored like other folder locks; <code>isLockedFolder</code> consults them only after walking the folder tree, and only if no allow lock was met on the way up. An allow lock met on the way up (from <span class="unverified">any</span> object) therefore frees the item.</li>
+<li>Root-folder locks are deliberately excluded from the checks for deleting items/folders and for renaming, so this restriction does not stop inventory housekeeping outside <code>#RLV</code> (<code>rlvlocks.h</code> 614-658).</li>
+<li><span class="unverified">Scripted force-wears of items outside <code>#RLV</code> are blocked too</span>, because they go through the same <code>canAttach</code>/<code>canWear</code> checks. Force-wear commands only ever target <code>#RLV</code> in the first place, so in practice this affects manual wearing.</li>
+<li>No <code>_sec</code> form, no exceptions.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Only things in #RLV may be put on
+llOwnerSay("@unsharedwear=n");</code></pre>
+
+<h2>Notes</h2>
+<ul>
+<li>Unlike <code>@sharedwear</code>, this behaviour is not flagged <code>BHVR_EXTENDED</code> in the dictionary, although the user's table lists neither flag for it either.</li>
+<li><code>=n</code>/<code>=add</code> and <code>=y</code>/<code>=rem</code> are equivalent.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="unsharedunwear.html">@unsharedunwear</a></li>
+<li><a href="sharedwear.html">@sharedwear</a>, <a href="sharedunwear.html">@sharedunwear</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary entry: <code>rlvhelper.cpp</code> 189 – <code>RlvBehaviourInfo("unsharedwear", RLV_BHVR_UNSHAREDWEAR, RLV_TYPE_ADDREM)</code>.</li>
+<li>Handler: <code>rlvhandler.cpp</code> 1660-1681 (shared with <code>@unsharedunwear</code>): lock source <code>(ST_ROOTFOLDER, 0)</code> with <code>PERM_DENY</code>, then <code>(ST_SHAREDPATH, "")</code> with <code>PERM_ALLOW</code>, both <code>SCOPE_SUBTREE</code>, lock type <code>RLV_LOCK_ADD</code>.</li>
+<li>Root-lock evaluation: last line of <code>RlvFolderLocks::isLockedFolder</code>, <code>rlvlocks.cpp</code> 1213.</li>
+<li>Enforcement: <code>rlvlocks.h</code> 426-435, 514-519.</li>
+</ul>

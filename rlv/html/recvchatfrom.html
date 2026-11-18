@@ -1,0 +1,58 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "recvchatfrom",
+  "kind": "behaviour",
+  "title": "@recvchatfrom",
+  "summary": "Filters public chat coming from one specific avatar or object (and from objects owned by that avatar), as @recvchat does.",
+  "aliases": [],
+  "categories": ["Chat"],
+  "related": ["recvchat", "recvemotefrom", "recvimfrom"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["<uuid>"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "2628-2649"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llviewermessage.cpp", "lines": "2250-2276"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "444-447"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@recvchatfrom:&lt;uuid&gt;=n</code> applies the <a href="recvchat.html">@recvchat</a> filter to a single source. Chat from other people is unaffected.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@recvchatfrom:&lt;uuid&gt;=&lt;y|n&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var></dt>
+<dd>An avatar or object UUID. The restriction matches a message if this equals the chat's <em>source</em> ID <strong>or</strong> the source's <em>owner</em> ID, so restricting an avatar also filters chat from objects they own.</dd>
+</dl>
+
+<h2>Specification</h2>
+<p>Matching messages are rewritten exactly as under <a href="recvchat.html">@recvchat</a>: anything that isn't a short emote becomes <code>...</code> (or disappears if <code>RestrainedLoveShowEllipsis</code> is off). The same exemptions apply: the user's own attachments, <code>llRegionSayTo</code> messages, and <code>llOwnerSay</code> RLV commands are never filtered.</p>
+<p><code>@recvchatfrom</code> doesn't use the exception system. <code>@recvchat:&lt;uuid&gt;=add</code> doesn't override it, and <a href="permissive.html">@permissive</a> doesn't affect it.</p>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Stop hearing a particular chatty avatar (and their talking objects)
+llOwnerSay("@recvchatfrom:" + (string)annoying + "=n");</code></pre>
+
+<h2>Notes</h2>
+<p>Spec discrepancy: the spec says the restriction targets "the specified avatar". The code also matches the owner ID of the speaking object, which the spec doesn't mention. As with @recvchat, emotes aren't simply let through: they are truncated by the emote filter.</p>
+
+<h2>See also</h2>
+<ul>
+<li><a href="recvchat.html">@recvchat</a>, <a href="recvemotefrom.html">@recvemotefrom</a>, <a href="recvimfrom.html">@recvimfrom</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: llviewermessage.cpp:2638-2641, <code>contains("recvchatfrom:" + from_id) || contains("recvchatfrom:" + owner_id)</code>, OR-ed with the <code>@recvchat</code> test.</li>
+<li>Because <code>contains</code> lower-cases its argument and stored commands are lower case, UUIDs match case-insensitively.</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>The matching rules are the same in CoolVL (llviewermessage.cpp:2262-2267). The differences in how a filtered message is shown (all <code>llOwnerSay</code> exempt, the message dropped when <code>RestrainedLoveShowEllipsis</code> is off, the OOC and untruncated-emote settings) are listed on <a href="recvchat.html">@recvchat</a>.</p>

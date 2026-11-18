@@ -1,0 +1,86 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "setcam_fovmax",
+  "kind": "behaviour",
+  "title": "@setcam_fovmax",
+  "summary": "Sets a maximum camera field of view, in radians.",
+  "aliases": [],
+  "categories": [
+    "Camera"
+  ],
+  "related": [
+    "setcam_fovmin",
+    "setcam_fov",
+    "getcam_fovmax",
+    "setcam"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y"
+  ],
+  "options": {
+    "type": "RLV_OPTION_MODIFIER (custom handler)",
+    "value": "float (radians)"
+  },
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "213-216"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2354-2398"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "109-121"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llviewercamera.cpp",
+      "lines": "828-842"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18",
+  "modifiers": [
+    "Camera - FOV (Max)"
+  ]
+}
+-->
+<p><code>@setcam_fovmax:&lt;angle&gt;=n</code> clamps the camera's vertical field of view so it cannot go above <var>angle</var> radians. Zooming (which changes the FOV) is limited accordingly, and the current FOV is re-clamped as soon as the value changes.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@setcam_fovmax:&lt;angle&gt;=&lt;n|y|add|rem&gt;</code></pre>
+<h2>Parameters</h2>
+<dl><dt><var>angle</var></dt><dd>Required float, radians.</dd></dl>
+<h2>Specification</h2>
+<ul>
+<li>When the first of <code>@setcam_fovmin</code>/<code>@setcam_fovmax</code> is added, RLVa remembers the user's current FOV and stops <code>CameraAngle</code> from being saved; when the last one is removed, the remembered FOV is restored and persistence resumes.</li>
+<li>The camera's own limits (5° to 175°) still apply after this clamp.</li>
+</ul>
+<p><strong>Several objects:</strong> each object's value is kept separately (keyed by object and option text) and one value is chosen as the effective one: the <strong>smallest</strong> maximum wins. Removing the restriction needs the same option text with <code>=y</code>; an object's values are also dropped when it releases all its restrictions.</p><p><strong>Under <a href="setcam.html">@setcam</a>:</strong> when an object holds <code>@setcam</code> it becomes the "primary object" for all camera modifiers, and its own value takes precedence over values from other objects, whatever the normal min/max ordering would say.</p>
+<h2>Caveats</h2>
+<ul><li>The modifier is created with "add default on empty", but the handler requires an option, so <code>@setcam_fovmax=n</code> without a value fails with <code>RLV_RET_FAILED_OPTION</code>.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setcam_fovmax:1.2=n");</code></pre>
+<h2>See also</h2>
+<ul><li><a href="setcam_fovmin.html">@setcam_fovmin</a>, <a href="setcam_fov.html">@setcam_fov</a>, <a href="getcam_fovmax.html">@getcam_fovmax</a></li></ul>
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourProcessor&lt;RLV_BHVR_SETCAM_FOVMAX, RlvBehaviourSetCamFovHandler&gt;</code> + modifier "Camera - FOV (Max)" (default <code>DEFAULT_FIELD_OF_VIEW</code>, CompMin), <code>rlvhelper.cpp:215-216</code>.</li>
+<li>Handler (save/restore FOV): <code>rlvhandler.cpp:2354-2384</code>; value change re-applies the FOV: <code>rlvhandler.cpp:2393-2398</code>; limits <code>rlvactions.cpp:109-121</code>; clamp <code>llviewercamera.cpp:828-842</code>.</li>
+</ul>

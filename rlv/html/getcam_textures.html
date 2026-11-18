@@ -1,0 +1,66 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getcam_textures",
+  "kind": "query",
+  "title": "@getcam_textures",
+  "summary": "Replies with the UUID of the texture last chosen for @camtextures / @setcam_textures.",
+  "aliases": [],
+  "categories": ["Camera and view", "Queries"],
+  "related": ["camtextures", "setcam_textures"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1912-1914"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "622-649"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "778"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewertexture.cpp", "lines": "384-386"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1940-1948"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "699-727"},
+    {"type": "other", "repo": "coolvl", "ref": "doc/RestrainedLoveReadme.txt", "lines": "383"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Replies with the UUID of the texture the viewer uses to replace in-world textures under <a href="camtextures.html">@camtextures</a> / <a href="setcam_textures.html">@setcam_textures</a>. It doesn't say whether that restriction is active.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getcam_textures=&lt;channel&gt;</code></pre>
+
+<h2>Return value</h2>
+<p>A UUID string.</p>
+<ul>
+<li>After a <code>@camtextures:&lt;uuid&gt;=n</code> (or <code>setcam_textures:&lt;uuid&gt;</code>) restriction, that UUID.</li>
+<li>After a plain <code>@camtextures=n</code> (no UUID), in Marine's viewer, the default grey texture <code>d2114404-dd59-4a4d-8e6c-49359e91bbf0</code> (<code>IMG_DEFAULT</code>).</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>The value is sticky.</strong> Removing <code>@camtextures:&lt;uuid&gt;</code> doesn't reset it: the code runs the same "set custom texture from option" branch on removal, so the reply keeps showing the last UUID used even after every restriction is gone. <span class="unverified">Inferred from <code>refreshCachedVariable()</code>.</span></li>
+<li>If several objects set different texture UUIDs, the reply shows whichever was added or removed last, not a combined value.</li>
+<li><span class="unverified">In Marine's viewer, <code>mCamTexturesCustom</code> is initialised in the <code>RRInterface</code> constructor from <code>LLViewerFetchedTexture::sDefaultImagep</code>, which is probably still null at that point (the interface is a member of the global <code>gAgent</code>). Sending <code>@getcam_textures</code> before any <code>@camtextures</code> restriction this session would then dereference a null pointer.</span> Scripts should avoid this query unless they have just set <code>@camtextures</code>.</li>
+<li>Usual query channel rules apply (no reply on channel 0).</li>
+</ul>
+
+<h2>Notes</h2>
+<p>The spec copy in this repository doesn't document <code>@getcam_textures</code>. Henri's readme (line 383) describes it as "get the specified UUID".</p>
+
+<h2>See also</h2>
+<ul>
+<li><a href="camtextures.html">@camtextures</a>, <a href="setcam_textures.html">@setcam_textures</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Reply: RRInterface.cpp 1912-1914, <code>mCamTexturesCustom-&gt;getID().asString()</code>, with no null check.</li>
+<li><code>refreshCachedVariable()</code> (622-649): for any <code>camtextures*</code> / <code>setcam_textures*</code> change, if the changed behaviour has a <code>:uuid</code>, that texture is fetched and stored, otherwise <code>sDefaultImagep</code> is stored. This runs on both add and remove.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL checks for a null pointer and replies <code>00000000-0000-0000-0000-000000000000</code> if no texture is set (mkrlinterface.cpp 1940-1948). <code>RLInterface::init()</code> also sets the default image at startup (mkrlinterface.cpp 540).</li>
+<li>In CoolVL, a plain <code>@camtextures=n</code> (no option) leaves the stored texture unchanged. Only a <code>:uuid</code> option changes it, and an invalid/null UUID resets it to the default image (mkrlinterface.cpp 699-727). In Marine's viewer, a plain <code>@camtextures</code> add or remove resets it to the default.</li>
+</ul>

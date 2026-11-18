@@ -1,0 +1,94 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "edit",
+  "kind": "behaviour",
+  "title": "@edit",
+  "summary": "Prevents the user from editing or opening objects; @edit:<uuid> adds an exception for one object.",
+  "aliases": ["edit_sec"],
+  "categories": ["Building", "Editing"],
+  "related": ["editobj", "editworld", "editattach", "rez", "interact", "permissive", "fartouch"],
+  "status": [],
+  "forms": ["=n/y", "=add/rem"],
+  "options": [{"name": "uuid", "type": "key", "optional": true, "desc": "With add/rem: an exception for the object with this root UUID."}],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "786-795"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "436"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1053-1091"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1262-1271"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6142-6151"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloatertools.cpp", "lines": "566-576"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloateropenobject.cpp", "lines": "94-102"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltoolselect.cpp", "lines": "60-110"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltoolgrab.cpp", "lines": "530-536"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "3210-3420"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "657-664"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7282-7315"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@edit=n</code> stops the user editing objects (Build/Edit floater, selection) and opening their contents. <code>@edit:&lt;uuid&gt;=add</code> adds an exception for one object. It also turns off several "x-ray" features that would reveal hidden objects: beacons, highlighting of transparent prims, and hiding of selected objects.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@edit=&lt;n|y&gt;
+@edit:&lt;uuid&gt;=&lt;add|rem&gt;
+@edit_sec=&lt;n|y&gt;        (undocumented, see Caveats)</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var></dt>
+<dd>Key of the object to exempt. The viewer compares it with the <strong>root</strong> prim's UUID of whatever is being edited, so pass the root key (<code>llGetLinkKey(LINK_ROOT)</code> or the object's key as seen in-world).</dd>
+</dl>
+
+<h2>Specification</h2>
+<p>When a selection or edit is attempted, <code>canEdit()</code> refuses it if any of the following is true:</p>
+<ol>
+<li><code>@edit</code> is active and has no applicable exception for the root UUID (normal exception rules: any object's exception counts, unless <code>@permissive</code> or <code>_sec</code> applies);</li>
+<li>the object is rezzed in-world and <a href="editworld.html">@editworld</a> is active;</li>
+<li>the object is an attachment and <a href="editattach.html">@editattach</a> is active;</li>
+<li><a href="editobj.html">@editobj:&lt;root uuid&gt;</a> is active;</li>
+<li><a href="interact.html">@interact</a> is active and the object isn't a HUD.</li>
+</ol>
+<p>Separately, a cached flag that is set whenever any <code>@edit</code> (or <code>@edit_sec</code>) restriction exists, <strong>exceptions not considered</strong>, does all of the following:</p>
+<ul>
+<li>closes the Build/Edit floater every frame and blocks opening it (Build menu, Ctrl+3, land edit, select tools);</li>
+<li>closes the "Object contents" (Open) floater as soon as it opens;</li>
+<li>stops grabbing/dragging physical objects;</li>
+<li>switches off all beacons and "Highlight Transparent" (including the debug alpha view) and blocks turning them back on;</li>
+<li>disables "hide selected objects", so selected objects stay visible.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li><span class="unverified">Because the Build floater and the Open floater are closed whenever the cached flag is set, an <code>@edit:&lt;uuid&gt;</code> exception lets the object be <em>selected</em>, but in Marine's current code it probably can't really be edited or opened.</span> Test before relying on edit exceptions.</li>
+<li><code>@edit_sec</code> isn't in the spec, but the generic exception logic (<code>containsWithoutException</code>) already looks for <code>edit_sec</code>, where only exceptions from the same object count. <span class="unverified">The cached flag is only refreshed when a behaviour named exactly <code>edit</code> is added or removed, so <code>@edit_sec</code> on its own blocks selection but doesn't close the Build floater or disable beacons until some <code>@edit</code> change happens.</span></li>
+<li>Selection is also refused for objects beyond the <a href="fartouch.html">@fartouch</a> distance.</li>
+<li>Adding <code>@edit</code> immediately turns off beacons, highlights and debug alpha.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// No editing, except this very object
+llOwnerSay("@edit=n,edit:" + (string)llGetLinkKey(LINK_ROOT) + "=add");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="editobj.html">@editobj</a>, <a href="editworld.html">@editworld</a>, <a href="editattach.html">@editattach</a>, <a href="rez.html">@rez</a>, <a href="interact.html">@interact</a>, <a href="permissive.html">@permissive</a>, <a href="fartouch.html">@fartouch</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li><code>RRInterface::canEdit()</code>: RRInterface.cpp 6142-6151. <code>containsWithoutException()</code>: 1053-1091.</li>
+<li>Cached flag: <code>mContainsEdit = containsWithoutException("edit")</code>, which with no exception argument is <code>contains("edit") || contains("edit_sec")</code> (436). It is only recomputed when <code>var == "edit"</code>.</li>
+<li>Side effects on add: 1262-1271 (beacons, highlights, <code>sShowDebugAlpha</code>).</li>
+<li>Call sites: llfloatertools.cpp 566-576 (floater closes), llfloateropenobject.cpp 94-102, lltoolselect.cpp 60-110 (selection uses <code>canEdit()</code>), lltoolgrab.cpp 530-536 (grab), llviewermenu.cpp 3210-3420 / 3536-3545 / 8060-8070 / 9888-9925 / 10158-10215 / 10498-10515, llfloaterbeacons.cpp 66-78, pipeline.cpp 3305-3316, llvovolume.cpp 5355-5363, lltoolmgr.cpp 342, llagent.cpp 310-325.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL's <code>canEdit()</code> (mkrlinterface.cpp 7282-7315) returns <em>true</em> straight away when no <code>@edit</code>/<code>@edit_sec</code> is active. So <code>@editobj</code>, <code>@editworld</code> and <code>@editattach</code> are only checked when <code>@edit</code> is also in force (see those pages). In Marine's viewer they work on their own.</li>
+<li>In CoolVL the <code>@interact</code> check sits inside the same early return, so <code>@interact</code> alone doesn't block selection through <code>canEdit()</code> there. <span class="unverified">Other CoolVL call sites may still check <code>@interact</code> separately.</span></li>
+<li>On add, CoolVL turns off <code>BeaconAlwaysOn</code> and debug alpha, where Marine turns off each beacon type individually.</li>
+</ul>

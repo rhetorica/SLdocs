@@ -1,0 +1,136 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "sendim",
+  "kind": "behaviour",
+  "title": "@sendim",
+  "summary": "Prevents sending instant messages, with per-avatar exceptions and an optional distance window.",
+  "aliases": [
+    "sendim_sec"
+  ],
+  "categories": [
+    "IM"
+  ],
+  "related": [
+    "sendimto",
+    "startim",
+    "recvim",
+    "permissive"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "add/rem"
+  ],
+  "options": {
+    "type": "custom (none, exception UUID, or dist_min[;dist_max])"
+  },
+  "flags": [
+    "strict"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "139-141"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2224-2282"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "151-204"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/fsfloaterim.cpp",
+      "lines": "572-615"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llfloaterimsession.cpp",
+      "lines": "287-325"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llviewermessage.cpp",
+      "lines": "8068-8076"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llavataractions.cpp",
+      "lines": "670-680"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18",
+  "modifiers": [
+    "SendIM Distance (Min)",
+    "SendIM Distance (Max)"
+  ]
+}
+-->
+<p>While <code>@sendim=n</code> is in force, the text of IMs the user sends is replaced by <code>*** IM blocked by sender's viewer</code> before it leaves the viewer. Exceptions re-allow specific avatars or groups, and RLVa adds a distance form that allows IMs to avatars within a range.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sendim=&lt;n|y&gt;
+@sendim_sec=&lt;n|y&gt;
+@sendim:&lt;uuid&gt;=&lt;add|rem|n|y&gt;
+@sendim:&lt;dist_min&gt;[;&lt;dist_max&gt;]=&lt;n|y&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var></dt><dd>Avatar key, or group key (for group chat), that remains reachable. Not reference-counted (it is only an exception).</dd>
+<dt><var>dist_min</var>, <var>dist_max</var></dt><dd>Metres, non-negative. If the option is not a valid UUID, RLVa tries to parse it as one or two numbers separated by <code>;</code>. This form <em>is</em> reference-counted, so it both sets the restriction and the window. Values are stored squared in the modifiers <code>SendIM Distance (Min)</code> / <code>SendIM Distance (Max)</code>.</dd>
+</dl>
+
+<h2>Specification</h2>
+<p>An IM to <var>recipient</var> may be sent if:</p>
+<pre><code class="language-cpp">( !@sendim || isException(@sendim, recipient) || inDistanceWindow(recipient) )
+  &amp;&amp; ( !@sendimto || !isException(@sendimto, recipient) )</code></pre>
+<ul>
+<li><strong>Distance window:</strong> only applies once a minimum has been set. Then the recipient is allowed if <var>min</var> &lt; <var>max</var> and <var>min</var> ≤ distance ≤ <var>max</var>; with no maximum, max is infinite. Avatars not found nearby count as infinitely far. With several objects, the largest minimum and the smallest maximum win (the modifiers use max/min comparators).</li>
+<li><strong>Session types:</strong> P2P checks the other avatar; group chat checks the group's UUID; conference (ad-hoc) chat is allowed only if every other participant passes; any other type is blocked.</li>
+<li><strong>Elsewhere:</strong> the optional message in a teleport offer or teleport request is replaced by <code>(Hidden)</code> if any recipient fails <code>canSendIM</code> or <a href="startim.html">canStartIM</a>; the payment message field is disabled for a blocked recipient; the Do Not Disturb auto-response text is hidden from the settings editor and its preference control disabled while <code>@sendim</code> is held.</li>
+</ul>
+<h3>Strict form (<code>_sec</code>)</h3>
+<p>Adding the restriction as <code>@sendim_sec=n</code> marks it strict. While a strict marker exists (or <a href="permissive.html">@permissive</a> is in force), an exception only counts if every object holding the restriction strictly (every holder, under <code>@permissive=n</code>) has added it too, so exceptions granted by other objects are ignored.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The message is still sent, with replacement text; the session itself is not closed. Opening sessions is controlled by <a href="startim.html">@startim</a>.</li>
+<li>A UUID exception added with <code>=n</code> also works (<code>n</code> = <code>add</code>), and it is not reference-counted.</li>
+<li>Removing a distance restriction needs the same option text with <code>=y</code>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@sendim=n,sendim:" + (string)llGetOwnerKey(llGetKey()) + "=add");
+// Allow IMs only to avatars within 20 m
+llOwnerSay("@sendim:0;20=n");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="sendimto.html">@sendimto</a>, <a href="startim.html">@startim</a>, <a href="recvim.html">@recvim</a>, <a href="permissive.html">@permissive</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourToggleProcessor&lt;RLV_BHVR_SENDIM, RlvBehaviourRecvSendStartIMHandler&gt;("sendim", BHVR_STRICT)</code> and two modifiers (default <code>F32_MAX</code>, comparators Max/Min), <code>rlvhelper.cpp:139-141</code>.</li>
+<li>Handler shared with <code>@recvim</code>/<code>@startim</code>: <code>rlvhandler.cpp:2224-2275</code>; toggle (DND response): <code>rlvhandler.cpp:2277-2282</code>.</li>
+<li>Check: <code>RlvActions::canSendIM</code>, <code>rlvactions.cpp:195-204</code>; distance helper <code>rlvactions.cpp:151-170</code>.</li>
+<li>Call sites: <code>fsfloaterim.cpp:572-615</code>, <code>llfloaterimsession.cpp:287-325</code>, <code>llviewermessage.cpp:8068-8076</code> (lures), <code>llavataractions.cpp:670-680</code> (teleport request), <code>llfloaterpay.cpp:444</code>, <code>llfloaterpreference.cpp:2274</code>.</li>
+<li>Replacement string key <code>blocked_sendim</code> in <code>skins/default/xui/en/rlva_strings.xml</code>.</li>
+</ul>

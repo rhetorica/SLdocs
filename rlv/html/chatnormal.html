@@ -1,0 +1,52 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "chatnormal",
+  "kind": "behaviour",
+  "title": "@chatnormal",
+  "summary": "Forces public chat to be whispered: normal chat and shouts on channel 0 are sent as whispers.",
+  "aliases": [],
+  "categories": ["Chat"],
+  "related": ["chatshout", "chatwhisper", "sendchat"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "407-410"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "899-920"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llchatbar.cpp", "lines": "677-698"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "1207-1263"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llchatbar.cpp", "lines": "1267-1290"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llchatbar.cpp", "lines": "293-318"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While active, the user can only whisper on the public channel. Anything said at normal volume or shouted on channel 0 is sent as a whisper (10 m range). The text isn't changed.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@chatnormal=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>Global restriction. Only channel 0 is affected.</li>
+<li>The check runs after the <a href="chatwhisper.html">@chatwhisper</a> and <a href="chatshout.html">@chatshout</a> checks. If <code>@chatwhisper</code> and <code>@chatnormal</code> are both active, a whisper is first turned into normal chat and then back into a whisper, so with all three restrictions the avatar can still whisper.</li>
+<li>The whisper animation is played instead of the talk animation.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// A "hushed" area: everyone can only whisper
+llOwnerSay("@chatnormal=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="chatshout.html">@chatshout</a>, <a href="chatwhisper.html">@chatwhisper</a>, <a href="sendchat.html">@sendchat</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>Marine: llfloaterimnearbychat.cpp 899-920 and llchatbar.cpp 677-698. On channel 0, <code>if ((type == CHAT_TYPE_SHOUT || type == CHAT_TYPE_NORMAL) &amp;&amp; contains("chatnormal")) type = CHAT_TYPE_WHISPER;</code>. The <code>secondlife:///app/chat</code> SLURL handler (llfloaterimnearbychat.cpp 1207-1263) only accepts channels above 0, so it can't be used to chat on channel 0 at all.</p>
+
+<h2>Client differences</h2>
+<p>Same conversion in CoolVL (llchatbar.cpp 1267-1290). CoolVL's <code>secondlife:///app/chat</code> handler accepts channel 0, and it also applies <code>@chatnormal</code>, turning such chat into a whisper (llchatbar.cpp 293-318). It does not apply <code>@chatshout</code>/<code>@chatwhisper</code>, but that handler always sends normal chat anyway.</p>

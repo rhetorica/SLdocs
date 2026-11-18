@@ -1,0 +1,101 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "attachthisoverorreplace",
+  "kind": "force",
+  "title": "@attachthisoverorreplace",
+  "summary": "Synonym of @attachthis: force-wears the #RLV folder(s) holding a worn item.",
+  "aliases": [],
+  "categories": [
+    "Outfit",
+    "Shared folders"
+  ],
+  "related": [
+    "attachthis"
+  ],
+  "status": [],
+  "forms": [
+    "=force"
+  ],
+  "options": [
+    "none",
+    "attachment point",
+    "clothing layer",
+    "uuid"
+  ],
+  "flags": [
+    "synonym"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "282"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "260"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2883-2900"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "note": "User's command table for RLVa 2.4.2.74783"
+    }
+  ],
+  "synonym_of": "attachthis",
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@attachthisoverorreplace=force</code> does exactly the same as <a href="attachthis.html">@attachthis=force</a>. RLVa doesn't implement a separate "over or replace" mode: this name is a plain synonym of the <em>replace</em> command <a href="attachthis.html">@attachthis</a>. <span class="unverified">Scripts that expect it to add when the point is free and replace otherwise get pure replace behaviour.</span></p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@attachthisoverorreplace[:&lt;target&gt;]=force</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>target</var> (optional)</dt>
+<dd>Says which folder(s) to act on. The folders are found from <em>worn items</em>:
+<ul>
+<li><em>empty</em>: the folder containing the item of the object that sent the command;</li>
+<li>an <strong>attachment point</strong> name (for example <code>spine</code>): the folders of everything worn on that point;</li>
+<li>a <strong>clothing layer</strong> name (for example <code>shirt</code>): the folders of every worn wearable of that type;</li>
+<li>the <strong>UUID</strong> of an attachment you own: the folder of that attachment.</li>
+</ul>
+Only items inside <code>#RLV</code> count. If an item lives in a folded folder (<code>.(spine)</code>, <code>.(nostrip)</code>), the folder's parent is used. A shared-folder path is <em>not</em> accepted here, and any other option fails with an option error.</dd>
+</dl>
+
+<h2>Specification</h2>
+<table>
+<thead><tr><th>Action</th><th>Scope</th><th>Option selects</th></tr></thead>
+<tbody><tr><td>replace</td><td>folder only</td><td>worn item (self, point, layer, UUID)</td></tr></tbody>
+</table>
+<p>See <a href="attachthis.html">@attachthis</a> for the full description, caveats and lock interactions.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Only the <code>=force</code> form exists under this name. There is no restriction called <code>attachthisoverorreplace</code>.</li>
+
+<li><span class="unverified">Commands such as <code>@getstatus</code> report the synonym's own name as issued.</span></li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@attachthisoverorreplace=force");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourInfo("attachthisoverorreplace", RLV_CMD_FORCEWEAR, RLV_TYPE_FORCE, … | BHVR_SYNONYM)</code> with the same <code>FORCEWEAR_*</code> flags as <code>attachthis</code> (rlvhelper.cpp:282, compare rlvhelper.cpp:260).</li>
+<li>All force-wear entries go through the <code>RLV_CMD_FORCEWEAR</code> case of <code>RlvHandler::processForceCommand()</code> (rlvhandler.cpp:2883-2900).</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="attachthis.html">@attachthis</a></li></ul>

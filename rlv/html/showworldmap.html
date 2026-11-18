@@ -1,0 +1,61 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "showworldmap",
+  "kind": "behaviour",
+  "title": "@showworldmap",
+  "summary": "Closes the world map and stops it opening; also stops map-based location and landmark tracking.",
+  "aliases": [],
+  "categories": ["Location"],
+  "related": ["showminimap", "showloc", "tploc", "tplm"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "426"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "552-562"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "145-161"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterworldmap.cpp", "lines": "600-610"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterworldmap.cpp", "lines": "1978-1988"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltracker.cpp", "lines": "330-340"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltracker.cpp", "lines": "762-772"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "365-376"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llpanelprofilepicks.cpp", "lines": "1073-1080"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llfloaterworldmap.cpp", "lines": "541"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llfloaterworldmap.cpp", "lines": "1018"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/lltoolbar.cpp", "lines": "344"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/lltracker.cpp", "lines": "255-260"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1373-1376"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@showworldmap=n</code> is in force, the world map can't be used. If it is open when the restriction arrives, it closes, and attempts to reopen it are refused.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@showworldmap=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li><a href="showloc.html">@showloc</a> also closes and blocks the world map, so either restriction is enough to keep it shut.</li>
+<li>Location and landmark tracking (the red beacon) is stopped. In Marine's viewer, starting to track a landmark is refused while <code>@showworldmap</code> or <a href="showminimap.html">@showminimap</a> is active.</li>
+<li>This restriction doesn't stop teleporting. Use <a href="tploc.html">@tploc</a> and <a href="tplm.html">@tplm</a> for that.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@showworldmap=n,showminimap=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Cached in <code>mContainsShowworldmap</code> (RRInterface.cpp:426). When it is added, <code>refreshCachedVariable</code> hides the world map floater (RRInterface.cpp:552-562).</li>
+<li><code>RRHelper::preventFloater("worldmap")</code> (RRInterface.cpp:145-161) refuses to show the floater. <code>LLFloaterWorldMap::draw()</code> closes it whenever <code>@showworldmap</code> or <code>@showloc</code> is active (llfloaterworldmap.cpp:600-610), and <code>open()</code> refuses (llfloaterworldmap.cpp:1978-1988).</li>
+<li>The "map" toolbar action is disabled (llagent.cpp:365-376). Tracking is stopped in <code>LLTracker</code> (lltracker.cpp:330-340, 762-772). The "show on map" action on picks is disabled (llpanelprofilepicks.cpp:1073-1080).</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>The behaviour is equivalent. CoolVL closes the map in its own floater code (llfloaterworldmap.cpp:541, 1018), disables the Map toolbar button (lltoolbar.cpp:344) and stops tracking (lltracker.cpp:255-260). The UI wiring differs because the two viewers have different interfaces.</p>
+
+<h2>See also</h2>
+<ul><li><a href="showminimap.html">@showminimap</a>, <a href="showloc.html">@showloc</a></li></ul>

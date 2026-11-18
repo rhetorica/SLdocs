@@ -1,0 +1,62 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getcam_avdistmax",
+  "kind": "query",
+  "title": "@getcam_avdistmax",
+  "summary": "Replies with the maximum camera-to-avatar distance the user is currently restricted to.",
+  "aliases": [],
+  "categories": ["Camera and view", "Queries"],
+  "related": ["getcam_avdistmin", "camdistmax", "setcam_avdistmax", "camdrawmin", "camdrawmax"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "363-366"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1877-1881"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6377-6413"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1904-1909"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7529-7585"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Replies with the current maximum distance, in metres, between the camera and the avatar. This is the combined result of every <a href="camdistmax.html">@camdistmax</a> and <a href="setcam_avdistmax.html">@setcam_avdistmax</a> restriction, further tightened by any vision-sphere restriction (<a href="camdrawmin.html">@camdrawmin</a>, <a href="camdrawmax.html">@camdrawmax</a>).</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getcam_avdistmax=&lt;channel&gt;</code></pre>
+
+<h2>Return value</h2>
+<p>A number with six decimals (e.g. <code>3.000000</code>), computed as follows.</p>
+<ol>
+<li>Take the lowest value among all <code>camdistmax</code> and <code>setcam_avdistmax</code> restrictions. A restriction without a value counts as 1.5. With none, the value is 1000000.</li>
+<li>If that is at least the effective <code>camdrawmin</code> distance, it becomes 0.75 × <code>camdrawmin</code>. If it is at least the effective <code>camdrawmax</code> distance, it becomes 0.75 × <code>camdrawmax</code>. This keeps the camera inside the vision spheres.</li>
+</ol>
+<p>A value of 0 or less means the user is forced into mouselook.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Unrestricted value differs between clients.</strong> In Marine's viewer the step 2 checks also run when no vision sphere exists (1000000 ≥ 1000000), so the reply with no restriction at all is <code>750000.000000</code>. CoolVL only applies them when a sphere is actually set, so it replies <code>1000000.000000</code>. <span class="unverified">Derived from code; not checked in-world.</span> Scripts should treat any very large value as "unrestricted".</li>
+<li>Channel rules are the same as for other queries: no reply on channel 0, a shout on positive channels, a dialog reply (max 254 characters) on negative channels.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getcam_avdistmax=-81234");
+// listen(): if ((float)msg &gt; 100000.0) =&gt; no effective maximum</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getcam_avdistmin.html">@getcam_avdistmin</a></li>
+<li><a href="camdistmax.html">@camdistmax</a>, <a href="setcam_avdistmax.html">@setcam_avdistmax</a>, <a href="camdrawmin.html">@camdrawmin</a>, <a href="camdrawmax.html">@camdrawmax</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Reply: RRInterface.cpp 1877-1881, which prints <code>mCamDistMax</code> with <code>std::fixed</code>.</li>
+<li><code>updateCameraLimits()</code> (RRInterface.cpp 6377-6413): <code>mCamDistMax = getMin("camdistmax,setcam_avdistmax", EXTREMUM)</code>, then <code>if (mCamDistMax &gt;= mCamDistDrawMin) mCamDistMax = mCamDistDrawMin * 0.75f</code>, and the same for <code>mCamDistDrawMax</code>. With no draw restriction, <code>mCamDistDrawMin</code> is <code>EXTREMUM</code>, which gives 750000.</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>CoolVL guards both 0.75× adjustments with <code>&amp;&amp; mCamDistDrawMin &lt; EXTREMUM</code> / <code>&amp;&amp; mCamDistDrawMax &lt; EXTREMUM</code> (mkrlinterface.cpp 7560-7569). Its unrestricted reply is therefore 1000000.000000, where Marine's is 750000.000000. CoolVL never answers on channel 0.</p>

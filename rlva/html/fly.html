@@ -1,0 +1,64 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "fly",
+  "kind": "mixed",
+  "title": "@fly",
+  "summary": "Prevents the user from flying (=n), or forces flying on or off (=force).",
+  "aliases": [],
+  "categories": ["Movement"],
+  "related": ["jump", "alwaysrun", "temprun", "sit", "unsit"],
+  "status": [],
+  "forms": ["=n/y", "=add/rem", "=force"],
+  "options": ["restriction: none", "force: true|false|1|0 (optional, default true)"],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "117, 290, 830-850"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "2926-2941"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "336-344"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvui.cpp", "lines": "54, 99-110"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llagent.cpp", "lines": "977-985, 1036-1046"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@fly</code> has two independent forms. As a restriction (<code>@fly=n</code>) it stops the user from taking off. As a force command (<code>@fly[:true|false]=force</code>) it makes the avatar start or stop flying.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@fly=&lt;n|add&gt;                 forbid flying
+@fly=&lt;y|rem&gt;                 allow flying again
+@fly[:&lt;true|false&gt;]=force    start (default) or stop flying</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt>restriction</dt>
+<dd>No option (<code>RLV_OPTION_NONE</code>).</dd>
+<dt>force option</dt>
+<dd>Optional boolean: <code>1</code>/<code>0</code> or <code>true</code>/<code>false</code> (case as accepted by <code>std::boolalpha</code>, i.e. lower case). Any other number, or unparsable text, fails with an option error. Omitted means <code>true</code>.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>When the restriction is added while the avatar is flying, RLVa lands it immediately (<code>RlvUIEnabler::onToggleMovement</code>), and the movement floater's fly button is updated.</li>
+<li><code>LLAgent::canFly()</code> returns false under the restriction, which also overrides god mode and Firestorm's "always fly" option.</li>
+<li><code>@fly=force</code> (start flying) fails with <code>RLV_RET_FAILED_LOCK</code> if <em>another</em> object holds <code>@fly=n</code>; a restriction held by the issuing object itself does not block its own force. <code>@fly:false=force</code> is always allowed.</li>
+<li>Forcing flight still goes through <code>LLAgent::setFlying</code>, so parcel/region no-fly rules and "can't take off while sitting" still apply: <span class="unverified">the command reports success even when the viewer then refuses to take off</span>.</li>
+<li>No exceptions and no <code>_sec</code> form.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@fly:false=force,fly=n"); // land and stay landed</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Two dictionary entries: restriction at <code>rlvhelper.cpp</code> 117 (<code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE&gt;</code>), force at 290 (<code>RlvForceProcessor&lt;RLV_BHVR_FLY&gt;</code>). Boolean parsing: <code>rlvhelper.cpp</code> 830-850.</li>
+<li>Force handler: <code>rlvhandler.cpp</code> 2926-2941. <code>RlvActions::canFly</code>: <code>rlvactions.cpp</code> 336-344 (excludes the object currently executing a command).</li>
+<li>Toggle: <code>rlvui.cpp</code> 54 and 99-110. Enforcement: <code>llagent.cpp</code> 977-985 (<code>canFly</code>) and 1036-1046 (<code>setFlying</code>).</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="jump.html">@jump</a>, <a href="alwaysrun.html">@alwaysrun</a>, <a href="temprun.html">@temprun</a></li>
+</ul>

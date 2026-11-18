@@ -1,0 +1,101 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "attachthis_except",
+  "kind": "behaviour",
+  "title": "@attachthis_except",
+  "summary": "Exempts a #RLV folder from the attach folder locks set by the same object.",
+  "aliases": [],
+  "categories": [
+    "Outfit",
+    "Shared folders"
+  ],
+  "related": [
+    "attachthis",
+    "attachallthis_except",
+    "detachthis_except",
+    "unsharedwear",
+    "unsharedunwear"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "add/rem"
+  ],
+  "options": [
+    "folder path (exception)"
+  ],
+  "flags": [],
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "97"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1616-1619"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2033-2061"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvlocks.cpp",
+      "lines": "1149-1214"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "note": "User's command table for RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@attachthis_except:&lt;folder_path&gt;=n</code> adds an <em>allow</em> entry (<code>PERM_ALLOW</code>) to RLVa's folder locks. Folder locks from <a href="attachthis.html">@attachthis</a>/<a href="attachallthis.html">@attachallthis</a> stop items being worn; those from <a href="detachthis.html">@detachthis</a>/<a href="detachallthis.html">@detachallthis</a> stop them being removed. This command exempts exactly the named folder (not its subfolders) from the wear (<code>RLV_LOCK_ADD</code>) locks that <strong>the same object</strong> has placed on it or on one of its ancestors.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@attachthis_except:&lt;folder_path&gt;=&lt;n|add|y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>folder_path</var> (required)</dt>
+<dd>A path under <code>#RLV</code> (separated by <code>/</code>, case-insensitive, with partial matching on each component). It must resolve to an existing shared folder when the command is issued. Otherwise, or when the option is empty, the command fails with an option error.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>The exception is per object.</strong> When RLVa checks a folder, it walks <em>up</em> the tree from it. Once it finds an allow entry from object X, it ignores every later deny lock from X. Deny locks from other objects still apply.</li>
+<li>Because the walk goes upwards, the allow entry must sit at the same level as the deny lock or below it. An allow on a parent folder doesn't override a deny placed on one of its children.</li>
+<li>Node scope: the exception only counts when the folder being checked <em>is</em> the named folder.</li>
+<li>Any allow entry, from any object, met on the way up also stops an inventory-wide <a href="unsharedwear.html">@unsharedwear</a>/<a href="unsharedunwear.html">@unsharedunwear</a> root lock from applying to that folder (<span class="unverified">this follows from how the final root-lock test is written</span>).</li>
+<li>A table note says <code>_except</code> takes add/rem. The code also accepts <code>=n</code>/<code>=y</code>, because both spellings map to the same command type.</li>
+<li>The command is reference-counted under <code>RLV_BHVR_ATTACHTHISEXCEPT</code>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Lock everything under #RLV/outfits except #RLV/outfits/spare
+llOwnerSay("@attachthis:outfits=n,attachthis_except:outfits/spare=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered as <code>RlvBehaviourInfo("attachthis_except", RLV_BHVR_ATTACHTHISEXCEPT, RLV_TYPE_ADDREM, FORCEWEAR_NODE)</code> (rlvhelper.cpp:97).</li>
+<li>Handled by <code>RlvHandler::onAddRemFolderLockException()</code> (rlvhandler.cpp:2033-2061), which requires <code>isSharedFolder()</code> and adds a <code>PERM_ALLOW</code> lock with source <code>ST_SHAREDPATH</code>.</li>
+<li>Exception semantics are in <code>RlvFolderLocks::isLockedFolder()</code> (rlvlocks.cpp:1149-1214): allow owners are collected in <code>idsRlvObjAdd</code>/<code>idsRlvObjRem</code> and their later deny entries are skipped.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="attachthis.html">@attachthis</a></li>
+<li><a href="attachallthis_except.html">@attachallthis_except</a></li>
+<li><a href="detachthis_except.html">@detachthis_except</a></li>
+</ul>

@@ -1,0 +1,112 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "sendchat",
+  "kind": "behaviour",
+  "title": "@sendchat",
+  "summary": "Censors the user's public (channel 0) chat, allowing only short emotes, gestures-like text and optional OOC.",
+  "aliases": [],
+  "categories": [
+    "Chat"
+  ],
+  "related": [
+    "sendchannel",
+    "emote",
+    "redirchat",
+    "chatnormal",
+    "sendgesture"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y"
+  ],
+  "options": {
+    "type": "RLV_OPTION_NONE"
+  },
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "138"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1261-1335"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/fsnearbychathub.cpp",
+      "lines": "170-208"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llfloaterimnearbychat.cpp",
+      "lines": "985-1017"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llviewermessage.cpp",
+      "lines": "8389-8400"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llnotificationscripthandler.cpp",
+      "lines": "118-135"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@sendchat=n</code> is in force, text the user sends to public chat (channel 0) is filtered. Most ordinary chat is replaced by <code>...</code> (or by nothing, depending on the viewer setting <code>RestrainedLoveShowEllipsis</code>).</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sendchat=&lt;n|y|add|rem&gt;</code></pre>
+
+<h2>Specification</h2>
+<p>For channel 0 the filter (<code>RlvHandler::filterChat</code>) applies these rules:</p>
+<ul>
+<li><strong>Emotes</strong> (<code>/me …</code>): blocked if they contain any of <code>" ( ) * = ^ _ ? ~</code>, or <code> -</code>, <code>- </code> or <code>''</code>. Otherwise allowed, but if <a href="emote.html">@emote</a> is <em>not</em> in force the emote is truncated to 20 characters or at the first <code>.</code> (inclusive), whichever is shorter.</li>
+<li><strong>Text starting with <code>/</code></strong> (that is not an emote): allowed if at most 7 characters long (UTF-8 code points), otherwise filtered. This lets gesture triggers through.</li>
+<li><strong>OOC</strong>: text wrapped in <code>((</code>…<code>))</code> is allowed if the user setting <code>RestrainedLoveCanOOC</code> is enabled.</li>
+<li><strong>Everything else</strong> is filtered.</li>
+</ul>
+<p>Other effects:</p>
+<ul>
+<li>Clicking a script dialog button, or answering a text box, whose reply channel is 0 is blocked (the dialog is dismissed without a reply, and text boxes report "Unable to show script dialog or textbox due to RLV restrictions").</li>
+<li>Chat on DEBUG_CHANNEL is blocked entirely.</li>
+<li>Redirection by <a href="redirchat.html">@redirchat</a> happens before this filter; <code>@redirchat</code> only redirects text this filter would have censored.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li>Non-zero channels are unaffected; use <a href="sendchannel.html">@sendchannel</a>.</li>
+<li>There are no exceptions and no <code>_sec</code> form.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@sendchat=n");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="sendchannel.html">@sendchannel</a>, <a href="emote.html">@emote</a>, <a href="redirchat.html">@redirchat</a>, <a href="chatnormal.html">@chatnormal</a>, <a href="sendgesture.html">@sendgesture</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE&gt;("sendchat", RLV_BHVR_SENDCHAT)</code>, <code>rlvhelper.cpp:138</code>.</li>
+<li>Filter: <code>rlvhandler.cpp:1261-1297</code>; redirect interplay: <code>rlvhandler.cpp:1306-1335</code>.</li>
+<li>Call sites: <code>fsnearbychathub.cpp:170-208</code>, <code>llfloaterimnearbychat.cpp:985-1017</code>, dialogs <code>llviewermessage.cpp:8389-8400</code>, text boxes <code>llnotificationscripthandler.cpp:118-135</code>.</li>
+<li>The source comment says "Allow as long if it's 6 characters or less" but the test is <code>&gt; 7</code>, so 7 characters pass.</li>
+</ul>

@@ -1,0 +1,74 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "sharedwear",
+  "kind": "behaviour",
+  "title": "@sharedwear",
+  "summary": "Prevents wearing or attaching anything stored in the shared #RLV folder tree.",
+  "aliases": [],
+  "categories": ["Inventory", "Outfit", "Shared folders"],
+  "related": ["sharedunwear", "unsharedwear", "unsharedunwear", "attachthis", "detachthis", "attach", "addoutfit"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "flags": ["extended"],
+  "confidence": "medium",
+  "since": "RLVa-1.3.0g",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "149"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "1645-1658"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvlocks.cpp", "lines": "959-979, 1018-1024, 1149-1214"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvlocks.h", "lines": "426-435, 514-519"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@sharedwear=n</code> stops the user from wearing or attaching any item that lives anywhere inside the shared <code>#RLV</code> folder (the whole subtree). Items stored elsewhere in inventory are not affected. It is the "add" half of a pair: <a href="sharedunwear.html">@sharedunwear</a> is the matching "remove" lock.</p>
+<p>It is implemented as an RLVa <em>folder lock</em>: a deny lock of type "add" with subtree scope on the <code>#RLV</code> root folder, owned by the issuing object.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sharedwear=&lt;n|add&gt;     add the restriction
+@sharedwear=&lt;y|rem&gt;     remove the restriction</code></pre>
+
+<h2>Parameters</h2>
+<p>None. The command takes no option; <code>@sharedwear:anything=n</code> fails with an option error.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The lock is evaluated against an item's parent folder, walking up the folder tree. Anything whose parent folder is <code>#RLV</code> or any folder below it is blocked, including items in "folded" (dot-prefixed or <code>+</code>-folded) subfolders, which inherit their parent's lock.</li>
+<li>The check used when attaching (<code>RlvAttachmentLocks::canAttach(item)</code>) and when wearing body parts or clothing (<code>RlvWearableLocks::canWear(item)</code>) is the same one the force-wear commands rely on, so <span class="unverified">scripted <a href="attach.html">@attach</a>/<a href="addoutfit.html">@addoutfit</a>-style force-wears from <code>#RLV</code> are also refused while the lock is held</span>.</li>
+<li>Items that are already worn are not detached; only new wears are blocked.</li>
+<li>Folder locks also affect moving folders and items into or out of locked folders (both ends must be subject to the same locks), so <span class="unverified">the user may find they cannot drag items into or out of <code>#RLV</code></span>.</li>
+<li>The behaviour has no <code>_sec</code> form and no exceptions.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Nothing from #RLV may be put on while this object is worn
+llOwnerSay("@sharedwear=n");
+
+// Lift it again
+llOwnerSay("@sharedwear=y");</code></pre>
+
+<h2>Notes</h2>
+<ul>
+<li>The dictionary flags the behaviour <code>BHVR_EXTENDED</code>, which marks it as part of RLVa's own extended command set. In this tree the flag is informational: nothing in the code tests <code>isExtended()</code>.</li>
+<li><code>=n</code>/<code>=add</code> and <code>=y</code>/<code>=rem</code> are parsed identically (<code>rlvhelper.cpp</code> 721-750); the user's table lists this behaviour under add/rem only because it is registered through a plain <code>RlvBehaviourInfo</code> and handled by the legacy switch in <code>processAddRemCommand</code>.</li>
+<li>Reference counting is done the legacy way: on success the global count for <code>RLV_BHVR_SHAREDWEAR</code> is incremented, so <code>@getstatus</code> reports it like any other restriction.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="sharedunwear.html">@sharedunwear</a> – stop removing items that live in <code>#RLV</code></li>
+<li><a href="unsharedwear.html">@unsharedwear</a> – stop wearing items that live outside <code>#RLV</code></li>
+<li><a href="unsharedunwear.html">@unsharedunwear</a> – stop removing items that live outside <code>#RLV</code></li>
+<li><a href="attachthis.html">@attachthis</a>, <a href="detachthis.html">@detachthis</a> – folder locks on specific folders</li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary entry: <code>rlvhelper.cpp</code> 149 – <code>RlvBehaviourInfo("sharedwear", RLV_BHVR_SHAREDWEAR, RLV_TYPE_ADDREM, BHVR_EXTENDED)</code>.</li>
+<li>Handler: <code>rlvhandler.cpp</code> 1645-1658 (shared with <code>@sharedunwear</code>). Builds a lock source <code>(ST_SHAREDPATH, "")</code> (the <code>#RLV</code> root), <code>PERM_DENY</code>, <code>SCOPE_SUBTREE</code>, lock type <code>RLV_LOCK_ADD</code>, and calls <code>RlvFolderLocks::addFolderLock</code>/<code>removeFolderLock</code>. <code>VERIFY_OPTION_REF(strOption.empty())</code> rejects any option.</li>
+<li>Lock resolution: <code>rlvlocks.cpp</code> 1018-1024 maps <code>ST_SHAREDPATH</code> to <code>RlvInventory::getSharedFolder(path)</code>; <code>isLockedFolder</code> (1149-1214) walks from the item's folded parent to the inventory root looking for deny locks.</li>
+<li>Enforcement: <code>rlvlocks.h</code> 426-435 (<code>canAttach(item)</code>) and 514-519 (<code>canWear(item)</code>) both return <code>RLV_WEAR_LOCKED</code> when <code>isLockedFolder(parent, RLV_LOCK_ADD)</code>.</li>
+</ul>

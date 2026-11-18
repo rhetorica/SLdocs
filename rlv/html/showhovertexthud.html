@@ -1,0 +1,47 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "showhovertexthud",
+  "kind": "behaviour",
+  "title": "@showhovertexthud",
+  "summary": "Hides hovertext shown over the user's HUD attachments, leaving in-world hovertext visible.",
+  "aliases": [],
+  "categories": ["Name tags and hovertext"],
+  "related": ["showhovertextall", "showhovertextworld", "showhovertext", "touchhud"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llhudtext.cpp", "lines": "278-283"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "439"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1297-1306"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llhudtext.cpp", "lines": "583-595"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1428-1431"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@showhovertexthud=n</code> is in force, hovertext set on the user's HUD attachments is blanked. Hovertext on in-world objects and on worn (non-HUD) attachments stays visible.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@showhovertexthud=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>Many HUDs show their status in hovertext. Under this restriction those HUDs show nothing, but they still respond to clicks unless <a href="touchhud.html">@touchhud</a> is also set.</li>
+<li>Whether a text counts as "HUD" depends on the <code>mOnHUDAttachment</code> flag of the text object, which reflects where its source object is attached.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@showhovertexthud=n");</code></pre>
+
+<h2>Implementation notes</h2>
+<p>Cached in <code>mContainsShowhovertexthud</code> (RRInterface.cpp:439). <code>LLHUDText::setString()</code> blanks the text when <code>mOnHUDAttachment</code> is set and this flag is on (llhudtext.cpp:278-283). Existing texts are refreshed on add and remove through <code>updateAllHudTexts()</code> (RRInterface.cpp:1297-1306).</p>
+
+<h2>Client differences</h2>
+<p>The logic is the same. The refresh caveat described on <a href="showhovertextall.html">@showhovertextall</a> applies to CoolVL.</p>
+
+<h2>See also</h2>
+<ul><li><a href="showhovertextall.html">@showhovertextall</a>, <a href="showhovertextworld.html">@showhovertextworld</a>, <a href="showhovertext.html">@showhovertext</a></li></ul>

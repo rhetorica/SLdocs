@@ -1,0 +1,160 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "flyto",
+  "kind": "command",
+  "title": "flyto",
+  "page_title": "Fly to a Local Position",
+  "summary": "The flyto command makes Corrade fly towards a position in a given time duration getting as close to the vicinity of the position as possible with a specified affinity and finally turning flight mode on or off depending on whether fly is set to True, respectively False.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [
+    "autopilot",
+    "walkto"
+  ],
+  "status": [],
+  "permissions": [
+    "movement"
+  ],
+  "group_abilities": [],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "position",
+      "required": true
+    },
+    {
+      "name": "duration",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "Time in milliseconds.",
+          "description": "Allow duration for Corrade to reach position - otherwise, send an error to the callback indicating that Corrade has not properly reached its destination."
+        }
+      ]
+    },
+    {
+      "name": "vicinity",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "A range in meters (default 2).",
+          "description": "If Corrade arrives in the vicinity of the position, consider that Corrade has arrived at the destination."
+        }
+      ]
+    },
+    {
+      "name": "affinity",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "An integer representing the affinity of the movement (default 2).",
+          "description": "How precise should the movements be?"
+        }
+      ]
+    },
+    {
+      "name": "fly",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "True (default)",
+          "description": "When Corrade has reached the destination, keep flight mode on."
+        },
+        {
+          "value": "False",
+          "description": "When Corrade has reached the destination, turn flight mode off (useful, for climbing platforms)."
+        }
+      ]
+    }
+  ],
+  "since": "9.11",
+  "changelog": [
+    {
+      "date": "14 September 2015",
+      "entries": [
+        "Release 9.11 - added."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/flyto",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/flyto",
+      "revision": "2021-12-01T20:58:50+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "index_entry": {
+    "parameters": "group, password, position",
+    "permissions": "movement",
+    "changes": "Release 9.11 - added."
+  }
+}
+-->
+<p><strong>14 September 2015</strong></p>
+<ul>
+<li>Release 9.11 - added.</li>
+</ul>
+<p>The <code>flyto</code> command makes Corrade fly towards a <code>position</code> in a given time <code>duration</code> getting as close to the <code>vicinity</code> of the <code>position</code> as possible with a specified <code>affinity</code> and finally turning flight mode on or off depending on whether <code>fly</code> is set to <code>True</code>, respectively <code>False</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>flyto</code></td><td><code>group</code>, <code>password</code>, <code>position</code></td><td><code>movement</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "flyto",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            // fly to 1m above this object
+            "position", llGetPos() + &lt;0,0,1&gt;,
+            // accept a precision of 2 meters from the target
+            "vicinity", 2,
+            // upon reaching the object, turn flight off
+            "fly", "False",
+            // give Corrade 10 seconds to arrive at this object
+            "duration", 10000,
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Optional Parameter</th><th>Possible Value</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>duration</code></td><td>Time in milliseconds.</td><td>Allow <code>duration</code> for Corrade to reach <code>position</code> - otherwise, send an error to the callback indicating that Corrade has not properly reached its destination.</td>
+</tr><tr>
+<td><code>vicinity</code></td><td>A range in meters (default <code>2</code>).</td><td>If Corrade arrives in the <code>vicinity</code> of the <code>position</code>, consider that Corrade has arrived at the destination.</td>
+</tr><tr>
+<td><code>affinity</code></td><td>An integer representing the affinity of the movement (default <code>2</code>).</td><td>How precise should the movements be?</td>
+</tr><tr>
+<td rowspan="2"><code>fly</code></td><td><code>True</code> (default)</td><td>When Corrade has reached the destination, keep flight mode on.</td>
+</tr><tr>
+<td><code>False</code></td><td>When Corrade has reached the destination, turn flight mode off (useful, for climbing platforms).</td>
+</tr></tbody></table>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Note that, compared to <a href="autopilot.html">autopilot</a> <code>flyto</code>, is a blocking command that will return a success status via the callback when and if Corrade has reached the destination. The distinction is that compared to <code>autopilot</code> you should always install a callback and wait for confirmation before sending another <code>flyto</code> command. If you do not wait for the callback, then Corrade will still be moving, such that sending a follow-up <code>flyto</code> command will queue the command until the antecedent <code>flyto</code> has completed and may lead to your workers being exceeded.</li>
+<li>For a mathematical explanation for the <code>duration</code>, <code>affinity</code> and <code>vicinity</code> parameter please see the <a href="walkto.html#duration_vicinity_affinity">walkto page</a>.</li>
+</ul>

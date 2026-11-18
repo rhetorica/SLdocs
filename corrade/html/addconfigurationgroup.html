@@ -1,0 +1,132 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "addconfigurationgroup",
+  "kind": "command",
+  "title": "addconfigurationgroup",
+  "page_title": "Add a Group Dynamically to Corrade's Configuration",
+  "summary": "The addconfigurationgroup command can be used to add a group to Corrade's configuration.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [
+    "configuration",
+    "removeconfigurationgroup"
+  ],
+  "status": [],
+  "permissions": [
+    "system"
+  ],
+  "group_abilities": [],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "target",
+      "required": true
+    },
+    {
+      "name": "secret",
+      "required": true
+    },
+    {
+      "name": "permissions",
+      "required": true
+    },
+    {
+      "name": "notifications",
+      "required": true
+    }
+  ],
+  "since": "9.135",
+  "changelog": [
+    {
+      "date": "13 March 2022",
+      "entries": [
+        "C11 - updated parameters."
+      ]
+    },
+    {
+      "date": "7 October 2016",
+      "entries": [
+        "Release 9.135 - added."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/addconfigurationgroup",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/addconfigurationgroup",
+      "revision": "2025-09-10T01:04:38+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "index_entry": {
+    "parameters": "group, password, target, secret, permissions, notifications",
+    "permissions": "system",
+    "changes": "Release 9.135 - added."
+  }
+}
+-->
+<p><strong>13 March 2022</strong></p>
+<ul>
+<li>C11 - updated parameters.</li>
+</ul>
+<p><strong>7 October 2016</strong></p>
+<ul>
+<li>Release 9.135 - added.</li>
+</ul>
+<p>The <code>addconfigurationgroup</code> command can be used to add a group to Corrade's configuration.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>addconfigurationgroup</code></td><td><code>group</code>, <code>password</code>, <code>target</code>, <code>secret</code>, <code>permissions</code>, <code>notifications</code></td><td><code>system</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            // Configure a new group.
+            "command", "addconfigurationgroup",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            // The name or the UUID of a group.
+            "target", "b2eaaaea-995a-01d3-10eb-712d3b2d68f4",
+            "secret", llSHA1String("test"),
+            // Corrade group permissions to set.
+            "permissions", wasListToCSV(
+                [
+                    "group",
+                    "notifications",
+                    "talk",
+                    "interact"
+                ]
+            ),
+            // Corrade group notifications to set.
+            "notifications", wasListToCSV(
+                [
+                    "alert",
+                    "balance",
+                    "inventory"
+                ]
+            ),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>The added group has to exist on the connecting grid or Corrade will not find the group.</li>
+<li>When the command is executed, Corrade adds the group to the configuration, the configuration file is updated and then Corrade will reload the configuration. As a consequence, adding a group with this command is permanent since the group configuration will be stored in Corrade's configuration file.</li>
+<li>This command is added out of convenience because pulling the entire configuration (or even just a group configuration) would most likely exceed the 2KiB restriction imposed by <code>http_request</code>. To change individual settings for a group, you should consider accessing the configuration using the <a href="configuration.html">configuration</a> command instead of removing and creating the entire group again.</li>
+<li>To remove a group dynamically, you would use the <a href="removeconfigurationgroup.html">removeconfigurationgroup</a> command.</li>
+</ul>

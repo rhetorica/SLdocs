@@ -1,0 +1,157 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "addattach",
+  "kind": "behaviour",
+  "title": "@addattach",
+  "summary": "Locks one attachment point (or all of them) empty: nothing new can be attached there.",
+  "aliases": [],
+  "categories": [
+    "Attach",
+    "Restrictions"
+  ],
+  "related": [
+    "remattach",
+    "detach",
+    "addoutfit",
+    "attach",
+    "attachthis",
+    "getattach",
+    "defaultwear"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "=add/rem"
+  ],
+  "options": [
+    "attachment point name",
+    "root"
+  ],
+  "supported_by": [
+    "marine-2.09.35.00",
+    "coolvl-2.09.29.30"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "6094-6140",
+      "note": "canAttach / canAttachWithExplanation"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "403-421",
+      "note": "refreshCachedVariable"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llviewerjointattachment.cpp",
+      "lines": "247-300",
+      "note": "attach-time enforcement"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llinventorybridge.cpp",
+      "lines": "7555-7585"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llviewermenu.cpp",
+      "lines": "8185-8200"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llappearancemgr.cpp",
+      "lines": "1586-1600"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/mkrlinterface.cpp",
+      "lines": "7184-7237",
+      "note": "canAttach"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/llviewerjointattachment.cpp",
+      "lines": "220-265"
+    },
+    {
+      "type": "spec",
+      "ref": "rlv/RestrainedLoveAPI.txt",
+      "lines": "896-899"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@addattach</code> prevents anything new from being attached. With an attachment point name it applies to that point only;
+without an option it applies to every point (including HUD points). Objects already on the point are not affected: they can still be
+detached (use <a href="remattach.html">@remattach</a> or <a href="detach.html">@detach</a> to keep them on). It is the attachment
+counterpart of <a href="addoutfit.html">@addoutfit</a>.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@addattach[:&lt;attach_point_name&gt;]=&lt;y/n&gt;     (also =add / =rem)</code></pre>
+<h2>Parameters</h2>
+<dl><dt><var>attach_point_name</var></dt><dd>The point name as shown in the “Attach To” menu, lower case: <code>chest</code>,
+<code>skull</code>, <code>l forearm</code>, <code>center 2</code>… In Marine's viewer <code>root</code> also matches the
+Avatar Center point. Unknown names are accepted and stored but match nothing.</dd></dl>
+<h2>Specification</h2>
+<ul>
+<li><strong>Manual attaching</strong> (Wear/Add from inventory, “Attach To” menus, drag-and-drop): refused when the restriction applies.
+For inventory items the point is taken from the <em>item name</em> (the point in parentheses), not from where the object would actually land.</li>
+<li><strong>Anything that still gets through</strong> (an <code>llAttachToAvatar()</code> call, an attach whose destination could not be
+predicted from its name, a server-side attach) is checked when the object actually lands on the point: if the point is restricted, the
+object is removed from the outfit and a detach is sent immediately. A <a href="notify.html">@notify</a> listener sees
+<code>attached illegally &lt;point&gt;</code>.</li>
+<li>Objects being automatically re-attached after a forbidden detach are let through.</li>
+<li>Force-attach commands (<a href="attach.html">@attach</a> and family) obey it.</li>
+</ul>
+<h2>Caveats</h2>
+<ul>
+<li>Any <code>@addattach</code> (with or without option) switches on the viewer's generic “something is locked” flag (the same one
+@detach and @remattach use). Side effects include refusing to wear a whole folder by drag-and-drop onto the avatar and refusing
+“replace” attaches of objects whose name lacks a point.</li>
+<li>Marine's viewer exempts inventory received during the session via the shared-folder give mechanism (matched by item or
+parent folder name).</li>
+<li>During login, illegal attachments are tolerated until the garbage collector has run once, because restrictions from not-yet-rezzed
+objects are still pending.</li>
+<li>Temp-attaches via <code>llAttachToAvatarTemp()</code> go through the same landing check. <span class="unverified">Not confirmed in-world.</span></li>
+</ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Keep the mouth free: no gags or other mouth attachments
+llOwnerSay("@addattach:mouth=n");
+// Nothing new may be attached anywhere
+llOwnerSay("@addattach=n");</code></pre>
+<h2>See also</h2>
+<ul><li><a href="remattach.html">@remattach</a></li><li><a href="detach.html">@detach</a></li><li><a href="addoutfit.html">@addoutfit</a></li>
+<li><a href="attachthis.html">@attachthis</a></li><li><a href="getattach.html">@getattach</a></li><li><a href="defaultwear.html">@defaultwear</a></li></ul>
+<h2>Implementation notes</h2>
+<ul>
+<li>Checks: <code>RRInterface::canAttachWithExplanation()</code> <code>RRInterface.cpp:6101-6123</code> (point name, “avatar center” ↔
+<code>addattach:root</code>, then folder locks) and <code>canAttach(LLInventoryItem*)</code> <code>:6125-6140</code> (point derived from the
+item name). New-item exemption: <code>isInventoryItemNew()</code> <code>:6216-6236</code>.</li>
+<li>Landing check: <code>llviewerjointattachment.cpp:247-300</code>, gated on <code>mGarbageCollectorCalledOnce</code> and skipping
+reattaches.</li>
+<li>Cached flag: <code>refreshCachedVariable()</code> <code>RRInterface.cpp:411-421</code> sets <code>mContainsDetach</code> for any
+<code>addattach…</code>.</li>
+<li>Other call sites: <code>llinventorybridge.cpp:7555-7585</code>, <code>llviewermenu.cpp:8195</code>, <code>llappearancemgr.cpp:1586-1600</code>.</li>
+</ul>
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL (<code>mkrlinterface.cpp:7184-7237</code>) has no <code>root</code> ↔ “avatar center” special case in <code>canAttach</code>; its
+attachment-point lookup calls the Avatar Center point <code>root</code> instead.</li>
+<li>CoolVL has no new-item exemption (compiled out) but skips all checks while restoring the outfit at login or while the avatar is a cloud;
+Marine uses the garbage-collector gate instead.</li>
+<li>CoolVL's landing check (<code>llviewerjointattachment.cpp:220-265</code>) applies to every attach on the point, without Marine's
+<code>was_empty</code> test (which only skips re-adding the very same object).</li>
+</ul>

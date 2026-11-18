@@ -1,0 +1,92 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "redirchat",
+  "kind": "behaviour",
+  "title": "@redirchat",
+  "summary": "Redirects everything the user says in public chat (channel 0) to one or more private channels instead, so nearby avatars don't hear it.",
+  "aliases": [],
+  "categories": ["Chat"],
+  "related": ["rediremote", "sendchat", "sendchannel", "sendchannel_except", "emote"],
+  "status": [],
+  "forms": ["=add/rem", "=n/y"],
+  "options": ["<channel>"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "1081-1180"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "540-552"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "755-766"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "900-922"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "7155-7158"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llchatbar.cpp", "lines": "105-200"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "419-423"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@redirchat:&lt;channel&gt;=add</code> makes everything the user types in local chat go out on <var>channel</var> instead of channel 0, typically so that a gag script can listen to it, rewrite it and re-say it. With several redirections active (from one or more objects), each message is sent once to every redirect channel. Emotes are not redirected; <a href="rediremote.html">@rediremote</a> handles those.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@redirchat:&lt;channel&gt;=&lt;add|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>channel</var></dt>
+<dd>Target channel, parsed with <code>atoi</code>. Only channels from 1 to 2147483646 are used. Other values are silently skipped, but the redirection is still active, so the message is swallowed.</dd>
+</dl>
+
+<h2>Specification</h2>
+<ul>
+<li>Applies to channel-0 chat sent from the chat bar. Messages that start with <code>/me </code> or <code>/me's</code> are emotes: they are redirected only by @rediremote, otherwise they are still said on channel 0.</li>
+<li>For every stored <code>redirchat:&lt;ch&gt;</code> restriction, the message is sent on <var>ch</var> with its original type (whisper, say or shout). Channels blocked by <a href="sendchannel.html">@sendchannel</a> or <a href="sendchannel_except.html">@sendchannel_except</a> are skipped. The message is then <em>not</em> sent on channel 0.</li>
+<li>While a redirection is active, the <a href="sendchat.html">@sendchat</a> truncation is skipped for redirected text, so the listening script gets the full message. Emotes that fall through to channel 0 are still passed through the emote filter (no truncation, but quote-like characters turn them into <code>...</code>).</li>
+<li>The typing animation and "typing" status are suppressed, unless the debug setting <code>RestrainedLoveShowRedirectChatTyping</code> is on (Marine only).</li>
+<li>Pressing a button in an <code>llDialog</code> that would answer on channel 0 is ignored while @redirchat or @sendchat is active.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li>If every redirect channel is invalid or blocked by @sendchannel, the user's chat is simply lost.</li>
+<li>Duplicate redirections to the same channel from different objects send the message once per restriction.</li>
+<li>Channel-0 chat produced by gestures goes through the same send function and is redirected too. <span class="unverified">Gesture chat steps are sent with <code>/me</code> detection like typed chat.</span></li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer GAG = -18001;
+default
+{
+    state_entry()
+    {
+        llListen(GAG, "", llGetOwner(), "");
+        llOwnerSay("@redirchat:" + (string)GAG + "=add");
+    }
+    listen(integer c, string n, key id, string msg)
+    {
+        // re-say a garbled version under the wearer's name
+        string name = llGetDisplayName(llGetOwner());
+        llSetObjectName(name);
+        llSay(0, "mmph mmmph mmph...");
+        llSetObjectName("Gag");
+    }
+}</code></pre>
+
+<h2>Notes</h2>
+<p>Spec notes: the spec mentions an old bug where @redirchat also truncated emotes on channel 0. In the current code, emotes that aren't redirected go through <code>crunchEmote</code> with no length limit, so they are not truncated, but emotes containing quote-like characters still become <code>...</code>.</p>
+
+<h2>See also</h2>
+<ul><li><a href="rediremote.html">@rediremote</a>, <a href="sendchat.html">@sendchat</a>, <a href="sendchannel.html">@sendchannel</a>, <a href="sendchannel_except.html">@sendchannel_except</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: <code>send_chat_from_viewer</code> in llfloaterimnearbychat.cpp:1093-1171. The redirect loop iterates over <code>mSpecialObjectBehaviours</code>, looking for entries that begin with <code>redirchat:</code>.</li>
+<li>Typing suppression: llfloaterimnearbychat.cpp:548 and 918. The sendchat crunch is skipped when <code>containsSubstr("redirchat:")</code> (761).</li>
+<li>Dialog button blocking: llviewermessage.cpp:7155-7158.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL (llchatbar.cpp:121-146) does <em>not</em> redirect out-of-character text wrapped in <code>(( … ))</code>. It falls through to channel 0 (filtered by the OOC setting). Marine redirects everything that isn't an emote.</li>
+<li>CoolVL treats any message starting with <code>/me'</code> as an emote. Marine only recognises <code>/me </code> and <code>/me's</code>.</li>
+<li>CoolVL has no <code>RestrainedLoveShowRedirectChatTyping</code> option. Animations are always suppressed.</li>
+</ul>

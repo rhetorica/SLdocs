@@ -1,0 +1,129 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "rez",
+  "kind": "behaviour",
+  "title": "@rez",
+  "summary": "Prevents rezzing objects and creating new prims, along with several related actions.",
+  "aliases": [],
+  "categories": [
+    "Building"
+  ],
+  "related": [
+    "edit",
+    "interact",
+    "editworld"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y"
+  ],
+  "options": {
+    "type": "RLV_OPTION_NONE"
+  },
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "135"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "418-426"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "516-519"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/lltoolplacer.cpp",
+      "lines": "590-594"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/lltooldraganddrop.cpp",
+      "lines": "1899-1905"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/lltooldraganddrop.cpp",
+      "lines": "2487-2568"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llviewermenu.cpp",
+      "lines": "9349-9356"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llviewermenu.cpp",
+      "lines": "9514-9517"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llviewermenu.cpp",
+      "lines": "9774"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvcommon.cpp",
+      "lines": "860-880"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While <code>@rez=n</code> is in force the user cannot put objects into the world. RLVa also treats a number of neighbouring actions as "rezzing" and blocks them too.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@rez=&lt;n|y|add|rem&gt;</code></pre>
+<p>No option; an option fails with <code>RLV_RET_FAILED_OPTION</code>. No exceptions, no <code>_sec</code> variant.</p>
+
+<h2>What it blocks</h2>
+<ul>
+<li>Dragging an object from inventory onto the ground, and the object-placement (create prim) tool.</li>
+<li>Dragging an inventory item onto an in-world object, <em>unless</em> Ctrl is held (a Ctrl-drop puts the item into the object's contents, which is allowed).</li>
+<li>"Drop" for a worn attachment is disabled.</li>
+<li>Attaching a rezzed in-world object directly (which the viewer implements as a take).</li>
+<li>Deleting or returning your own (or group-owned, or modifiable) objects.</li>
+<li>Firestorm's chat-command rez platform.</li>
+</ul>
+<p>Combined with <a href="edit.html">@edit</a>: the Build floater is only unavailable when <em>both</em> <code>@edit</code> and <code>@rez</code> are in force.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><code>@interact</code> blocks the same rez paths (and more).</li>
+<li><span class="unverified">Scripted rezzing (<code>llRezObject</code>) is server-side and is not affected.</span></li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@rez=n");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="edit.html">@edit</a>, <a href="interact.html">@interact</a>, <a href="editworld.html">@editworld</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE&gt;("rez", RLV_BHVR_REZ)</code>, <code>rlvhelper.cpp:135</code>.</li>
+<li>Checks: <code>RlvActions::canRez</code> / <code>canBuild</code> (<code>rlvactions.cpp:418-426</code>, <code>516-519</code>); <code>lltoolplacer.cpp:590-594</code>; <code>lltooldraganddrop.cpp:1899-1905</code>, <code>2487-2494</code>, <code>2558-2568</code>; <code>llviewermenu.cpp:9349-9356</code>, <code>9514-9517</code>, <code>9774</code>; delete/return in <code>rlvcommon.cpp:860-880</code>; <code>chatbar_as_cmdline.cpp:1162</code>.</li>
+</ul>

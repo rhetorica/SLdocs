@@ -1,0 +1,63 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "getattach",
+  "kind": "query",
+  "title": "@getattach",
+  "summary": "Replies with a string of 0/1 flags showing which attachment points are occupied, or a single flag for one named point.",
+  "aliases": [],
+  "categories": ["Attachments", "Query"],
+  "related": ["getattachnames", "getremattachnames", "getoutfit", "detach", "remattach"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": ["<attachment point name> (optional)"],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "310, 1401-1440"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "3481-3483, 3616-3648"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvlocks.h", "lines": "407-413"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@getattach[:&lt;point&gt;]=&lt;channel&gt;</code> reports which attachment points are in use. Without an option the reply is one character per attachment point; with an option it is a single <code>0</code> or <code>1</code> for that point.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getattach=&lt;channel&gt;
+@getattach:&lt;point&gt;=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>point</var></dt>
+<dd>Optional attachment point name, e.g. <code>chest</code> or <code>left hand</code>. The lookup lower-cases the option, so it is case-insensitive. An unknown name fails with an option error (and an empty reply is sent).</dd>
+<dt><var>channel</var></dt>
+<dd>Positive reply channel.</dd>
+</dl>
+
+<h2>Return value</h2>
+<ul>
+<li>No option: a leading <code>0</code> (standing for the non-existent point index 0), followed by one character per attachment point of the avatar, in ascending attachment-point index order: <code>1</code> if occupied, <code>0</code> if not. Index <var>n</var> of the string corresponds to attachment point number <var>n</var> as long as the avatar's point indices are contiguous.</li>
+<li>With an option: <code>1</code> or <code>0</code>.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li>If the debug setting <code>RLVaHideLockedAttachments</code> is on (default off), a point counts as occupied only when it holds an attachment that could be force-detached, ignoring locks held by the asking object itself. Locked or <code>nostrip</code> items then read as <code>0</code>.</li>
+<li>Firestorm's LSL bridge is not counted on its point (<code>Center 2</code>).</li>
+<li>Fails (no meaningful reply) if the avatar is not yet valid, e.g. very early after login.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getattach:skull=4242");  // "1" if something is on the skull</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 310 (plain <code>RLV_TYPE_REPLY</code>). Handler <code>RlvHandler::onGetAttach</code>, <code>rlvhandler.cpp</code> 3616-3648. Point lookup: <code>rlvlocks.h</code> 407-413.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getattachnames.html">@getattachnames</a>, <a href="getremattachnames.html">@getremattachnames</a>, <a href="getoutfit.html">@getoutfit</a></li>
+</ul>

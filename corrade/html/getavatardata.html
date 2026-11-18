@@ -1,0 +1,932 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "getavatardata",
+  "kind": "command",
+  "title": "getavatardata",
+  "page_title": "Get Avatar Data",
+  "summary": "The getavatardata returns fields or properties specified in data of an avatar on the current simulator that Corrade is on.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [
+    "getprimitivedata"
+  ],
+  "status": [],
+  "permissions": [
+    "interact"
+  ],
+  "group_abilities": [],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "data",
+      "required": true
+    },
+    {
+      "name": "firstname",
+      "required": true
+    },
+    {
+      "name": "lastname",
+      "required": true,
+      "note": "or agent by UUID"
+    },
+    {
+      "name": "agent",
+      "required": true,
+      "alternative_to": [
+        "firstname",
+        "lastname"
+      ]
+    }
+  ],
+  "since": null,
+  "changelog": [],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/getavatardata",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/getavatardata",
+      "revision": "2022-05-27T19:46:14+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "required_parameters_text": "group, password, data, firstname, lastname (or agent by UUID)",
+  "index_entry": {
+    "parameters": "group, password, data, firstname, lastname (or agent by UUID)",
+    "permissions": "interact",
+    "changes": "none"
+  }
+}
+-->
+<p>The <code>getavatardata</code> returns fields or properties specified in <code>data</code> of an avatar on the current simulator that Corrade is on.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>getavatardata</code></td><td><code>group</code>, <code>password</code>, <code>data</code>, <code>firstname</code>, <code>lastname</code> (or <code>agent</code> by UUID)</td><td><code>interact</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            // gets the visual parameters of
+            // the avatar named Fuzzy Resident
+            "command", "getavatardata",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            // or "agent", "69ce412b-dffc-436d-86ff-d788bfa66d9d"
+            "firstname", "Fuzzy",
+            "lastname", "Resident",
+            "data", "VisualParameters",
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<p>The <code>data</code> parameter can be supplied a <code>CSV</code> list of fields or properties from the <a href="http://libopenmetaverse.grimore.org/html/T_OpenMetaverse_Avatar.htm">libopenmetaverse Avatar structure</a> and the <a href="http://libopenmetaverse.grimore.org/html/T_OpenMetaverse_Primitive.htm">libopenmetaverse Primitive structure</a>.</p>
+<h2 id="avatar_visual_parameters">Avatar Visual Parameters</h2>
+<p>Perhaps, the most interesting field is the <code>VisualParameters</code> field that contains the avatar's visual parameters. Based on the <code>VisualParameters</code> field, we can, for example, determine whether an avatar has a male or a female shape. For example, the following script will determine whether the avatar named <code>Fuzzy Resident</code> has a male or a female shape:</p>
+<pre><code class="language-lsl">default {
+    touch_start(integer num) {
+        llInstantMessage(CORRADE,
+            wasKeyValueEncode(
+                [
+                    "command", "getavatardata",
+                    "group", wasURLEscape(GROUP),
+                    "password", wasURLEscape(PASSWORD),
+                    // or "agent", "69ce412b-dffc-436d-86ff-d788bfa66d9d"
+                    "firstname", "Fuzzy",
+                    "lastname", "Resident",
+                    "data", "VisualParameters",
+                    "callback", wasURLEscape(URL)
+                ]
+            )
+        );
+    }
+    http_request(key id, string method, string body) {
+        llHTTPResponse(id, 200, "Ok");
+        // Pop off VisualParameters and fetch only the
+        // CSV list of visual parameter values.
+        list data = llList2List(
+            wasCSVToList(
+                wasURLUnescape(
+                    wasKeyValueGet(
+                        "data",
+                        body
+                    )
+                )
+            ),
+        1, -1);
+        // The 31st corresponds to the SHAPE_MALE
+        // visual parameter. If the value is non-zero
+        // then the shape is male, otherwise, female.
+        if(llList2Integer(data, 31) != 0) {
+            llOwnerSay("The avatar has a male shape!");
+            return;
+        }
+        llOwnerSay("The avatar has a female shape!");
+    }
+}</code></pre>
+<p>Once the command is sent to retrieve the visual parameters:</p>
+<pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            // gets the visual parameters of
+            // the avatar named Fuzzy Resident
+            "command", "getavatardata",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            // or "agent", "69ce412b-dffc-436d-86ff-d788bfa66d9d"
+            "firstname", "Fuzzy",
+            "lastname", "Resident",
+            "data", "VisualParameters",
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre>
+<p>The data returned to the callback will contain a <code>CSV</code> sequence of numbers such as:</p>
+<pre><code class="language-text">VisualParameters, 127, 61, 100, 101, ...</code></pre>
+<p>Popping off the <code>VisualParameters</code>, we obtain a sequence of values:</p>
+<pre><code class="language-text">127, 61, 100, 101, ...</code></pre>
+<p>These values correspond to certain visual parameters of the avatar, the first <code>217</code> values correspond to LibOMv's visual parameter list:</p>
+<pre><code class="language-text">// Extracted from OpenSim
+#region VPElement
+/// &lt;summary&gt;
+/// Viewer Params Array Element for AgentSetAppearance
+/// Generated from LibOMV's Visual Params list
+/// &lt;/summary&gt;
+public enum VPElement : int
+{
+    /// &lt;summary&gt;
+    /// Brow Size - Small 0--+255 Large
+    /// &lt;/summary&gt;
+    SHAPE_BIG_BROW = 0,
+    /// &lt;summary&gt;
+    /// Nose Size - Small 0--+255 Large
+    /// &lt;/summary&gt;
+    SHAPE_NOSE_BIG_OUT = 1,
+    /// &lt;summary&gt;
+    /// Nostril Width - Narrow 0--+255 Broad
+    /// &lt;/summary&gt;
+    SHAPE_BROAD_NOSTRILS = 2,
+    /// &lt;summary&gt;
+    /// Chin Cleft - Round 0--+255 Cleft
+    /// &lt;/summary&gt;
+    SHAPE_CLEFT_CHIN = 3,
+    /// &lt;summary&gt;
+    /// Nose Tip Shape - Pointy 0--+255 Bulbous
+    /// &lt;/summary&gt;
+    SHAPE_BULBOUS_NOSE_TIP = 4,
+    /// &lt;summary&gt;
+    /// Chin Angle - Chin Out 0--+255 Chin In
+    /// &lt;/summary&gt;
+    SHAPE_WEAK_CHIN = 5,
+    /// &lt;summary&gt;
+    /// Chin-Neck - Tight Chin 0--+255 Double Chin
+    /// &lt;/summary&gt;
+    SHAPE_DOUBLE_CHIN = 6,
+    /// &lt;summary&gt;
+    /// Lower Cheeks - Well-Fed 0--+255 Sunken
+    /// &lt;/summary&gt;
+    SHAPE_SUNKEN_CHEEKS = 7,
+    /// &lt;summary&gt;
+    /// Upper Bridge - Low 0--+255 High
+    /// &lt;/summary&gt;
+    SHAPE_NOBLE_NOSE_BRIDGE = 8,
+    /// &lt;summary&gt;
+    ///  - Less 0--+255 More
+    /// &lt;/summary&gt;
+    SHAPE_JOWLS = 9,
+    /// &lt;summary&gt;
+    /// Upper Chin Cleft - Round 0--+255 Cleft
+    /// &lt;/summary&gt;
+    SHAPE_CLEFT_CHIN_UPPER = 10,
+    /// &lt;summary&gt;
+    /// Cheek Bones - Low 0--+255 High
+    /// &lt;/summary&gt;
+    SHAPE_HIGH_CHEEK_BONES = 11,
+    /// &lt;summary&gt;
+    /// Ear Angle - In 0--+255 Out
+    /// &lt;/summary&gt;
+    SHAPE_EARS_OUT = 12,
+    /// &lt;summary&gt;
+    /// Eyebrow Points - Smooth 0--+255 Pointy
+    /// &lt;/summary&gt;
+    HAIR_POINTY_EYEBROWS = 13,
+    /// &lt;summary&gt;
+    /// Jaw Shape - Pointy 0--+255 Square
+    /// &lt;/summary&gt;
+    SHAPE_SQUARE_JAW = 14,
+    /// &lt;summary&gt;
+    /// Upper Cheeks - Thin 0--+255 Puffy
+    /// &lt;/summary&gt;
+    SHAPE_PUFFY_UPPER_CHEEKS = 15,
+    /// &lt;summary&gt;
+    /// Nose Tip Angle - Downturned 0--+255 Upturned
+    /// &lt;/summary&gt;
+    SHAPE_UPTURNED_NOSE_TIP = 16,
+    /// &lt;summary&gt;
+    /// Nose Thickness - Thin Nose 0--+255 Bulbous Nose
+    /// &lt;/summary&gt;
+    SHAPE_BULBOUS_NOSE = 17,
+    /// &lt;summary&gt;
+    /// Upper Eyelid Fold - Uncreased 0--+255 Creased
+    /// &lt;/summary&gt;
+    SHAPE_UPPER_EYELID_FOLD = 18,
+    /// &lt;summary&gt;
+    /// Attached Earlobes - Unattached 0--+255 Attached
+    /// &lt;/summary&gt;
+    SHAPE_ATTACHED_EARLOBES = 19,
+    /// &lt;summary&gt;
+    /// Eye Bags - Smooth 0--+255 Baggy
+    /// &lt;/summary&gt;
+    SHAPE_BAGGY_EYES = 20,
+    /// &lt;summary&gt;
+    /// Eye Opening - Narrow 0--+255 Wide
+    /// &lt;/summary&gt;
+    SHAPE_WIDE_EYES = 21,
+    /// &lt;summary&gt;
+    /// Lip Cleft - Narrow 0--+255 Wide
+    /// &lt;/summary&gt;
+    SHAPE_WIDE_LIP_CLEFT = 22,
+    /// &lt;summary&gt;
+    /// Bridge Width - Narrow 0--+255 Wide
+    /// &lt;/summary&gt;
+    SHAPE_WIDE_NOSE_BRIDGE = 23,
+    /// &lt;summary&gt;
+    /// Eyebrow Arc - Flat 0--+255 Arced
+    /// &lt;/summary&gt;
+    HAIR_ARCED_EYEBROWS = 24,
+    /// &lt;summary&gt;
+    /// Height - Short 0--+255 Tall
+    /// &lt;/summary&gt;
+    SHAPE_HEIGHT = 25,
+    /// &lt;summary&gt;
+    /// Body Thickness - Body Thin 0--+255 Body Thick
+    /// &lt;/summary&gt;
+    SHAPE_THICKNESS = 26,
+    /// &lt;summary&gt;
+    /// Ear Size - Small 0--+255 Large
+    /// &lt;/summary&gt;
+    SHAPE_BIG_EARS = 27,
+    /// &lt;summary&gt;
+    /// Shoulders - Narrow 0--+255 Broad
+    /// &lt;/summary&gt;
+    SHAPE_SHOULDERS = 28,
+    /// &lt;summary&gt;
+    /// Hip Width - Narrow 0--+255 Wide
+    /// &lt;/summary&gt;
+    SHAPE_HIP_WIDTH = 29,
+    /// &lt;summary&gt;
+    ///  - Short Torso 0--+255 Long Torso
+    /// &lt;/summary&gt;
+    SHAPE_TORSO_LENGTH = 30,
+    SHAPE_MALE = 31,
+    /// &lt;summary&gt;
+    ///  - Short 0--+255 Long
+    /// &lt;/summary&gt;
+    GLOVES_GLOVE_LENGTH = 32,
+    /// &lt;summary&gt;
+    ///  - Darker 0--+255 Lighter
+    /// &lt;/summary&gt;
+    EYES_EYE_LIGHTNESS = 33,
+    /// &lt;summary&gt;
+    ///  - Natural 0--+255 Unnatural
+    /// &lt;/summary&gt;
+    EYES_EYE_COLOR = 34,
+    /// &lt;summary&gt;
+    ///  - Small 0--+255 Large
+    /// &lt;/summary&gt;
+    SHAPE_BREAST_SIZE = 35,
+    /// &lt;summary&gt;
+    ///  - None 0--+255 Wild
+    /// &lt;/summary&gt;
+    SKIN_RAINBOW_COLOR = 36,
+    /// &lt;summary&gt;
+    /// Ruddiness - Pale 0--+255 Ruddy
+    /// &lt;/summary&gt;
+    SKIN_RED_SKIN = 37,
+    /// &lt;summary&gt;
+    ///  - Light 0--+255 Dark
+    /// &lt;/summary&gt;
+    SKIN_PIGMENT = 38,
+    HAIR_RAINBOW_COLOR_39 = 39,
+    /// &lt;summary&gt;
+    ///  - No Red 0--+255 Very Red
+    /// &lt;/summary&gt;
+    HAIR_RED_HAIR = 40,
+    /// &lt;summary&gt;
+    ///  - Black 0--+255 Blonde
+    /// &lt;/summary&gt;
+    HAIR_BLONDE_HAIR = 41,
+    /// &lt;summary&gt;
+    ///  - No White 0--+255 All White
+    /// &lt;/summary&gt;
+    HAIR_WHITE_HAIR = 42,
+    /// &lt;summary&gt;
+    ///  - Less Rosy 0--+255 More Rosy
+    /// &lt;/summary&gt;
+    SKIN_ROSY_COMPLEXION = 43,
+    /// &lt;summary&gt;
+    ///  - Darker 0--+255 Pinker
+    /// &lt;/summary&gt;
+    SKIN_LIP_PINKNESS = 44,
+    /// &lt;summary&gt;
+    ///  - Thin Eyebrows 0--+255 Bushy Eyebrows
+    /// &lt;/summary&gt;
+    HAIR_EYEBROW_SIZE = 45,
+    /// &lt;summary&gt;
+    ///  - Short 0--+255 Long
+    /// &lt;/summary&gt;
+    HAIR_FRONT_FRINGE = 46,
+    /// &lt;summary&gt;
+    ///  - Short 0--+255 Long
+    /// &lt;/summary&gt;
+    HAIR_SIDE_FRINGE = 47,
+    /// &lt;summary&gt;
+    ///  - Short 0--+255 Long
+    /// &lt;/summary&gt;
+    HAIR_BACK_FRINGE = 48,
+    /// &lt;summary&gt;
+    ///  - Short 0--+255 Long
+    /// &lt;/summary&gt;
+    HAIR_HAIR_FRONT = 49,
+    /// &lt;summary&gt;
+    ///  - Short 0--+255 Long
+    /// &lt;/summary&gt;
+    HAIR_HAIR_SIDES = 50,
+    /// &lt;summary&gt;
+    ///  - Short 0--+255 Long
+    /// &lt;/summary&gt;
+    HAIR_HAIR_BACK = 51,
+    /// &lt;summary&gt;
+    ///  - Sweep Forward 0--+255 Sweep Back
+    /// &lt;/summary&gt;
+    HAIR_HAIR_SWEEP = 52,
+    /// &lt;summary&gt;
+    ///  - Left 0--+255 Right
+    /// &lt;/summary&gt;
+    HAIR_HAIR_TILT = 53,
+    /// &lt;summary&gt;
+    /// Middle Part - No Part 0--+255 Part
+    /// &lt;/summary&gt;
+    HAIR_HAIR_PART_MIDDLE = 54,
+    /// &lt;summary&gt;
+    /// Right Part - No Part 0--+255 Part
+    /// &lt;/summary&gt;
+    HAIR_HAIR_PART_RIGHT = 55,
+    /// &lt;summary&gt;
+    /// Left Part - No Part 0--+255 Part
+    /// &lt;/summary&gt;
+    HAIR_HAIR_PART_LEFT = 56,
+    /// &lt;summary&gt;
+    /// Full Hair Sides - Mowhawk 0--+255 Full Sides
+    /// &lt;/summary&gt;
+    HAIR_HAIR_SIDES_FULL = 57,
+    /// &lt;summary&gt;
+    ///  - Less 0--+255 More
+    /// &lt;/summary&gt;
+    SKIN_BODY_DEFINITION = 58,
+    /// &lt;summary&gt;
+    /// Lip Width - Narrow Lips 0--+255 Wide Lips
+    /// &lt;/summary&gt;
+    SHAPE_LIP_WIDTH = 59,
+    /// &lt;summary&gt;
+    ///  - Small 0--+255 Big
+    /// &lt;/summary&gt;
+    SHAPE_BELLY_SIZE = 60,
+    /// &lt;summary&gt;
+    ///  - Less 0--+255 More
+    /// &lt;/summary&gt;
+    SKIN_FACIAL_DEFINITION = 61,
+    /// &lt;summary&gt;
+    ///  - Less 0--+255 More
+    /// &lt;/summary&gt;
+    SKIN_WRINKLES = 62,
+    /// &lt;summary&gt;
+    ///  - Less 0--+255 More
+    /// &lt;/summary&gt;
+    SKIN_FRECKLES = 63,
+    /// &lt;summary&gt;
+    ///  - Short Sideburns 0--+255 Mutton Chops
+    /// &lt;/summary&gt;
+    HAIR_SIDEBURNS = 64,
+    /// &lt;summary&gt;
+    ///  - Chaplin 0--+255 Handlebars
+    /// &lt;/summary&gt;
+    HAIR_MOUSTACHE = 65,
+    /// &lt;summary&gt;
+    ///  - Less soul 0--+255 More soul
+    /// &lt;/summary&gt;
+    HAIR_SOULPATCH = 66,
+    /// &lt;summary&gt;
+    ///  - Less Curtains 0--+255 More Curtains
+    /// &lt;/summary&gt;
+    HAIR_CHIN_CURTAINS = 67,
+    /// &lt;summary&gt;
+    /// Rumpled Hair - Smooth Hair 0--+255 Rumpled Hair
+    /// &lt;/summary&gt;
+    HAIR_HAIR_RUMPLED = 68,
+    /// &lt;summary&gt;
+    /// Big Hair Front - Less 0--+255 More
+    /// &lt;/summary&gt;
+    HAIR_HAIR_BIG_FRONT = 69,
+    /// &lt;summary&gt;
+    /// Big Hair Top - Less 0--+255 More
+    /// &lt;/summary&gt;
+    HAIR_HAIR_BIG_TOP = 70,
+    /// &lt;summary&gt;
+    /// Big Hair Back - Less 0--+255 More
+    /// &lt;/summary&gt;
+    HAIR_HAIR_BIG_BACK = 71,
+    /// &lt;summary&gt;
+    /// Spiked Hair - No Spikes 0--+255 Big Spikes
+    /// &lt;/summary&gt;
+    HAIR_HAIR_SPIKED = 72,
+    /// &lt;summary&gt;
+    /// Chin Depth - Shallow 0--+255 Deep
+    /// &lt;/summary&gt;
+    SHAPE_DEEP_CHIN = 73,
+    /// &lt;summary&gt;
+    /// Part Bangs - No Part 0--+255 Part Bangs
+    /// &lt;/summary&gt;
+    HAIR_BANGS_PART_MIDDLE = 74,
+    /// &lt;summary&gt;
+    /// Head Shape - More Square 0--+255 More Round
+    /// &lt;/summary&gt;
+    SHAPE_HEAD_SHAPE = 75,
+    /// &lt;summary&gt;
+    /// Eye Spacing - Close Set Eyes 0--+255 Far Set Eyes
+    /// &lt;/summary&gt;
+    SHAPE_EYE_SPACING = 76,
+    /// &lt;summary&gt;
+    ///  - Low Heels 0--+255 High Heels
+    /// &lt;/summary&gt;
+    SHOES_HEEL_HEIGHT = 77,
+    /// &lt;summary&gt;
+    ///  - Low Platforms 0--+255 High Platforms
+    /// &lt;/summary&gt;
+    SHOES_PLATFORM_HEIGHT = 78,
+    /// &lt;summary&gt;
+    ///  - Thin Lips 0--+255 Fat Lips
+    /// &lt;/summary&gt;
+    SHAPE_LIP_THICKNESS = 79,
+    /// &lt;summary&gt;
+    /// Mouth Position - High 0--+255 Low
+    /// &lt;/summary&gt;
+    SHAPE_MOUTH_HEIGHT = 80,
+    /// &lt;summary&gt;
+    /// Breast Buoyancy - Less Gravity 0--+255 More Gravity
+    /// &lt;/summary&gt;
+    SHAPE_BREAST_GRAVITY = 81,
+    /// &lt;summary&gt;
+    /// Platform Width - Narrow 0--+255 Wide
+    /// &lt;/summary&gt;
+    SHOES_SHOE_PLATFORM_WIDTH = 82,
+    /// &lt;summary&gt;
+    ///  - Pointy Heels 0--+255 Thick Heels
+    /// &lt;/summary&gt;
+    SHOES_HEEL_SHAPE = 83,
+    /// &lt;summary&gt;
+    ///  - Pointy 0--+255 Square
+    /// &lt;/summary&gt;
+    SHOES_TOE_SHAPE = 84,
+    /// &lt;summary&gt;
+    /// Foot Size - Small 0--+255 Big
+    /// &lt;/summary&gt;
+    SHAPE_FOOT_SIZE = 85,
+    /// &lt;summary&gt;
+    /// Nose Width - Narrow 0--+255 Wide
+    /// &lt;/summary&gt;
+    SHAPE_WIDE_NOSE = 86,
+    /// &lt;summary&gt;
+    /// Eyelash Length - Short 0--+255 Long
+    /// &lt;/summary&gt;
+    SHAPE_EYELASHES_LONG = 87,
+    /// &lt;summary&gt;
+    ///  - Short 0--+255 Long
+    /// &lt;/summary&gt;
+    UNDERSHIRT_SLEEVE_LENGTH = 88,
+    /// &lt;summary&gt;
+    ///  - Short 0--+255 Long
+    /// &lt;/summary&gt;
+    UNDERSHIRT_BOTTOM = 89,
+    /// &lt;summary&gt;
+    ///  - Low 0--+255 High
+    /// &lt;/summary&gt;
+    UNDERSHIRT_COLLAR_FRONT = 90,
+    JACKET_SLEEVE_LENGTH_91 = 91,
+    JACKET_COLLAR_FRONT_92 = 92,
+    /// &lt;summary&gt;
+    /// Jacket Length - Short 0--+255 Long
+    /// &lt;/summary&gt;
+    JACKET_BOTTOM_LENGTH_LOWER = 93,
+    /// &lt;summary&gt;
+    /// Open Front - Open 0--+255 Closed
+    /// &lt;/summary&gt;
+    JACKET_OPEN_JACKET = 94,
+    /// &lt;summary&gt;
+    ///  - Short 0--+255 Tall
+    /// &lt;/summary&gt;
+    SHOES_SHOE_HEIGHT = 95,
+    /// &lt;summary&gt;
+    ///  - Short 0--+255 Long
+    /// &lt;/summary&gt;
+    SOCKS_SOCKS_LENGTH = 96,
+    /// &lt;summary&gt;
+    ///  - Short 0--+255 Long
+    /// &lt;/summary&gt;
+    UNDERPANTS_PANTS_LENGTH = 97,
+    /// &lt;summary&gt;
+    ///  - Low 0--+255 High
+    /// &lt;/summary&gt;
+    UNDERPANTS_PANTS_WAIST = 98,
+    /// &lt;summary&gt;
+    /// Cuff Flare - Tight Cuffs 0--+255 Flared Cuffs
+    /// &lt;/summary&gt;
+    PANTS_LEG_PANTFLAIR = 99,
+    /// &lt;summary&gt;
+    ///  - More Vertical 0--+255 More Sloped
+    /// &lt;/summary&gt;
+    SHAPE_FOREHEAD_ANGLE = 100,
+    /// &lt;summary&gt;
+    ///  - Less Body Fat 0--+255 More Body Fat
+    /// &lt;/summary&gt;
+    SHAPE_BODY_FAT = 101,
+    /// &lt;summary&gt;
+    /// Pants Crotch - High and Tight 0--+255 Low and Loose
+    /// &lt;/summary&gt;
+    PANTS_LOW_CROTCH = 102,
+    /// &lt;summary&gt;
+    /// Egg Head - Chin Heavy 0--+255 Forehead Heavy
+    /// &lt;/summary&gt;
+    SHAPE_EGG_HEAD = 103,
+    /// &lt;summary&gt;
+    /// Head Stretch - Squash Head 0--+255 Stretch Head
+    /// &lt;/summary&gt;
+    SHAPE_SQUASH_STRETCH_HEAD = 104,
+    /// &lt;summary&gt;
+    /// Torso Muscles - Less Muscular 0--+255 More Muscular
+    /// &lt;/summary&gt;
+    SHAPE_TORSO_MUSCLES = 105,
+    /// &lt;summary&gt;
+    /// Outer Eye Corner - Corner Down 0--+255 Corner Up
+    /// &lt;/summary&gt;
+    SHAPE_EYELID_CORNER_UP = 106,
+    /// &lt;summary&gt;
+    ///  - Less Muscular 0--+255 More Muscular
+    /// &lt;/summary&gt;
+    SHAPE_LEG_MUSCLES = 107,
+    /// &lt;summary&gt;
+    /// Lip Fullness - Less Full 0--+255 More Full
+    /// &lt;/summary&gt;
+    SHAPE_TALL_LIPS = 108,
+    /// &lt;summary&gt;
+    /// Toe Thickness - Flat Toe 0--+255 Thick Toe
+    /// &lt;/summary&gt;
+    SHOES_SHOE_TOE_THICK = 109,
+    /// &lt;summary&gt;
+    /// Crooked Nose - Nose Left 0--+255 Nose Right
+    /// &lt;/summary&gt;
+    SHAPE_CROOKED_NOSE = 110,
+    /// &lt;summary&gt;
+    ///  - Corner Down 0--+255 Corner Up
+    /// &lt;/summary&gt;
+    SHAPE_MOUTH_CORNER = 111,
+    /// &lt;summary&gt;
+    ///  - Shear Right Up 0--+255 Shear Left Up
+    /// &lt;/summary&gt;
+    SHAPE_FACE_SHEAR = 112,
+    /// &lt;summary&gt;
+    /// Shift Mouth - Shift Left 0--+255 Shift Right
+    /// &lt;/summary&gt;
+    SHAPE_SHIFT_MOUTH = 113,
+    /// &lt;summary&gt;
+    /// Eye Pop - Pop Right Eye 0--+255 Pop Left Eye
+    /// &lt;/summary&gt;
+    SHAPE_POP_EYE = 114,
+    /// &lt;summary&gt;
+    /// Jaw Jut - Overbite 0--+255 Underbite
+    /// &lt;/summary&gt;
+    SHAPE_JAW_JUT = 115,
+    /// &lt;summary&gt;
+    /// Shear Back - Full Back 0--+255 Sheared Back
+    /// &lt;/summary&gt;
+    HAIR_HAIR_SHEAR_BACK = 116,
+    /// &lt;summary&gt;
+    ///  - Small Hands 0--+255 Large Hands
+    /// &lt;/summary&gt;
+    SHAPE_HAND_SIZE = 117,
+    /// &lt;summary&gt;
+    /// Love Handles - Less Love 0--+255 More Love
+    /// &lt;/summary&gt;
+    SHAPE_LOVE_HANDLES = 118,
+    SHAPE_TORSO_MUSCLES_119 = 119,
+    /// &lt;summary&gt;
+    /// Head Size - Small Head 0--+255 Big Head
+    /// &lt;/summary&gt;
+    SHAPE_HEAD_SIZE = 120,
+    /// &lt;summary&gt;
+    ///  - Skinny Neck 0--+255 Thick Neck
+    /// &lt;/summary&gt;
+    SHAPE_NECK_THICKNESS = 121,
+    /// &lt;summary&gt;
+    /// Breast Cleavage - Separate 0--+255 Join
+    /// &lt;/summary&gt;
+    SHAPE_BREAST_FEMALE_CLEAVAGE = 122,
+    /// &lt;summary&gt;
+    /// Pectorals - Big Pectorals 0--+255 Sunken Chest
+    /// &lt;/summary&gt;
+    SHAPE_CHEST_MALE_NO_PECS = 123,
+    /// &lt;summary&gt;
+    /// Eye Size - Beady Eyes 0--+255 Anime Eyes
+    /// &lt;/summary&gt;
+    SHAPE_EYE_SIZE = 124,
+    /// &lt;summary&gt;
+    ///  - Short Legs 0--+255 Long Legs
+    /// &lt;/summary&gt;
+    SHAPE_LEG_LENGTH = 125,
+    /// &lt;summary&gt;
+    ///  - Short Arms 0--+255 Long arms
+    /// &lt;/summary&gt;
+    SHAPE_ARM_LENGTH = 126,
+    /// &lt;summary&gt;
+    ///  - Pink 0--+255 Black
+    /// &lt;/summary&gt;
+    SKIN_LIPSTICK_COLOR = 127,
+    /// &lt;summary&gt;
+    ///  - No Lipstick 0--+255 More Lipstick
+    /// &lt;/summary&gt;
+    SKIN_LIPSTICK = 128,
+    /// &lt;summary&gt;
+    ///  - No Lipgloss 0--+255 Glossy
+    /// &lt;/summary&gt;
+    SKIN_LIPGLOSS = 129,
+    /// &lt;summary&gt;
+    ///  - No Eyeliner 0--+255 Full Eyeliner
+    /// &lt;/summary&gt;
+    SKIN_EYELINER = 130,
+    /// &lt;summary&gt;
+    ///  - No Blush 0--+255 More Blush
+    /// &lt;/summary&gt;
+    SKIN_BLUSH = 131,
+    /// &lt;summary&gt;
+    ///  - Pink 0--+255 Orange
+    /// &lt;/summary&gt;
+    SKIN_BLUSH_COLOR = 132,
+    /// &lt;summary&gt;
+    ///  - Clear 0--+255 Opaque
+    /// &lt;/summary&gt;
+    SKIN_OUT_SHDW_OPACITY = 133,
+    /// &lt;summary&gt;
+    ///  - No Eyeshadow 0--+255 More Eyeshadow
+    /// &lt;/summary&gt;
+    SKIN_OUTER_SHADOW = 134,
+    /// &lt;summary&gt;
+    ///  - Light 0--+255 Dark
+    /// &lt;/summary&gt;
+    SKIN_OUT_SHDW_COLOR = 135,
+    /// &lt;summary&gt;
+    ///  - No Eyeshadow 0--+255 More Eyeshadow
+    /// &lt;/summary&gt;
+    SKIN_INNER_SHADOW = 136,
+    /// &lt;summary&gt;
+    ///  - No Polish 0--+255 Painted Nails
+    /// &lt;/summary&gt;
+    SKIN_NAIL_POLISH = 137,
+    /// &lt;summary&gt;
+    ///  - Clear 0--+255 Opaque
+    /// &lt;/summary&gt;
+    SKIN_BLUSH_OPACITY = 138,
+    /// &lt;summary&gt;
+    ///  - Light 0--+255 Dark
+    /// &lt;/summary&gt;
+    SKIN_IN_SHDW_COLOR = 139,
+    /// &lt;summary&gt;
+    ///  - Clear 0--+255 Opaque
+    /// &lt;/summary&gt;
+    SKIN_IN_SHDW_OPACITY = 140,
+    /// &lt;summary&gt;
+    ///  - Dark Green 0--+255 Black
+    /// &lt;/summary&gt;
+    SKIN_EYELINER_COLOR = 141,
+    /// &lt;summary&gt;
+    ///  - Pink 0--+255 Black
+    /// &lt;/summary&gt;
+    SKIN_NAIL_POLISH_COLOR = 142,
+    /// &lt;summary&gt;
+    ///  - Sparse 0--+255 Dense
+    /// &lt;/summary&gt;
+    HAIR_EYEBROW_DENSITY = 143,
+    /// &lt;summary&gt;
+    ///  - 5 O'Clock Shadow 0--+255 Bushy Hair
+    /// &lt;/summary&gt;
+    HAIR_HAIR_THICKNESS = 144,
+    /// &lt;summary&gt;
+    /// Saddle Bags - Less Saddle 0--+255 More Saddle
+    /// &lt;/summary&gt;
+    SHAPE_SADDLEBAGS = 145,
+    /// &lt;summary&gt;
+    /// Taper Back - Wide Back 0--+255 Narrow Back
+    /// &lt;/summary&gt;
+    HAIR_HAIR_TAPER_BACK = 146,
+    /// &lt;summary&gt;
+    /// Taper Front - Wide Front 0--+255 Narrow Front
+    /// &lt;/summary&gt;
+    HAIR_HAIR_TAPER_FRONT = 147,
+    /// &lt;summary&gt;
+    ///  - Short Neck 0--+255 Long Neck
+    /// &lt;/summary&gt;
+    SHAPE_NECK_LENGTH = 148,
+    /// &lt;summary&gt;
+    /// Eyebrow Height - Higher 0--+255 Lower
+    /// &lt;/summary&gt;
+    HAIR_LOWER_EYEBROWS = 149,
+    /// &lt;summary&gt;
+    /// Lower Bridge - Low 0--+255 High
+    /// &lt;/summary&gt;
+    SHAPE_LOWER_BRIDGE_NOSE = 150,
+    /// &lt;summary&gt;
+    /// Nostril Division - High 0--+255 Low
+    /// &lt;/summary&gt;
+    SHAPE_LOW_SEPTUM_NOSE = 151,
+    /// &lt;summary&gt;
+    /// Jaw Angle - Low Jaw 0--+255 High Jaw
+    /// &lt;/summary&gt;
+    SHAPE_JAW_ANGLE = 152,
+    /// &lt;summary&gt;
+    /// Shear Front - Full Front 0--+255 Sheared Front
+    /// &lt;/summary&gt;
+    HAIR_HAIR_SHEAR_FRONT = 153,
+    /// &lt;summary&gt;
+    ///  - Less Volume 0--+255 More Volume
+    /// &lt;/summary&gt;
+    HAIR_HAIR_VOLUME = 154,
+    /// &lt;summary&gt;
+    /// Lip Cleft Depth - Shallow 0--+255 Deep
+    /// &lt;/summary&gt;
+    SHAPE_LIP_CLEFT_DEEP = 155,
+    /// &lt;summary&gt;
+    /// Puffy Eyelids - Flat 0--+255 Puffy
+    /// &lt;/summary&gt;
+    SHAPE_PUFFY_LOWER_LIDS = 156,
+    /// &lt;summary&gt;
+    ///  - Sunken Eyes 0--+255 Bugged Eyes
+    /// &lt;/summary&gt;
+    SHAPE_EYE_DEPTH = 157,
+    /// &lt;summary&gt;
+    ///  - Flat Head 0--+255 Long Head
+    /// &lt;/summary&gt;
+    SHAPE_HEAD_LENGTH = 158,
+    /// &lt;summary&gt;
+    ///  - Less Freckles 0--+255 More Freckles
+    /// &lt;/summary&gt;
+    SKIN_BODY_FRECKLES = 159,
+    /// &lt;summary&gt;
+    ///  - Low 0--+255 High
+    /// &lt;/summary&gt;
+    UNDERSHIRT_COLLAR_BACK = 160,
+    JACKET_COLLAR_BACK_161 = 161,
+    SHIRT_COLLAR_BACK_162 = 162,
+    /// &lt;summary&gt;
+    ///  - Short Pigtails 0--+255 Long Pigtails
+    /// &lt;/summary&gt;
+    HAIR_PIGTAILS = 163,
+    /// &lt;summary&gt;
+    ///  - Short Ponytail 0--+255 Long Ponytail
+    /// &lt;/summary&gt;
+    HAIR_PONYTAIL = 164,
+    /// &lt;summary&gt;
+    /// Butt Size - Flat Butt 0--+255 Big Butt
+    /// &lt;/summary&gt;
+    SHAPE_BUTT_SIZE = 165,
+    /// &lt;summary&gt;
+    /// Ear Tips - Flat 0--+255 Pointy
+    /// &lt;/summary&gt;
+    SHAPE_POINTY_EARS = 166,
+    /// &lt;summary&gt;
+    /// Lip Ratio - More Upper Lip 0--+255 More Lower Lip
+    /// &lt;/summary&gt;
+    SHAPE_LIP_RATIO = 167,
+    SHIRT_SLEEVE_LENGTH_168 = 168,
+    /// &lt;summary&gt;
+    ///  - Short 0--+255 Long
+    /// &lt;/summary&gt;
+    SHIRT_SHIRT_BOTTOM = 169,
+    SHIRT_COLLAR_FRONT_170 = 170,
+    SHIRT_SHIRT_RED = 171,
+    SHIRT_SHIRT_GREEN = 172,
+    SHIRT_SHIRT_BLUE = 173,
+    PANTS_PANTS_RED = 174,
+    PANTS_PANTS_GREEN = 175,
+    PANTS_PANTS_BLUE = 176,
+    SHOES_SHOES_RED = 177,
+    SHOES_SHOES_GREEN = 178,
+    /// &lt;summary&gt;
+    ///  - Low 0--+255 High
+    /// &lt;/summary&gt;
+    PANTS_WAIST_HEIGHT = 179,
+    PANTS_PANTS_LENGTH_180 = 180,
+    /// &lt;summary&gt;
+    /// Pants Fit - Tight Pants 0--+255 Loose Pants
+    /// &lt;/summary&gt;
+    PANTS_LOOSE_LOWER_CLOTHING = 181,
+    SHOES_SHOES_BLUE = 182,
+    SOCKS_SOCKS_RED = 183,
+    SOCKS_SOCKS_GREEN = 184,
+    SOCKS_SOCKS_BLUE = 185,
+    UNDERSHIRT_UNDERSHIRT_RED = 186,
+    UNDERSHIRT_UNDERSHIRT_GREEN = 187,
+    UNDERSHIRT_UNDERSHIRT_BLUE = 188,
+    UNDERPANTS_UNDERPANTS_RED = 189,
+    UNDERPANTS_UNDERPANTS_GREEN = 190,
+    UNDERPANTS_UNDERPANTS_BLUE = 191,
+    GLOVES_GLOVES_RED = 192,
+    /// &lt;summary&gt;
+    /// Shirt Fit - Tight Shirt 0--+255 Loose Shirt
+    /// &lt;/summary&gt;
+    SHIRT_LOOSE_UPPER_CLOTHING = 193,
+    GLOVES_GLOVES_GREEN = 194,
+    GLOVES_GLOVES_BLUE = 195,
+    JACKET_JACKET_RED = 196,
+    JACKET_JACKET_GREEN = 197,
+    JACKET_JACKET_BLUE = 198,
+    /// &lt;summary&gt;
+    /// Sleeve Looseness - Tight Sleeves 0--+255 Loose Sleeves
+    /// &lt;/summary&gt;
+    SHIRT_SHIRTSLEEVE_FLAIR = 199,
+    /// &lt;summary&gt;
+    /// Knee Angle - Knock Kneed 0--+255 Bow Legged
+    /// &lt;/summary&gt;
+    SHAPE_BOWED_LEGS = 200,
+    /// &lt;summary&gt;
+    ///  - Short hips 0--+255 Long Hips
+    /// &lt;/summary&gt;
+    SHAPE_HIP_LENGTH = 201,
+    /// &lt;summary&gt;
+    ///  - Fingerless 0--+255 Fingers
+    /// &lt;/summary&gt;
+    GLOVES_GLOVE_FINGERS = 202,
+    /// &lt;summary&gt;
+    /// bustle skirt - no bustle 0--+255 more bustle
+    /// &lt;/summary&gt;
+    SKIRT_SKIRT_BUSTLE = 203,
+    /// &lt;summary&gt;
+    ///  - Short 0--+255 Long
+    /// &lt;/summary&gt;
+    SKIRT_SKIRT_LENGTH = 204,
+    /// &lt;summary&gt;
+    ///  - Open Front 0--+255 Closed Front
+    /// &lt;/summary&gt;
+    SKIRT_SLIT_FRONT = 205,
+    /// &lt;summary&gt;
+    ///  - Open Back 0--+255 Closed Back
+    /// &lt;/summary&gt;
+    SKIRT_SLIT_BACK = 206,
+    /// &lt;summary&gt;
+    ///  - Open Left 0--+255 Closed Left
+    /// &lt;/summary&gt;
+    SKIRT_SLIT_LEFT = 207,
+    /// &lt;summary&gt;
+    ///  - Open Right 0--+255 Closed Right
+    /// &lt;/summary&gt;
+    SKIRT_SLIT_RIGHT = 208,
+    /// &lt;summary&gt;
+    /// Skirt Fit - Tight Skirt 0--+255 Poofy Skirt
+    /// &lt;/summary&gt;
+    SKIRT_SKIRT_LOOSENESS = 209,
+    SHIRT_SHIRT_WRINKLES = 210,
+    PANTS_PANTS_WRINKLES = 211,
+    /// &lt;summary&gt;
+    /// Jacket Wrinkles - No Wrinkles 0--+255 Wrinkles
+    /// &lt;/summary&gt;
+    JACKET_JACKET_WRINKLES = 212,
+    /// &lt;summary&gt;
+    /// Package - Coin Purse 0--+255 Duffle Bag
+    /// &lt;/summary&gt;
+    SHAPE_MALE_PACKAGE = 213,
+    /// &lt;summary&gt;
+    /// Inner Eye Corner - Corner Down 0--+255 Corner Up
+    /// &lt;/summary&gt;
+    SHAPE_EYELID_INNER_CORNER_UP = 214,
+    SKIRT_SKIRT_RED = 215,
+    SKIRT_SKIRT_GREEN = 216,
+    SKIRT_SKIRT_BLUE = 217
+}
+#endregion</code></pre>
+<p>So, in the <code>31</code>st position we will find a value that corresponds to <code>SHAPE_MALE</code>. If this value is non-zero, then the shape of the avatar is male, otherwise the shape of the avatar is female. The same applies to the other positions and their corresponding values.</p>
+<p>A full list of parameter IDs can be found by cross-referencing with the <code>avatar_lad.xml</code> file which is found in the <code>character</code> sub-directory of any Second Life-compatible viewer.</p>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>An avatar can be considered as an extension of a primitive such that the same command can be used to query the fields and properties in the <a href="http://libopenmetaverse.grimore.org/html/T_OpenMetaverse_Primitive.htm">Primitive structure</a>. Note that the converse does not hold true, that is, the <a href="getprimitivedata.html">getprimitivedata command</a> cannot be used to query the <a href="http://libopenmetaverse.grimore.org/html/T_OpenMetaverse_Avatar.htm">Avatar structure</a>.</li>
+<li><a href="https://grimore.org/secondlife/scripted_agents/corrade/scripting_considerations#referencing_in-world_visual_elements">This command is radar-bound</a>.</li>
+</ul>

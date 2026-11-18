@@ -1,0 +1,125 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "accepttp",
+  "kind": "behaviour",
+  "title": "@accepttp",
+  "summary": "Automatically accepts teleport offers, either from everyone or only from the avatars given as options.",
+  "aliases": [
+    "accepttp_sec"
+  ],
+  "categories": [
+    "Teleport"
+  ],
+  "related": [
+    "accepttprequest",
+    "tplure",
+    "tprequest",
+    "permissive",
+    "unsit"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "add/rem"
+  ],
+  "options": [
+    "none",
+    "uuid (exception)"
+  ],
+  "flags": [
+    "strict"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "89"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "316-334"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "273-313"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1798-1826"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llimprocessing.cpp",
+      "lines": "1968-2177"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "note": "User's command table for RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@accepttp</code> makes the viewer accept incoming teleport offers (lures) automatically, with no dialog. In its bare form it accepts offers from anyone. With an avatar UUID as the option it adds that avatar to an "auto-accept" list, and only their offers are accepted automatically. An auto-accepted teleport can't be cancelled by the user.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@accepttp=&lt;n|add|y|rem&gt;
+@accepttp:&lt;uuid&gt;=&lt;n|add|y|rem&gt;
+@accepttp_sec=&lt;n|add|y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var> (optional)</dt>
+<dd>An avatar key. If it's given, only teleport offers from that avatar are auto-accepted. If it's missing, every offer is auto-accepted. A non-UUID option is rejected with an option error.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>Auto-accept doesn't override a teleport restriction. If <a href="tplure.html">@tplure</a> blocks offers from the sender (or the user can't stand up, see <a href="unsit.html">@unsit</a>), the offer is refused with a busy message, even when it would otherwise be auto-accepted.</li>
+<li>Muted senders are ignored completely: the IM is dropped before auto-accept is considered.</li>
+<li>Auto-accept overrides the viewer's own "reject teleport offers" option and Do Not Disturb. In DnD the sender still gets the busy reply after the offer has been accepted.</li>
+<li>The "always show teleport location" lookup (FIRE-6786) is skipped for auto-accepted offers.</li>
+<li>Maturity checks still apply. If the destination is above your maturity setting, the usual maturity notification is shown instead.</li>
+<li>Only the bare form is reference-counted. <code>@accepttp:&lt;uuid&gt;=n</code> just records an exception and doesn't make <code>@accepttp</code> "active" in the <code>@getstatus</code> or reference-count sense.</li>
+<li><strong><code>_sec</code> has no practical effect.</strong> The dictionary marks <code>accepttp</code> as strict, so <code>@accepttp_sec=n</code> parses and is stored separately. But <code>autoAcceptTeleportOffer()</code> returns true whenever the bare behaviour is active, before strictness could matter. <span class="unverified">So <code>@accepttp_sec=n</code> behaves exactly like <code>@accepttp=n</code>.</span></li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">key gOwner = "01234567-89ab-cdef-0123-456789abcdef";
+// Auto-accept teleport offers from one keyholder only
+llOwnerSay("@accepttp:" + (string)gOwner + "=add");
+// ... later
+llOwnerSay("@accepttp:" + (string)gOwner + "=rem");
+
+// Auto-accept from everyone
+llOwnerSay("@accepttp=n");</code></pre>
+
+<h2>Notes</h2>
+<p>The matching behaviour for teleport <em>requests</em> (someone asking to be teleported to you) is <a href="accepttprequest.html">@accepttprequest</a>.</p>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered as <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE_OR_EXCEPTION&gt;("accepttp", RLV_BHVR_ACCEPTTP, BHVR_STRICT)</code> (rlvhelper.cpp:89). With an option, the generic handler adds or removes an exception and doesn't reference-count it (rlvhandler.cpp:1814-1826).</li>
+<li><code>RlvActions::autoAcceptTeleportOffer()</code> returns <code>isException(RLV_BHVR_ACCEPTTP, sender) || hasBehaviour(RLV_BHVR_ACCEPTTP)</code> (rlvactions.cpp:321-324). The strict check inside <code>isException()</code> (rlvhandler.cpp:273-307) only applies while the bare behaviour is active, and in that case the second operand is already true.</li>
+<li>Applied in <code>LLIMProcessing</code> for <code>IM_LURE_USER</code> (llimprocessing.cpp:1968-1976, 2081-2091, 2155-2162). On auto-accept, <code>gRlvHandler.setCanCancelTp(false)</code> is called and the <code>TeleportOffered</code> notification is force-answered.</li>
+<li>The table lists accepttp as y/n, _sec and exception. That matches the code.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="accepttprequest.html">@accepttprequest</a></li>
+<li><a href="tplure.html">@tplure</a></li>
+<li><a href="tprequest.html">@tprequest</a></li>
+<li><a href="permissive.html">@permissive</a></li>
+</ul>

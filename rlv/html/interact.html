@@ -1,0 +1,86 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "interact",
+  "kind": "behaviour",
+  "title": "@interact",
+  "summary": "Prevents the avatar from touching, selecting, editing, rezzing and sitting on in-world objects, while HUDs stay usable.",
+  "aliases": [],
+  "categories": ["Touch", "Build", "Sit"],
+  "related": ["touchall", "touchworld", "fartouch", "edit", "rez", "sit"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "424-427"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1958-1971"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6142-6214"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewerwindow.cpp", "lines": "4800-4825"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltoolplacer.cpp", "lines": "502-512"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "1621-1633"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llselectmgr.cpp", "lines": "5018-5030"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llglsandbox.cpp", "lines": "74-82"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltooldraganddrop.cpp", "lines": "1876-1880"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "4815-4870"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llstartup.cpp", "lines": "1905-1912"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2224-2229"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7310-7415"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1366-1370"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@interact=n</code> is a broad "hands off the world" restriction. While it is active the avatar cannot touch, select or edit in-world objects, cannot rez anything, and cannot sit on objects through the user interface. HUD attachments are exempt, so the user can still operate their HUDs.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@interact=&lt;y|n&gt;</code></pre>
+<p>There are no options and no exceptions.</p>
+
+<h2>Specification</h2>
+<p>While any object holds <code>@interact=n</code>, the viewer:</p>
+<ul>
+<li>refuses touches on in-world objects (<code>canTouchFar</code> returns false for anything that isn't a HUD attachment), and hides them from the mouse-pick used for hover and click handling;</li>
+<li>refuses editing anything except HUD attachments (<code>canEdit</code>), deselects any in-world selection, and ignores rectangle (drag) selection;</li>
+<li>refuses placing new prims with the build tool, and rezzing objects from inventory by drag and drop (onto land or onto objects);</li>
+<li>removes the "Sit Here" option from the pie menu and refuses to sit on a clicked object.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li><span class="unverified">Touching other avatars' attachments may not be blocked in every code path.</span> <code>RRInterface::canTouch</code> only calls the <code>@interact</code> check for non-attachments; attachments are covered by the general pick suppression in <code>LLViewerWindow</code>.</li>
+<li>In Marine's viewer <code>LLAgent::sitDown()</code> (sit on ground) returns early under <code>@interact</code>. <span class="unverified">This probably also makes <a href="sitground.html">@sitground=force</a> ineffective while <code>@interact</code> is active</span>, because that force command calls <code>gAgent.sitDown()</code>.</li>
+<li>In Marine's viewer, <code>@sit:&lt;uuid&gt;=force</code> is deliberately <em>not</em> blocked by <code>@interact</code> (the check is commented out "so that force-sit traps keep working").</li>
+<li>When the debug setting <code>RestrainedLoveUseStrictGarbageCollectionRestrictions</code> is on, Marine's viewer applies <code>@interact=n</code> (among others) from a temporary "Viewer Startup" pseudo-object at login, until the garbage collector removes it.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Hands tied: no touching, building or sitting until released
+llOwnerSay("@interact=n");
+// ...later
+llOwnerSay("@interact=y");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="touchall.html">@touchall</a>, <a href="touchworld.html">@touchworld</a>, <a href="fartouch.html">@fartouch</a>: finer-grained touch restrictions.</li>
+<li><a href="edit.html">@edit</a>, <a href="rez.html">@rez</a>: building restrictions.</li>
+<li><a href="sit.html">@sit</a>: sitting restriction.</li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Cached flag <code>mContainsInteract</code>, refreshed in <code>refreshCachedVariable</code> (RRInterface.cpp:426).</li>
+<li><code>canEdit</code> (6142-6151) and <code>canTouchFar</code> (6202-6214) consult the flag, excluding HUD attachments.</li>
+<li>Pick suppression: llviewerwindow.cpp:4816-4819 (<code>found = NULL</code>). Build tool: lltoolplacer.cpp:507. Rez by drag and drop: lltooldraganddrop.cpp:1877, 2494, 2570. Deselection: llselectmgr.cpp:5025 (marked "from KB"). Rectangle selection: llglsandbox.cpp:77.</li>
+<li>Sitting: llviewermenu.cpp:4821 (enable "Sit Here"), 4859 (<code>handle_object_sit</code>), 4992 (<code>near_sit_down_point</code>), 7690; llagent.cpp:1625 (<code>sitDown</code>).</li>
+<li>Force-sit: the <code>@interact</code> check in <code>force_sit</code> (RRInterface.cpp:1964-1968) is commented out.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL's <code>force_sit</code> (mkrlinterface.cpp:2224-2229) <strong>does</strong> refuse <code>@sit:&lt;uuid&gt;=force</code> while <code>@interact</code> is active. Marine's viewer doesn't.</li>
+<li>CoolVL's <code>LLAgent::sitDown()</code> has no <code>@interact</code> check, so ground sitting (and <code>@sitground=force</code>) is not blocked there.</li>
+<li>CoolVL has no "Viewer Startup" login restriction that includes <code>@interact</code>.</li>
+<li>The rest (touch, edit, select, rez and sit UI) matches.</li>
+</ul>

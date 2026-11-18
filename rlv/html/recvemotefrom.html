@@ -1,0 +1,53 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "recvemotefrom",
+  "kind": "behaviour",
+  "title": "@recvemotefrom",
+  "summary": "Hides emotes seen in public chat from one specific avatar or object (and from objects that avatar owns).",
+  "aliases": [],
+  "categories": ["Chat", "Emote"],
+  "related": ["recvemote", "recvchatfrom"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["<uuid>"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "2651-2664"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llviewermessage.cpp", "lines": "2279-2298"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "475-478"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@recvemotefrom:&lt;uuid&gt;=n</code> applies the <a href="recvemote.html">@recvemote</a> filter to one source only.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@recvemotefrom:&lt;uuid&gt;=&lt;y|n&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var></dt>
+<dd>Matched against both the chat's source ID and the source's owner ID, so an avatar's objects are covered too.</dd>
+</dl>
+
+<h2>Specification</h2>
+<p>Matching emotes are rewritten exactly as under <a href="recvemote.html">@recvemote</a>, with the same exemptions. This restriction doesn't use exceptions, so <code>@recvemote:&lt;uuid&gt;=add</code> doesn't override it.</p>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@recvemotefrom:" + (string)someone + "=n");</code></pre>
+
+<h2>Notes</h2>
+<p>Spec discrepancy: the spec names only "the specified avatar". The code also matches the owner ID, so the avatar's objects are covered too.</p>
+
+<h2>See also</h2>
+<ul>
+<li><a href="recvemote.html">@recvemote</a>, <a href="recvchatfrom.html">@recvchatfrom</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>Marine: llviewermessage.cpp:2652-2653, <code>contains("recvemotefrom:" + from_id) || contains("recvemotefrom:" + owner_id)</code>.</p>
+
+<h2>Client differences</h2>
+<p>The matching is the same. The rewriting differs as described on <a href="recvemote.html">@recvemote</a>: CoolVL only treats messages starting with <code>/me</code> as emotes and drops them when the ellipsis setting is off.</p>

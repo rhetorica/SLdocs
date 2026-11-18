@@ -1,0 +1,98 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "camtextures",
+  "kind": "behaviour",
+  "title": "@camtextures",
+  "summary": "Deprecated synonym of @setcam_textures: replaces the world's diffuse textures with a single texture (the default texture if none is given).",
+  "aliases": [],
+  "categories": [
+    "Camera"
+  ],
+  "related": [
+    "setcam_textures",
+    "getcam_textures",
+    "setcam"
+  ],
+  "status": [
+    "deprecated"
+  ],
+  "forms": [
+    "=n/y"
+  ],
+  "options": [
+    "none",
+    "modifier (texture uuid)"
+  ],
+  "flags": [
+    "synonym",
+    "deprecated"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "218-225"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1858-1890"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2408-2430"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llface.cpp",
+      "lines": "2795-2810"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "note": "User's command table for RLVa 2.4.2.74783"
+    }
+  ],
+  "synonym_of": "setcam_textures",
+  "generated": "2026-11-18"
+}
+-->
+<p>This is a <strong>deprecated synonym</strong> (<code>BHVR_SYNONYM | BHVR_DEPRECATED</code>). It still works and has exactly the same effect as <a href="setcam_textures.html">@setcam_textures</a>. New scripts should use the <code>setcam_*</code> name.</p>
+<p>While the restriction is active, the diffuse textures of in-world objects are replaced by one texture: the UUID given as option, or the viewer's default texture if no option is given. PBR base-colour textures are overridden too.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@camtextures=&lt;n|add|y|rem&gt;
+@camtextures:&lt;texture_uuid&gt;=&lt;n|add|y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>texture_uuid</var> (optional)</dt>
+<dd>The texture to use. If it's missing, the modifier default <code>IMG_DEFAULT</code> is added (the option type is <code>RLV_OPTION_NONE_OR_MODIFIER</code>, with add-default-on-empty).</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li><span class="unverified">Attachments keep their own textures while this restriction is active.</span> The face code only swaps textures on non-attachments when <code>RLV_BHVR_SETCAM_TEXTURES</code> is set.</li>
+<li>If several objects supply textures, the modifier has no comparator, so <span class="unverified">the first value added (or the <a href="setcam.html">@setcam</a> holder's value) wins</span>.</li>
+<li>Remove the restriction with the same option you added it with.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@camtextures=n");   // prefer @setcam_textures=n
+llOwnerSay("@camtextures=y");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered as <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE_OR_MODIFIER&gt;("camtextures", RLV_BHVR_SETCAM_TEXTURES, BHVR_SYNONYM | BHVR_DEPRECATED)</code> (rlvhelper.cpp:225). Modifier "Camera - Forced Texture", default <code>IMG_DEFAULT</code>, add-default true, comparator <code>nullptr</code> (rlvhelper.cpp:218-219).</li>
+<li>The value-change handler swaps <code>LLViewerFetchedTexture::sDefaultDiffuseImagep</code> and calls <code>setAllObjectDefaultTextures</code> and <code>setAllObjectPBRDefaultTextures</code> (rlvhandler.cpp:2408-2430). The attachment exemption is at llface.cpp:2795-2810.</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="setcam_textures.html">@setcam_textures</a></li><li><a href="getcam_textures.html">@getcam_textures</a></li><li><a href="setcam.html">@setcam</a></li></ul>

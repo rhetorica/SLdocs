@@ -1,0 +1,60 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "getoutfit",
+  "kind": "query",
+  "title": "@getoutfit",
+  "summary": "Replies with a fixed-order string of 0/1 flags showing which clothing and body-part layers are worn, or a single flag for one layer.",
+  "aliases": [],
+  "categories": ["Outfit", "Query"],
+  "related": ["getoutfitnames", "getremoutfitnames", "getaddoutfitnames", "getattach", "remoutfit"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": ["<layer> (optional wearable type name)"],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "324"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "3489-3491, 3923-3957"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@getoutfit[:&lt;layer&gt;]=&lt;channel&gt;</code> reports which wearable layers are in use.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getoutfit=&lt;channel&gt;
+@getoutfit:&lt;layer&gt;=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>layer</var></dt>
+<dd>Optional wearable type name as the viewer spells it: <code>gloves</code>, <code>jacket</code>, <code>pants</code>, <code>shirt</code>, <code>shoes</code>, <code>skirt</code>, <code>socks</code>, <code>underpants</code>, <code>undershirt</code>, <code>skin</code>, <code>eyes</code>, <code>hair</code>, <code>shape</code>, <code>alpha</code>, <code>tattoo</code>, <code>physics</code>, <code>universal</code>. An unknown name fails with an option error (empty reply).</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>Without an option, 17 characters, one per layer in this fixed order:</p>
+<pre><code class="language-text">gloves jacket pants shirt shoes skirt socks underpants undershirt skin eyes hair shape alpha tattoo physics universal</code></pre>
+<p>Each is <code>1</code> if at least one item is worn on that layer, otherwise <code>0</code>. With an option, a single character.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>If the debug setting <code>RLVaHideLockedLayers</code> is on (default off), a clothing layer reads <code>1</code> only when it has a wearable that could be force-removed (ignoring locks held by the asking object). Body parts (skin, eyes, hair, shape) are never hidden.</li>
+<li>Unlike RLV 1.16.1 (according to a code comment), an invalid layer name makes the command fail rather than being treated as "all layers".</li>
+<li><span class="unverified">A layer name that is a valid wearable type but not in the list above (if any exist) produces an empty reply.</span></li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getoutfit=4242");        // e.g. "01110000011110000"
+llOwnerSay("@getoutfit:jacket=4242"); // "1"</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 324. Handler <code>RlvHandler::onGetOutfit</code>, <code>rlvhandler.cpp</code> 3923-3957 (layer order at 3932-3939).</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getoutfitnames.html">@getoutfitnames</a>, <a href="getremoutfitnames.html">@getremoutfitnames</a>, <a href="getaddoutfitnames.html">@getaddoutfitnames</a>, <a href="getattach.html">@getattach</a></li>
+</ul>

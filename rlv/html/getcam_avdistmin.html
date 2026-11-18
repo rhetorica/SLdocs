@@ -1,0 +1,76 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getcam_avdistmin",
+  "kind": "query",
+  "title": "@getcam_avdistmin",
+  "summary": "Replies with the minimum camera-to-avatar distance the user is currently restricted to.",
+  "aliases": [],
+  "categories": ["Camera and view", "Queries"],
+  "related": ["getcam_avdistmax", "camdistmin", "setcam_avdistmin", "camdistmax", "setcam_avdistmax"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "357-360"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1872-1876"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2396-2451"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6377-6413"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1898-1903"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7529-7585"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Replies with the current minimum distance, in metres, that the camera must stay away from the avatar. This is the combined result of every <a href="camdistmin.html">@camdistmin</a> and <a href="setcam_avdistmin.html">@setcam_avdistmin</a> restriction in force, from all objects.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getcam_avdistmin=&lt;channel&gt;</code></pre>
+
+<h2>Return value</h2>
+<p>A decimal number printed with six decimals (C++ <code>std::fixed</code>), e.g. <code>2.000000</code>.</p>
+<ul>
+<li>The highest value among all <code>camdistmin</code> and <code>setcam_avdistmin</code> restrictions. A restriction given without a value counts as 1.5.</li>
+<li><code>-1000000.000000</code> when no such restriction is active.</li>
+<li>The value is capped at the current maximum distance (<a href="getcam_avdistmax.html">@getcam_avdistmax</a>) when the two conflict.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li>Channel 0 gets no reply. A positive channel gets the reply as a shout from the avatar (up to 1023 characters). A negative channel gets it as a dialog reply (up to 254 characters).</li>
+<li>Test for "unrestricted" with something like <code>(float)reply &lt; 0</code>, not by comparing strings.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer CH = -81234;
+default
+{
+    state_entry()
+    {
+        llListen(CH, "", llGetOwner(), "");
+        llOwnerSay("@getcam_avdistmin=" + (string)CH);
+    }
+    listen(integer c, string n, key id, string msg)
+    {
+        float d = (float)msg;
+        if (d &lt; 0) llOwnerSay("No minimum camera distance.");
+        else llOwnerSay("Camera must stay at least " + (string)d + " m away.");
+    }
+}</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getcam_avdistmax.html">@getcam_avdistmax</a></li>
+<li><a href="camdistmin.html">@camdistmin</a>, <a href="setcam_avdistmin.html">@setcam_avdistmin</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Reply built in <code>reallyHandleCommand()</code> (RRInterface.cpp 1872-1876) from the cached <code>mCamDistMin</code>, and sent through <code>answerOnChat()</code> (2396-2451).</li>
+<li><code>mCamDistMin = getMax("camdistmin,setcam_avdistmin", -EXTREMUM)</code>. Later in <code>updateCameraLimits()</code> it is clamped to <code>mCamDistMax</code> (6411-6413). <code>EXTREMUM</code> is 1000000.</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>No differences in the reply format. Because the minimum is clamped to the maximum, and the two clients compute the default maximum differently (see <a href="getcam_avdistmax.html">@getcam_avdistmax</a>), the clamp only differs when vision-sphere restrictions are in play. CoolVL also never answers on channel 0 (Marine answers channel 0 only for commands typed in its own RLV console).</p>

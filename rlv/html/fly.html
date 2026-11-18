@@ -1,0 +1,59 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "fly",
+  "kind": "behaviour",
+  "title": "@fly",
+  "summary": "Prevents the user from flying; issuing it also lands the avatar if it is flying.",
+  "aliases": [],
+  "categories": ["Movement"],
+  "related": ["temprun", "alwaysrun", "unsit"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "214-217"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "435"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "592-603"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1259-1261"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llagent.cpp", "lines": "1082-1150"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llmoveview.cpp", "lines": "563-575"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "653-656"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1398-1401"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While active, the avatar cannot fly. When the restriction is added, a flying avatar is landed straight away.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@fly=&lt;n|y&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>Global restriction: every object that issued it must lift it.</li>
+<li>The avatar is landed only when the restriction is first <em>added</em> by an object (<code>gAgent.setFlying(false)</code>). If the same object already holds <code>@fly</code>, sending <code>@fly=n</code> again does nothing, so it won't land an avatar that is flying for some other reason.</li>
+<li>Under <code>@fly</code>, <code>LLAgent::canFly()</code> returns false and <code>setFlying(true)</code> is refused, so the Fly button, the Home/PgUp keys and holding "up" while jumping all fail.</li>
+<li>The "Stop flying" button in the movement panel is hidden while the restriction is active.</li>
+<li>Not a parcel or region setting: it doesn't affect other avatars, and the parcel's own no-fly rule still applies on top.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@fly=n");   // grounded
+llOwnerSay("@fly=y");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="temprun.html">@temprun</a>, <a href="alwaysrun.html">@alwaysrun</a>, <a href="unsit.html">@unsit</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li><code>RRInterface::add()</code> lands the avatar before storing the restriction (RRInterface.cpp 1259-1261). <code>refreshCachedVariable()</code> keeps <code>mContainsFly</code> up to date (435) and refreshes the Stand/Stop-flying buttons (592-603).</li>
+<li>Enforcement: <code>LLAgent::canFly()</code> and <code>LLAgent::setFlying()</code> (llagent.cpp 1082-1150), and button visibility in llmoveview.cpp 563-575.</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL (CoolVL mkrlinterface.cpp 653-656, 1398-1401). CoolVL lists <code>fly</code> as blacklistable. Marine's blacklist is disabled.</p>

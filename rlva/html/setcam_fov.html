@@ -1,0 +1,94 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "setcam_fov",
+  "kind": "force",
+  "title": "@setcam_fov",
+  "summary": "Sets the camera's field of view, in radians (experimental).",
+  "aliases": [],
+  "categories": [
+    "Camera"
+  ],
+  "related": [
+    "setcam_fovmin",
+    "setcam_fovmax",
+    "getcam_fov",
+    "setcam"
+  ],
+  "status": [
+    "experimental"
+  ],
+  "forms": [
+    "=force"
+  ],
+  "options": {
+    "angle": "float (radians)"
+  },
+  "flags": [
+    "experimental"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "295"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3141-3162"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "35-39"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llviewercamera.cpp",
+      "lines": "828-842"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/llmath/llcamera.h",
+      "lines": "36-52"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@setcam_fov:&lt;angle&gt;=force</code> sets the camera's default vertical field of view. With no option it resets to the stock default of 60° (≈1.0472 rad).</p>
+<p>This is an <strong>experimental</strong> RLVa command. It exists only while the viewer setting <code>RLVaExperimentalCommands</code> is enabled (the default is on); the setting is read when the behaviour dictionary is built at start-up.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@setcam_fov[:&lt;angle&gt;]=force</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>angle</var></dt><dd>Float, radians. The result is clamped to <a href="setcam_fovmin.html">@setcam_fovmin</a>/<a href="setcam_fovmax.html">@setcam_fovmax</a> if set, and always to the camera's own range (5° to 175°).</dd></dl>
+
+<h2>Specification</h2>
+<ul>
+<li>Fails with <code>RLV_RET_FAILED_LOCK</code> if another object holds <a href="setcam.html">@setcam</a>.</li>
+<li>When no FOV clamp is held, the <code>CameraAngle</code> setting is marked non-persistent if the new value is not the default, so an RLV-forced FOV is not saved across sessions; once it is back at the default, normal persistence resumes.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setcam_fov:" + (string)(30 * DEG_TO_RAD) + "=force");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="setcam_fovmin.html">@setcam_fovmin</a>, <a href="setcam_fovmax.html">@setcam_fovmax</a>, <a href="getcam_fov.html">@getcam_fov</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvForceProcessor&lt;RLV_BHVR_SETCAM_FOV&gt;("setcam_fov", BHVR_EXPERIMENTAL)</code>, <code>rlvhelper.cpp:295</code>; handler <code>rlvhandler.cpp:3141-3162</code>; lock <code>rlvactions.cpp:35-39</code>; clamp <code>llviewercamera.cpp:828-842</code>; <code>DEFAULT_FIELD_OF_VIEW</code>, <code>indra/llmath/llcamera.h:36</code>.</li>
+</ul>

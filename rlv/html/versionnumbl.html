@@ -1,0 +1,60 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "versionnumbl",
+  "kind": "query",
+  "title": "@versionnumbl",
+  "summary": "Replies with the RLV API version number followed by a comma and the user's command blacklist.",
+  "aliases": [],
+  "categories": ["Version checking", "Blacklist"],
+  "related": ["versionnum", "getblacklist", "version"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "827-834"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1773-1832"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "865-873"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1797-1800"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "90-95"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@versionnumbl=&lt;channel&gt;</code> works like <a href="versionnum.html">@versionnum</a>, but appends the user's blacklist to the reply. The blacklist is the list of RLV commands the user has told the viewer to ignore. With this one query a script can learn both what the viewer supports and what the user has turned off.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@versionnumbl=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>channel</var></dt><dd>A non-zero integer. The usual channel rules and length limits apply: 1023 characters on positive channels, 254 on negative ones. A long blacklist can be truncated on a negative channel.</dd></dl>
+
+<h2>Return value</h2>
+<p><code>&lt;version_number&gt;</code> when the blacklist is empty. Otherwise <code>&lt;version_number&gt;,&lt;blacklist&gt;</code>, where <var>blacklist</var> is the raw blacklist setting, itself a comma-separated list. For example, Marine's viewer with blacklist <code>sendim,recvim</code> replies <code>2093500,sendim,recvim</code>. Casting the reply to <code>integer</code> in LSL keeps only the leading number.</p>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">listen(integer c, string n, key id, string m)
+{
+    list parts = llCSV2List(m);
+    integer ver = (integer)m;
+    list blacklisted = llDeleteSubList(parts, 0, 0);
+    if (~llListFindList(blacklisted, ["sendim"]))
+        llOwnerSay("Your blacklist disables @sendim; this device will be limited.");
+}</code></pre>
+
+<h2>Notes</h2>
+<p>The blacklist itself only changes when the viewer restarts (spec). A command on the blacklist is acknowledged but ignored.</p>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: <code>getVersionNum()</code> (RRInterface.cpp:827-834) returns <code>RR_VERSION_NUM</code>, plus <code>","+sBlacklist</code> when the blacklist isn't empty.</li>
+<li>CoolVL: <code>getVersionNum()</code> (mkrlinterface.cpp:865-873) works the same way with <code>sBlackList</code>.</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL, apart from the version number itself. Note that CoolVL ships preset blacklists ("role-play" and "vanilla", built in <code>RLInterface::init()</code>) that the user can select, so its blacklist is more often non-empty.</p>
+
+<h2>See also</h2>
+<ul><li><a href="versionnum.html">@versionnum</a>, <a href="getblacklist.html">@getblacklist</a></li></ul>

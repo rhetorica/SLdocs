@@ -1,0 +1,173 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "batchinvite",
+  "kind": "command",
+  "title": "batchinvite",
+  "page_title": "Batch Invite Avatars",
+  "summary": "The batchinvite command can be used to invite avatars en-bloc to a group.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [
+    "getroles"
+  ],
+  "status": [],
+  "permissions": [
+    "group"
+  ],
+  "group_abilities": [
+    "Membership→Invite People to this Group",
+    "Roles→Assign Members to Assigner's Roles",
+    "Roles→Assign Members to Any Role",
+    "Membership→Manage ban list"
+  ],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "avatars",
+      "required": true
+    },
+    {
+      "name": "role",
+      "required": false,
+      "table": "optional parameters",
+      "values": [
+        {
+          "value": "A role name or UUID.",
+          "description": "Invite to specified role."
+        }
+      ]
+    },
+    {
+      "name": "target",
+      "required": false,
+      "table": "optional parameters",
+      "values": [
+        {
+          "value": "A group name or UUID.",
+          "description": "The group to act upon. If this parameter is omitted, then the command acts upon the configured group passed to the group parameter."
+        }
+      ]
+    },
+    {
+      "name": "soft",
+      "required": false,
+      "table": "optional parameters",
+      "values": [
+        {
+          "value": "True or False",
+          "description": "In case an avatar is invited but is also present on the soft-ban list then Corrade will refuse to invite the avatar. By setting soft to True, Corrade will soft-unban the avatar and then invite."
+        }
+      ]
+    }
+  ],
+  "since": "8.44",
+  "changelog": [
+    {
+      "date": "21 August 2016",
+      "entries": [
+        "Release 9.118 - the command now checks for Membership→Manage ban list group permission in order to invite agents that have been banned; the soft parameter has been added in order to soft-unban any soft-banned agents before inviting them."
+      ]
+    },
+    {
+      "date": "21 May 2016",
+      "entries": [
+        "Release 9.78 - added optional parameter target."
+      ]
+    },
+    {
+      "date": "21 August 2015",
+      "entries": [
+        "Release 8.44 - added."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/batchinvite",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/batchinvite",
+      "revision": "2025-10-29T07:14:21+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "group_abilities_text": "* For inviting to the default Everyone role: Membership→Invite People to this Group * For inviting to Corrade's role in the group: Roles→Assign Members to Assigner's Roles * For inviting to any role in the group: Roles→Assign Members to Any Role * For inviting banned agents by unbanning them: Membership→Manage ban list",
+  "index_entry": {
+    "parameters": "group, password, avatars",
+    "permissions": "group",
+    "changes": "Release 9.118 - the command now checks for Membership→Manage ban list group permission in order to invite agents that have been banned; the soft parameter has been added in order to soft-unban any soft-banned agents before inviting them."
+  }
+}
+-->
+<p><strong>21 August 2016</strong></p>
+<ul>
+<li>Release 9.118 - the command now checks for <code>Membership→Manage ban list</code> group permission in order to invite agents that have been banned; the <code>soft</code> parameter has been added in order to soft-unban any soft-banned agents before inviting them.</li>
+</ul>
+<p><strong>21 May 2016</strong></p>
+<ul>
+<li>Release 9.78 - added optional parameter <code>target</code>.</li>
+</ul>
+<p><strong>21 August 2015</strong></p>
+<ul>
+<li>Release 8.44 - added.</li>
+</ul>
+<p>The <code>batchinvite</code> command can be used to invite avatars en-bloc to a group. Compared to the single operation <code>invite</code>, <code>batchinvite</code> is much faster when inviting a larger number of avatars and the command can be used, for example, to perform group member transfers.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Required Group Abilities</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>batchinvite</code></td><td><code>group</code>, <code>password</code>, <code>avatars</code></td><td><code>group</code></td><td>* For inviting to the default <code>Everyone</code> role: <code>Membership→Invite People to this Group</code><br/>
+ * For inviting to Corrade's role in the group: <code>Roles→Assign Members to Assigner's Roles</code><br/>
+ * For inviting to any role in the group: <code>Roles→Assign Members to Any Role</code><br/>
+ * For inviting banned agents by unbanning them: <code>Membership→Manage ban list</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "batchinvite",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            // Soft-unban the agents.
+            "soft", "True",
+            "avatars", wasURLEscape(
+                wasListToCSV(
+                    [
+                        "Philip Linden",
+                        // invite by UUID
+                        "ff19c6b5-4824-4de3-995a-d739d588cf18",
+                        "Ectogram Resident"
+                    ]
+                )
+            ),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<p>The command will return a list of avatars that could not be invited to the group.</p>
+<table>
+<thead>
+<tr>
+<th>Optional Parameters</th><th>Possible Value</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>role</code></td><td>A role name or UUID.</td><td>Invite to specified role.</td>
+</tr><tr>
+<td><code>target</code></td><td>A group name or UUID.</td><td>The group to act upon. If this parameter is omitted, then the command acts upon the configured group passed to the <code>group</code> parameter.</td>
+</tr><tr>
+<td><code>soft</code></td><td><code>True</code> or <code>False</code></td><td>In case an avatar is invited but is also present on the soft-ban list then Corrade will refuse to invite the avatar. By setting <code>soft</code> to <code>True</code>, Corrade will soft-unban the avatar and then invite.</td>
+</tr></tbody></table>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Note that in the Linden protocol, role names are not unique, such that a command sending a role name instead of a role UUID would be ambiguous in a context where two roles with the same name exist. In other words, in case you have multiple roles with the same name, it is better to previously issue a <a href="getroles.html">getroles</a> command to retrieve a list of roles and their corresponding UUIDs and then issue the command by setting <code>role</code> to an UUID instead of a name.</li>
+</ul>

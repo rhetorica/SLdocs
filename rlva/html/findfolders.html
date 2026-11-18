@@ -1,0 +1,61 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "findfolders",
+  "kind": "query",
+  "title": "@findfolders",
+  "summary": "Replies with a comma-separated list of the paths of all shared (#RLV) folders whose names contain all the given search terms.",
+  "aliases": [],
+  "categories": ["Inventory", "Shared folders", "Query"],
+  "related": ["findfolder", "getinv", "getpathnew"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": ["<criteria> (required; terms separated by &&)"],
+  "flags": ["extended"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "307"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "3499-3502, 3573-3612"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvinventory.h", "lines": "178-220"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvinventory.cpp", "lines": "198-212"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@findfolders:&lt;criteria&gt;=&lt;channel&gt;</code> works like <a href="findfolder.html">@findfolder</a> but returns every matching folder rather than only the deepest.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@findfolders:&lt;term1&gt;[&amp;&amp;&lt;term2&gt;...]=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>As for <a href="findfolder.html">@findfolder</a>: <var>criteria</var> is required, terms are joined with <code>&amp;&amp;</code>; <var>channel</var> is a positive reply channel.</p>
+
+<h2>Return value</h2>
+<p>Comma-separated <code>#RLV</code>-relative paths, e.g. <code>Toys/Gags/Ball gag,Spare/ball gag (old)</code>, in inventory-model order. Empty if nothing matched.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The separator is a fixed comma and is not escaped, so <span class="unverified">a folder name that itself contains a comma makes the list ambiguous</span>.</li>
+<li>Same case quirk as <code>@findfolder</code>: search terms must be lower case to match.</li>
+<li>Hidden (<code>.</code>), give-to (<code>~</code>) and <code>/</code>-containing folders never match.</li>
+<li>Long result lists are truncated at the chat message limit (1023 bytes); there is no splitting.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@findfolders:cuff=7171");</code></pre>
+
+<h2>Notes</h2>
+<ul>
+<li>Flagged <code>BHVR_EXTENDED</code> in the dictionary (part of RLVa's own extended command set); the flag has no runtime effect in this tree.</li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 307; shares <code>RlvHandler::onFindFolder</code> (<code>rlvhandler.cpp</code> 3573-3612; the <code>FINDFOLDERS</code> branch is 3597-3606) with <code>@findfolder</code>.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="findfolder.html">@findfolder</a>, <a href="getinv.html">@getinv</a>, <a href="getpathnew.html">@getpathnew</a></li>
+</ul>

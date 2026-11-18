@@ -1,0 +1,55 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "editobj",
+  "kind": "behaviour",
+  "title": "@editobj",
+  "summary": "Prevents the user from editing or opening one particular object, given by its UUID.",
+  "aliases": [],
+  "categories": ["Building", "Editing"],
+  "related": ["edit", "editworld", "editattach", "touchthis"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [{"name": "uuid", "type": "key", "optional": false, "desc": "Root UUID of the object that cannot be edited."}],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "804-807"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6142-6151"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7282-7315"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>While active, the object with the given UUID can't be selected for editing or opened. Unlike <a href="detach.html">@detach</a>-style self-restrictions, the target doesn't have to be the issuing object: any object can protect any other.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@editobj:&lt;uuid&gt;=&lt;n|y&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var></dt>
+<dd>The <strong>root</strong> prim's key. The check is <code>contains("editobj:" + root_uuid)</code>, so a child prim's key never matches.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>This is a restriction, not an exception: it doesn't relax <a href="edit.html">@edit</a>, and <code>@edit:&lt;uuid&gt;</code> exceptions don't override it.</li>
+<li>It works only through the viewer's <code>canEdit()</code> check (selection, Edit/Open menu items). Unlike <code>@edit</code>, it doesn't close an already-open Build floater or disable beacons.</li>
+<li>In CoolVL it has <strong>no effect unless <code>@edit</code> is also active</strong> (see Client differences).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// A cage that can't be edited by its prisoner
+llOwnerSay("@editobj:" + (string)llGetKey() + "=n");   // from an attachment: pass the cage's root key instead</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="edit.html">@edit</a>, <a href="editworld.html">@editworld</a>, <a href="editattach.html">@editattach</a>, <a href="touchthis.html">@touchthis</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>RRInterface.cpp 6148: <code>if (contains("editobj:" + object-&gt;getRootEdit()-&gt;getID().asString())) return false;</code> inside <code>canEdit()</code>.</p>
+
+<h2>Client differences</h2>
+<p>CoolVL's <code>canEdit()</code> returns true early when <code>mContainsEdit</code> is false (mkrlinterface.cpp 7289-7292). <code>mContainsEdit</code> is set only by <code>@edit</code>/<code>@edit_sec</code>. And when <code>@edit</code> is active without an exception for the object, editing is already refused. So in CoolVL <code>@editobj</code> only matters for an object that has an <code>@edit:&lt;uuid&gt;</code> exception, where it overrides that exception. <span class="unverified">Code reading; not tested in-world.</span></p>

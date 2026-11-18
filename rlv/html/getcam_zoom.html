@@ -1,0 +1,53 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "getcam_zoom",
+  "kind": "query",
+  "title": "@getcam_zoom",
+  "summary": "Replies with the camera's current zoom multiplier (60 degrees divided by the current field of view).",
+  "aliases": [],
+  "categories": ["Camera and view", "Queries"],
+  "related": ["getcam_fov", "getcam_zoommin", "getcam_zoommax", "camzoommin", "camzoommax"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1902-1906"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1895-1950"},
+    {"type": "other", "repo": "coolvl", "ref": "doc/RestrainedLoveReadme.txt", "lines": "384"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Replies with the camera's current zoom multiplier, computed as <code>DEFAULT_FIELD_OF_VIEW / current_fov</code>. 60° (≈1.047198 rad) gives 1.0, and a narrower (zoomed-in) view gives a higher value.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getcam_zoom=&lt;channel&gt;</code></pre>
+
+<h2>Return value</h2>
+<p>A number with six decimals, e.g. <code>1.000000</code> at the default zoom.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Not supported by CoolVL</strong> 2.09.29.30, even though Henri's readme lists it. In CoolVL the command falls through to the generic handling, where <code>=&lt;number&gt;</code> isn't a valid parameter, so the command fails silently and no reply is sent. Use a timeout, or fall back to <a href="getcam_fov.html">@getcam_fov</a> and compute 1.047198 / fov yourself.</li>
+<li>The spec copy in this repository doesn't document this command.</li>
+<li>Usual query channel rules apply (no reply on channel 0).</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Portable alternative that works in both clients:
+llOwnerSay("@getcam_fov=-81234");
+// listen(): float zoom = (60.0 * DEG_TO_RAD) / (float)msg;</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getcam_fov.html">@getcam_fov</a>, <a href="getcam_zoommin.html">@getcam_zoommin</a>, <a href="getcam_zoommax.html">@getcam_zoommax</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>RRInterface.cpp 1902-1906: <code>DEFAULT_FIELD_OF_VIEW / LLViewerCamera::getInstance()-&gt;getView()</code>.</p>
+
+<h2>Client differences</h2>
+<p>CoolVL's <code>handleCommand()</code> (mkrlinterface.cpp 1895-1950) handles <code>getcam_avdistmin</code>, <code>getcam_avdistmax</code>, <code>getcam_zoommin</code>, <code>getcam_zoommax</code>, <code>getcam_fovmin</code>, <code>getcam_fovmax</code>, <code>getcam_fov</code> and <code>getcam_textures</code>, but not <code>getcam_zoom</code>. Henri's readme (line 384) still lists "zoom" among the added <code>@getcam_XXX</code> commands.</p>

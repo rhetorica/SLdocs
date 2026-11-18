@@ -1,0 +1,106 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "accepttprequest",
+  "kind": "behaviour",
+  "title": "@accepttprequest",
+  "summary": "Automatically accepts teleport requests (another avatar asking you to send them a teleport offer), from everyone or only from the given avatars.",
+  "aliases": [
+    "accepttprequest_sec"
+  ],
+  "categories": [
+    "Teleport"
+  ],
+  "related": [
+    "accepttp",
+    "tprequest",
+    "tplure"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "add/rem"
+  ],
+  "options": [
+    "none",
+    "uuid (exception)"
+  ],
+  "flags": [
+    "strict",
+    "extended"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "90"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "331-334"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llimprocessing.cpp",
+      "lines": "1968-2177"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.h",
+      "lines": "45-54"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "note": "User's command table for RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@accepttprequest</code> is the counterpart of <a href="accepttp.html">@accepttp</a> for teleport <em>requests</em> (<code>IM_TELEPORT_REQUEST</code>). When an avatar asks to be teleported to you, the viewer answers the request as if you had clicked accept, with no dialog, which sends them a teleport offer. The bare form applies to everyone. An avatar UUID option limits it to that avatar.</p>
+<p>It belongs to the RLVa <em>extended</em> command set (<code>BHVR_EXTENDED</code>). That flag only marks it as an RLVa-specific addition: the code doesn't check the flag, so the command is always available.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@accepttprequest=&lt;n|add|y|rem&gt;
+@accepttprequest:&lt;uuid&gt;=&lt;n|add|y|rem&gt;
+@accepttprequest_sec=&lt;n|add|y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var> (optional)</dt>
+<dd>The key of the requesting avatar. If it's given, only their requests are auto-accepted. If it's missing, all requests are.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>If <a href="tprequest.html">@tprequest</a> blocks requests from the sender, the request is refused with a busy message, even when it would otherwise be auto-accepted.</li>
+<li>Muted senders are ignored. Auto-accept overrides the viewer's "reject teleport offers" option and Do Not Disturb.</li>
+<li>Unlike <code>@accepttp</code>, accepting a request doesn't stop the user cancelling anything: nothing teleports the wearer.</li>
+<li>Only the bare form is reference-counted. The UUID form just adds an exception.</li>
+<li>As with <code>@accepttp</code>, <span class="unverified"><code>_sec</code> makes no practical difference</span>, because the bare behaviour already auto-accepts everyone.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Let the owner summon themselves to the wearer without a dialog
+llOwnerSay("@accepttprequest:" + (string)llGetOwnerKey(llGetKey()) + "=add");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered with <code>RLV_OPTION_NONE_OR_EXCEPTION</code> and <code>BHVR_STRICT | BHVR_EXTENDED</code> (rlvhelper.cpp:90).</li>
+<li><code>RlvActions::autoAcceptTeleportRequest()</code> (rlvactions.cpp:331-334) is used in llimprocessing.cpp:1968-1976. The <code>TeleportRequest</code> notification is force-answered with option 0 (llimprocessing.cpp:2155-2162).</li>
+<li><code>BHVR_EXTENDED</code> is defined in rlvhelper.h:50, but nothing reads <code>isExtended()</code> anywhere in the tree.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="accepttp.html">@accepttp</a></li>
+<li><a href="tprequest.html">@tprequest</a></li>
+<li><a href="tplure.html">@tplure</a></li>
+</ul>

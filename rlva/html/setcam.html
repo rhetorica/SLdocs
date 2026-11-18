@@ -1,0 +1,111 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "setcam",
+  "kind": "behaviour",
+  "title": "@setcam",
+  "summary": "Gives one object exclusive control of the camera restrictions and switches the camera to RLVa's own preset.",
+  "aliases": [],
+  "categories": [
+    "Camera"
+  ],
+  "related": [
+    "setcam_unlock",
+    "setcam_mouselook",
+    "setcam_avdistmax",
+    "setcam_eyeoffset",
+    "setcam_fovmin",
+    "setcam_textures",
+    "setcam_fov"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y"
+  ],
+  "options": {
+    "type": "RLV_OPTION_NONE"
+  },
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "196"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "496-502"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2439-2482"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "892-908"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvmodifiers.h",
+      "lines": "39-74"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "35-78"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llagentcamera.cpp",
+      "lines": "2785-2795"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@setcam=n</code> lets a single object take exclusive control of the camera. While it is held:</p>
+<ul>
+<li>no other object can add <code>@setcam</code> (<code>RLV_RET_FAILED_LOCK</code>);</li>
+<li>the holder becomes the <em>primary object</em> of every camera modifier (<code>setcam_avdist</code>, <code>setcam_avdistmin/max</code>, <code>setcam_origindistmin/max</code>, <code>setcam_eyeoffset</code>, <code>setcam_eyeoffsetscale</code>, <code>setcam_focusoffset</code>, <code>setcam_fovmin/max</code>, <code>setcam_textures</code>): the holder's values take precedence;</li>
+<li>only the holder's <a href="setcam_unlock.html">@setcam_unlock</a> and <a href="setcam_mouselook.html">@setcam_mouselook</a> count;</li>
+<li>other objects cannot use <a href="setcam_fov.html">@setcam_fov=force</a> or the <code>setcam_eyeoffset/eyeoffsetscale/focusoffset=force</code> commands;</li>
+<li>the camera is switched to RLVa's own camera preset (<code>CAMERA_RLV_SETCAM_VIEW</code>) and the user cannot select another preset. The previous preset is restored when the lock goes away.</li>
+</ul>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@setcam=&lt;n|y|add|rem&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>The single-holder check runs before the duplicate check, so the holder sending <code>@setcam=n</code> a second time also gets <code>RLV_RET_FAILED_LOCK</code> rather than a duplicate result. <span class="unverified">This is harmless: the restriction stays in place.</span></li>
+<li><code>@setcam</code> on its own does not restrict anything beyond the preset lock; the actual limits come from the other <code>setcam_*</code> behaviours.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setcam=n,setcam_avdistmax:3=n,setcam_unlock=n");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="setcam_unlock.html">@setcam_unlock</a>, <a href="setcam_mouselook.html">@setcam_mouselook</a>, <a href="setcam_avdistmax.html">@setcam_avdistmax</a>, <a href="setcam_eyeoffset.html">@setcam_eyeoffset</a>, <a href="setcam_fovmin.html">@setcam_fovmin</a>, <a href="setcam_textures.html">@setcam_textures</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourGenericToggleProcessor&lt;RLV_BHVR_SETCAM, RLV_OPTION_NONE&gt;("setcam")</code>, <code>rlvhelper.cpp:196</code>.</li>
+<li>Single-holder lock: <code>rlvhandler.cpp:496-502</code>. Toggle handler (primary object, <code>@setcam_unlock</code> recount, preset): <code>rlvhandler.cpp:2439-2482</code>; <code>setCameraOverride</code>: <code>rlvhandler.cpp:892-908</code>.</li>
+<li>Primary-object comparators: <code>rlvmodifiers.h:39-74</code>. Preset lock: <code>llagentcamera.cpp:2785-2795</code>, <code>llfloatercamera.cpp:858-864</code>; checks <code>rlvactions.cpp:35-78</code>.</li>
+</ul>

@@ -1,0 +1,196 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "terraform",
+  "kind": "command",
+  "title": "terraform",
+  "page_title": "Terraform",
+  "summary": "The terraform command allows you to terraform land.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [],
+  "status": [],
+  "permissions": [
+    "land"
+  ],
+  "group_abilities": [],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "action",
+      "required": null,
+      "table": "parameter",
+      "values": [
+        {
+          "value": "Any member name of the TerraformAction enumeration.",
+          "description": "Whether to raise, lower, flatten, etc…"
+        }
+      ]
+    },
+    {
+      "name": "brush",
+      "required": null,
+      "table": "parameter",
+      "values": [
+        {
+          "value": "Any member name of the TerraformBrushSize enumeration.",
+          "description": "The brush size."
+        }
+      ]
+    },
+    {
+      "name": "amount",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "Positive or negative integer.",
+          "description": "The size in meters (negative to lower, positive to raise, default is )."
+        }
+      ]
+    },
+    {
+      "name": "altitude",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "An altitude in meters.",
+          "description": "The altitude at which to apply the brush (default is , ground level)."
+        }
+      ]
+    }
+  ],
+  "since": "9.27",
+  "changelog": [
+    {
+      "date": "27 May 2017",
+      "entries": [
+        "Release 9.164 - added the altitude and amount parameters."
+      ]
+    },
+    {
+      "date": "7 October 2015",
+      "entries": [
+        "Release 9.27 - added."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/terraform",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/terraform",
+      "revision": "2025-10-29T07:14:23+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "index_entry": {
+    "parameters": "group, password",
+    "permissions": "password",
+    "changes": "Release 9.164 - added the altitude and amount parameters."
+  }
+}
+-->
+<p><strong>27 May 2017</strong></p>
+<ul>
+<li>Release 9.164 - added the <code>altitude</code> and <code>amount</code> parameters.</li>
+</ul>
+<p><strong>7 October 2015</strong></p>
+<ul>
+<li>Release 9.27 - added.</li>
+</ul>
+<p>The <code>terraform</code> command allows you to terraform land.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Required Abilities</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>terraform</code></td><td><code>group</code>, <code>password</code></td><td><code>land</code></td><td></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            // Raise the land 1m at a given point
+            // with the size equal to a 1m square
+            // using the small brush.
+            "command", "terraform",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            // the size in meters -1 to lower 1m, 1 to raise 1m
+            "amount", "1",
+            // the width and height of the rectangle
+            "width", "0.5",
+            "height", "0.5",
+            // Raise the land
+            "action", "Raise",
+            // Use brush size
+            "brush", "Small",
+            // the terraform rectangle centre in region local coordinates
+            "position", wasURLEscape("&lt;197.27211, 71.869392, 0&gt;"),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<p>In order to better understand how the terraform command works, consider a rectangular parallelepiped projected onto the a plane that represents the region map:</p>
+<pre><code class="language-text">                                +---------+
+                               /.        /|
+                              / .       / |
+                             /  .      /  |
+                            /   .     /   |
+          +----------------+---------+    |
+          ^                |    .    |    |
+          |         NW +---|    .    |    |--------------+
+          |           /////|    .    |    |//////////////
+  amount  |          //////|    +....|....+------------------+
+          |         ///////|   .     |   //////////////     /
+          |        ////////|  .   x  |  //////////////     /
+          |       /////////| .     position//////////     /  height
+          v      //////////|.        |//////////////     /
+          +---------------------------------------------+
+               ////////////|/////////|////////////
+              ///Region//////////////////////////
+             +---------------------------------+
+                           |         |          SE
+                           +&lt;-------&gt;+
+                              width
+</code></pre>
+<p>With the following observations:</p>
+<ul>
+<li>The <code>position</code> parameter represents the centre of the rectangle at the base of rectangular parallelepiped projected onto the region plane.</li>
+<li>The <code>width</code> and <code>height</code> represent the width, respectively height of the rectangle at the base of the rectangular parallelepiped projected onto the region plane.</li>
+<li>The <code>amount</code> represents the height of the rectangular parallelepiped on the $z$ axis.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Parameter</th><th>Possible Value</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>action</code></td><td>Any member name of the <a href="http://libopenmetaverse.grimore.org/html/T_OpenMetaverse_TerraformAction.htm">TerraformAction</a> enumeration.</td><td>Whether to raise, lower, flatten, etc…</td>
+</tr><tr>
+<td><code>brush</code></td><td>Any member name of the <a href="http://libopenmetaverse.grimore.org/html/T_OpenMetaverse_TerraformBrushSize.htm">TerraformBrushSize</a> enumeration.</td><td>The brush size.</td>
+</tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Optional Parameter</th><th>Possible Value</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>amount</code></td><td>Positive or negative integer.</td><td>The size in meters (negative to lower, positive to raise, default is $1m$).</td>
+</tr><tr>
+<td><code>altitude</code></td><td>An altitude in meters.</td><td>The altitude at which to apply the brush (default is $0m$, ground level).</td>
+</tr></tbody></table>
+<h3 id="terraform_demonstration">Terraform Demonstration</h3>
+<p><a href="https://grimore.org/_media/video/secondlife_scripted_agents_corrade_api_terraform_demonstration.mp4">[video: secondlife_scripted_agents_corrade_api_terraform_demonstration.mp4]</a></p>

@@ -1,0 +1,79 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "clear",
+  "kind": "force",
+  "title": "@clear",
+  "summary": "Removes all restrictions and exceptions held by the calling object, or only those whose text contains a given string.",
+  "aliases": [],
+  "categories": ["Miscellaneous"],
+  "related": ["getstatus", "notify", "detach", "detachme", "defaultwear"],
+  "status": [],
+  "forms": ["@clear", "=<pattern>"],
+  "options": [{"name": "pattern", "type": "string", "optional": true, "desc": "Substring to match anywhere in the stored restriction text (behaviour plus option)."}],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "165-181"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1690-1697"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1500-1548"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1915-1931"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1648-1684"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1563-1610"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "1966-2016"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@clear</code> removes restrictions and exceptions issued by the <strong>calling object</strong> (the UUID that sent the command). It never touches what other objects have set. Without a parameter it removes everything the object holds. With <code>=&lt;pattern&gt;</code> it removes only the entries whose text contains the pattern.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@clear
+@clear=&lt;pattern&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>pattern</var></dt>
+<dd>A plain substring, matched anywhere in each stored entry. An entry is the full text of the restriction as stored, i.e. <code>behaviour</code> or <code>behaviour:option</code> (for example <code>tplure</code>, <code>tplure:&lt;uuid&gt;</code>, <code>detach:spine</code>). The whole command line is lowercased first, so matching is case-insensitive. An empty pattern (<code>@clear=</code>) clears everything.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Substring, not prefix.</strong> <code>@clear=tp</code> clears <code>tplm</code>, <code>tploc</code>, <code>tplure</code>, <code>tplocal</code>, but also <code>sittp</code>, <code>standtp</code>, <code>accepttp</code>, and any exception whose option contains "tp". <code>@clear=tplure:</code> clears only the <code>@tplure:&lt;uuid&gt;</code> exceptions, not <code>@tplure</code> itself.</li>
+<li><strong>Reserved parameter values.</strong> The parameter is checked against <code>n</code>/<code>add</code> and <code>y</code>/<code>rem</code> before <code>@clear</code>'s own handling. So <code>@clear=n</code> doesn't clear anything: it <em>stores</em> a meaningless restriction called <code>clear</code>, which then shows up in <code>@getstatus</code>. <code>@clear=y</code> just removes that entry. To clear entries containing "n" or "y", use a longer pattern.</li>
+<li><code>@clear=force</code> clears entries containing "force". It isn't a force command.</li>
+<li>Any option is ignored: <code>@clear:abc=def</code> clears entries containing <code>def</code>.</li>
+<li>Commands in one comma-separated line run in order, so <code>@clear,detachme=force</code> reliably clears first and detaches second.</li>
+<li>With <a href="notify.html">@notify</a> listeners, a <code>/clear</code> (or <code>/clear:&lt;pattern&gt;</code>) line is sent with no <code>=</code> suffix, followed by one <code>/&lt;restriction&gt;=y</code> line for each entry removed.</li>
+<li>Clearing a <code>@detach</code> lock in the <code>detach</code> event can stop the viewer re-attaching an attachment that was knocked off by accident (see <a href="defaultwear.html">@defaultwear</a> and <a href="detach.html">@detach</a>). The spec recommends not calling <code>@clear</code> on detach, and relying on the garbage collector instead.</li>
+<li>After clearing, the viewer recomputes camera limits, vision spheres, hovertext visibility and distance limits (<code>@fartouch</code>, <code>@sittp</code>, <code>@tplocal</code>). If the avatar isn't sitting, it also forgets the stored <code>@standtp</code> location.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Release everything this object set
+llOwnerSay("@clear");
+
+// Drop only the teleport-by-friend exceptions
+llOwnerSay("@clear=tplure:");
+
+// Release, then detach ourselves
+llOwnerSay("@clear,detachme=force");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getstatus.html">@getstatus</a>, <a href="notify.html">@notify</a>, <a href="detachme.html">@detachme</a>, <a href="detach.html">@detach</a>, <a href="defaultwear.html">@defaultwear</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dispatch in <code>reallyHandleCommand()</code> (RRInterface.cpp 1915-1931): with no <code>=</code>, <code>parseCommand()</code> fails and the bare word <code>clear</code> calls <code>clear(uuid)</code>. With <code>=</code>, the chain is <code>n/add → add()</code>, <code>y/rem → remove()</code>, <code>behav=="clear" → clear(uuid, param)</code>, <code>force → force()</code>.</li>
+<li><code>RRInterface::clear()</code> (1500-1548) erases every entry with <code>it-&gt;first == uuid &amp;&amp; (command=="" || it-&gt;second.find(command) != npos)</code>, notifying each one. It then calls <code>updateAllHudTexts()</code>, <code>updateCameraLimits()</code>, <code>updateSetsphere()</code> and <code>updateLimits()</code>.</li>
+<li>The garbage collector uses the same <code>clear()</code> for objects that no longer exist (1571-1615).</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>Same parsing and matching in CoolVL (mkrlinterface.cpp 1563-1610, 1966-2016).</li>
+<li><code>@standtp</code> handling: Marine forgets the last standing location whenever the avatar isn't sitting. CoolVL also forgets it when no <code>@standtp</code> remains at all, even if the avatar is sitting.</li>
+<li>Marine also refreshes <code>@setsphere</code> state (CoolVL has no <code>@setsphere</code>).</li>
+</ul>

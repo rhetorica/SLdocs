@@ -1,0 +1,173 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "walkto",
+  "kind": "command",
+  "title": "walkto",
+  "page_title": "Walk to a Local Position",
+  "summary": "The walkto command makes Corrade walk towards a position in a given time duration while getting as close to the vicinity of the position as possible with a specified affinity.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [
+    "autopilot"
+  ],
+  "status": [],
+  "permissions": [
+    "movement"
+  ],
+  "group_abilities": [],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "position",
+      "required": true
+    },
+    {
+      "name": "duration",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "Time in milliseconds.",
+          "description": "Allow duration for Corrade to reach position - otherwise, send an error to the callback indicating that Corrade has not properly reached its destination."
+        }
+      ]
+    },
+    {
+      "name": "vicinity",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "A range in meters (default 2).",
+          "description": "If Corrade arrives in the vicinity of the position, consider that Corrade has arrived at the destination."
+        }
+      ]
+    },
+    {
+      "name": "affinity",
+      "required": false,
+      "table": "optional parameter",
+      "values": [
+        {
+          "value": "An integer representing the affinity of the movement (default 2).",
+          "description": "How precise should the movements be?"
+        }
+      ]
+    }
+  ],
+  "since": "C11",
+  "changelog": [
+    {
+      "date": "24 May 2021",
+      "entries": [
+        "C11 - added."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/walkto",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/walkto",
+      "revision": "2021-12-01T20:57:50+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "index_entry": {
+    "parameters": "group, password, position",
+    "permissions": "movement",
+    "changes": "C11 - added."
+  }
+}
+-->
+<p><strong>24 May 2021</strong></p>
+<ul>
+<li>C11 - added.</li>
+</ul>
+<p>The <code>walkto</code> command makes Corrade walk towards a <code>position</code> in a given time <code>duration</code> while getting as close to the <code>vicinity</code> of the <code>position</code> as possible with a specified <code>affinity</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>walkto</code></td><td><code>group</code>, <code>password</code>, <code>position</code></td><td><code>movement</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            "command", "walkto",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            // walk to this object
+            "position", llGetPos(),
+            // accept a precision of 2 meters from the target
+            "vicinity", 2,
+            // give Corrade 10 seconds to arrive at this object
+            "duration", 10000,
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Optional Parameter</th><th>Possible Value</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>duration</code></td><td>Time in milliseconds.</td><td>Allow <code>duration</code> for Corrade to reach <code>position</code> - otherwise, send an error to the callback indicating that Corrade has not properly reached its destination.</td>
+</tr><tr>
+<td><code>vicinity</code></td><td>A range in meters (default <code>2</code>).</td><td>If Corrade arrives in the <code>vicinity</code> of the <code>position</code>, consider that Corrade has arrived at the destination.</td>
+</tr><tr>
+<td><code>affinity</code></td><td>An integer representing the affinity of the movement (default <code>2</code>).</td><td>How precise should the movements be?</td>
+</tr></tbody></table>
+<h2 id="duration_vicinity_affinity">Duration, Vicinity, Affinity</h2>
+<p>Let's assume that Corrade can be seen abstractly as a box and that the destination is a primitive.</p>
+<pre><code class="language-text">
++-------+           +-------+
+|   C   |           |   c   |
++-------+           +-------+
+    ^   ^           ^   ^   
+    |   |           |   |
+    +---+           +---+
+      S               s ^
+    ^                   |
+    |                   |
+    +-------------------+
+                d
+    ^^
+    ||
+    --
+    a</code></pre>
+<p>Every avatar in SecondLife has a centre $C$ and is surrounded by an invisible bounding box, the distance between the centre $C$ of the avatar and the side of the bounding box is $S$. A box in SecondLife has a centre $c$ and a projection on one of its sides of distance $s$.</p>
+<p>The distance between the avatar and the box is given by $d$ where the distance $d$ includes the projection of the box $s$ and the size of the avatar bounding box $S$. The actual distance between an avatar and the box is in fact $D=d-S-s$ because the distance is measured mathematically (or programatically using <code>llVecDist</code> in LSL) as the distance between two points $C$ and $c$.</p>
+<p>The distance between $C$ and $c$, namely $d$ can be decomposed in smaller, equally sized segments $a$.</p>
+<p>The definitions of <code>duration</code>, <code>vicinity</code> and <code>affinity</code> are the following:</p>
+<ul>
+<li>the <code>vicinity</code> is directly equal to the distance $d$,</li>
+<li>the <code>affinity</code> is equal to the size of a smaller equally sized segment $a$,</li>
+<li>the <code>duration</code> is the maximal time required for the avatar to make the point $C$ equal to point $c$ (assuming that the primitive does not move).</li>
+</ul>
+<p>With the following observations:</p>
+<ul>
+<li>the <code>vicinity</code> does not account of the avatar bounding box with a projection length of $S$, nor the distance between the centre of the primitive $c$ and one of its sides $s$ such that we can say that the <code>vicinity</code> must always be at least as large as $S+s$ for Corrade to ever be able to reach its destination within the allotted <code>duration</code>.
+<ul>
+<li>conversely, iff. the <code>vicinity</code> parameter, <code>V</code> is strictly smaller than $S$ plus $s$, in other words $V &lt; S+s$, then Corrade will never be able to reach its destination and more than likely will swivel around until the <code>duration</code> has elapsed; this happens because positions of objects are measured as point vectors in space that do not account for the “size” of the objects,</li>
+</ul></li>
+<li>the <code>affinity</code> parameter controls the amount of segments generated along the path $d$, and is a form of fine grained control of the movement of Corrade along its trajectory; smaller values make Corrade take smaller steps and would appear as a more fluid motion, larger values make Corrade take larger strides making the movement seem more strideful</li>
+</ul>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>Compared to <a href="autopilot.html">autopilot</a>, <code>walkto</code> is a blocking command that will return a success status via the callback when and if Corrade has reached the destination within the <code>vicinity</code>. The distinction is that compared to <code>autopilot</code> you should always install a callback and wait for confirmation before sending another <code>walkto</code> command. If you do not wait for the callback, then Corrade will still be moving, such that sending a follow-up <code>walkto</code> command will queue the command until the antecedent <code>walkto</code> has completed and may lead to your workers being exceeded.</li>
+<li>Compared to <a href="autopilot.html">autopilot</a>, <code>walkto</code> is a reliable command that uses terse movements and bypasses the simulator pathfinding that might be broken on some grids (including SecondLife).</li>
+</ul>

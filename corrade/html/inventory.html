@@ -1,0 +1,241 @@
+<!--sldocs
+{
+  "project": "corrade",
+  "name": "inventory",
+  "kind": "command",
+  "title": "inventory",
+  "page_title": "Inventory Manipulation using Path-Based Commands",
+  "summary": "The inventory commands allows an user to manipulate Corrade's inventory by using a set of commands comparable to UNIX commands for manipulating directory paths.",
+  "aliases": [],
+  "other_names_on_page": [],
+  "categories": [],
+  "related": [
+    "getinventorydata"
+  ],
+  "status": [],
+  "permissions": [
+    "inventory"
+  ],
+  "group_abilities": [],
+  "parameters": [
+    {
+      "name": "group",
+      "required": true
+    },
+    {
+      "name": "password",
+      "required": true
+    },
+    {
+      "name": "action",
+      "required": true
+    }
+  ],
+  "since": "7.83",
+  "changelog": [
+    {
+      "date": "3 August 2024",
+      "entries": [
+        "C12 - add the follow parameter."
+      ]
+    },
+    {
+      "date": "8 January 2024",
+      "entries": [
+        "C12 - add the verify parameter."
+      ]
+    },
+    {
+      "date": "6 October 2016",
+      "entries": [
+        "Release 9.133 - The command now can take a path instead of a name."
+      ]
+    },
+    {
+      "date": "11 September 2016",
+      "entries": [
+        "Release 9.122 - added the ability to rename and name items using the mv action."
+      ]
+    },
+    {
+      "date": "28 March 2015",
+      "entries": [
+        "Release 7.86 - added the actions cp (copy an item), mv (move an item), ln (create an item link)."
+      ]
+    },
+    {
+      "date": "25 March 2015",
+      "entries": [
+        "Release 7.83 - added."
+      ]
+    }
+  ],
+  "url": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/inventory",
+  "sources": [
+    {
+      "type": "web",
+      "ref": "https://grimore.org/secondlife/scripted_agents/corrade/api/commands/inventory",
+      "revision": "2024-08-03T14:30:44+00:00"
+    }
+  ],
+  "generated": "2026-11-18",
+  "index_entry": {
+    "parameters": "group, password, action",
+    "permissions": "inventory",
+    "changes": "Release 9.133 - The command now can take a path instead of a name."
+  }
+}
+-->
+<blockquote>
+<p>This command is potentially dangerous. For example, if you send a “rm” command, then Corrade will delete the current working directory. Please ensure that you test scripts on non system folders or expendable inventory items before running the scripts in production.</p>
+</blockquote>
+<p><strong>3 August 2024</strong></p>
+<ul>
+<li>C12 - add the <code>follow</code> parameter.</li>
+</ul>
+<p><strong>8 January 2024</strong></p>
+<ul>
+<li>C12 - add the <code>verify</code> parameter.</li>
+</ul>
+<p><strong>6 October 2016</strong></p>
+<ul>
+<li>Release 9.133 - The command now can take a path instead of a name.</li>
+</ul>
+<p><strong>11 September 2016</strong></p>
+<ul>
+<li>Release 9.122 - added the ability to rename and name items using the <code>mv</code> action.</li>
+</ul>
+<p><strong>28 March 2015</strong></p>
+<ul>
+<li>Release 7.86 - added the actions <code>cp</code> (copy an item), <code>mv</code> (move an item), <code>ln</code> (create an item link).</li>
+</ul>
+<p><strong>25 March 2015</strong></p>
+<ul>
+<li>Release 7.83 - added.</li>
+</ul>
+<p>The <code>inventory</code> commands allows an user to manipulate Corrade's inventory by using a set of commands comparable to UNIX commands for manipulating directory paths. When Corrade is started, each group has its own unique current directory set to <code>My Inventory</code>, which can then be manipulated and altered separately by each group in part.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th><th>Required Parameters</th><th>Required Corrade Permissions</th><th>Example</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>inventory</code></td><td><code>group</code>, <code>password</code>, <code>action</code></td><td><code>inventory</code></td><td><pre><code class="language-lsl">llInstantMessage(CORRADE,
+    wasKeyValueEncode(
+        [
+            // show current directory.
+            "command", "inventory",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "action", "cwd"
+        ]
+    )
+);</code></pre></td>
+</tr></tbody></table>
+<table>
+<thead>
+<tr>
+<th>Action</th><th>Required Parameter</th><th>Optional Parameter</th><th>Description</th>
+</tr>
+</thead>
+<tbody><tr>
+<td rowspan="2"><code>ls</code></td><td></td><td><code>path</code></td><td rowspan="2">Lists the contents of the current folder with an optional path and follow links if <code>follow</code> is set to <code>True</code>.</td>
+</tr><tr>
+<td></td><td><code>follow</code></td>
+</tr><tr>
+<td><code>cwd</code></td><td></td><td><code>follow</code></td><td>List the current directory and optionally follow links if <code>follow</code> is set to <code>True</code>.</td>
+</tr><tr>
+<td><code>cd</code></td><td><code>path</code></td><td></td><td>Changes directory to the folder specified by the path.</td>
+</tr><tr>
+<td><code>mkdir</code></td><td><code>name</code></td><td><code>path</code></td><td>Creates a directory specified by <code>name</code> at a given optional path - or, inside the current directory, if the path is not specified.</td>
+</tr><tr>
+<td><code>chmod</code></td><td><code>permissions</code></td><td><code>path</code></td><td>Sets the permissions on the items in the current directory, or in a directory specified by <code>path</code> or an item in the <code>path</code>.</td>
+</tr><tr>
+<td rowspan="2"><code>rm</code></td><td><code>path</code></td><td></td><td>Removes the folder or inventory item referred to by <code>path</code> to the trash folder.</td>
+</tr><tr>
+<td><code>verify</code></td><td></td><td>The <code>verify</code> parameter must be set to <code>True</code> in case the command should act upon system folders.</td>
+</tr><tr>
+<td rowspan="3"><code>cp</code></td><td><code>source</code></td><td></td><td rowspan="3">Copies an item specified by the <code>source</code> path to the <code>target</code> with an optional new <code>name</code>. The <code>target</code> can be either a folder or a path ending in a name.</td>
+</tr><tr>
+<td><code>target</code></td><td></td>
+</tr><tr>
+<td><code>name</code></td><td></td>
+</tr><tr>
+<td rowspan="4"><code>mv</code></td><td><code>source</code></td><td></td><td rowspan="3">Moves an item specified by the <code>source</code> path to the <code>target</code>. The <code>target</code> has to be an inventory folder. If the <code>name</code> parameter is also specified, then the item will be renamed.</td>
+</tr><tr>
+<td><code>target</code></td><td></td>
+</tr><tr>
+<td><code>name</code></td><td></td>
+</tr><tr>
+<td><code>verify</code></td><td></td><td>The <code>verify</code> parameter must be set to <code>True</code> in case the command should allow the source folder to be a system folder.</td>
+</tr><tr>
+<td rowspan="3"><code>ln</code></td><td><code>source</code></td><td></td><td rowspan="3">Creates a link from the <code>source</code> path to the <code>target</code> folder with an optional new <code>name</code>. Note that the <code>source</code> must be the path to an item and that folders are not supported. The <code>target</code> can be either a folder or a path ending in a name.</td>
+</tr><tr>
+<td><code>target</code></td><td></td>
+</tr><tr>
+<td><code>name</code></td><td></td>
+</tr></tbody></table>
+<h2 id="notes">Notes</h2>
+<ul>
+<li>For a discussion on how to specify paths and escaping path components please see the <a href="https://grimore.org/secondlife/scripted_agents/corrade/scripting_considerations">scripting considerations page</a>.</li>
+<li>Every group has a separate and private filesystem pointer that can be obtained by issuing the command with <code>action</code> set to <code>cwd</code>. The pointer describes where in the inventory folder tree the user finds itself and issuing commands will take the current working directory <code>cwd</code> as parameter when the <code>path</code> parameter is not provided. For instance, issuing <code>cd /My Inventory/Objects</code> will make the pointer reference the folder <code>/My Inventory/Objects</code> and any commands such as <code>ls</code> will list the contents of the <code>/My Inventory/Objects</code> folder. The pointer will be reset upon each Corrade restart.</li>
+<li>The <code>ls</code> sub-parameter will make the command return a CVS list of the following fields:
+<ul>
+<li><code>name</code> - the name of the inventory item,</li>
+<li><code>item</code> - the inventory UUID of the inventory item,</li>
+<li><code>type</code> - the inventory item type,</li>
+<li><code>permissions</code> - <a href="https://grimore.org/secondlife/scripted_agents/corrade/scripting_considerations#the_permission_system_notation">a permission string</a> representing the permissions of the inventory item,</li>
+<li><code>time</code> -  a string representing the last modification date of the inventory item.</li>
+</ul></li>
+<li>The command always operates <a href="https://grimore.org/secondlife/scripted_agents/corrade/scripting_considerations#different_uuids_in_various_contexts">in the context of the SL inventory</a> and will return and accept only inventory UUIDs. In case more data is required, such as, for example, the asset UUID for textures, sounds, etc, then a followup <a href="getinventorydata.html">getinventorydata</a> command can be used.</li>
+</ul>
+<h3 id="querying_and_setting_permissions">Querying and Setting Permissions</h3>
+<p>This command uses the <a href="https://grimore.org/secondlife/scripted_agents/corrade/scripting_considerations#the_permission_system_notation">Corrade permissions notation</a>. As an example, let us enumerate a notecard called <code>test</code> and placed in the <code>Notecards</code> sub-folder of <code>My Inventory</code>:</p>
+<pre><code class="language-lsl">llInstantMessage(CORRADE, 
+    wasKeyValueEncode(
+        [
+            // show current directory.
+            "command", "inventory",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "action", "ls",
+            "path", wasURLEscape("/My Inventory/Notecards/test"),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre>
+<p>the callback will receive a <code>data</code> key with the following CSV:</p>
+<pre><code class="language-text">name, test, item, b815f8e4-0367-b361-9227-f1ab7e036eef, type, notecard, permissions, c--mvt------------c--mvtc--mvt</code></pre>
+<p>we can thus observe that the permissions for the <code>test</code> notecard are:</p>
+<pre><code class="language-text">c--mvt------------c--mvtc--mvt</code></pre>
+<p>these permissions are similar to UNIX commands and are compatible with Corrade's <code>chmod</code> action of the <code>inventory</code> command. They describe all the permissions governing our <code>test</code> notecard.</p>
+<p>To dissect these permissions, you can use the following guide:</p>
+<ul>
+<li>split that string in segments of 6 characters: <code>cdemvt</code>, <code>——</code>, <code>——</code>, <code>cdemvt</code>, <code>cdemvt</code>.</li>
+<li>each segment means, in order: base permissions, everyone permissions, group permissions, next owner permissions, owner permissions.</li>
+<li>each character means, in order: <code>c</code> (copy), <code>d</code> (damage), <code>e</code> (export), <code>m</code> (modify), <code>v</code> (move), <code>t</code> (transfer).
+<ul>
+<li>if any of the previously mentioned characters are missing and have a dash (<code>-</code>) instead, that means that the permissions is missing.</li>
+</ul></li>
+</ul>
+<p>Suppose that we wanted to change the permissions for the next owner and remove the modify permissions. We would then issue the following command:</p>
+<pre><code class="language-lsl">llInstantMessage(CORRADE, 
+    wasKeyValueEncode(
+        [
+            // show current directory.
+            "command", "inventory",
+            "group", wasURLEscape(GROUP),
+            "password", wasURLEscape(PASSWORD),
+            "action", "chmod",
+            "path", wasURLEscape("/My Inventory/Notecards/test"),
+            "permissions", wasURLEscape("c--mvt------------c---vtc--mvt"),
+            "callback", wasURLEscape(URL)
+        ]
+    )
+);</code></pre>
+<p>The original permissions for the <code>test</code> notecard were:</p>
+<pre><code class="language-text">c--mvt------------c--mvtc--mvt</code></pre>
+<p>and the new permissions are now:</p>
+<pre><code class="language-text">c--mvt------------c---vtc--mvt</code></pre>
+<p>As you can see, the 4th segment which refers to the next owner permissions is missing the <code>m</code> component, meaning that it cannot be modified.</p>

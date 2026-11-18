@@ -1,0 +1,77 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "shownametags",
+  "kind": "behaviour",
+  "title": "@shownametags",
+  "summary": "Hides other avatars' name tags, optionally only beyond a given distance and with per-avatar exceptions.",
+  "aliases": ["shownametags_sec"],
+  "categories": ["Names", "Display"],
+  "related": ["shownames", "shownearby", "permissive"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["none", "float: distance in metres within which tags remain visible (modifier)", "uuid: exception (avatar whose tag stays visible)"],
+  "modifiers": [{"name": "Name Tags - Visible Distance", "type": "float", "default": 0.0, "add_default_on_empty": true, "combine": "minimum"}],
+  "flags": ["strict"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "158-159"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "2711-2735, 1828-1892"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "250-261"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvmodifiers.h", "lines": "56-64"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llvoavatar.cpp", "lines": "3919-3935"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@shownametags=n</code> hides the name tags floating over other avatars. With a distance option it hides only the tags of avatars farther away than that, and with a UUID option it exempts one avatar. The user's own tag is never hidden.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@shownametags=&lt;n|y&gt;                hide all tags
+@shownametags:&lt;distance&gt;=&lt;n|y&gt;     hide tags beyond &lt;distance&gt; metres
+@shownametags:&lt;uuid&gt;=&lt;n|y&gt;         exception: keep this avatar's tag
+@shownametags_sec[...]=&lt;n|y&gt;       strict version</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>distance</var></dt>
+<dd>A float (parsed with <code>std::stof</code>). This adds a value to the "Name Tags - Visible Distance" modifier and counts as a restriction in its own right. Tags of avatars closer than this (3D distance from the user) stay visible.</dd>
+<dt><var>uuid</var></dt>
+<dd>An avatar key. Any option that parses as a UUID is treated as an exception, which is not reference counted.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>The smallest distance wins.</strong> The modifier keeps every value set by every object and uses the minimum. A plain <code>@shownametags=n</code> adds the default value <code>0</code>, which means "no tags at all". It therefore overrides any distance set by another object (or by the same object) until it is removed.</li>
+<li>A distance of exactly 0 hides all tags. A negative distance <span class="unverified">is accepted by the parser and also hides all tags</span>.</li>
+<li>The modifier value persists only while the object holds the behaviour; removing the last restriction from an object clears its modifier values.</li>
+<li>A hidden tag also suppresses the name. However, the viewer still draws the tag area for chat bubbles and the typing indicator (<code>render_name = visible_chat || visible_typing || (fRlvShowAvTag &amp;&amp; …)</code>), so <span class="unverified">bubbles may still appear, without a name</span>.</li>
+<li>Exceptions use the default exception check, so <code>_sec</code> and <a href="permissive.html">@permissive</a> apply as described on <a href="shownames.html">@shownames</a>.</li>
+<li>Any change of the modifier value refreshes all name tags immediately. Adding or removing an exception refreshes that avatar's tag.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Only see tags of people within 5 m
+llOwnerSay("@shownametags:5=n");
+
+// ...and always see the keyholder's tag
+key keyholder = "01234567-89ab-cdef-0123-456789abcdef";
+llOwnerSay("@shownametags:" + (string)keyholder + "=n");
+
+// Later: lift the distance limit
+llOwnerSay("@shownametags:5=y");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="shownames.html">@shownames</a> – anonymise names rather than hide tags</li>
+<li><a href="shownearby.html">@shownearby</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 158 – <code>RlvBehaviourProcessor&lt;RLV_BHVR_SHOWNAMETAGS&gt;("shownametags", BHVR_STRICT)</code>. Modifier at 159: <code>RlvBehaviourModifierHandler&lt;RLV_MODIFIER_SHOWNAMETAGSDIST&gt;("Name Tags - Visible Distance", 0.0f, true, RlvBehaviourModifierCompMin)</code>.</li>
+<li>Handler: <code>rlvhandler.cpp</code> 2721-2735. It tries a UUID first (generic <code>RLV_OPTION_EXCEPTION</code>, then <code>fRefCount = false</code>), otherwise falls back to the generic <code>RLV_OPTION_NONE_OR_MODIFIER</code> handler (1858-1892). Modifier change hook 2711-2719 calls <code>LLVOAvatar::invalidateNameTags()</code>.</li>
+<li>Check: <code>RlvActions::canShowNameTag</code>, <code>rlvactions.cpp</code> 250-261: visible if not restricted, an exception, self, or <code>dist² &lt; value²</code> with a non-zero value.</li>
+<li>Use: <code>llvoavatar.cpp</code> 3919-3935.</li>
+</ul>

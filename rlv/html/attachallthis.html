@@ -1,0 +1,168 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "attachallthis",
+  "kind": "mixed",
+  "title": "@attachallthis",
+  "summary": "Force-attaches/wears the contents of the #RLV folder containing this object (or the item worn on a given point/layer) and all its subfolders, replacing what is worn.",
+  "aliases": [
+    "addoutfitallthis"
+  ],
+  "categories": [
+    "Inventory",
+    "Shared folders",
+    "Attach"
+  ],
+  "related": [
+    "addattach",
+    "addoutfit",
+    "addoutfitallthis",
+    "attach",
+    "attachall",
+    "attachallthis_except",
+    "attachallthisover",
+    "attachallthisoverorreplace",
+    "attachthis",
+    "attachthis_except",
+    "detach",
+    "detachall",
+    "detachallthis",
+    "detachthis",
+    "findfolder",
+    "getinv",
+    "getinvworn",
+    "getpath",
+    "getpathnew"
+  ],
+  "status": [],
+  "forms": [
+    "=force",
+    "=n/y",
+    "=add/rem"
+  ],
+  "options": [
+    "attachpt",
+    "clothing_layer",
+    "uuid",
+    "path_to_folder (restriction)"
+  ],
+  "supported_by": [
+    "marine-2.09.35.00",
+    "coolvl-2.09.29.30"
+  ],
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "2250-2260",
+      "note": "force() dispatch"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "3524-3667",
+      "note": "forceAttach"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "3123-3189",
+      "note": "getCategoryUnderRlvShare"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "3293-3382",
+      "note": "findAttachmentPointFromName"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "2004-2016",
+      "note": "prefix strip, blacklist"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "5414-5508",
+      "note": "getFullPath"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "1106-1238",
+      "note": "isFolderLockedWithoutException"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "5621-5725",
+      "note": "canAttachCategory"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/mkrlinterface.cpp",
+      "lines": "2722-2737",
+      "note": "force() dispatch"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/mkrlinterface.cpp",
+      "lines": "4502-4677",
+      "note": "forceAttach"
+    },
+    {
+      "type": "spec",
+      "ref": "rlv/RestrainedLoveAPI.txt",
+      "lines": "1190-1193"
+    },
+    {
+      "type": "spec",
+      "ref": "rlv/RestrainedLoveAPI.txt",
+      "lines": "1238-1253"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@attachallthis</code> is a <em>force</em> command that makes the viewer wear the contents of a shared folder chosen <em>by reference to something already worn</em>: with no option, the folder that contains the inventory item of the object sending the command; with an option, the folder(s) containing whatever is worn on the given attachment point or clothing layer, or the attachment with the given UUID. It is a shortcut for <a href="getpathnew.html">@getpathnew</a> followed by <a href="attachall.html">@attachall</a>, without a listener or timeout.</p>
+<p>This is the <em>recursive</em> variant: after the folder itself, every subfolder is processed in turn (depth first), except subfolders whose name begins with a dot.</p>
+<p><strong>Replace, unless the folder name says stack:</strong> objects whose name contains a target attachment point replace whatever is on that point, and clothing replaces the item on the same layer. If the name of the folder being attached begins with the string in the debug setting <code>RestrainedLoveStackWhenFolderBeginsWith</code> (default <code>+</code>), that folder is stacked instead, exactly as with the <code>…over</code> variant. The check is made per folder, so with recursive variants each subfolder decides for itself.</p>
+<p>Sent with <code>=n</code>/<code>=y</code> instead of <code>=force</code>, the same name is a folder-lock <em>restriction</em> that prevents wearing folders; see <a href="#restriction">Restriction form</a> below.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@attachallthis[:&lt;attachpt&gt;|&lt;clothing_layer&gt;|&lt;uuid&gt;]=force
+@attachallthis:&lt;attachpt&gt;|&lt;clothing_layer&gt;|&lt;path_to_folder&gt;=&lt;y/n&gt;
+@addoutfitallthis…=force   (undocumented alias, same code path)</code></pre>
+<h2>Parameters</h2><dl>
+<dt>(no option)</dt><dd>Use the folder containing the inventory item of the issuing object. The object must be an attachment whose item lives under <code>#RLV</code>; otherwise nothing happens.</dd>
+<dt><var>attachpt</var></dt><dd>An attachment point name, matched exactly (case-insensitive), e.g. <code>spine</code>, <code>l forearm</code>. Every object worn on that point that comes from <code>#RLV</code> contributes its folder.</dd>
+<dt><var>clothing_layer</var></dt><dd>A layer name (<code>shirt</code>, <code>pants</code>, <code>alpha</code>…). Every worn item on that layer that comes from <code>#RLV</code> contributes its folder.</dd>
+<dt><var>uuid</var></dt><dd>The key of a worn object; its folder is used. Accepted by the code although the spec only lists attachment points and layers for this command.</dd>
+</dl>
+<h2>How folders and items are resolved</h2>
+<ul><li><strong>Path matching is fuzzy.</strong> At each level the viewer looks for a child folder whose (lower-cased) name <em>contains</em> the longest possible prefix of the remaining path, joined with slashes. So <code>Restraints/cuffs</code> prefers a single folder literally named “Restraints/cuffs”, and a path element <code>cuffs</code> also matches a folder called “Leather Cuffs”. Among equally long matches the first one found wins, unless a later one matches exactly. Folders whose name begins with <code>.</code> are never matched.</li><li><strong>Objects</strong> go to the attachment point named in parentheses in the item name, e.g. <code>Cuff (l forearm)</code>; the right-most, then longest, match wins. <code>(root)</code> is treated as <code>(avatar center)</code>.</li><li><strong>Objects with no point in their name</strong> are not skipped: they are attached in stacking mode to their default/last-used point (the code passes no point to <code>rez_attachment</code>). <span class="unverified">The spec says such objects are not attached; the code attaches them.</span></li><li><strong>No-modify objects</strong> (whose names cannot be edited) are handled through subfolders: a direct subfolder whose name contains an attachment point and that contains exactly one item, which is a no-modify object, gets that item attached to the subfolder's point. This happens in the non-recursive variants too.</li><li><strong>Clothing and body parts</strong> are worn, replacing or adding according to the mode.</li><li><strong>Gestures</strong> in the folder are activated.</li><li><strong>Environment settings</strong> (EEP items) are applied as the local environment, unless <a href="setenv.html">@setenv</a> is restricted.</li><li>Items placed directly in <code>#RLV</code> itself are never attached, even if the path resolves to the root.</li></ul>
+<h2>Caveats</h2><ul><li>The command is silently ignored item by item when a restriction forbids it: <a href="addattach.html">@addattach</a>, <a href="addoutfit.html">@addoutfit</a>, <a href="attachthis.html">@attachthis</a>/<a href="attachallthis.html">@attachallthis</a> folder locks and, when replacing, <a href="detach.html">@detach</a>/<a href="remattach.html">@remattach</a>/<a href="remoutfit.html">@remoutfit</a> on what would be kicked off. These checks happen in the normal wear paths, so a forced attach cannot do anything the user could not do by hand. <span class="unverified">In stacking mode the code calls the attach routine directly without a pre-check; an object landing on a point locked by @addattach is then detached again by the attach-time check.</span></li><li>The viewer always reports success; there is no feedback when the folder does not exist. Check with <a href="getinv.html">@getinv</a> or <a href="getinvworn.html">@getinvworn</a> first if it matters.</li><li>Commands arriving before login completes are queued and run later; inventory may still be loading at that point.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Wear everything in the folder this collar came from
+llOwnerSay("@attachallthis=force");
+
+// Wear the folder(s) of whatever is worn on the left forearm
+llOwnerSay("@attachallthis:l forearm=force");</code></pre>
+<h2 id="restriction">Restriction form</h2><pre><code class="language-text">@attachallthis[:&lt;attachpt&gt;|&lt;clothing_layer&gt;|&lt;path_to_folder&gt;]=&lt;y/n&gt;</code></pre><p>Like the <a href="attachthis.html">@attachthis</a> restriction, but the lock also applies to every subfolder of the matching folder. When the viewer checks a folder that is not itself locked, it walks up the parents looking for an <code>attachallthis</code> lock.</p><ul><li>With <var>path_to_folder</var>, the folder at that path (resolved with the same fuzzy matching as the force form) and all its descendants are locked.</li><li>With <var>attachpt</var>, a folder is locked if it directly contains an object whose name targets that point (for no-modify items in point-named subfolders, the subfolder's point counts).</li><li>With <var>clothing_layer</var>, a folder is locked if it contains a wearable of that layer. <span class="unverified">The code looks the layer up through the currently worn wearable (<code>getWearableFromItemID</code>), so only clothing that is being worn at the time seems to be taken into account.</span></li><li>A locked folder can also not be renamed, moved, deleted or have items dragged into it from outside (and while any <code>attachthis:</code>/<code>attachallthis:</code> restriction exists, nothing can be dragged into <code>#RLV</code> from a non-inventory source).</li><li>Locks only apply to folders under <code>#RLV</code>; see <a href="sharedwear.html">@sharedwear</a> and <a href="unsharedwear.html">@unsharedwear</a> for the rest.</li><li><strong>No-option form:</strong> the folder-lock code only considers stored restrictions that contain a colon, and <code>@attachallthis=n</code> and <code>@attachallthis:=n</code> are both stored as plain <code>attachallthis</code>. <span class="unverified">So the no-option form appears to lock nothing</span>, even though the spec's example uses <code>@attachallthis:=n</code> to freeze the whole <code>#RLV</code> tree. (Contrast @detachallthis, which has a special case for its no-option form.)</li></ul><p><strong>Exceptions.</strong> <a href="attachthis_except.html">@attachthis_except</a> and <a href="attachallthis_except.html">@attachallthis_except</a> punch holes in these locks, but only for locks issued by the <em>same object</em>. Walking up from the folder being worn, the nearest matching rule wins: an exception on the folder (or an <code>…allthis_except</code> on a parent) unlocks it, while a lock found first keeps it locked.</p><pre><code class="language-lsl">// Lock Jewelry and everything under it, but allow Jewelry/Gold
+llOwnerSay("@attachallthis:Jewelry=n,attachallthis_except:Jewelry/Gold=add");</code></pre>
+<h2>Notes</h2><ul><li><code>@addoutfitallthis</code> is accepted as an exact alias (same branch of code); it is not mentioned in the spec.</li><li>The <code>=force</code> form can be blacklisted with <code>attachallthis%f</code> in <code>RestrainedLoveBlacklist</code>; the <code>addoutfit…</code> alias is matched against its own name, so blacklisting one does not blacklist the other.</li></ul>
+<h3>Spec discrepancies</h3><ul><li>The spec says objects without an attachment point in their name are not attached; the code stacks them on their default point.</li><li>The spec does not mention the <code>addoutfit…</code> aliases, gesture activation or EEP settings items.</li><li>The spec lists only attachment points and clothing layers as options; the code also accepts a UUID.</li></ul>
+<h2>See also</h2><ul><li><a href="addattach.html">@addattach</a></li><li><a href="addoutfit.html">@addoutfit</a></li><li><a href="addoutfitallthis.html">@addoutfitallthis</a></li><li><a href="attach.html">@attach</a></li><li><a href="attachall.html">@attachall</a></li><li><a href="attachallthis_except.html">@attachallthis_except</a></li><li><a href="attachallthisover.html">@attachallthisover</a></li><li><a href="attachallthisoverorreplace.html">@attachallthisoverorreplace</a></li><li><a href="attachthis.html">@attachthis</a></li><li><a href="attachthis_except.html">@attachthis_except</a></li><li><a href="detach.html">@detach</a></li><li><a href="detachall.html">@detachall</a></li><li><a href="detachallthis.html">@detachallthis</a></li><li><a href="detachthis.html">@detachthis</a></li><li><a href="findfolder.html">@findfolder</a></li><li><a href="getinvworn.html">@getinvworn</a></li><li><a href="getpath.html">@getpath</a></li><li><a href="getpathnew.html">@getpathnew</a></li></ul>
+<h2>Implementation notes</h2><ul><li>Dispatch: <code>RRInterface::force()</code>, <code>RRInterface.cpp:2250-2260</code>; <code>=force</code> is routed there from <code>reallyHandleCommand()</code> (<code>:1923-1928</code>). The <code>#RLV/</code> prefix strip is at <code>:2004-2011</code>, the blacklist check at <code>:2013-2016</code>.</li><li>Folder walk and wearing: <code>forceAttach()</code>, <code>:3524-3667</code> (stack-prefix test <code>:3536-3541</code>, root exclusion <code>isRoot</code>, no-mod subfolders <code>:3615-3655</code>, recursion <code>:3657-3660</code>).</li><li>Path resolution: <code>getCategoryUnderRlvShare()</code> <code>:3123-3189</code> with <code>match()</code> <code>:342-364</code>; attachment point from name: <code>findAttachmentPointFromName()</code> <code>:3293-3382</code>.</li><li>Folder lookup for the <code>…this</code> forms: <code>getFullPath(item, option)</code> <code>:5414-5508</code>; the comma-separated result is split and each path attached separately (a folder name containing a comma would therefore break). <code>getItem()</code> <code>:5563-5576</code> maps the issuing object to its inventory item. A no-modify object inside a point-named subfolder resolves to the subfolder's parent.</li><li>Restriction checks during wearing: <code>canAttach()</code> <code>:6094-6140</code>, <code>canWear()</code> <code>:5877-5957</code>, <code>canAttachCategory()</code> <code>:5621-5725</code>; attach-time enforcement in <code>llviewerjointattachment.cpp:247-300</code>.</li></ul>
+<h2>Client differences</h2><ul><li>CoolVL implements the same command and alias (<code>mkrlinterface.cpp:2722-2737</code>, <code>forceAttach()</code> <code>:4502-4677</code>).</li><li>The stack prefix is hard-coded to <code>+</code> in CoolVL; Marine reads it from <code>RestrainedLoveStackWhenFolderBeginsWith</code>.</li><li>CoolVL applies EEP settings items only if <code>RestrainedLoveNoSetEnv</code> is off as well as @setenv not being restricted.</li><li>CoolVL's attempt to strip a leading <code>#RLV/</code> compares the already lower-cased option with the upper-case <code>"#RLV/~"</code> (<code>mkrlinterface.cpp:2394-2399</code>), so <span class="unverified">the prefix is effectively never stripped in CoolVL</span>; Marine strips <code>#rlv/</code>.</li><li>Attachment-point names in item names: Marine maps <code>(root)</code> to <code>avatar center</code>; CoolVL uses <code>root</code> for the Avatar Center point and accepts the point name anywhere between <code>(</code> and <code>)</code>.</li><li>CoolVL lists only the <code>attach…</code> names in its command table (<code>:450-462</code>), so the <code>addoutfit…</code> aliases cannot be blacklisted there and do not appear in <code>@getcommand</code>.</li><li>Unknown <code>=force</code> commands fail in CoolVL but are silently accepted by Marine; not relevant to valid names.</li><li>Restriction form: CoolVL has the same folder-lock logic (<code>:1127-1300</code>, <code>canAttachCategoryAux()</code> <code>:6664-6800</code>); Marine additionally exempts items and folders received during the session (<code>isInventoryItemNew()</code>), which CoolVL compiles out (<code>RL_ALLOW_ATTACH_DETACH_RECENTLY_RECEIVED_ITEMS 0</code>).</li></ul>
