@@ -1,0 +1,12 @@
+# RestrainedLove Protocol Documentation
+This is a project to fully document the behavior and design of the RestrainedLove (RLV) protocol created by Marine Kelley. Its purpose is to enhance Second Life by improving the ways in which scripted objects can automate and limit client functionality in order to facilitate various experiences. Using RLV, an object may control an avatar's appearance, limit what they can hear or say, or otherwise determine what is possible in order to prevent the breaking of immersion.
+
+RLV is often discussed in context of BDSM, but it is not inherently BDSM-related or even sexual. All of its features have broader utility, and many developers have employed it for applications totally unrelated to this. It is not a mechanism for depriving the user of their consent, and in fact depends heavily on the maintenance of consent to enforce policies successfully.
+
+The documentation for RLV has historically been very weak, and many would like to see that corrected, ensuring that a new set of documentation is produced that accurately describes both Marine's implementation and the intended behavior.
+
+There are two main sources for this: the [official RLV repo](https://bitbucket.org/marinekelley/rlv.git) at bitbucket.org, and [the official documentation](https://wiki.secondlife.com/wiki/LSL_Protocol/RestrainedLoveAPI) at wiki.secondlife.com. Since the latter is behind a traffic control policy, a copy of the article has been included at rlv/RestrainedLoveAPI.txt.
+
+It is paramount that the documentation produced not be contaminated by RLVa. RLVa is a reimplementation of the RLV API with improved portability developed by Kitty Barnett for the Catznip viewer. It was developed mostly against the RestrainedLoveAPI spec, with supplemental data from observing the behavior of the RLV client in use. A separate project to document RLVa is in this repo, in the "rlva/" directory.
+
+There is one other viewer that uses Marine's code, CoolVL, maintained by Henri Beauchamp. It is available as a tarball here: https://sldev.pages-perso.free.fr/sources/ — Henri is an active developer and his copy may be worth reviewing for differences, in case it includes bugfixes or changes to RLV aside from interoperability with CoolVL's other novel features.
