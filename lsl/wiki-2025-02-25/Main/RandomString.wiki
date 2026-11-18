@@ -1,0 +1,73 @@
+{{LSL_Function
+|func=RandomString
+|mode=user
+|p1_type=integer|p1_name=length|p1_desc=List of Random String
+|return_type=string
+|return_text=that is made up of random letters and numbers based on the '''length''' given.
+|func_footnote=
+See also: [[String]]
+|spec=<source lang="lsl2">//This version provides random numbers and letters
+string  RandomString(integer length) {
+list characters = ["0","1","2","3","4","5","6","7","8","9","a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"];
+string emp;
+integer p;
+    do{
+       emp += llList2String(characters, llRound(llFrand(llGetListLength(characters) - 0 + 1 )));
+    }
+    while(length > ++p);                                                    
+    return emp;
+}</source>
+
+<source lang="lsl2">//This version is only strings
+string  RandomString(integer length) {
+list characters = ["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"];
+string emp;
+integer p;
+    do{
+       emp += llList2String(characters, llRound(llFrand(llGetListLength(characters) - 0 + 1 )));
+    }
+    while(length > ++p);                                                    
+    return emp;
+}
+</source>
+Because strings held in lists occupy an overhead of 18 bytes per string, the above functionality can be written using less bytecode space by holding
+the alphabet in one string and extracting letters with llGetSubString(). The following user defined function is about 200 bytes shorter in Mono ByteCode than the previous UDF.
+
+<source lang="lsl2">
+string  RandomString(integer length)
+{
+    string characters = "abcdefghijklmnopqrstuvwxyz";
+    string emp;
+    integer p;
+    integer q;
+    do
+    {
+       q = (integer) llFrand(26);
+       emp += llGetSubString(characters, q, q);
+    }
+    while(++p < length);                                                    
+    return emp;
+}
+</source>
+|caveats=*The random [[String]] is created using the list, if you want to restrict some letters, or add more characters just add to the list.
+|examples=<source lang="lsl2">
+default
+{
+    touch_start(integer total_number)
+    {
+        llSay(0, RandomString(10));
+    }
+}
+
+//Says something like fvl3d2zv4z</source>
+
+|helpers
+|notes
+|also
+|also_functions
+|also_articles
+|cat1=User-Defined_Functions
+|cat2=Examples
+|cat3
+|cat4
+}}

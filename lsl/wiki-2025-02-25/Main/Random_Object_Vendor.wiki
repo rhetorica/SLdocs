@@ -1,0 +1,90 @@
+{{LSL Header}}
+
+This script is a simple object vendor that gives out random items when you pay the fixed price. Just drop it in a prim, add items, and change the prices list variable to whatever price you want to sell the items. It will give out the item in a folder named like the container prim.
+
+<source lang="lsl2">
+//  Random object vendor by CodeBastard Redgrave
+//  Drop items in the prim containing this script
+//  Pay the set price amount and it will give you a random object
+
+//  Pieces stolen from:
+//      Give inventory to whoever touches the prim, written by Sasun Steinbeck
+
+
+integer price = 10;
+
+
+list inventory_list()
+{
+    string thisScript = llGetScriptName();
+    integer numberOfItems = llGetInventoryNumber(INVENTORY_ALL);
+
+    list listToBeReturned;
+    string itemName;
+
+    integer index;
+    do
+    {
+        itemName = llGetInventoryName(INVENTORY_ALL, index);
+        if (itemName != thisScript)
+            listToBeReturned += [itemName];
+    }
+    while (++index < numberOfItems);
+
+    return
+        listToBeReturned;
+}
+
+default
+{
+    on_rez(integer start_param)
+    {
+        llResetScript();
+    }
+
+    changed(integer change)
+    {
+        if (change & (CHANGED_OWNER | CHANGED_INVENTORY))
+            llResetScript();
+    }
+
+    state_entry()
+    {
+        key owner = llGetOwner();
+
+        llRequestPermissions(owner, PERMISSION_DEBIT);
+        llSetPayPrice(PAY_HIDE, [price, PAY_HIDE, PAY_HIDE, PAY_HIDE]);
+    }
+
+    money(key id, integer amount)
+    {
+        if (amount == price)
+        {
+            list listOfItems = inventory_list();
+
+            integer numberOfItems = llGetListLength(listOfItems);
+            integer randomIndex = (integer)llFrand(numberOfItems);
+
+            if (numberOfItems)
+            {
+                string nameOfThisPrim = llGetObjectName();
+                llGiveInventoryList(id, nameOfThisPrim, [llList2String(listOfItems, randomIndex)]);
+                llInstantMessage(id, "Your item is in a folder named '" + nameOfThisPrim + "'. Thank you!");
+            }
+            else
+            {
+                llInstantMessage(id, "No items to offer.");
+                llGiveMoney(id, amount);
+            }
+        }
+        else
+        {
+            llInstantMessage(id, "Sorry that is the wrong amount for this item.");
+            llGiveMoney(id, amount);
+        }
+    }
+}
+</source>
+
+{{LSLC|Examples}}
+{{LSLC|Library}}

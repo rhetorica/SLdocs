@@ -1,0 +1,57 @@
+{{LSL Header|[[:Category:LSL_User-Defined_Functions|User-Defined Functions]]|[[User:Void_Singer|Void's User Page]]}} <!-- please do not remove added links -->
+<div style="float:right;">__TOC__</div>
+{{void-box
+|title=<div id="box" style="display:none"><h2>Summary</h2></div>[[:Category:LSL_User-Defined_Functions|User-Defined Function]]: [[list]] uListReverse( [[list]] ''vLstSrc '' );
+|content=
+Returns a list that is vLstSrc with the elements in reverse order 
+* ''vLstSrc'': source list to reverse 
+
+
+'''Smaller Code:'''
+* LSO: 156 Bytes
+* MONO: 512 Bytes
+<!-- please replace with a similarly licensed version only -->
+<source lang="lsl2">list uListReverse( list vLstSrc ){
+    integer vIntCnt = (vLstSrc != []);
+    while (vIntCnt){
+        vLstSrc += llList2List( vLstSrc, (vIntCnt = ~-vIntCnt), vIntCnt );
+        vLstSrc = llDeleteSubList( vLstSrc, vIntCnt, vIntCnt );
+    }
+    return vLstSrc;
+}
+/*//--                       Anti-License Text                         --//*/
+/*//     Contributed Freely to the Public Domain without limitation.     //*/
+/*//   2009 (CC0) [ http://creativecommons.org/publicdomain/zero/1.0 ]   //*/
+/*//  Void Singer [ https://wiki.secondlife.com/wiki/User:Void_Singer ]  //*/
+/*//--                                                                 --//*/</source>
+
+'''Faster Code:'''
+* LSO: 160 Bytes
+* MONO: 512 Bytes
+<!-- please replace with a similarly licensed version only -->
+<source lang="lsl2">list uListReverse( list vLstSrc ){
+    integer vIntCnt = (vLstSrc != []);
+    while (vIntCnt){
+        vLstSrc += llList2List( vLstSrc, (vIntCnt = ~-vIntCnt), vIntCnt );
+    }
+    return llList2List( vLstSrc, (vLstSrc != []) >> 1, -1 );
+}
+/*//--                       Anti-License Text                         --//*/
+/*//     Contributed Freely to the Public Domain without limitation.     //*/
+/*//   2009 (CC0) [ http://creativecommons.org/publicdomain/zero/1.0 ]   //*/
+/*//  Void Singer [ https://wiki.secondlife.com/wiki/User:Void_Singer ]  //*/
+/*//--                                                                 --//*/</source>
+}}
+
+{{void-box
+|title=Caveats
+|content=
+* The "Faster" version doubles the list size internally, and is more likely to cause a stack/heap collision(script crash) with large lists and/or limited free memory
+}}
+
+{{void-box
+|title=Notes
+|content=
+* This function is a companion to [[llListSort]].
+}}
+[[Category:LSL_User-Defined_Functions]]

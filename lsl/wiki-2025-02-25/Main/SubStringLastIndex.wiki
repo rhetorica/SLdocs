@@ -1,0 +1,91 @@
+{{LSL Header|[[:Category:LSL_User-Defined_Functions|User-Defined Functions]]|[[User:Void_Singer|Void's User Page]]}} <!-- please do not remove added links -->
+<div style="float:right;">__TOC__</div>
+{{void-box
+|title=<div id="box" style="display:none"><h2>Summary</h2></div>[[:Category:LSL_User-Defined_Functions|User-Defined Function]]: [[integer]] uSubStringLastIndex( [[string]] ''vStrSrc'', [[string]] vStrTst );
+|content=
+Returns a integer that is the positive index of the last ''vStrTst'' within ''vStrSrc''
+* ''vStrSrc'': source string to check
+* ''vStrTst'': string to look for
+
+if ''vStrTst'' is not found in ''vStrSrc'' {{HoverText|-1|negative one, 0x{{LSL_Hex/Write|-1}}}} is returned.<br />the index of the first character is {{HoverText|0|zero}}
+
+
+'''Code:'''
+* LSO: 182 bytes
+* MONO: 1024 bytes
+<!-- please replace with a similarly licensed version only -->
+<source lang="lsl2">integer uSubStringLastIndex( string vStrSrc, string vStrTst ){
+    integer vIdxFnd =
+      llStringLength( vStrSrc ) -
+      llStringLength( vStrTst ) -
+      llStringLength(
+        llList2String(
+          llParseStringKeepNulls( vStrSrc, (list)vStrTst, [] ),
+          0xFFFFFFFF ) //-- (-1)
+        );
+    return (vIdxFnd | (vIdxFnd >> 31));
+}
+/*//--                       Anti-License Text                         --//*/
+/*//     Contributed Freely to the Public Domain without limitation.     //*/
+/*//   2009 (CC0) [ http://creativecommons.org/publicdomain/zero/1.0 ]   //*/
+/*//  Void Singer [ https://wiki.secondlife.com/wiki/User:Void_Singer ]  //*/
+/*//--                                                                 --//*/</source>
+
+
+'''Code:'''
+Alternative implementation - may be faster, tested.
+
+''(warning: uses recursion, high potential for LSL stack heap collision when processing large and/or highly repetitive strings)''
+<source lang="lsl2">integer uSubStringLastIndex(string vStrSrc, string vStrTst)
+{
+    if (vStrTst == "")
+        return 0;
+    integer index = llSubStringIndex(vStrSrc, vStrTst);
+    integer index2;
+    if (index != -1) //found, look again
+        index2 = uSubStringLastIndex(llGetSubString(vStrSrc, index + 1, -1), vStrTst) + 1;
+    return index + index2;
+}
+/*// Contributed Freely to the Public Domain without limitation by Sasun Steinbeck. //*/</source>
+
+Third solution, tested
+<source lang="lsl2">
+integer uSubStringLastIndex(string hay, string pin)
+{
+    integer index2 = -1;
+    integer index;
+    if (pin == "")    
+        return 0;
+    while (~index)
+    {
+        index = llSubStringIndex( llGetSubString(hay, ++index2, -1), pin);
+        index2 += index;
+    }
+    return index2;
+}
+</source>
+
+Fourth solution, tested
+<source lang="lsl2">
+integer uSubStringLastIndex(string haystack, string needle)
+{
+    return llSubStringIndex(llReplaceSubString(haystack, needle, NAK, -1), NAK); //make sure the value for NAK won't ever natively/naturally occur in source string, else, use a different unique string for pattern
+}
+/*// Contributed Freely to the Public Domain without limitation by Lucia Nightfire. //*/
+</source>
+}}
+
+{{void-box
+|title=Caveats
+|content=
+* Performs a literal match (case sensitive).
+** Wildcards and RegEx are not supported.
+* Attempting to match an empty string ("") will return 0 instead of -1.
+}}
+
+{{void-box
+|title=Notes
+|content=
+* This function is operates exactly like [[llSubStringIndex]] (including caveats), from the opposite end of the string.
+}}
+[[Category:LSL_User-Defined_Functions]]

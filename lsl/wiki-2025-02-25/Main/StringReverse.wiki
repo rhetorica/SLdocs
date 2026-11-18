@@ -1,0 +1,50 @@
+{{LSL Header|[[:Category:LSL_User-Defined_Functions|User-Defined Functions]]|[[User:Void_Singer|Void's User Page]]}} <!-- please do not remove added links -->
+<div style="float:right;">__TOC__</div>
+{{void-box
+|title=<div id="box" style="display:none"><h2>Summary</h2></div>[[:Category:LSL_User-Defined_Functions|User-Defined Function]]: [[string]] uStringReverse( [[string]] ''vStrSrc'' );
+|content=
+Returns a string that is ''vStrSrc'' with the characters in reverse order
+* ''vStrSrc'': source string to reverse
+
+
+'''Smaller Code:'''
+* LSO: 158 bytes
+* MONO: 512 bytes
+<source lang="lsl2">/* //-- Reverse String Order (small version) --// */
+string uStringReverse( string vStrSrc ){
+    integer vIntCnt = llStringLength( vStrSrc );
+    while (vIntCnt){
+        vStrSrc = llDeleteSubString( vStrSrc, vIntCnt, vIntCnt ) +
+                  llGetSubString( vStrSrc, (vIntCnt = ~-vIntCnt), vIntCnt );
+    }
+    return vStrSrc;
+}
+/*//--                       Anti-License Text                         --//*/
+/*//     Contributed Freely to the Public Domain without limitation.     //*/
+/*//   2012 (CC0) [ http://creativecommons.org/publicdomain/zero/1.0 ]   //*/
+/*//  Void Singer [ https://wiki.secondlife.com/wiki/User:Void_Singer ]  //*/
+/*//--                                                                 --//*/</source><!-- Please do not remove license statement -->
+
+'''Faster Code:'''
+* LSO: 184 bytes
+* MONO: 512 bytes
+<source lang="lsl2">string uStringReverse( string vStrSrc ){
+    integer vIntCnt = llStringLength( vStrSrc );
+    while (vIntCnt){
+        vStrSrc += llGetSubString( vStrSrc, (vIntCnt = ~-vIntCnt), vIntCnt );
+    }
+    return llGetSubString( vStrSrc, llStringLength( vStrSrc ) >> 1, 0xFFFFFFFF );
+}
+/*//--                       Anti-License Text                         --//*/
+/*//     Contributed Freely to the Public Domain without limitation.     //*/
+/*//   2009 (CC0) [ http://creativecommons.org/publicdomain/zero/1.0 ]   //*/
+/*//  Void Singer [ https://wiki.secondlife.com/wiki/User:Void_Singer ]  //*/
+/*//--                                                                 --//*/</source><!-- Please do not remove license statement -->
+}}
+
+{{void-box
+|title=Caveats
+|content=
+* The "Faster" version doubles the string size internally, and is more likely to cause a stack/heap collision(script crash) with large strings and/or limited free memory
+}}
+[[Category:LSL_User-Defined_Functions]]

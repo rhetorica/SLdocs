@@ -1,0 +1,48 @@
+{{LSL Header}}{{LSLC|Library}}
+
+{{LSL Function/warning|inline=*|Dead Service|The web service this script utilized is no longer available. The URL has been removed as the domain is now being used as a phishing site. This article exists for historical interest.}}
+
+== llName2Key Script ==
+<syntaxhighlight lang="lsl2">
+string black_db_key2name_service = "";
+key QID;
+ 
+string Name;
+key UUID;
+ 
+llGetKey2Name(key UUID)
+{
+    QID = llHTTPRequest(black_db_key2name_service+llEscapeURL((string)UUID), [], "");
+}
+ 
+default
+{
+    state_entry()
+    {
+        llListen(PUBLIC_CHANNEL, "", llGetOwner(), "");
+    }
+    listen(integer channel, string name, key id, string str)
+    {
+        UUID = id;
+        llGetKey2Name(UUID);
+    }
+    http_response(key req, integer status, list meta, string body)
+    {
+        if(req == QID && status == 200)
+        {
+            Name = llStringTrim(body, STRING_TRIM);
+            if(!llStringLength(Name))// if the length is zero
+            {
+                //None found
+            }
+            else
+            {
+                llOwnerSay((string)UUID + "'s name = "+Name);
+            }
+        }
+    }
+}</syntaxhighlight>
+
+==See Also==
+* {{LSLGC|Avatar/Name}} - Name related functions.
+* [[Who]]

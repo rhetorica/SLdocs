@@ -1,0 +1,49 @@
+{{LSL_Function
+|func=llRequestMoney
+|func_id
+|func_sleep=0
+|func_energy=0
+|func_desc=[[Pyrii Akula]]'s version of [[llRequestMoney]]() function request by [[User:SignpostMarv Martin]]
+
+Requests an amount of money from user {from} and sends it to user {to} with a dialog box also containing the message {message} and returns a key of the request which can be compared to the key returned by partner function llReqMoneyID()
+
+The subsequent transaction then triggers a [[money]]() event. The ID of the request can be called by llReqMoneyID() to see the the money event matches the called Request. If the [[money]]() event wasn't called from an llRequestMoney() based transaction, then llReqMoneyID() will return -1, this makes it possible to identify [[money]]() events that have been triggered by the pay box.
+
+The amount to request is set by [[llSetPayPrice]]() and shown in the Request Money dialogue. This also means in the window is closed or the user wants to Pay via the old Right-Click > Pay... method, then that will follow the same method.
+|func_footnote=* Requests are throttled to only once every 1-5 seconds (undecided)
+* {from} must be within the vicinity of the requesting object
+|return_type=key
+|return_text=Key ID for transaction that can be later recalled in the [[money]]() event by llReqMoneyID()
+|p1_type=key|p1_name=from|p1_desc=Key of the user you're requesting money from
+|p2_type=key|p2_name=to|p2_desc=Key of the user the money is going to
+|p3_type=string|p3_name=message|p3_desc=Message displayed to the user in the request window
+|examples=<lsl>key G_TRANSACTION_ID;
+integer C_ITEM_COST = 400;
+
+default
+{
+	state_entry()
+	{
+		llSetPayPrice(PAY_HIDE, [C_ITEM_COST, PAY_HIDE, PAY_HIDE, PAY_HIDE]);
+	}
+	touch_start(integer total_number)
+	{
+		G_TRANSACTION_ID = llRequestMoney(llDetectedKey(0), llGetOwner(), "Payment for Super-Dooper TV Set");
+	}
+
+	money(key L_KEY, integer L_AMOUNT)
+	{
+		if(G_TRANSACTION_ID == llReqMoneyID() && C_ITEM_COST == L_AMOUNT) {
+			llSay(0, "Thank you, payment recieved");
+		} else {
+			llSay(0, "You either paid manually or the wrong amount, please click me to pay correctly");
+		}
+	}
+}</lsl>
+|also_functions=[[llRequestMoney]]() by [[User:SignpostMarv Martin]]
+|also_events=[[money]]()
+|notes=Ideas for the Request Money dialog box:
+[[Image:LlRMidea-windowmockupparams.png|Parameter placements]]
+[[Image:LlRMidea-windowmockup.png|Example Call]]
+|mode=request
+}}

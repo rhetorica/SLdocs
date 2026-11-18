@@ -1,0 +1,50 @@
+{{LSL Function
+|func_id
+|mode=request
+|func_sleep=0.0
+|func_energy=10
+|func=llSetLinkMotorParam
+|p1_type=integer|p1_name=linkset|p1_desc=assigns which child prim in a linkset, can not be parent prim.
+|p2_type=list|p2_name=param|p2_desc=assign which child prim in a linkset, can not be parent prim.
+|p3_type=integer|p3_name=local|p3_desc=boolean, if {{LSLG|TRUE}} assign as local to parent prim.  If {{LSLG|FALSE}} assigned as global to [[Viewer coordinate frames#Region|region]] coordinate system.
+|p4_type=integer|p4_name=motor type|p4_desc=assigns to give type of motor to be given from Vehicle's Param motor, [[Viewer coordinate frames#Linear|Linear]] and [[Viewer coordinate frames#Angular|Angular]] motors.
+
+|func_footnote
+|func_desc=It can be used as a wheel on a car, jet engine for planes, wheel-fins in a water-pedal boat, or a servo piston for hydraulic lift.
+===List Parameters===
+
+'''[DAMPER_SHOCK, (vector)Strength]''' 0.0-1.0, Zero for soild static. How much it takes to cancel out reaction to the whole on each axis.
+
+'''[SPRING_RECOIL, (vector)Rate]''' 0.0-1.0, Zero for no recoil. How fast it returns to its place on each axis.
+
+'''[SET_AXLE, (vector)Range]''' 0.0-1.0, Zero for no rotational. Assigns which vector as an free rotating axle with given range. 1.0 = 360* degree.
+
+'''[SET_FRICTION, (float)Strength]''' 0.0-1.0, Zero for none, One for complete grip(think like a gear cog). For set of grip to climb on.
+
+'''[MOTOR_DRIVE, (vector)Power]''' 0.0-1.0, Zero for no drive, One for full drive power from the main Vehicle's Linear/Angular Motor input. Using 0.1 to 0.99 divides the power usage from the main motor as given.
+
+If Motor type is LINEAR, it moves along the axis.<br>
+If Motor type is ANGULAR, it rotate around the axis. ANGULAR is limited by SET_AXLE range on given axle.<br>
+If Motor type is NONE, it cancels MOTOR_DRIVE Param.<br>
+If Motor type is OMEGA, it uses both Motor drive. ANGULAR is limited by SET_AXLE range on given axle. <br>
+
+|examples
+|caveats= The object would have to be physical, unless it can be proven done with setting the child prim to be only physical.
+|constants
+|helpers
+|also_functions
+|also_tests
+|also_events
+|also_articles
+|notes=Those Child-prims are actually meant to be physical in-world, to the surface. However, They should ignore collision to itself and the whole linkset they are linked to. Whenever a child-prim is set with a motor type of "Linear", the vehicle param's linear motor should be disabled from applying to parent prim. Same for Angular motor as well... However, when one child-prim has Omega motor type, it disable both of Linear & Angular from the parent-prim. They would need to be disabled for possible force source issue with steering and fine movements.
+
+With llSetVehicleType(); should apply the behavior of the child-prim motor.<br>
+'''''Examples:'''''
+* '''VEHICLE_TYPE_SLED''' & '''VEHICLE_TYPE_NONE''' would results as having no motor param.
+* '''VEHICLE_TYPE_CAR''' would result having a rotational motor push from an axle's path.
+* '''VEHICLE_TYPE_BOAT''' & '''VEHICLE_TYPE_AIRPLANE''' would result having a rotational motor push along its axis in screw style. (like a fan blowing one way) 
+|cat1
+|cat2
+|cat3
+|cat4
+}}

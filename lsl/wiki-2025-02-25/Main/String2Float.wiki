@@ -1,0 +1,56 @@
+{{LSL Function
+|func=String2Float
+|mode=user
+|p1_type=string|p1_name=str|p1_desc=string to be typecast to a float
+|return_type=float
+|return_text=that will be signed if negative.
+|func_footnote=The number ''str'' provided as a string may be negative and may or may not have a decimal point<br />
+Returns 0.000000 if the string contains non-numerical characters (other than a negative sign or a decimal point).<br />
+
+'''Example:'''
+<source lang="lsl2">
+float My_new_float = String2Float("40.23578");
+// returns 40.235780
+
+float My_new_float = String2Float("-683.3");
+// returns -683.300000
+
+float My_new_float = String2Float("9924");
+// returns 9924.000000
+</source>
+|spec=<source lang="lsl2">float String2Float(string ST)
+{
+    list nums = ["0","1","2","3","4","5","6","7","8","9",".","-"];
+    float FinalNum = 0.0;
+    integer idx = llSubStringIndex(ST,".");
+    if (idx == -1)
+    {
+        idx = llStringLength(ST);
+    }
+    integer Sgn = 1;
+    integer j;
+    for (j=0;j< llStringLength(ST);j++)
+    {
+        string Char = llGetSubString(ST,j,j);
+        if (~llListFindList(nums,[Char]))
+        {
+            if((j==0) && (Char == "-"))
+            {
+                Sgn = -1;
+            }
+            else if (j < idx)
+            {
+                FinalNum = FinalNum + (float)Char * llPow(10.0,((idx-j)-1));
+            }
+            else if (j > idx)
+            {
+                FinalNum = FinalNum + (float)Char * llPow(10.0,((idx-j)));
+            }
+        }
+    }
+    return FinalNum * Sgn;
+}
+</source>
+|deepnotes=
+|cat1=Examples
+}}

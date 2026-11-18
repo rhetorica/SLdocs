@@ -1,0 +1,61 @@
+== Hex numbers must ''not'' include the hash prefix! ==
+
+As of April 2022, I noticed that the [[Category:LSL_Color]] page has lots of 'garbage' instead of properly-done ColorMath. I first thought that prefixing the hex value with <code>#</code> (since the template page says that the hash symbol is 'optional') might fix it, but '''no''' — it makes everything even worse, since the ColorMath template breaks when it finds that <code>#</code> prefix!
+
+I'd guess this should be tested. Here are my own experiments:
+
+===Example 1:===
+
+<pre><nowiki>
+{{ColorMath|hex=f0f1f2}}
+{{#var:vector}}
+</nowiki></pre>
+
+====Result:====
+
+{{ColorMath|hex=f0f1f2}}
+{{#var:vector}}
+
+====Should show:====
+
+<code><nowiki><{{#pad:0.941|5|0|right}}, {{#pad:0.945|5|0|right}}, {{#pad:0.949|5|0|right}}></nowiki></code>
+
+===Example 2:===
+
+<pre><nowiki>
+{{ColorMath|hex=#f0f1f2}}
+{{#var:vector}}
+</nowiki></pre>
+
+====Result:====
+
+{{ColorMath|hex=#f0f1f2}}
+{{#var:vector}}
+
+====Expected (when fixed):====
+
+<code><nowiki><{{#pad:0.941|5|0|right}}, {{#pad:0.945|5|0|right}}, {{#pad:0.949|5|0|right}}></nowiki></code>
+
+... but instead throws three <code>Expression error: Unexpected < operator.</code> errors, as of April 2022.
+----
+— [[User:Gwyneth Llewelyn|Gwyneth Llewelyn]] ([[User talk:Gwyneth Llewelyn|talk]]) 10:57, 6 April 2022 (PDT)
+
+== More testing, 18 months later (or so) ==
+
+Testing:
+<pre><nowiki>
+{{ColorMath|hex=f1f1f1}}
+{{#var:vector}}
+</nowiki></pre>
+
+Result:
+{{ColorMath|hex=f1f1f1}}
+{{#var:vector}}
+<hr>
+<s>Hmm. Not quite there yet; I still get {{code|<{{#padright:0.945|5|0}}, 0.945, 0.945>}} as a reply. {{code|#padright}} seems to be broken?</s>
+
+Ok. If you see {{code|<0.945, 0.945, 0.945>}}, ''then'' it means that I've somehow managed to fix things! Whew.
+
+Note that hex values should '''never''' have a {{code|#}} prefixing them, or havoc will follow.
+
+— [[User:Gwyneth Llewelyn|Gwyneth Llewelyn]] ([[User talk:Gwyneth Llewelyn|talk]]) 10:20, 14 October 2023 (PDT)
