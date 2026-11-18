@@ -1,0 +1,82 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "sendchat",
+  "kind": "behaviour",
+  "title": "@sendchat",
+  "summary": "Prevents the user from talking in public chat: channel-0 messages become \"...\", except short emotes, and gestures' chat steps are filtered too.",
+  "aliases": [],
+  "categories": ["Chat"],
+  "related": ["emote", "redirchat", "sendchannel", "chatshout", "chatnormal", "chatwhisper", "sendgesture", "recvchat"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "755-766"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "1092-1098"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2453-2503"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llgesturemgr.cpp", "lines": "1063-1085"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewergesture.cpp", "lines": "130-142"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llchatbar.cpp", "lines": "440-446"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llchatbar.cpp", "lines": "745-760"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "7155-7158"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llstartup.cpp", "lines": "510"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llchatbar.cpp", "lines": "105-116"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llchatbar.cpp", "lines": "990-1003"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2976-3030"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "395-398"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@sendchat=n</code> gags the avatar in local chat. Messages typed on channel 0 are replaced by <code>...</code>. Emotes still go out, but only their first sentence, up to 20 characters, and only if they contain no quote-like characters.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sendchat=&lt;y|n&gt;</code></pre>
+
+<h2>Specification</h2>
+<p>For channel-0 text from the chat bar, after gesture-trigger substitution, the viewer applies <code>crunchEmote(text, 20)</code>:</p>
+<ul>
+<li><strong>Emotes</strong> (<code>/me …</code>, <code>/me'…</code>; Marine also accepts <code>:pose</code>): if the text contains <code>"</code>, <code>''</code>, <code>(</code>, <code>)</code>, <code>" -"</code>, <code>"- "</code>, <code>*</code>, <code>=</code>, <code>^</code>, <code>_</code> or <code>~</code>, it becomes <code>...</code>. Otherwise it is cut after the first <code>.</code> and to 20 characters, unless <a href="emote.html">@emote</a> is set by any object.</li>
+<li><strong>Text starting with <code>/</code></strong> (gesture triggers and the like): kept if 7 characters or fewer (for example <code>/ao off</code>), otherwise <code>...</code>.</li>
+<li><strong>Out-of-character text</strong> <code>((…))</code>: kept only if the OOC bypass is enabled (never in Marine's viewer).</li>
+<li><strong>Everything else</strong> becomes <code>...</code>.</li>
+</ul>
+<p>The resulting text, including a bare <code>...</code>, is said on channel 0. If the text was a gesture trigger that collapsed to <code>...</code>, nothing is said.</p>
+<p>Also, while <code>@sendchat</code> is active:</p>
+<ul>
+<li>chat on <code>DEBUG_CHANNEL</code> (2147483647) is dropped, to close a loophole;</li>
+<li>chat steps in gestures are filtered the same way, unless the step's text starts with <code>/</code> followed by a digit (a channel message); old-style gesture chat output and gestures picked from the chat bar's gesture list don't send their chat;</li>
+<li><code>llDialog</code> buttons that would reply on channel 0 do nothing.</li>
+</ul>
+
+<h2>Caveats</h2>
+<ul>
+<li>Bystanders see the avatar say <code>...</code>; it isn't silent.</li>
+<li>When <a href="redirchat.html">@redirchat</a> is also active, the truncation is skipped and the full text goes to the redirect channels instead (channel 0 gets nothing).</li>
+<li>Whisper/shout volume is controlled separately by <a href="chatwhisper.html">@chatwhisper</a>, <a href="chatnormal.html">@chatnormal</a>, <a href="chatshout.html">@chatshout</a>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@sendchat=n");            // gagged, short emotes only
+llOwnerSay("@sendchat=n,emote=add");  // gagged, full-length emotes allowed</code></pre>
+
+<h2>Notes</h2>
+<p>Spec discrepancy: the spec says that typed text is "discarded" and that emotes and slash messages are truncated to 30 and 15 characters. The code sends <code>...</code> in place of normal text, truncates emotes to 20 characters (after the first period), and turns slash-messages longer than 7 characters into <code>...</code>.</p>
+
+<h2>See also</h2>
+<ul><li><a href="emote.html">@emote</a>, <a href="redirchat.html">@redirchat</a>, <a href="sendchannel.html">@sendchannel</a>, <a href="sendgesture.html">@sendgesture</a>, <a href="recvchat.html">@recvchat</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Marine: chat bar crunch at llfloaterimnearbychat.cpp:761-766. DEBUG_CHANNEL block at 1094-1098. <code>crunchEmote</code> at RRInterface.cpp:2453-2503. <code>sCanOoc</code> is forced to <code>FALSE</code> in llstartup.cpp:510 (reading the <code>RestrainedLoveCanOoc</code> setting is commented out).</li>
+<li>Gestures: llgesturemgr.cpp:1072-1077 (chat step), llviewergesture.cpp:135, llchatbar.cpp:749. Dialogs: llviewermessage.cpp:7156.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL reads <code>RestrainedLoveCanOoc</code>, so <code>((OOC))</code> chat can be allowed, and offers <code>RestrainedLoveUntruncatedEmotes</code> to disable emote truncation.</li>
+<li>CoolVL's <code>crunchEmote</code> doesn't treat MU-style <code>:pose</code> text as an emote.</li>
+</ul>

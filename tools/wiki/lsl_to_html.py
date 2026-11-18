@@ -1042,7 +1042,7 @@ def run_mode(ex, a):
     tm = {"god": "LSL Generic/god", "request": "LSL Generic/request", "pre-release": "LSL Generic/pre-release",
           "rc": "LSL Generic/RC", "preview": "LSL Generic/preview"}
     if mode in tm:
-        ex.invoke(tm[mode], {"text": a.s("mode_text")})
+        ex.vars["_notice"] = ex.V("_notice") + ex.invoke(tm[mode], {"text": a.s("mode_text")})
     elif mode == "user":
         ex.vars["moded"] = "u" + ex.V("moded")
     if a.s("deprecated"):
@@ -1321,7 +1321,7 @@ PAGE_BUILDERS = {"LSL Function": build_function, "LSL Function/Headless": build_
 
 def make_page_override(tname, builder):
     def fn(ex, a):
-        if ex.depth > 1 or ex.doc is not None:
+        if a.frame.title != ex.page_title or ex.doc is not None:
             # nested use (e.g. a constant page transcluded into another page): ignore
             return ""
         builder(ex, a)
@@ -1331,3 +1331,649 @@ def make_page_override(tname, builder):
 
 for _n, _b in PAGE_BUILDERS.items():
     OVERRIDES[norm_title(_n)] = make_page_override(_n, _b)
+
+
+# --------------------------------------------------------------------------
+# Wikitext -> HTML
+# --------------------------------------------------------------------------
+
+SRC_TAGS = set("b i u s strike del ins code tt var kbd samp sup sub small big span div p br hr table tr td th "
+               "caption thead tbody tfoot ul ol li dl dt dd h1 h2 h3 h4 h5 h6 blockquote center font cite abbr "
+               "em strong q dfn wbr bdi".split())
+ALLOWED = set("p h2 h3 h4 ul ol li dl dt dd table thead tbody tr th td pre code a strong em b i sup sub br hr "
+              "blockquote kbd var span".split())
+BLOCK = {"p", "h2", "h3", "h4", "ul", "ol", "dl", "table", "pre", "blockquote", "hr", "div", "li", "dt", "dd"}
+ROW_RE = re.compile(r"\x01ROW\x02(.*?)\x01", re.S)
+CODE_LANGS = {"lsl": "lsl", "lsl2": "lsl", "lsl3": "lsl", "json": "json", "cpp": "cpp", "c++": "cpp", "c": "cpp"}
+
+
+def do_quotes(line):
+    arr = re.split(r"(''+)", line)
+    if len(arr) == 1:
+        return line
+    nb = ni = 0
+    for i in range(1, len(arr), 2):
+        ln = len(arr[i])
+        if ln == 4:
+            arr[i - 1] += "'"
+            arr[i] = "'''"
+        elif ln > 5:
+            arr[i - 1] += "'" * (ln - 5)
+            arr[i] = "'''''"
+        ln = len(arr[i])
+        if ln == 2:
+            ni += 1
+        elif ln == 3:
+            nb += 1
+        elif ln == 5:
+            ni += 1
+            nb += 1
+    if nb % 2 == 1 and ni % 2 == 1:
+        fs = fm = fsp = None
+        for i in range(1, len(arr), 2):
+            if len(arr[i]) == 3:
+                x1, x2 = arr[i - 1][-1:], arr[i - 1][-2:-1]
+                if x1 == " ":
+                    fsp = fsp or i
+                elif x2 == " ":
+                    fs = fs or i
+                else:
+                    fm = fm or i
+        k = fs or fm or fsp
+        if k:
+            arr[k] = "''"
+            arr[k - 1] += "'"
+    state, buf, out = "", "", []
+    for i, r in enumerate(arr):
+        if i % 2 == 0:
+            if state == "both":
+                buf += r
+            else:
+                out.append(r)
+            continue
+        ln = len(r)
+        if ln == 2:
+            if state == "i":
+                out.append("</i>"); state = ""
+            elif state == "bi":
+                out.append("</i>"); state = "b"
+            elif state == "ib":
+                out.append("</b></i><b>"); state = "b"
+            elif state == "both":
+                out.append("<b><i>" + buf + "</i>"); state = "b"
+            else:
+                out.append("<i>"); state += "i"
+        elif ln == 3:
+            if state == "b":
+                out.append("</b>"); state = ""
+            elif state == "bi":
+                out.append("</i></b><i>"); state = "i"
+            elif state == "ib":
+                out.append("</b>"); state = "i"
+            elif state == "both":
+                out.append("<i><b>" + buf + "</b>"); state = "i"
+            else:
+                out.append("<b>"); state += "b"
+        elif ln == 5:
+            if state == "b":
+                out.append("</b><i>"); state = "i"
+            elif state == "i":
+                out.append("</i><b>"); state = "b"
+            elif state == "bi":
+                out.append("</i></b>"); state = ""
+            elif state == "ib":
+                out.append("</b></i>"); state = ""
+            elif state == "both":
+                out.append("<i><b>" + buf + "</b></i>"); state = ""
+            else:
+                buf = ""; state = "both"
+    if state in ("b", "ib"):
+        out.append("</b>")
+    if state in ("i", "bi", "ib"):
+        out.append("</i>")
+    if state == "bi":
+        out.append("</b>")
+    if state == "both" and buf:
+        out.append("<b><i>" + buf + "</i></b>")
+    return "".join(out)
+
+
+def escape_text(t):
+    def rep(m):
+        if m.group(1):
+            tag = re.match(r"</?([a-zA-Z0-9]+)", m.group(1)).group(1).lower()
+            if tag in SRC_TAGS:
+                return m.group(1)
+            return html.escape(m.group(1), quote=False)
+        return "&lt;" if m.group(0) == "<" else "&gt;"
+    t = re.sub(r"(</?[a-zA-Z][a-zA-Z0-9]*(?:\s[^<>]*)?/?>)|[<>]", rep, t)
+    t = re.sub(r"&(?!#\d+;|#x[0-9a-fA-F]+;|[a-zA-Z][a-zA-Z0-9]*;)", "&amp;", t)
+    return t
+
+
+class Renderer:
+    def __init__(self, local_map, self_file, ex):
+        self.local = local_map        # norm title -> filename
+        self.self_file = self_file
+        self.ex = ex
+        self.tokens = []
+        self.categories = []
+        self.links = []               # local filenames linked
+
+    # ---- links -------------------------------------------------------------
+    def tok(self, h):
+        self.tokens.append(h)
+        return "\x7fL%d\x7f" % (len(self.tokens) - 1)
+
+    def resolve(self, target):
+        t = target.strip().lstrip(":").strip()
+        anchor = ""
+        if "#" in t:
+            t, anchor = t.split("#", 1)
+        t = t.strip()
+        if not t:
+            return None
+        if ":" in t:
+            pre, rest = t.split(":", 1)
+            pl = pre.strip().lower()
+            if pl in ("wikipedia", "wp", "w"):
+                return "https://en.wikipedia.org/wiki/" + urllib.parse.quote(rest.strip().replace(" ", "_"), safe="/:()!,'*;@$-._~")
+            if pl in ("jira",):
+                return "https://jira.secondlife.com/browse/" + rest.strip()
+        nt = norm_title(t)
+        if nt in self.local:
+            f = self.local[nt]
+            self.links.append(f)
+            return f + ("#" + anchor.replace(" ", "_") if anchor else "")
+        return wiki_url(nt, anchor)
+
+    def ilink(self, m):
+        target, label, trail = m.group(1), m.group(2), m.group(3) or ""
+        raw = target.strip()
+        if not raw:
+            return m.group(0)
+        colon = raw.startswith(":")
+        t = raw.lstrip(":").strip()
+        pl = t.split(":", 1)[0].strip().lower() if ":" in t else ""
+        if pl in ("image", "file", "media") and not colon:
+            return ""
+        if pl == "category" and not colon:
+            self.categories.append(t.split(":", 1)[1].strip())
+            return ""
+        if label is None:
+            text = t
+        elif label.strip() == "":
+            text = re.sub(r"^[^:]*:|\s*\(.*\)$", "", t)
+        else:
+            text = label
+        text = do_quotes(text) + trail
+        href = self.resolve(t)
+        if href is None:
+            return text
+        return self.tok('<a href="%s">%s</a>' % (html.escape(href), text))
+
+    def elink(self, m):
+        url, label = m.group(1), m.group(2)
+        text = do_quotes(label.strip()) if label and label.strip() else url
+        return self.tok('<a href="%s">%s</a>' % (html.escape(html.unescape(url)), text))
+
+    def blink(self, m):
+        url = m.group(1)
+        trail = ""
+        while url and url[-1] in ".,;:!?)'":
+            trail = url[-1] + trail
+            url = url[:-1]
+        return self.tok('<a href="%s">%s</a>' % (html.escape(html.unescape(url)), url)) + trail
+
+    # ---- tables -------------------------------------------------------------
+    def tables(self, text):
+        out = []
+        stack = []   # per table: dict(cell=None|'td'|'th', tr=False, indent=n)
+        for line in text.split("\n"):
+            s = line.strip()
+            m = re.match(r"^(:*)\s*\{\|(.*)$", s)
+            if m:
+                stack.append(dict(cell=None, tr=False, indent=len(m.group(1))))
+                out.append("<dl><dd>" * len(m.group(1)) + "<table>")
+                continue
+            if not stack:
+                out.append(line)
+                continue
+            st = stack[-1]
+            if s.startswith("|}"):
+                o = ""
+                if st["cell"]:
+                    o += "</%s>" % st["cell"]
+                if st["tr"]:
+                    o += "</tr>"
+                o += "</table>" + "</dd></dl>" * st["indent"]
+                stack.pop()
+                out.append(o + s[2:])
+                continue
+            if s.startswith("|-"):
+                o = ""
+                if st["cell"]:
+                    o += "</%s>" % st["cell"]
+                if st["tr"]:
+                    o += "</tr>"
+                st["cell"] = None
+                st["tr"] = True
+                out.append(o + "<tr>")
+                continue
+            if s.startswith("|+"):
+                o = ""
+                if st["cell"]:
+                    o += "</%s>" % st["cell"]
+                    st["cell"] = None
+                out.append(o + "<caption>" + self.cell_content(s[2:]) + "</caption>")
+                continue
+            if s[:1] in ("|", "!"):
+                first = s[0]
+                body = s[1:]
+                cells = re.split(r"\|\||!!", body) if first == "!" else body.split("||")
+                o = ""
+                for c in cells:
+                    if st["cell"]:
+                        o += "</%s>" % st["cell"]
+                    if not st["tr"]:
+                        o += "<tr>"
+                        st["tr"] = True
+                    tag = "th" if first == "!" else "td"
+                    st["cell"] = tag
+                    attrs = ""
+                    content = c
+                    if "|" in c:
+                        a, b = c.split("|", 1)
+                        if "[[" not in a and "\x7f" not in a and "{{" not in a:
+                            content = b
+                            span = re.findall(r"(colspan|rowspan)\s*=\s*[\"']?(\d+)", a, re.I)
+                            attrs = "".join(' %s="%s"' % (k.lower(), v) for k, v in span)
+                    o += "<%s%s>%s" % (tag, attrs, content)
+                out.append(o)
+                continue
+            out.append(line)
+        while stack:
+            st = stack.pop()
+            o = ""
+            if st["cell"]:
+                o += "</%s>" % st["cell"]
+            if st["tr"]:
+                o += "</tr>"
+            out.append(o + "</table>" + "</dd></dl>" * st["indent"])
+        return "\n".join(out)
+
+    def cell_content(self, c):
+        if "|" in c:
+            a, b = c.split("|", 1)
+            if "[[" not in a:
+                return b
+        return c
+
+    # ---- rows ---------------------------------------------------------------
+    def rows(self, text, force_list=False):
+        pieces = ROW_RE.split(text)
+        out = []
+        depth = 0
+        for i, p in enumerate(pieces):
+            if i % 2 == 0:
+                for m in re.finditer(r"(?m)^\s*(\{\||\|\})", p):
+                    depth += 1 if m.group(1) == "{|" else -1
+                    depth = max(depth, 0)
+                out.append(p)
+                continue
+            c = (p.split("\x02") + ["", "", "", ""])[:4]
+            c = [x.strip() for x in c]
+            desc = " ".join(x for x in (c[2], c[3]) if x)
+            if depth and not force_list:
+                out.append("\n|-\n| %s\n| %s\n| %s\n" % (c[0], c[1], desc))
+            else:
+                item = " ".join(x for x in (c[0], c[1]) if x)
+                if desc:
+                    item = (item + " – " + desc) if item else desc
+                item = item.replace("\n", " ")
+                if item.strip():
+                    out.append("\n* " + item + "\n")
+        return "".join(out)
+
+    # ---- block levels -------------------------------------------------------
+    OPEN_RE = re.compile(r"<(?:table|h[1-6]|tr|p|ul|ol|dl|li|caption)\b|</(?:tr|td|th)>", re.I)
+    CLOSE_RE = re.compile(r"</(?:table|h[1-6]|p|ul|ol|dl|li|caption)>|<(?:td|th)\b|</?(?:blockquote|div|center)\b|<hr|\x7fUNIQ-block-", re.I)
+
+    def blocks(self, text):
+        out = []
+        stack = []        # list of [char, itemtag]
+        section = ""      # '', 'p', 'pre'
+        in_block = False
+
+        def close_para():
+            nonlocal section
+            if section == "p":
+                out.append("</p>")
+            elif section == "pre":
+                out.append("</code></pre>")
+            section = ""
+
+        def open_list(c):
+            if c == "*":
+                stack.append(["*", "li"]); return "<ul><li>"
+            if c == "#":
+                stack.append(["#", "li"]); return "<ol><li>"
+            if c == ";":
+                stack.append([";", "dt"]); return "<dl><dt>"
+            stack.append([":", "dd"]); return "<dl><dd>"
+
+        def close_list():
+            c, it = stack.pop()
+            return "</%s></%s>" % (it, {"*": "ul", "#": "ol"}.get(c, "dl"))
+
+        def next_item(c):
+            top = stack[-1]
+            if c in "*#":
+                return "</li><li>"
+            new = "dt" if c == ";" else "dd"
+            o = "</%s><%s>" % (top[1], new)
+            top[1] = new
+            return o
+
+        def same(a, b):
+            return a == b or (a in ";:" and b in ";:")
+
+        for line in text.split("\n"):
+            m = re.match(r"^([*#:;]+)", line)
+            if m and not line.startswith(":\x7f") or (m and True):
+                pass
+            if m:
+                prefix = m.group(1)
+                rest = line[len(prefix):]
+                close_para()
+                k = 0
+                while k < len(stack) and k < len(prefix) and same(stack[k][0], prefix[k]):
+                    k += 1
+                o = ""
+                if k == len(prefix) == len(stack):
+                    o += next_item(prefix[-1])
+                else:
+                    while len(stack) > k:
+                        o += close_list()
+                    if len(prefix) <= k and k > 0:
+                        o += next_item(prefix[k - 1])
+                    for c in prefix[k:]:
+                        o += open_list(c)
+                if prefix[-1] == ";":
+                    mm = self.find_colon(rest)
+                    if mm is not None:
+                        term, defn = rest[:mm], rest[mm + 1:]
+                        stack[-1][1] = "dd"
+                        rest = term + "</dt><dd>" + defn
+                out.append(o + rest.strip())
+                continue
+            o = ""
+            while stack:
+                o += close_list()
+            if o:
+                out.append(o)
+            t = line
+            om, cm = self.OPEN_RE.search(t), self.CLOSE_RE.search(t)
+            if om or cm:
+                close_para()
+                in_block = not cm
+                out.append(t)
+                continue
+            if in_block:
+                out.append(t)
+                continue
+            if t.startswith(" ") and (section == "pre" or t.strip()):
+                if section != "pre":
+                    close_para()
+                    out.append('<pre><code class="language-text">')
+                    section = "pre"
+                out.append(t[1:])
+                continue
+            if not t.strip():
+                close_para()
+                continue
+            if section != "p":
+                close_para()
+                out.append("<p>")
+                section = "p"
+            out.append(t)
+        close_para()
+        o = ""
+        while stack:
+            o += close_list()
+        out.append(o)
+        # join: inside pre keep newlines, elsewhere newline is fine too
+        return "\n".join(out)
+
+    @staticmethod
+    def find_colon(s):
+        depth = 0
+        i = 0
+        while i < len(s):
+            if s.startswith("\x7fL", i):
+                j = s.index("\x7f", i + 1)
+                i = j + 1
+                continue
+            if s[i] == "<":
+                depth += 1
+            elif s[i] == ">":
+                depth -= 1
+            elif s[i] == ":" and depth <= 0:
+                return i
+            i += 1
+        return None
+
+    # ---- markers ------------------------------------------------------------
+    @staticmethod
+    def restore_markers(h):
+        def rep(m):
+            tag, attrs, content = MARKERS[int(m.group(2))]
+            if tag in ("syntaxhighlight", "source"):
+                lm = re.search(r"lang\s*=\s*[\"']?([\w+#-]+)", attrs or "")
+                lang = CODE_LANGS.get(lm.group(1).lower(), "text") if lm else "lsl"
+                code = content.strip("\n")
+                if re.search(r"\binline\b", attrs or ""):
+                    return "<code>%s</code>" % html.escape(code, quote=False)
+                return '<pre><code class="language-%s">%s</code></pre>' % (lang, html.escape(code, quote=False))
+            if tag == "pre":
+                code = html.unescape(content).strip("\n")
+                return '<pre><code class="language-text">%s</code></pre>' % html.escape(code, quote=False)
+            if tag == "math":
+                return "<code>%s</code>" % html.escape(content, quote=False)
+            return html.escape(html.unescape(content), quote=False)
+        for _ in range(5):
+            n = MARKER_RE.sub(rep, h)
+            if n == h:
+                break
+            h = n
+        return h
+
+    # ---- main ----------------------------------------------------------------
+    def render(self, text, mode="section", force_list=False):
+        if not text or not text.strip():
+            return ""
+        text = text.replace("\r\n", "\n")
+        # <ref> footnotes
+        def ref(m):
+            body = m.group(2)
+            nm = re.search(r'name\s*=\s*"?([^"/>]+)', m.group(1) or "")
+            handle = ("ref:" + nm.group(1).strip()) if nm else ""
+            return tpl_footnote(self.ex, _Static({"1": body or "", "handle": handle}))
+        text = re.sub(r"<ref(\s[^>]*)?>(.*?)</ref>", ref, text, flags=re.S | re.I)
+        def ref_reuse(m):
+            nm = re.search(r'name\s*=\s*"?([^"/>]+)', m.group(1) or "")
+            return tpl_footnote(self.ex, _Static({"handle": ("ref:" + nm.group(1).strip()) if nm else ""}))
+        text = re.sub(r"<ref(\s[^>]*)/>", ref_reuse, text, flags=re.I)
+        text = re.sub(r"</?references\s*/?>", "", text, flags=re.I)
+        text = self.rows(text, force_list)
+        text = re.sub(r"__[A-Z]+__", "", text)
+        text = escape_text(text)
+        text = self.tables(text)
+        # headings
+        def head(m):
+            a, body, b = m.group(1), m.group(2), m.group(3)
+            n = min(len(a), len(b), 6)
+            body = a[n:] + body + b[:len(b) - n]
+            return "<h%d>%s</h%d>" % (n, body.strip(), n)
+        text = re.sub(r"(?m)^(=+)(.+?)(=+)[ \t]*$", head, text)
+        text = re.sub(r"(?m)^-{4,}", "<hr>", text)
+        link_re = re.compile(r"\[\[([^\[\]|]*)(?:\|((?:[^\[\]]|\[(?!\[)|\](?!\]))*))?\]\]([a-z]*)")
+        for _ in range(4):
+            n = link_re.sub(self.ilink, text)
+            if n == text:
+                break
+            text = n
+        text = "\n".join(do_quotes(l) for l in text.split("\n"))
+        text = re.sub(r"\[((?:https?|ftp)://[^\s\]<>\"\x7f]+|mailto:[^\s\]\x7f]+)(?:[ \t]+([^\]\n]*))?\]", self.elink, text)
+        text = re.sub(r"(?<![\w/\"=\x7f;])((?:https?|ftp)://[^\s<>\[\]\"\x7f]+)", self.blink, text)
+        text = self.blocks(text)
+        for _ in range(5):
+            n = re.sub(r"\x7fL(\d+)\x7f", lambda m: self.tokens[int(m.group(1))], text)
+            if n == text:
+                break
+            text = n
+        text = self.restore_markers(text)
+        return sanitize(text, mode)
+
+
+def _split_parent(block):
+    p = block.parent
+    if p is None or p.name != "p":
+        return False
+    soup_new = BeautifulSoup("", "html.parser")
+    before = soup_new.new_tag("p")
+    after = soup_new.new_tag("p")
+    seen = False
+    for c in list(p.contents):
+        if c is block:
+            seen = True
+            continue
+        (after if seen else before).append(c.extract())
+    block.extract()
+    p.insert_before(before)
+    p.insert_before(block)
+    p.insert_before(after)
+    p.decompose()
+    return True
+
+
+def sanitize(h, mode="section"):
+    soup = BeautifulSoup(h, "html.parser")
+    for c in soup.find_all(string=lambda x: isinstance(x, Comment)):
+        c.extract()
+    for t in soup.find_all(True):
+        if t.decomposed:
+            continue
+        st = (t.get("style") or "").replace(" ", "").lower()
+        cls = t.get("class") or []
+        if "display:none" in st or "hidden-text" in cls:
+            t.decompose()
+    for t in soup.find_all(True):
+        if t.decomposed:
+            continue
+        name = t.name
+        if re.fullmatch(r"h[1-6]", name):
+            lv = int(name[1])
+            if mode == "section":
+                lv = min(4, max(3, lv + 1))
+            elif mode == "freeform":
+                lv = min(4, max(2, lv))
+            else:
+                lv = min(4, max(2, lv))
+            t.name = "h%d" % lv
+        elif name in ("tt", "samp"):
+            t.name = "code"
+        elif name in ("cite", "dfn"):
+            t.name = "i"
+        elif name == "strong" and "error" in (t.get("class") or []):
+            pass
+        elif name == "img":
+            t.decompose()
+            continue
+        elif name == "caption":
+            t.name = "p"
+            strong = soup.new_tag("strong")
+            for c in list(t.contents):
+                strong.append(c.extract())
+            t.append(strong)
+            tbl = t.find_parent("table")
+            if tbl is not None:
+                t.extract()
+                tbl.insert_before(t)
+        elif name == "tfoot":
+            t.name = "tbody"
+        if t.name not in ALLOWED or t.name == "span":
+            t.unwrap()
+            continue
+        keep = {}
+        if t.name == "a" and t.get("href"):
+            keep["href"] = t["href"]
+        if t.name == "code" and t.get("class"):
+            c = [x for x in t["class"] if x.startswith("language-")]
+            if c:
+                keep["class"] = c[0]
+        if t.name in ("td", "th"):
+            for k in ("colspan", "rowspan"):
+                if t.get(k):
+                    keep[k] = t[k]
+        t.attrs = keep
+    # blocks inside <p>
+    changed = True
+    while changed:
+        changed = False
+        for b in soup.find_all(["pre", "table", "ul", "ol", "dl", "blockquote", "h2", "h3", "h4", "p", "hr"]):
+            if b.parent is not None and b.parent.name == "p":
+                if _split_parent(b):
+                    changed = True
+                    break
+    # empty paragraphs / list items
+    for p in soup.find_all(["p", "blockquote"]):
+        if not p.get_text(strip=True) and not p.find(["code", "a", "pre", "table", "hr"]):
+            p.decompose()
+    for br in soup.find_all("br"):
+        par = br.parent
+        # trailing <br> at the end of a block
+        nxt = br.next_sibling
+        while nxt is not None and isinstance(nxt, NavigableString) and not nxt.strip():
+            nxt = nxt.next_sibling
+        if nxt is None and par is not None and par.name in ("p", "li", "dd", "td", "th", "[document]"):
+            br.decompose()
+    # wrap loose top-level inline content
+    top = list(soup.contents)
+    run = []
+    def flush():
+        if any((isinstance(x, NavigableString) and x.strip()) or isinstance(x, Tag) for x in run):
+            p = soup.new_tag("p")
+            run[0].insert_before(p)
+            for x in run:
+                p.append(x.extract())
+            # strip leading/trailing whitespace
+            if p.contents and isinstance(p.contents[0], NavigableString):
+                p.contents[0].replace_with(p.contents[0].lstrip())
+            if p.contents and isinstance(p.contents[-1], NavigableString):
+                p.contents[-1].replace_with(p.contents[-1].rstrip())
+            if not p.get_text(strip=True) and not p.find(["a", "code"]):
+                p.decompose()
+        run.clear()
+    for x in top:
+        if isinstance(x, Tag) and x.name in BLOCK:
+            flush()
+        else:
+            run.append(x)
+    flush()
+    out = str(soup)
+    out = re.sub(r"\n{3,}", "\n\n", out)
+    return out.strip()
+
+
+def plain(h):
+    return re.sub(r"\s+", " ", BeautifulSoup(h, "html.parser").get_text(" ")).strip()
+
+
+def first_sentence(text):
+    text = text.strip()
+    m = re.match(r"(.{15,}?[.!?])(\s|$)", text)
+    s = m.group(1) if m else text
+    if len(s) > 400:
+        s = s[:397].rstrip() + "..."
+    return s

@@ -1,0 +1,104 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "getcam_fov",
+  "kind": "query",
+  "title": "@getcam_fov",
+  "summary": "Replies with the camera's current default vertical field of view, in radians.",
+  "aliases": [],
+  "categories": [
+    "Camera",
+    "Query"
+  ],
+  "related": [
+    "setcam_fov",
+    "setcam_fovmin",
+    "setcam_fovmax",
+    "getcam_fovmin",
+    "getcam_fovmax"
+  ],
+  "status": [
+    "experimental"
+  ],
+  "forms": [
+    "=<channel>"
+  ],
+  "options": [],
+  "flags": [
+    "experimental"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "315"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3424-3446, 3747-3755"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvcommon.h",
+      "lines": "339-343"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@getcam_fov=&lt;channel&gt;</code> replies with the viewer camera's default field of view (the value the zoom controls and <a href="setcam_fov.html">@setcam_fov</a> change), in radians with three decimals. The viewer's normal default is 60 degrees, i.e. <code>1.047</code>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getcam_fov=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>channel</var></dt>
+<dd>Positive integer chat channel for the reply (channel 0 is accepted only from the RLVa console; <code>DEBUG_CHANNEL</code> is refused).</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>A decimal number in radians, formatted with <code>%.3f</code>.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>It reports <code>LLViewerCamera::getDefaultFOV()</code>, the user's zoom setting. <span class="unverified">Temporary zoom effects (for example the viewer's zoom key while held) may not be reflected.</span></li>
+<li>Takes no option; any option fails with an option error, but an empty reply is still sent so a listening script is not left waiting.</li>
+<li>Experimental: the command exists only when the <code>RLVaExperimentalCommands</code> debug setting (default on) was enabled at startup.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer CH = 5151;
+default
+{
+    state_entry()
+    {
+        llListen(CH, "", llGetOwner(), "");
+        llOwnerSay("@getcam_fov=" + (string)CH);
+    }
+    listen(integer c, string n, key id, string msg)
+    {
+        llOwnerSay("getcam_fov: '" + msg + "'");
+    }
+}</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 315 as an <code>RlvReplyProcessor</code> with <code>BHVR_EXPERIMENTAL</code>.</li>
+<li>Handler: <code>rlvhandler.cpp</code> 3747-3755. Reply dispatch for processor-based queries: <code>rlvhandler.cpp</code> 3424-3446 (the reply is sent even when the handler fails).</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="setcam_fov.html">@setcam_fov</a>, <a href="setcam_fovmin.html">@setcam_fovmin</a>, <a href="setcam_fovmax.html">@setcam_fovmax</a>, <a href="getcam_fovmin.html">@getcam_fovmin</a>, <a href="getcam_fovmax.html">@getcam_fovmax</a></li>
+</ul>

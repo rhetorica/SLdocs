@@ -1,0 +1,88 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "adjustheight",
+  "kind": "force",
+  "title": "@adjustheight",
+  "summary": "Sets the avatar's hover height, either as a direct offset in centimetres or computed from a reference pelvis-to-foot distance.",
+  "aliases": [],
+  "categories": [
+    "Avatar"
+  ],
+  "related": [
+    "getheightoffset"
+  ],
+  "status": [],
+  "forms": [
+    "=force"
+  ],
+  "options": [
+    "float (cm)",
+    "float;float[;float]"
+  ],
+  "flags": [],
+  "since": "RLVa-1.5.0",
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "288"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2862-2881"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "1113-1130"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "note": "User's command table for RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@adjustheight</code> sets the avatar's hover-height offset (the same value as <em>Edit &gt; Hover height</em>, saved per account in <code>AvatarHoverOffsetZ</code>). It's a force-only command.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@adjustheight:&lt;offset_cm&gt;=force
+@adjustheight:&lt;ref_pelvis_to_foot&gt;;&lt;scale&gt;[;&lt;offset_m&gt;]=force</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt>One value: <var>offset_cm</var></dt>
+<dd>The hover offset in <strong>centimetres</strong>. It's divided by 100.</dd>
+<dt>Two or three values: <var>ref_pelvis_to_foot</var>;<var>scale</var>[;<var>offset_m</var>]</dt>
+<dd>The hover is computed as <code>(ref_pelvis_to_foot - current_pelvis_to_foot) * scale + offset_m</code>, in metres. This lets furniture that was tuned for one avatar size compensate for the sitter's actual size. <var>offset_m</var> defaults to 0 and, unlike the one-value form, is <em>not</em> divided by 100.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>The result is clamped to the viewer's hover limits (<code>MIN_HOVER_Z</code>..<code>MAX_HOVER_Z</code>).</li>
+<li>In a region without hover-height support, when using server bakes, the command fails with "disabled" (<code>RLV_RET_FAILED_DISABLED</code>).</li>
+<li>An empty option or a non-numeric value fails with an option error. Four or more values are invalid too.</li>
+<li>The value persists: it's written to the per-account setting and isn't restored automatically.</li>
+<li>There's no restriction to stop the user changing it back.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@adjustheight:-5=force");          // lower by 5 cm
+llOwnerSay("@adjustheight:1.1;1.0;0.02=force"); // match a 1.1 m reference</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered as <code>RlvBehaviourInfo("adjustheight", RLV_BHVR_ADJUSTHEIGHT, RLV_TYPE_FORCE)</code> (rlvhelper.cpp:288). It's handled in the legacy switch (rlvhandler.cpp:2862-2881, comment "RLVa-1.5.0").</li>
+<li>The option is parsed by <code>RlvCommandOptionAdjustHeight</code> (rlvhelper.cpp:1113-1130), which splits on <code>;</code> and uses <code>LLStringUtil::convertToF32</code>.</li>
+</ul>
+
+<h2>See also</h2>
+<ul><li><a href="getheightoffset.html">@getheightoffset</a></li></ul>

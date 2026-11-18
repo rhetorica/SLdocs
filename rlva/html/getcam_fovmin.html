@@ -1,0 +1,117 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "getcam_fovmin",
+  "kind": "query",
+  "title": "@getcam_fovmin",
+  "summary": "Replies with the active minimum field of view imposed by @setcam_fovmin (or @camzoommin), or an empty string.",
+  "aliases": [],
+  "categories": [
+    "Camera",
+    "Query"
+  ],
+  "related": [
+    "setcam_fovmin",
+    "getcam_fovmax",
+    "getcam_fov",
+    "camzoommin",
+    "setcam"
+  ],
+  "status": [
+    "experimental"
+  ],
+  "forms": [
+    "=<channel>"
+  ],
+  "options": [],
+  "flags": [
+    "experimental"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "316"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3424-3446, 3707-3716"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "213-214, 226-227"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3718-3745"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvcommon.h",
+      "lines": "339-343"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@getcam_fovmin=&lt;channel&gt;</code> replies with the minimum field of view, in radians, currently enforced through <a href="setcam_fovmin.html">@setcam_fovmin</a>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getcam_fovmin=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>channel</var></dt>
+<dd>Positive integer chat channel for the reply (channel 0 is accepted only from the RLVa console; <code>DEBUG_CHANNEL</code> is refused).</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>The effective modifier value with three decimals, or an empty string. With several objects the largest minimum wins.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The deprecated <a href="camzoommax.html">@camzoommax</a>/<a href="camzoommin.html">@camzoommin</a> are implemented as semi-synonyms that write <code>DEFAULT_FIELD_OF_VIEW / multiplier</code> into the FOV min/max modifiers, so their effect shows up here too (in radians, not as a multiplier). <code>@camzoommin</code> feeds the FOV <em>minimum</em>.</li>
+<li>While an object holds <a href="setcam.html">@setcam</a>, only values set by that object are reported.</li>
+<li>Takes no option; any option fails with an option error, but an empty reply is still sent so a listening script is not left waiting.</li>
+<li>Experimental: the command exists only when the <code>RLVaExperimentalCommands</code> debug setting (default on) was enabled at startup.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer CH = 5151;
+default
+{
+    state_entry()
+    {
+        llListen(CH, "", llGetOwner(), "");
+        llOwnerSay("@getcam_fovmin=" + (string)CH);
+    }
+    listen(integer c, string n, key id, string msg)
+    {
+        llOwnerSay("getcam_fovmin: '" + msg + "'");
+    }
+}</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 316 as an <code>RlvReplyProcessor</code> with <code>BHVR_EXPERIMENTAL</code>.</li>
+<li>Handler: <code>rlvhandler.cpp</code> 3707-3716. Reply dispatch for processor-based queries: <code>rlvhandler.cpp</code> 3424-3446 (the reply is sent even when the handler fails).</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="setcam_fovmin.html">@setcam_fovmin</a>, <a href="getcam_fovmax.html">@getcam_fovmax</a>, <a href="getcam_fov.html">@getcam_fov</a>, <a href="camzoommin.html">@camzoommin</a>, <a href="setcam.html">@setcam</a></li>
+</ul>

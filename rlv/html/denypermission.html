@@ -1,0 +1,45 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "denypermission",
+  "kind": "behaviour",
+  "title": "@denypermission",
+  "summary": "Deprecated and removed: once made the viewer auto-decline attach and take-control permission requests; neither client implements it any more.",
+  "aliases": [],
+  "categories": ["Permissions"],
+  "related": ["acceptpermission"],
+  "status": ["deprecated", "removed", "unimplemented"],
+  "forms": ["=add/rem"],
+  "options": [],
+  "supported_by": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1009-1012"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1916-1923"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermessage.cpp", "lines": "6325-6330"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "296-560"},
+    {"type": "other", "repo": "coolvl", "ref": "doc/RestrainedLoveReadme.txt", "lines": "962"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@denypermission</code> once made the viewer silently decline attach and take-controls permission requests. It was added in 1.16 and deprecated in 1.16.2, once locked attachments started re-attaching themselves automatically. Neither Marine's viewer nor CoolVL acts on it any more.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@denypermission=&lt;add|rem&gt;</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>Don't use it. Both viewers still <em>accept</em> the command: <code>add</code>/<code>n</code> stores a restriction named <code>denypermission</code>, which shows up in <a href="getstatus.html">@getstatus</a> and is announced to <a href="notify.html">@notify</a> listeners. But no viewer code reads it, so permission requests are handled normally.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="acceptpermission.html">@acceptpermission</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>Marine's viewer has no reference to <code>denypermission</code> anywhere. The permission handler (llviewermessage.cpp 6325-6330) only checks <code>acceptpermission</code>. Unknown behaviours with <code>=n/add</code> are stored as-is by the generic dispatch in <code>reallyHandleCommand()</code> (RRInterface.cpp 1916-1923).</p>
+
+<h2>Client differences</h2>
+<p>Neither implements it. CoolVL also leaves it out of its command map (mkrlinterface.cpp 296-560), so it doesn't appear in <a href="getcommand.html">@getcommand</a> replies. Henri's readme (line 962) records the deprecation.</p>

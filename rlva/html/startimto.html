@@ -1,0 +1,61 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "startimto",
+  "kind": "behaviour",
+  "title": "@startimto",
+  "summary": "Prevents the user from starting an IM session with one specific avatar or group.",
+  "aliases": ["startimto_sec"],
+  "categories": ["Communication", "IM"],
+  "related": ["startim", "sendimto", "recvimfrom"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": ["uuid (required): avatar or group key"],
+  "flags": ["strict"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "171"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "1798-1813, 273-307"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "215-226"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "1181-1187"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/llcommon/lluuid.cpp", "lines": "245-254"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@startimto:&lt;uuid&gt;=n</code> stops the user from opening a new IM session with the given avatar or group. Everyone else is unaffected. It is the targeted counterpart of <a href="startim.html">@startim</a>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@startimto:&lt;uuid&gt;=&lt;n|y&gt;
+@startimto_sec:&lt;uuid&gt;=&lt;n|y&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>uuid</var></dt>
+<dd>Avatar or group key (<code>RLV_OPTION_EXCEPTION</code>). Internally it is stored as an "exception" entry for <code>RLV_BHVR_STARTIMTO</code>, but it acts as a block. Each entry is reference counted.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>A session that is already open with the target is not closed, and can still be used: <code>canStartIM</code> returns true for open sessions.</li>
+<li>An empty option is accepted: the UUID parser turns an empty string into the null key. <code>@startimto=n</code> therefore succeeds, counts as an active restriction, and blocks nobody.</li>
+<li>Strict mode is accepted (<code>BHVR_STRICT</code>), but <span class="unverified">it has no practical effect</span>. The strict exception check collects the objects holding an <em>option-less</em> strict <code>@startimto</code>, and since this behaviour always has an option, that list is always empty. Any matching entry from any object then counts.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">key pest = "01234567-89ab-cdef-0123-456789abcdef";
+llOwnerSay("@startimto:" + (string)pest + "=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="startim.html">@startim</a>, <a href="sendimto.html">@sendimto</a>, <a href="recvimfrom.html">@recvimfrom</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 171 – <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_EXCEPTION&gt;("startimto", RLV_BHVR_STARTIMTO, BHVR_STRICT)</code>.</li>
+<li>Generic handler: <code>rlvhandler.cpp</code> 1798-1813.</li>
+<li>Check: <code>(!hasBehaviour(RLV_BHVR_STARTIMTO)) || (!isException(RLV_BHVR_STARTIMTO, id))</code> in <code>RlvActions::canStartIM</code>, <code>rlvactions.cpp</code> 215-226.</li>
+<li>Strict collection: <code>RlvHandler::isException</code>, <code>rlvhandler.cpp</code> 273-307, uses <code>RlvObject::hasBehaviour(eBhvr, fStrictOnly)</code> (<code>rlvhelper.cpp</code> 1181-1187), which matches only option-less commands.</li>
+</ul>

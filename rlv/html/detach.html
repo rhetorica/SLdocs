@@ -1,0 +1,114 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "detach",
+  "kind": "mixed",
+  "title": "@detach",
+  "summary": "Locks the issuing attachment or an attachment point (=n/y), or force-detaches attachments by point, folder or UUID (=force).",
+  "aliases": [],
+  "categories": ["Clothing and attachments", "Shared folders"],
+  "related": ["detachme", "detachall", "detachthis", "detachallthis", "remattach", "addattach", "remoutfit", "defaultwear", "clear", "getattach", "getpath"],
+  "status": [],
+  "forms": ["=n/y", "=force"],
+  "options": [
+    {"name": "attachpt", "type": "string", "optional": true, "desc": "Attachment point name (lowercase, as in the Attach To menu; 'root' = Avatar Center). With =n/y: lock that point. With =force: detach everything on it."},
+    {"name": "folder", "type": "string", "optional": true, "desc": "=force only: path of a folder under #RLV whose items are detached/unworn."},
+    {"name": "uuid", "type": "key", "optional": true, "desc": "=force only: key of a worn attachment to detach."}
+  ],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "884-896"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "916-931"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1134-1138"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1690-1697"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "403-421"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1998-2011"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2098-2107"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2642-2691"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "3123-3189"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "3669-3828"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5992-6092"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewerjointattachment.cpp", "lines": "340-400"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llappviewer.cpp", "lines": "1676-1705"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "8175-8200"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2512-2532"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7108-7182"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "3126-3165"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@detach</code> has two jobs. As a <strong>restriction</strong> it locks the attachment that issues it (<code>@detach=n</code>) or a whole attachment point (<code>@detach:&lt;point&gt;=n</code>). As a <strong>force command</strong> it removes attachments: all of them, those on one point, one object by UUID, or the contents of a <code>#RLV</code> folder.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@detach=&lt;n|y&gt;                      lock/unlock this attachment
+@detach:&lt;attachpt&gt;=&lt;n|y&gt;           lock/unlock an attachment point
+@detach=force                      detach every (unlocked) attachment
+@detach:&lt;attachpt&gt;=force           detach everything on that point
+@detach:&lt;uuid&gt;=force               detach one worn object
+@detach:&lt;folder/path&gt;=force        detach/unwear the items in a #RLV folder</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>attachpt</var></dt>
+<dd>Attachment point name, lowercased, as the viewer names it: <code>chest</code>, <code>skull</code>, <code>left shoulder</code>, <code>r upper arm</code>, <code>spine</code>, <code>pelvis</code>, <code>neck</code>, HUD points <code>center 2</code>, <code>top right</code>, <code>top</code>, <code>top left</code>, <code>center</code>, <code>bottom left</code>, <code>bottom</code>, <code>bottom right</code>, and so on. <code>root</code> is accepted as an alias for <code>avatar center</code>. With <code>=force</code> the name must match exactly. Otherwise it is treated as a folder name.</dd>
+<dt><var>uuid</var></dt>
+<dd>Any prim key of a worn attachment; the whole linkset is detached.</dd>
+<dt><var>folder/path</var></dt>
+<dd>A path under <code>#RLV</code>, resolved the same way as for <a href="attach.html">@attach</a> (see Caveats). A leading <code>#RLV/</code> is stripped.</dd>
+</dl>
+
+<h2>Specification</h2>
+<h3>@detach=n (lock this object)</h3>
+<p>The issuing object can't be detached by the user (menus, inventory, Ctrl-drag, "Wear" replacing it, <a href="detachall.html">@detachall</a> and similar force commands from other objects). If it is issued from a child prim, the whole linkset is locked. If a locked object is removed anyway (for example kicked off by <code>llAttachToAvatar</code> from another object, or by a "Wear" that replaced it), the viewer remembers it, moves its restrictions onto the inventory item, and re-attaches it after <code>RestrainedLoveReattachDelay</code> seconds (default 15 in Marine's viewer). The restrictions are then moved back onto the reattached object.</p>
+<h3>@detach:&lt;attachpt&gt;=n (lock a point)</h3>
+<p>No object currently on the point, or attached there later, can be detached by the user. The in-world "Attach To" pie menu refuses that point.</p>
+<h3>Force forms</h3>
+<p>Force detaching respects every lock: a locked object, a locked point, a locked folder, or a <code>nostrip</code> item stays put. <code>@detach=force</code> with no option goes through every attachment point and detaches whatever is detachable. It doesn't touch clothing; use <a href="remoutfit.html">@remoutfit</a> for that.</p>
+<p>With a folder, only the items <em>directly</em> in that folder are removed (objects, clothing, active gestures deactivated, and EEP settings items reset to region environment unless <code>@setenv</code> is active). Single no-modify objects in subfolders whose name contains an attachment point are also removed. Items directly inside <code>#RLV</code> itself are never touched. Use <a href="detachall.html">@detachall</a> to include subfolders.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>Folder name resolution is fuzzy.</strong> Each folder level is matched case-insensitively. A folder whose name <em>contains</em> the requested text counts as a match, with the longest and exact matches preferred, and folders starting with <code>.</code> are ignored. <code>@detach:cuffs=force</code> can therefore hit a folder named "Leather cuffs". Text after a <code>|</code> in each path component is ignored, so <code>@getinvworn</code> output can be fed straight back.</li>
+<li>A folder (or item) whose name contains <code>nostrip</code> is never force-removed.</li>
+<li><span class="unverified"><code>@detach:&lt;point&gt;=n</code> doesn't stop something being attached to an empty point by script (<code>llAttachToAvatar</code>) or by inventory "Attach To". The viewer's illegal-attach check only looks at <code>@addattach</code>. Once attached there, the object is locked.</span> The spec says the point is locked "full or empty". For a guaranteed empty point, combine with <a href="addattach.html">@addattach:&lt;point&gt;</a>.</li>
+<li>A lock lasts while the issuing object exists. If it is detached legitimately (e.g. after <code>@detach=y</code>) or logs out with the avatar, the garbage collector releases its other restrictions too. Locks are re-sent by the object's own script on rez/login, and commands received during login are queued and run once the viewer is ready.</li>
+<li>While any lock exists, inventory "Wear" never replaces (see <a href="defaultwear.html">@defaultwear</a>), "Edit appearance" is disabled, and double-click teleport is refused while controls are taken. If a locked object is a HUD, HUDs can't be hidden and are forced into snapshots.</li>
+<li>Calling <a href="clear.html">@clear</a> in the <code>detach</code> event removes the lock before the viewer can tell the detach was illegal, so the object won't be re-attached.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Lock this collar on
+llOwnerSay("@detach=n");
+
+// Keep whatever is on the left hand there
+llOwnerSay("@detach:left hand=n");
+
+// Strip everything from the "Restraints/Cuffs" outfit folder
+llOwnerSay("@detach:Restraints/Cuffs=force");
+
+// Remove one worn object by key (e.g. found via a sensor on attachments)
+llOwnerSay("@detach:" + (string)target + "=force");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="detachme.html">@detachme</a>, <a href="detachall.html">@detachall</a>, <a href="detachthis.html">@detachthis</a>, <a href="detachallthis.html">@detachallthis</a>, <a href="remattach.html">@remattach</a>, <a href="addattach.html">@addattach</a>, <a href="remoutfit.html">@remoutfit</a></li>
+<li><a href="defaultwear.html">@defaultwear</a>, <a href="clear.html">@clear</a>, <a href="getattach.html">@getattach</a>, <a href="getpath.html">@getpath</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Lock check: <code>canDetachWithExplanation(LLViewerObject*)</code>, RRInterface.cpp 6000-6067: a <code>detach</code> entry from any prim of the same root, then <code>detach</code>/<code>detachthis</code>/<code>detachallthis</code> issued by the object itself, then folder locks, <code>nostrip</code>, <code>detach:&lt;point&gt;</code> (with <code>root</code> alias), and <code>remattach[:&lt;point&gt;]</code>. Point check: 6076-6092.</li>
+<li>Cached flags <code>mContainsDetach</code> / <code>mHasLockedHuds</code>: 403-421.</li>
+<li>Force: <code>force()</code> 2098-2107 (UUID, then exact point name or empty, then folder). The <code>#RLV/</code> prefix is stripped at 2004-2011. <code>forceDetach()</code> 2642-2669, <code>forceDetachByUuid()</code> 2671-2691, <code>forceDetachByName()</code> 3669-3828, folder lookup <code>getCategoryUnderRlvShare()</code> 3123-3189.</li>
+<li>Illegal-detach handling and auto-reattach: llviewerjointattachment.cpp 340-400, llappviewer.cpp 1676-1705.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL doesn't map <code>root</code> to Avatar Center in its lock checks (mkrlinterface.cpp 7108-7182). Its <a href="getattach.html">@getattach</a> renames the point to "root", and <code>@detach:root=force</code> fails to find a point. <span class="unverified">It may then fall back to a folder lookup.</span></li>
+<li>CoolVL bypasses lock checks while it is restoring the outfit at login (<code>isRestoringOutfit()</code>), and doesn't treat items received during the session as unlocked (<code>RL_ALLOW_ATTACH_DETACH_RECENTLY_RECEIVED_ITEMS</code> is 0). Marine allows detaching a just-received item unless it sits in a <code>~</code> folder.</li>
+<li>CoolVL's default re-attach delay is 10 s (Marine: 15 s).</li>
+<li>CoolVL can ignore commands that target folders containing <code>norelay</code> when they come through a relay (<code>@relayed</code>).</li>
+</ul>

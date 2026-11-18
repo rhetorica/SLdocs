@@ -1,0 +1,109 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "getcam_textures",
+  "kind": "query",
+  "title": "@getcam_textures",
+  "summary": "Replies with the UUID of the texture currently forced onto the world by @setcam_textures, or an empty string.",
+  "aliases": [],
+  "categories": [
+    "Camera",
+    "Query"
+  ],
+  "related": [
+    "setcam_textures",
+    "camtextures",
+    "setcam"
+  ],
+  "status": [
+    "experimental"
+  ],
+  "forms": [
+    "=<channel>"
+  ],
+  "options": [],
+  "flags": [
+    "experimental"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "318"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3424-3446, 3757-3766"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "218-219"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvcommon.h",
+      "lines": "339-343"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@getcam_textures=&lt;channel&gt;</code> replies with the UUID of the replacement texture enforced by <a href="setcam_textures.html">@setcam_textures</a> (or its deprecated synonym <code>@camtextures</code>).</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getcam_textures=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>channel</var></dt>
+<dd>Positive integer chat channel for the reply (channel 0 is accepted only from the RLVa console; <code>DEBUG_CHANNEL</code> is refused).</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>A texture UUID, or an empty string when no <code>@setcam_textures</code> restriction is active. A plain <code>@setcam_textures=n</code> (no option) adds the modifier's default value, the viewer's <code>IMG_DEFAULT</code> texture, so its UUID is reported in that case.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The texture modifier has no ordering comparator; <span class="unverified">when several objects set different textures, which one is reported (and applied) depends on insertion order</span>.</li>
+<li>While an object holds <a href="setcam.html">@setcam</a>, only a texture set by that object is reported.</li>
+<li>Takes no option; any option fails with an option error, but an empty reply is still sent so a listening script is not left waiting.</li>
+<li>Experimental: the command exists only when the <code>RLVaExperimentalCommands</code> debug setting (default on) was enabled at startup.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer CH = 5151;
+default
+{
+    state_entry()
+    {
+        llListen(CH, "", llGetOwner(), "");
+        llOwnerSay("@getcam_textures=" + (string)CH);
+    }
+    listen(integer c, string n, key id, string msg)
+    {
+        llOwnerSay("getcam_textures: '" + msg + "'");
+    }
+}</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 318 as an <code>RlvReplyProcessor</code> with <code>BHVR_EXPERIMENTAL</code>.</li>
+<li>Handler: <code>rlvhandler.cpp</code> 3757-3766. Reply dispatch for processor-based queries: <code>rlvhandler.cpp</code> 3424-3446 (the reply is sent even when the handler fails).</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="setcam_textures.html">@setcam_textures</a>, <a href="camtextures.html">@camtextures</a>, <a href="setcam.html">@setcam</a></li>
+</ul>

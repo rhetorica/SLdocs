@@ -1,0 +1,62 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "getinv",
+  "kind": "query",
+  "title": "@getinv",
+  "summary": "Replies with a comma-separated list of the visible subfolders of a shared (#RLV) folder.",
+  "aliases": [],
+  "categories": ["Inventory", "Shared folders", "Query"],
+  "related": ["getinvworn", "findfolder", "findfolders", "getpath", "attach"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": ["<path> (optional, relative to #RLV)"],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "322"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "3505-3507, 3811-3844"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvinventory.cpp", "lines": "240-310"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvinventory.h", "lines": "307-322"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@getinv[:&lt;path&gt;]=&lt;channel&gt;</code> lists the names of the subfolders directly inside a folder of the shared <code>#RLV</code> tree (the <code>#RLV</code> folder itself when no path is given).</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getinv=&lt;channel&gt;
+@getinv:&lt;path&gt;=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>path</var></dt>
+<dd>Optional folder path below <code>#RLV</code>, components separated by <code>/</code> (empty components are ignored, so leading/trailing/double slashes are harmless). Each component is matched case-insensitively: an exact name match wins, otherwise the first non-hidden folder whose name <em>contains</em> the component is used.</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>Comma-separated folder names, in inventory-model order. Folders are left out if their name starts with <code>.</code>, if they contain <code>/</code>, or if they are "folded" folders (attachment-point folders such as <code>.(spine)</code> or <code>.(nostrip)</code>; with legacy naming enabled, the default, also un-dotted <code>(spine)</code>-style folders). Folders starting with <code>~</code> <em>are</em> listed.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>If the path does not resolve the command fails with an empty reply; the error code distinguishes "no such folder" from "no <code>#RLV</code> folder at all" (<code>RLV_RET_FAILED_NOSHAREDROOT</code>), but a script only ever sees the empty reply.</li>
+<li>Partial matching means <code>@getinv:cuff</code> may resolve to <code>Leather cuffs</code>: be specific.</li>
+<li>If the user has several <code>#RLV</code> folders at the inventory root, RLVa uses the first one that has subfolders (else the last one found).</li>
+<li>Only folders are listed, never items. Folders whose contents have not been fetched yet may be missing <span class="unverified">until inventory has loaded</span>.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getinv=7010");          // top level of #RLV
+llOwnerSay("@getinv:Outfits=7010");  // subfolders of #RLV/Outfits</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 322. Handler <code>RlvHandler::onGetInv</code>, <code>rlvhandler.cpp</code> 3811-3844.</li>
+<li>Path resolution: <code>RlvInventory::getSharedFolder</code>, <code>rlvinventory.cpp</code> 267-310 (partial matching on by default). Shared root selection: 240-264. Folded-folder test: <code>rlvinventory.h</code> 307-322.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getinvworn.html">@getinvworn</a>, <a href="findfolder.html">@findfolder</a>, <a href="getpath.html">@getpath</a>, <a href="attach.html">@attach</a></li>
+</ul>

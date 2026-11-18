@@ -1,0 +1,121 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "getdebug_",
+  "kind": "query",
+  "title": "@getdebug_…",
+  "summary": "Replies with the value of one of a small whitelist of viewer debug settings.",
+  "aliases": [
+    "getdebug_avatarsex",
+    "getdebug_aspectratio",
+    "getdebug_renderresolutiondivisor",
+    "getdebug_restrainedloveforbidgivetorlv",
+    "getdebug_restrainedlovenosetenv",
+    "getdebug_windlightuseatmosshaders"
+  ],
+  "categories": [
+    "Debug settings"
+  ],
+  "related": [
+    "setdebug_",
+    "getenv_",
+    "setdebug"
+  ],
+  "status": [],
+  "forms": [
+    "=<channel>"
+  ],
+  "options": {
+    "setting": "see table"
+  },
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvextensions.cpp",
+      "lines": "33-52"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvextensions.cpp",
+      "lines": "67-121"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvextensions.cpp",
+      "lines": "124-206"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvextensions.cpp",
+      "lines": "209-276"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1560-1565"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "438-450"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "721-751"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@getdebug_&lt;setting&gt;=&lt;channel&gt;</code> makes the viewer say the value of a whitelisted debug setting on <var>channel</var>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getdebug_&lt;setting&gt;=&lt;channel&gt;</code></pre>
+
+<h2>Settings</h2>
+<table>
+<thead><tr><th>Setting</th><th>Get</th><th>Set</th><th>Type / value</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><code>AvatarSex</code></td><td>yes</td><td>yes</td><td>boolean (pseudo)</td><td>Not a real setting. Get returns the last value set through <code>@setdebug_avatarsex</code> (the stored text, verbatim) or, if none, <code>1</code> for a male shape and <code>0</code> otherwise. Setting it changes nothing on the avatar; it only stores the value for this session.</td></tr>
+<tr><td><code>AspectRatio</code></td><td>yes</td><td>no</td><td>float (pseudo)</td><td>World view width ÷ height, formatted <code>%.3f</code>.</td></tr>
+<tr><td><code>RenderResolutionDivisor</code></td><td>yes</td><td>yes</td><td>U32</td><td>Renders the 3D scene at 1/n resolution (pixelation). Ignored by the renderer unless n &gt; 1 and smaller than the window size.</td></tr>
+<tr><td><code>RestrainedLoveForbidGiveToRLV</code></td><td>yes</td><td>no</td><td>boolean</td><td>User setting: forbid giving folders into <code>#RLV</code>.</td></tr>
+<tr><td><code>RestrainedLoveNoSetEnv</code></td><td>yes</td><td>no</td><td>boolean</td><td>User setting that disables <a href="setenv.html">@setenv</a>.</td></tr>
+<tr><td><code>WindLightUseAtmosShaders</code></td><td>yes</td><td>no</td><td>boolean</td><td>Deprecated setting, always true in this viewer.</td></tr>
+</tbody></table>
+<p>Setting names are matched case-insensitively. Booleans are reported as <code>0</code>/<code>1</code>.</p>
+
+<h2>Return value</h2>
+<ul>
+<li>The value as text. U32/S32 as integers, booleans as <code>0</code>/<code>1</code>, <code>AspectRatio</code> with three decimals.</li>
+<li>An unknown setting gets an <strong>empty</strong> reply (the command still succeeds); it does not fail.</li>
+<li>There is no lock: <a href="setdebug.html">@setdebug</a> does not affect reading.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llListen(4711, "", llGetOwner(), "");
+llOwnerSay("@getdebug_aspectratio=4711");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="setdebug_.html">@setdebug_…</a>, <a href="getenv_.html">@getenv_…</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Handled by <code>RlvExtGetSet::processCommand</code> as an unknown reply command (<code>rlvextensions.cpp:67-96</code>); value formatting <code>rlvextensions.cpp:152-206</code>.</li>
+<li><code>&lt;channel&gt;</code> must be an integer, otherwise the command is not recognised as a reply at all (<code>rlvhelper.cpp:735-741</code>).</li>
+</ul>

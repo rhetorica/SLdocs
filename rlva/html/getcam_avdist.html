@@ -1,0 +1,104 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "getcam_avdist",
+  "kind": "query",
+  "title": "@getcam_avdist",
+  "summary": "Replies with the current distance in metres between the camera and the user's avatar.",
+  "aliases": [],
+  "categories": [
+    "Camera",
+    "Query"
+  ],
+  "related": [
+    "setcam_avdist",
+    "setcam_avdistmin",
+    "setcam_avdistmax",
+    "getcam_avdistmin",
+    "getcam_avdistmax"
+  ],
+  "status": [
+    "experimental"
+  ],
+  "forms": [
+    "=<channel>"
+  ],
+  "options": [],
+  "flags": [
+    "experimental"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "312"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3424-3446, 3697-3705"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvcommon.h",
+      "lines": "339-343"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@getcam_avdist=&lt;channel&gt;</code> replies with the current distance between the camera position and the avatar's position, in metres with three decimals (e.g. <code>3.271</code>).</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getcam_avdist=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>channel</var></dt>
+<dd>Positive integer chat channel for the reply (channel 0 is accepted only from the RLVa console; <code>DEBUG_CHANNEL</code> is refused).</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>A decimal number formatted with <code>%.3lf</code>. It is the live, measured distance, not the <a href="setcam_avdist.html">@setcam_avdist</a> setting.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>In mouselook the distance is close to zero but <span class="unverified">not necessarily exactly 0</span>, since the agent position is the avatar's root rather than its eyes.</li>
+<li>Takes no option; any option fails with an option error, but an empty reply is still sent so a listening script is not left waiting.</li>
+<li>Experimental: the command exists only when the <code>RLVaExperimentalCommands</code> debug setting (default on) was enabled at startup.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer CH = 5151;
+default
+{
+    state_entry()
+    {
+        llListen(CH, "", llGetOwner(), "");
+        llOwnerSay("@getcam_avdist=" + (string)CH);
+    }
+    listen(integer c, string n, key id, string msg)
+    {
+        llOwnerSay("getcam_avdist: '" + msg + "'");
+    }
+}</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 312 as an <code>RlvReplyProcessor</code> with <code>BHVR_EXPERIMENTAL</code>.</li>
+<li>Handler: <code>rlvhandler.cpp</code> 3697-3705. Reply dispatch for processor-based queries: <code>rlvhandler.cpp</code> 3424-3446 (the reply is sent even when the handler fails).</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="setcam_avdist.html">@setcam_avdist</a>, <a href="setcam_avdistmin.html">@setcam_avdistmin</a>, <a href="setcam_avdistmax.html">@setcam_avdistmax</a>, <a href="getcam_avdistmin.html">@getcam_avdistmin</a>, <a href="getcam_avdistmax.html">@getcam_avdistmax</a></li>
+</ul>

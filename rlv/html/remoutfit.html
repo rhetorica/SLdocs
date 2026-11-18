@@ -1,0 +1,88 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "remoutfit",
+  "kind": "mixed",
+  "title": "@remoutfit",
+  "summary": "As a restriction, prevents taking off clothing (all layers or one layer); as =force, removes clothing by layer, all clothing, or the items of an #RLV folder.",
+  "aliases": [],
+  "categories": ["Clothing", "Locking"],
+  "related": ["addoutfit", "remattach", "detach", "getoutfit"],
+  "status": [],
+  "forms": ["=n/y", "=force"],
+  "options": ["[<layer>]", "[<layer>|<#RLV folder path>] (force)"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2067-2097"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2383-2392"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2766-2775"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "5848-5875"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.h", "lines": "46-63"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "8999-9022"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llviewermenu.cpp", "lines": "10448-10460"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/lltooldraganddrop.cpp", "lines": "3008-3015"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2470-2510"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7003-7015"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "943-960"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@remoutfit</code> controls taking off clothing layers (system wearables). As a restriction it locks clothing on; as a force command it strips it off.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@remoutfit[:&lt;layer&gt;]=&lt;y|n&gt;
+@remoutfit[:&lt;layer&gt;|&lt;folder_path&gt;]=force</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>layer</var></dt>
+<dd>One of <code>gloves</code>, <code>jacket</code>, <code>pants</code>, <code>shirt</code>, <code>shoes</code>, <code>skirt</code>, <code>socks</code>, <code>underpants</code>, <code>undershirt</code>, <code>alpha</code>, <code>tattoo</code>, <code>physics</code>, <code>universal</code>. The body-part names <code>skin</code>, <code>eyes</code>, <code>hair</code>, <code>shape</code> are recognised but have no effect: body parts can't be removed.</dd>
+<dt><var>folder_path</var> (force only)</dt>
+<dd>If the option isn't a known layer name, it is treated as a folder under <code>#RLV</code> and that folder's items are removed (clothing and attachments, non-recursive), like <a href="detach.html">@detach:&lt;folder&gt;=force</a>.</dd>
+</dl>
+
+<h2>Specification</h2>
+<h3>Restriction</h3>
+<ul>
+<li><code>@remoutfit=n</code>: no clothing layer can be removed.</li>
+<li><code>@remoutfit:&lt;layer&gt;=n</code>: items on that layer can't be removed.</li>
+<li>The check (<code>canUnwear</code>) is used by the "Take Off" menus, outfit replacement, inventory removal and force commands from other objects. Dragging a whole folder onto the avatar (wear category) is refused while any <code>remoutfit</code> restriction exists, and so are the "test male/female outfit" debug menu items.</li>
+<li>There are no exceptions.</li>
+</ul>
+<h3>Force</h3>
+<ul>
+<li>No option: removes all clothing layers (every layer index), skipping items that are locked.</li>
+<li>A layer: removes all items worn on that layer.</li>
+<li>Anything else: folder removal under #RLV.</li>
+</ul>
+<p>Each removal goes through <code>canUnwear</code>, so items locked by <code>@remoutfit</code>, folder locks or a <code>nostrip</code> name aren't removed, even when the force command comes from the object that holds the lock.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><code>@remoutfit=y</code> lifts the lock; it never strips.</li>
+<li>Items whose name contains <code>nostrip</code> (case-insensitive) are protected from removal.</li>
+<li>The spec's teen-grid exceptions (underpants/undershirt) aren't in the current code.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@remoutfit:shoes=n");   // shoes stay on
+llOwnerSay("@remoutfit:jacket=force");
+llOwnerSay("@remoutfit=force");     // strip everything removable</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="addoutfit.html">@addoutfit</a>, <a href="remattach.html">@remattach</a>, <a href="detach.html">@detach</a>, <a href="getoutfit.html">@getoutfit</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Force: RRInterface.cpp:2067-2097, which loops over all <code>MAX_CLOTHING_LAYERS</code> and calls <code>removeItemFromAvatar</code> (2383-2392, gated by <code>canUnwear(item)</code>).</li>
+<li>Lock: <code>canUnwear(type)</code> (5866-5875). <code>canUnwear(item)</code> (5848-5864) adds folder locks via <code>canDetachCategory</code>.</li>
+<li>In Marine's viewer, <code>@remoutfit=n</code> is one of the login-time "Viewer Startup" restrictions when <code>RestrainedLoveUseStrictGarbageCollectionRestrictions</code> is on (llstartup.cpp:1910).</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL's force form calls <code>gAgentWearables.removeWearable(type, true, 0)</code> (remove all layers of the type) directly, instead of removing items one by one through <code>canUnwear</code> (mkrlinterface.cpp:2470-2510). <span class="unverified">The lock check then happens inside CoolVL's wearable code rather than per item.</span></li>
+<li>CoolVL ignores the lock while it is restoring a saved outfit (<code>isRestoringOutfit</code>).</li>
+</ul>

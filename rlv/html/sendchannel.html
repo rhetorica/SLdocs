@@ -1,0 +1,71 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "sendchannel",
+  "kind": "behaviour",
+  "title": "@sendchannel",
+  "summary": "Prevents the user from chatting on any channel other than 0, with exceptions for specific channels.",
+  "aliases": ["sendchannel_sec"],
+  "categories": ["Chat"],
+  "related": ["sendchannel_except", "sendchat", "redirchat", "rediremote", "permissive"],
+  "status": [],
+  "forms": ["=n/y", "=add/rem"],
+  "options": ["<channel> (exception)"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "768-782"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "922-934"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "1130-1140"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llfloaterimnearbychat.cpp", "lines": "1225-1250"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llchatbar.cpp", "lines": "452-460"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "1053-1091"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llstartup.cpp", "lines": "1905-1912"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llchatbar.cpp", "lines": "1010-1025"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llchatbar.cpp", "lines": "1290-1298"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "494-504"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@sendchannel=n</code> is the counterpart of <a href="sendchat.html">@sendchat</a> for non-public channels: the user can't send anything on any channel other than 0, except channels granted as exceptions. <code>@sendchannel_sec</code> is the secure variant, which only honours exceptions from the same object.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sendchannel=&lt;y|n&gt;
+@sendchannel_sec=&lt;y|n&gt;
+@sendchannel:&lt;channel&gt;=&lt;add|rem&gt;     exception: this channel stays usable</code></pre>
+
+<h2>Parameters</h2>
+<dl><dt><var>channel</var></dt><dd>A channel number. It is compared as the decimal string the viewer formats, so write it without leading zeros or a plus sign (<code>-42</code>, not <code>+42</code> or <code>042</code>).</dd></dl>
+
+<h2>Specification</h2>
+<p>A message on a non-zero channel (positive or negative) is silently dropped when <code>@sendchannel</code> applies to that channel after exceptions, or when <a href="sendchannel_except.html">@sendchannel_except</a> names it. This covers:</p>
+<ul>
+<li><code>/&lt;channel&gt; text</code> typed in the nearby chat bar;</li>
+<li><code>secondlife:///app/chat/&lt;channel&gt;/…</code> links (the link is accepted but nothing is sent);</li>
+<li>redirection targets of <a href="redirchat.html">@redirchat</a> and <a href="rediremote.html">@rediremote</a>.</li>
+</ul>
+<p>RLV's own automatic replies (<code>@version=&lt;ch&gt;</code>, <code>@getstatus=&lt;ch&gt;</code>, <a href="notify.html">@notify</a> reports, …) are not affected.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The spec's note applies: <code>@sendchannel:&lt;ch&gt;=n</code> <em>adds an exception</em>; it doesn't restrict channel <var>ch</var>. Use <code>=add</code>/<code>=rem</code> for clarity, and <a href="sendchannel_except.html">@sendchannel_except</a> to block a single channel.</li>
+<li><span class="unverified"><code>llDialog</code>/<code>llTextBox</code> replies on non-zero channels don't appear to be checked against @sendchannel</span>; only channel-0 dialog replies are filtered (by @sendchat/@redirchat).</li>
+<li>In Marine's viewer, <code>@sendchannel=n</code> is part of the strict login-time "Viewer Startup" restrictions (if <code>RestrainedLoveUseStrictGarbageCollectionRestrictions</code> is on), so HUDs that rely on chat channels may not respond until the garbage collector has run.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Only the collar's own menu channel is allowed
+llOwnerSay("@sendchannel=n,sendchannel:" + (string)MENU_CH + "=add");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="sendchannel_except.html">@sendchannel_except</a>, <a href="sendchat.html">@sendchat</a>, <a href="redirchat.html">@redirchat</a>, <a href="permissive.html">@permissive</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Every check is <code>containsWithoutException("sendchannel", ch) || contains("sendchannel_except:" + ch)</code>, where <code>ch</code> comes from <code>ostringstream &lt;&lt; channel</code>. Sites: llfloaterimnearbychat.cpp:775 (chat bar), 928 (member <code>sendChatFromViewer</code>), 1134 (redirect targets), 1236 (app/chat SLurl, added by CA for RLV-159); llchatbar.cpp:456 (legacy chat bar).</li>
+<li><code>sendchannel_sec</code> is resolved inside <code>containsWithoutException</code> (RRInterface.cpp:1053-1091).</li>
+</ul>
+
+<h2>Client differences</h2>
+<p>The same checks are in CoolVL (llchatbar.cpp:1014-1018, 1294-1295, and the redirect loop at 159-162). CoolVL has no app/chat SLurl check and no login-time startup restrictions. <span class="unverified">Whether CoolVL's SLurl chat handler bypasses @sendchannel wasn't checked.</span></p>

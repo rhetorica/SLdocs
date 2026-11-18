@@ -676,8 +676,11 @@ def main():
 
         summary = s.get("description", "")
         if not summary:
-            p = BeautifulSoup(body, "html.parser").find("p")
-            summary = first_sentence(text(p)) if p else ""
+            # First prose paragraph outside changelog/notice boxes and tables.
+            p = next((p for p in art.find_all("p")
+                      if not p.find_parent("div", class_=["wrap_changelog", "wrap_important"])
+                      and not p.find_parent("table") and tight_text(p)), None)
+            summary = first_sentence(tight_text(p)) if p else ""
             log["summary_from_body"].append(slug)
         status = []
         for bq in art.find_all("div", class_="wrap_important"):

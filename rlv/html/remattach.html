@@ -1,0 +1,88 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "remattach",
+  "kind": "mixed",
+  "title": "@remattach",
+  "summary": "As a restriction, locks the objects worn on one or all attachment points; as =force, detaches attachments by point, UUID or #RLV folder (a synonym of @detach=force).",
+  "aliases": [],
+  "categories": ["Attachments", "Locking"],
+  "related": ["detach", "addattach", "remoutfit", "detachthis", "detachall", "notify"],
+  "status": [],
+  "forms": ["=n/y", "=force"],
+  "options": ["[<attach_point_name>]", "[<attach_point_name>|<uuid>|<#RLV folder path>] (force)"],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "411-421"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2098-2107"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2642-2691"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "3440-3487"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "6000-6092"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llstartup.cpp", "lines": "1905-1912"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2512-2531"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "7130-7176"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "902-930"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@remattach</code> has two roles. As a restriction (<code>=n</code>), it makes everything worn on an attachment point (or on all points) undetachable. As a force command (<code>=force</code>), it detaches things, exactly like <a href="detach.html">@detach=force</a>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@remattach[:&lt;attach_point_name&gt;]=&lt;y|n&gt;
+@remattach[:&lt;attach_point_name&gt;|&lt;uuid&gt;|&lt;folder_path&gt;]=force</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>attach_point_name</var></dt>
+<dd>An attachment point name as the viewer knows it, lower case (for example <code>chest</code>, <code>left hand</code>, <code>hud center 2</code>). <code>root</code> is accepted as a name for <code>avatar center</code>. Omit it to cover every point.</dd>
+<dt><var>uuid</var> (force only)</dt>
+<dd>An attached object's UUID: only that object is detached.</dd>
+<dt><var>folder_path</var> (force only)</dt>
+<dd>If the option isn't a UUID or an exact attachment-point name, it is treated as a folder path under <code>#RLV</code> and the items in that folder are detached (not recursive). A leading <code>#RLV/</code> is stripped for RLVa compatibility.</dd>
+</dl>
+
+<h2>Specification</h2>
+<h3>Restriction</h3>
+<ul>
+<li><code>@remattach=n</code>: no attachment on any point can be detached.</li>
+<li><code>@remattach:&lt;point&gt;=n</code>: attachments on that point can't be detached.</li>
+<li>The lock is checked whenever the user or a script tries to detach an object (<code>canDetach</code>), so <code>@detach=force</code>, <code>@remattach=force</code>, <code>@detachall</code> and similar force commands from other objects can't remove locked items either.</li>
+<li>Attaching to an <em>empty</em> point isn't prevented (that is <a href="addattach.html">@addattach</a>), but whatever is attached becomes locked. Replacing a locked object on that point fails because the old object can't be detached.</li>
+</ul>
+<h3>Force</h3>
+<p>Same dispatch as <a href="detach.html">@detach=force</a>: a UUID detaches that object; an exact point name, or no option, detaches every object on that point (or all points); anything else is treated as an <code>#RLV</code> folder. Locked objects (by any restriction, including the issuer's own) are skipped.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>When Marine's debug setting <code>RestrainedLoveUseStrictGarbageCollectionRestrictions</code> is on, a "Viewer Startup" pseudo-object holds <code>@remattach=n</code> during login until the garbage collector runs.</li>
+<li>A detach that the server performs anyway (for example llDetachFromAvatar) on a locked item <span class="unverified">is answered by the viewer's automatic re-attach mechanism, as for @detach locks, and reported as <code>detached illegally</code> to <a href="notify.html">@notify</a></span>.</li>
+<li>Restriction and force forms share a name. <code>@remattach=y</code> lifts the lock; it doesn't detach anything.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@remattach:left hand=n");   // lock whatever is in the left hand
+llOwnerSay("@remattach:chest=force");     // strip the chest attachments
+llOwnerSay("@remattach:" + (string)gagKey + "=force");</code></pre>
+
+<h2>Notes</h2>
+<p>Spec discrepancy: the spec says <code>llAttachToAvatar()</code> calls onto a <code>@remattach</code>-locked point "will fail (attached, then detached right away)". In the code, that automatic detach on attach is driven by <code>canAttach</code>, which only consults <a href="addattach.html">@addattach</a> and folder locks, not <code>@remattach</code>. <span class="unverified">Adding a second object to a locked, occupied point probably succeeds; only replacing fails.</span></p>
+
+<h2>See also</h2>
+<ul><li><a href="detach.html">@detach</a>, <a href="addattach.html">@addattach</a>, <a href="remoutfit.html">@remoutfit</a>, <a href="detachall.html">@detachall</a>, <a href="detachthis.html">@detachthis</a></li></ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Lock check: <code>canDetachWithExplanation(LLViewerObject*)</code> (RRInterface.cpp:6000-6067) returns <code>@remattach</code> or <code>@remattach:&lt;pt&gt;</code>, with the <code>avatar center</code>/<code>root</code> alias at 6056-6061. The point-name variant is at 6076-6092.</li>
+<li>Cached flag <code>mContainsDetach</code> is refreshed for any <code>remattach</code> change (411-421), which also controls HUD locking (<code>hasLockedHuds</code>).</li>
+<li>Force: RRInterface.cpp:2098-2107, then <code>forceDetach</code> (2642-2669), <code>forceDetachByUuid</code> (2671-2691) and <code>forceDetachByName</code>. All go through <code>detachObject</code> (3440-3457), which refuses objects that <code>canDetach</code> rejects.</li>
+</ul>
+
+<h2>Client differences</h2>
+<ul>
+<li>CoolVL (mkrlinterface.cpp:7160-7176) doesn't have the <code>root</code> alias for <code>avatar center</code> in its lock checks.</li>
+<li>CoolVL bypasses the lock while it is restoring a saved outfit (<code>isRestoringOutfit()</code>).</li>
+<li>CoolVL has no login-time "Viewer Startup" restrictions.</li>
+<li>The force form is the same (mkrlinterface.cpp:2512-2531).</li>
+</ul>

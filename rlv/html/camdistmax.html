@@ -1,0 +1,121 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "camdistmax",
+  "kind": "behaviour",
+  "title": "@camdistmax",
+  "summary": "Prevents moving the camera further than a given distance from the avatar (0 forces Mouselook).",
+  "aliases": [],
+  "categories": [
+    "Camera and vision"
+  ],
+  "related": [
+    "camdistmin",
+    "setcam_avdistmax",
+    "camdrawmin",
+    "camdrawmax",
+    "camunlock",
+    "getcam_avdistmax",
+    "getcam_avdistmin"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "=add/rem"
+  ],
+  "options": [
+    "distance in metres"
+  ],
+  "supported_by": [
+    "marine-2.09.35.00",
+    "coolvl-2.09.29.30"
+  ],
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "6338-6500",
+      "note": "updateCameraLimits"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "940-1006",
+      "note": "getMax/getMin"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "6312-6336",
+      "note": "checkCameraLimits"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llagentcamera.cpp",
+      "lines": "2153-2178"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/mkrlinterface.cpp",
+      "lines": "7529-7560"
+    },
+    {
+      "type": "code",
+      "repo": "coolvl-132526",
+      "ref": "src/linden/indra/newview/llagent.cpp",
+      "lines": "3842-3866"
+    },
+    {
+      "type": "spec",
+      "ref": "rlv/RestrainedLoveAPI.txt",
+      "lines": "284-306"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@camdistmax</code> keeps the camera within a given distance of the avatar.
+A value of 0 forces Mouselook.
+<a href="setcam_avdistmax.html">@setcam_avdistmax</a> is a synonym: both names feed the same limit.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@camdistmax:&lt;distance_m&gt;=&lt;y/n&gt;</code></pre>
+<h2>Parameters</h2>
+<dl><dt><var>distance_m</var></dt><dd>Distance in metres, measured from the reference joint (the head in Mouselook; otherwise the
+joint chosen by the user in the viewer's RLV menu, default head).</dd></dl>
+<h2>Specification</h2>
+<ul>
+<li>With several objects the viewer keeps the smallest value, across both <code>camdistmax</code> and <code>setcam_avdistmax</code>.</li>
+<li>Each frame, outside Mouselook, the camera position is pulled in along the line to the reference joint so the
+distance stays ≤ the limit. This also applies to Alt-focus and scripted camera positions, as the clamp is done on the
+final camera position. <span class="unverified">The spec says scripts moving the camera are not affected; the code clamps the final position regardless.</span></li>
+<li>A limit of 0 or less switches to Mouselook immediately and refuses to leave it; flycam (joystick) is switched off whenever any max distance is in force.</li>
+<li>The value is lowered automatically to 75 % of <a href="camdrawmin.html">@camdrawmin</a> / <a href="camdrawmax.html">@camdrawmax</a> so that the camera can never leave the vision spheres.</li>
+<li><strong>Missing option:</strong> numeric camera restrictions are read with <code>atof()</code>; an omitted option counts as <code>1.5</code> and non-numeric text counts as <code>0</code>.</li>
+<li>The current effective value can be read with <a href="getcam_avdistmax.html">@getcam_avdistmax</a>.</li>
+</ul>
+<h2>Caveats</h2>
+<ul><li>In Marine, with no restriction at all, the internal maximum ends up as 750000 (75 % of the 1000000 “infinity”), so <code>@getcam_avdistmax</code> reports <code>750000.000000</code>; CoolVL reports <code>1000000.000000</code>.</li>
+<li>When a vision restriction is active the camera is also prevented from repositioning for FOV zoom compensation.</li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@camdistmax:2=n");   // camera no further than 2 m
+llOwnerSay("@camdistmax:0=n");   // Mouselook only</code></pre>
+<h2>See also</h2>
+<ul><li><a href="camdistmin.html">@camdistmin</a></li><li><a href="setcam_avdistmax.html">@setcam_avdistmax</a></li><li><a href="camdrawmin.html">@camdrawmin</a></li>
+<li><a href="camunlock.html">@camunlock</a></li><li><a href="getcam_avdistmax.html">@getcam_avdistmax</a></li></ul>
+<h2>Implementation notes</h2>
+<ul><li>Stored by the generic <code>add()</code>/<code>remove()</code>; any behaviour starting with <code>cam</code> or <code>setcam</code> triggers <code>updateCameraLimits()</code> (<code>RRInterface.cpp:1306-1314</code>, <code>:1418-1420</code>), which recomputes every limit from scratch (<code>:6338-6500</code>) and then calls <code>checkCameraLimits(true)</code> (<code>:6312-6336</code>).</li><li>Values are aggregated with <code>getMin()</code>/<code>getMax()</code> (<code>:940-1006</code>).</li>
+<li>Mouselook enforcement: <code>checkCameraLimits()</code> <code>RRInterface.cpp:6312-6336</code>, plus <code>llagentcamera.cpp:1714-1720</code>
+and the many <code>mCamDistMax &gt; 0</code> guards in <code>llagentcamera.cpp:2393-2656</code>.</li>
+<li>Distance clamp: <code>llagentcamera.cpp:2153-2178</code>, using <code>getCamDistDrawFromJoint()</code> <code>RRInterface.cpp:6648-6658</code>
+(joint chosen through the RLV menu handlers in <code>llviewermenu.cpp:6566-6590</code>).</li>
+<li>Flycam: <code>llviewerjoystick.cpp:1428-1436</code>, <code>llviewermenu.cpp:3328</code>.</li></ul>
+<h2>Client differences</h2>
+<ul><li>CoolVL (<code>mkrlinterface.cpp:7529-7560</code>, <code>llagent.cpp:3842-3866</code>) behaves the same, except that it only applies the
+75 % rule when a camdraw limit is actually set (so its unrestricted value stays at 1000000) and only runs the distance clamp when a distance
+limit is set.</li></ul>

@@ -1,0 +1,48 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "sendgesture",
+  "kind": "behaviour",
+  "title": "@sendgesture",
+  "summary": "Prevents the user from playing any gesture (animation, sound and chat steps).",
+  "aliases": [],
+  "categories": ["Chat", "Gestures"],
+  "related": ["sendchat"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/llgesturemgr.cpp", "lines": "534-545"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/llgesturemgr.cpp", "lines": "634"},
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "450-453"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@sendgesture=n</code> stops gestures from being played, whether they are triggered by a chat keyword, a function key, or the gesture list.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sendgesture=&lt;y|n&gt;</code></pre>
+
+<h2>Specification</h2>
+<p><code>LLGestureMgr::playGesture</code> returns immediately while the restriction exists, so none of the gesture's steps (animations, sounds, chat, waits) run.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><span class="unverified">When a gesture's trigger word is typed in chat, the trigger is still substituted in the outgoing text (by <code>triggerAndReviseString</code>) even though the gesture doesn't play</span>, so the typed text may still be changed or removed.</li>
+<li>Animations started by other means (AO HUDs, scripts with animation permission) aren't affected.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@sendgesture=n");</code></pre>
+
+<h2>See also</h2>
+<ul><li><a href="sendchat.html">@sendchat</a>, which filters gesture chat steps without blocking the gesture itself.</li></ul>
+
+<h2>Implementation notes</h2>
+<p>Marine: llgesturemgr.cpp:539-542, an early return in <code>playGesture</code>.</p>
+
+<h2>Client differences</h2>
+<p>No differences found between Marine's RLV and CoolVL (llgesturemgr.cpp:634 in CoolVL).</p>

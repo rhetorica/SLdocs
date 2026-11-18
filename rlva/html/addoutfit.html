@@ -1,0 +1,121 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "addoutfit",
+  "kind": "mixed",
+  "title": "@addoutfit",
+  "summary": "Restriction: prevents wearing clothing and body parts (all or one layer). Force: a synonym of @attach that wears a #RLV shared folder.",
+  "aliases": [],
+  "categories": [
+    "Outfit"
+  ],
+  "related": [
+    "remoutfit",
+    "addattach",
+    "attach",
+    "getoutfit",
+    "addoutfitall",
+    "addoutfitover"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "add/rem",
+    "=force"
+  ],
+  "options": [
+    "none",
+    "clothing layer",
+    "folder path (force)"
+  ],
+  "flags": [
+    "synonym (force form)"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "92"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "271"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1620-1645"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2883-2900"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvlocks.h",
+      "lines": "514-520"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "note": "User's command table for RLVa 2.4.2.74783"
+    }
+  ],
+  "synonym_of": "attach (force form only)",
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@addoutfit</code> has two forms that share a name.</p>
+<ul>
+<li><strong>Restriction</strong> (<code>=n/=y</code>): stops the user wearing clothing or body parts of the given type (or of every type). It's an <code>RLV_LOCK_ADD</code> lock on wearable types. Attachments aren't affected; use <a href="addattach.html">@addattach</a> for those.</li>
+<li><strong>Force</strong> (<code>=force</code>): a plain synonym of <a href="attach.html">@attach</a>. It wears the contents of a shared folder under <code>#RLV</code>. <span class="unverified">It doesn't accept a clothing layer: <code>@addoutfit:shirt=force</code> fails with an option error.</span></li>
+</ul>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@addoutfit[:&lt;layer&gt;]=&lt;n|add|y|rem&gt;
+@addoutfit:&lt;folder_path&gt;=force</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>layer</var> (restriction, optional)</dt>
+<dd>A wearable type name as the viewer knows it: <code>shape</code>, <code>skin</code>, <code>hair</code>, <code>eyes</code>, <code>shirt</code>, <code>pants</code>, <code>shoes</code>, <code>socks</code>, <code>jacket</code>, <code>gloves</code>, <code>undershirt</code>, <code>underpants</code>, <code>skirt</code>, <code>alpha</code>, <code>tattoo</code>, <code>physics</code>, <code>universal</code>. If it's missing, every wearable type is locked, body parts included. Any other non-empty option fails with an option error.</dd>
+<dt><var>folder_path</var> (force)</dt>
+<dd>See <a href="attach.html">@attach</a>.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>Both the bare and the layer form are reference-counted.</li>
+<li>Because body parts are wearable types too, <span class="unverified">a bare <code>@addoutfit=n</code> also stops the user changing shape, skin, hair or eyes</span>.</li>
+<li>Issuing or removing the restriction first flushes any force-wear commands queued earlier in the same chat message, so <code>@attach:x=force,addoutfit=n</code> still wears <code>x</code>.</li>
+<li>Force-wear commands respect the lock: clothing of a locked type is skipped.</li>
+<li>In the user's table, <code>addoutfit</code> appears twice: add/rem (info) and force. That matches the two dictionary entries.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@addoutfit:shirt=n");          // can't put a shirt on
+llOwnerSay("@addoutfit=n,remoutfit=n");    // clothing frozen as it is
+llOwnerSay("@addoutfit:outfits/maid=force"); // same as @attach:outfits/maid=force</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Restriction: <code>RlvBehaviourInfo("addoutfit", RLV_BHVR_ADDOUTFIT, RLV_TYPE_ADDREM)</code> (rlvhelper.cpp:92), handled in the legacy switch (rlvhandler.cpp:1620-1645). The option must be empty or a wearable type, and <code>VERIFY_OPTION_REF</code> reference-counts both. It loops over <code>LLWearableType::WT_COUNT</code> and calls <code>gRlvWearableLocks.addWearableTypeLock(type, obj, RLV_LOCK_ADD)</code>. It calls <code>RlvForceWear::done()</code> before changing locks.</li>
+<li>Force: <code>RlvBehaviourInfo("addoutfit", RLV_CMD_FORCEWEAR, RLV_TYPE_FORCE, FORCEWEAR_WEAR_REPLACE | FORCEWEAR_NODE | FORCEWEAR_CONTEXT_NONE | BHVR_SYNONYM)</code> (rlvhelper.cpp:271). It's processed as described for <code>@attach</code> (rlvhandler.cpp:2883-2900).</li>
+<li>Wear checks: <code>RlvWearableLocks::canWear()</code> (rlvlocks.h:514-520) and <code>RlvForceWear::forceFolder()</code> (rlvhelper.cpp:1316-1330).</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="remoutfit.html">@remoutfit</a></li>
+<li><a href="addattach.html">@addattach</a></li>
+<li><a href="attach.html">@attach</a></li>
+<li><a href="getoutfit.html">@getoutfit</a></li>
+</ul>

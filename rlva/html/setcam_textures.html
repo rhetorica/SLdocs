@@ -1,0 +1,90 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "setcam_textures",
+  "kind": "behaviour",
+  "title": "@setcam_textures",
+  "summary": "Replaces the diffuse textures of all non-attachment objects in view with one texture.",
+  "aliases": [
+    "camtextures"
+  ],
+  "categories": [
+    "Camera",
+    "Rendering"
+  ],
+  "related": [
+    "getcam_textures",
+    "setcam"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y"
+  ],
+  "options": {
+    "type": "RLV_OPTION_NONE_OR_MODIFIER",
+    "value": "texture UUID"
+  },
+  "flags": [],
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "218-225"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1856-1892"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2408-2429"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llface.cpp",
+      "lines": "2795-2810"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llviewerobjectlist.cpp",
+      "lines": "848-873"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18",
+  "modifiers": [
+    "Camera - Forced Texture"
+  ]
+}
+-->
+<p>While <code>@setcam_textures</code> is held, every in-world (non-attached) object face is drawn with a single replacement texture instead of its own diffuse texture, including PBR (GLTF) materials. Attachments, yours and other avatars', keep their textures.</p>
+<h2>Syntax</h2>
+<pre><code class="language-text">@setcam_textures[:&lt;uuid&gt;]=&lt;n|y|add|rem&gt;
+@camtextures[:&lt;uuid&gt;]=&lt;n|y&gt;      (deprecated synonym)</code></pre>
+<h2>Parameters</h2>
+<dl><dt><var>uuid</var></dt><dd>Optional texture UUID. Without it the default value <code>IMG_DEFAULT</code> (<code>d2114404-dd59-4a4d-8e6c-49359e91bbf0</code>) is added on the object's behalf.</dd></dl>
+<p><strong>Several objects:</strong> each object's value is kept separately (keyed by object and option text) and one value is chosen as the effective one: there is no ordering comparator, so the <em>oldest</em> value wins (the <code>@setcam</code> primary object's value comes first). Removing the restriction needs the same option text with <code>=y</code>; an object's values are also dropped when it releases all its restrictions.</p><p><strong>Under <a href="setcam.html">@setcam</a>:</strong> when an object holds <code>@setcam</code> it becomes the "primary object" for all camera modifiers, and its own value takes precedence over values from other objects, whatever the normal min/max ordering would say.</p>
+<h2>Caveats</h2>
+<ul><li><span class="unverified">Particles are handled through the same face path; terrain is not affected.</span></li></ul>
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@setcam_textures=n");
+llOwnerSay("@setcam_textures:5748decc-f629-461c-9a36-a35a221fe21f=n"); // blank white</code></pre>
+<h2>See also</h2>
+<ul><li><a href="getcam_textures.html">@getcam_textures</a>, <a href="setcam.html">@setcam</a></li></ul>
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE_OR_MODIFIER&gt;</code> + modifier "Camera - Forced Texture" (default <code>IMG_DEFAULT</code>, auto-add, no comparator), <code>rlvhelper.cpp:218-219</code>; synonym <code>rlvhelper.cpp:225</code>.</li>
+<li>Generic handler <code>rlvhandler.cpp:1856-1892</code>; value change <code>rlvhandler.cpp:2408-2429</code>; faces <code>llface.cpp:2795-2810</code>; PBR <code>llviewerobjectlist.cpp:848-873</code>; <code>IMG_DEFAULT</code> <code>indra/llcommon/indra_constants.cpp:43</code>.</li>
+</ul>

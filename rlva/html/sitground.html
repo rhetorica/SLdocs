@@ -1,0 +1,60 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "sitground",
+  "kind": "force",
+  "title": "@sitground",
+  "summary": "Forces the avatar to sit on the ground, standing up from any object first.",
+  "aliases": [],
+  "categories": ["Movement", "Sitting"],
+  "related": ["sit", "unsit", "notify"],
+  "status": [],
+  "forms": ["=force"],
+  "options": [],
+  "flags": [],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "299"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "3301-3327, 911-952"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "521-533, 658-668"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@sitground=force</code> makes the avatar sit on the ground where it stands. If it is sitting on an object, it stands up first and then sits on the ground.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@sitground=force</code></pre>
+
+<h2>Parameters</h2>
+<p>None. The handler ignores any option (it doesn't check for one).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Fails with <code>RLV_RET_FAILED_LOCK</code> if another object holds <a href="sit.html">@sit=n</a>, or if the avatar is sitting and another object holds <a href="unsit.html">@unsit=n</a>. Restrictions held by the issuing object itself are ignored (<code>canGroundSit(idRlvObjExcept)</code>).</li>
+<li>When the avatar is on an object, a stand-up is sent and a "pending ground sit" flag is set. The ground sit is sent from the stand handler (<code>onSitOrStand</code>) once the stand has completed. In that case <a href="standtp.html">@standtp</a> takes priority: if a stand-teleport is pending, it happens instead of the ground sit.</li>
+<li>If the avatar is already sitting on the ground, nothing visible happens (an agent update is still sent).</li>
+<li><a href="notify.html">@notify</a> sees <code>sat ground legally</code> (or <code>illegally</code> when another object holds <code>@sit</code>).</li>
+<li><code>@sit=force</code> with no option, or with a null key, does exactly the same thing.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@sitground=force");</code></pre>
+
+<h2>Notes</h2>
+<ul>
+<li>The user's table marks <code>sitground</code> with both "y/n" and "force". The dictionary has only a force entry (<code>RlvForceProcessor&lt;RLV_BHVR_SITGROUND&gt;</code>), so <code>@sitground=n</code> is an unknown command. To prevent ground sitting, use <a href="sit.html">@sit=n</a>.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="sit.html">@sit</a>, <a href="unsit.html">@unsit</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 299.</li>
+<li>Handler: <code>rlvhandler.cpp</code> 3301-3327. Sets <code>AGENT_CONTROL_SIT_ON_GROUND</code> or <code>AGENT_CONTROL_STAND_UP</code> plus <code>m_fPendingGroundSit</code>, then <code>send_agent_update(true, true)</code>.</li>
+<li>Deferred ground sit: <code>rlvhandler.cpp</code> 925-932.</li>
+</ul>

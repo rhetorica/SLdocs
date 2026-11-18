@@ -1,0 +1,113 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "addattach",
+  "kind": "behaviour",
+  "title": "@addattach",
+  "summary": "Prevents attaching anything to the given attachment point, or to any point.",
+  "aliases": [],
+  "categories": [
+    "Attachments"
+  ],
+  "related": [
+    "remattach",
+    "detach",
+    "addoutfit",
+    "acceptpermission"
+  ],
+  "status": [],
+  "forms": [
+    "=n/y",
+    "add/rem"
+  ],
+  "options": [
+    "none",
+    "attachment point"
+  ],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "91"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1895-1925"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvlocks.cpp",
+      "lines": "198-230"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvlocks.h",
+      "lines": "426-450"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvcommon.cpp",
+      "lines": "619-627"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvlocks.cpp",
+      "lines": "547-652"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "note": "User's command table for RLVa 2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@addattach[:&lt;point&gt;]=n</code> locks attachment points against <em>adding</em> attachments (<code>RLV_LOCK_ADD</code>). With no option every attachment point is locked, so the user can't wear any new attachment. With a point name, only that point is locked.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@addattach[:&lt;attachpt&gt;]=&lt;n|add|y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>attachpt</var> (optional)</dt>
+<dd>An attachment point name as RLVa knows it (for example <code>chest</code>, <code>spine</code>, <code>left hand</code>, <code>hud center 1</code>). Unknown names fail with an option error.</dd>
+</dl>
+
+<h2>Caveats</h2>
+<ul>
+<li>Only the bare (global) form is reference-counted. The per-point form just records the lock, so it doesn't make the behaviour count as active.</li>
+<li>When <em>no</em> attachment point accepts new attachments, RLVa also strips <code>PERMISSION_ATTACH</code> from scripts' permission requests and notifies the user.</li>
+<li>Existing attachments aren't removed. Replacing an attachment on a locked point is impossible because nothing can be added there.</li>
+<li>If something attaches anyway (for example a server-side attach that bypasses the viewer check), RLVa's attachment watchdog detaches it again, or restores the point to its previous contents.</li>
+<li>Issuing the command first flushes force-wear commands queued earlier in the same message.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@addattach:spine=n");   // nothing new on the spine
+llOwnerSay("@addattach=n");         // no new attachments at all</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered as <code>RlvBehaviourProcessor&lt;RLV_BHVR_ADDATTACH, RlvBehaviourAddRemAttachHandler&gt;("addattach")</code> (rlvhelper.cpp:91), shared with <code>@remattach</code>.</li>
+<li>Handler: rlvhandler.cpp:1895-1925. It validates the point with <code>RlvAttachPtLookup::getAttachPointIndex()</code>, needs a valid agent avatar (otherwise <code>RLV_RET_FAILED</code>), calls <code>addAttachmentPointLock(idx, obj, RLV_LOCK_ADD)</code> on every matching point, and sets <code>fRefCount = option.empty()</code>.</li>
+<li>Checks: <code>RlvAttachmentLocks::canAttach()</code> (rlvlocks.cpp:217-230; rlvlocks.h:426-450). Permission filtering: rlvcommon.cpp:619-627. Watchdog: rlvlocks.cpp:547-652.</li>
+<li>The user's table has no flags for <code>addattach</code> (its y/n column is empty). The code clearly gives it an <code>=n/=y</code> restriction form.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="remattach.html">@remattach</a></li>
+<li><a href="detach.html">@detach</a></li>
+<li><a href="addoutfit.html">@addoutfit</a></li>
+<li><a href="acceptpermission.html">@acceptpermission</a></li>
+</ul>

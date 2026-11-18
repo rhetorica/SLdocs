@@ -1,0 +1,64 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "getstatus",
+  "kind": "query",
+  "title": "@getstatus",
+  "summary": "Replies with the restrictions currently held by the issuing object, optionally filtered, each prefixed by a separator.",
+  "aliases": [],
+  "categories": ["Query", "Meta"],
+  "related": ["getstatusall", "clear", "notify", "getcommand"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": ["[<filter>][;<separator>]"],
+  "flags": [],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "331, 1144-1160, 1208-1219"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.h", "lines": "728-734"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "118-143, 3527-3538"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@getstatus[:&lt;filter&gt;[;&lt;separator&gt;]]=&lt;channel&gt;</code> replies with every restriction the <em>issuing object</em> currently holds. To see the restrictions of all objects, use <a href="getstatusall.html">@getstatusall</a>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getstatus=&lt;channel&gt;
+@getstatus:&lt;filter&gt;=&lt;channel&gt;
+@getstatus:&lt;filter&gt;;&lt;separator&gt;=&lt;channel&gt;
+@getstatus:;&lt;separator&gt;=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>filter</var></dt>
+<dd>Optional substring; only restrictions whose text (<code>behaviour</code> or <code>behaviour:option</code>) contains it are listed. Case-sensitive. Because it is a plain substring match, <code>tp</code> also matches <code>accepttp</code>, <code>tplure</code>, <code>sittp</code> and so on.</dd>
+<dt><var>separator</var></dt>
+<dd>Optional string written <em>before</em> each entry. Defaults to <code>/</code>; an empty separator field also means <code>/</code>. Text after a second <code>;</code> is ignored.</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>For each matching restriction, in the order the object added them: separator + <code>behaviour[:option]</code>. For example <code>/detach/sendchat/recvchat:&lt;uuid&gt;/recvchat_sec</code>. The behaviour is reported exactly as the object typed it, so synonyms (<code>touchfar</code>) and strict variants (<code>recvchat_sec</code>) appear under those names. An object with no restrictions gets an empty string (not a lone <code>/</code>).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Exceptions, modifiers, <a href="notify.html">@notify</a> registrations and <a href="redirchat.html">@redirchat</a> channels are stored as ordinary restrictions with options and therefore show up too.</li>
+<li>Duplicate adds are stored once, so each entry appears only once.</li>
+<li>The reply is cut at 1023 bytes; objects with many restrictions should use a filter.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@getstatus=7003");           // everything this object holds
+llOwnerSay("@getstatus:recv;,=7003");    // receive-related ones, comma separated</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 331. Option parsing: <code>rlvParseGetStatusOption</code>, <code>rlvhandler.cpp</code> 118-143. Reply built by <code>RlvObject::getStatusString</code>, <code>rlvhelper.cpp</code> 1208-1219, using <code>RlvCommand::asString</code> (<code>rlvhelper.h</code> 728-734).</li>
+<li>Legacy reply switch: <code>rlvhandler.cpp</code> 3527-3538. A code comment notes the specification says the reply should start with <code>/</code> but RLV 1.16.1 returns an empty string when nothing is set, which RLVa follows.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="getstatusall.html">@getstatusall</a>, <a href="notify.html">@notify</a>, <a href="clear.html">@clear</a>, <a href="getcommand.html">@getcommand</a></li>
+</ul>

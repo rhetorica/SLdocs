@@ -1,0 +1,70 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "getcommand",
+  "kind": "query",
+  "title": "@getcommand",
+  "summary": "Replies with the list of command names RLVa supports, optionally filtered by substring and command type.",
+  "aliases": [],
+  "categories": ["Query", "Meta"],
+  "related": ["version", "versionnum", "getstatus"],
+  "status": [],
+  "forms": ["=<channel>"],
+  "options": ["[<filter>[;<type>[;<separator>]]] where type is any|add|force|reply"],
+  "flags": ["extended"],
+  "confidence": "high",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "319, 376-394, 467-482, 970-975"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "3424-3446, 3768-3795"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@getcommand[:&lt;filter&gt;[;&lt;type&gt;[;&lt;separator&gt;]]]=&lt;channel&gt;</code> lets a script discover which commands the viewer's RLVa knows. It lists names from RLVa's behaviour dictionary, so it is the most direct way to feature-test a particular RLVa build.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getcommand=&lt;channel&gt;
+@getcommand:&lt;filter&gt;=&lt;channel&gt;
+@getcommand:&lt;filter&gt;;&lt;type&gt;=&lt;channel&gt;
+@getcommand:&lt;filter&gt;;&lt;type&gt;;&lt;separator&gt;=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>filter</var></dt>
+<dd>Substring to look for in the command name (case-sensitive). Empty matches everything.</dd>
+<dt><var>type</var></dt>
+<dd><code>any</code> or empty (default): all types. <code>add</code>: restrictions (<code>=n/y</code>). <code>force</code>: <code>=force</code> commands. <code>reply</code>: <code>=&lt;channel&gt;</code> queries. Any other value fails with an option error.</dd>
+<dt><var>separator</var></dt>
+<dd>String placed between names. Defaults to <code>;</code>. Because the option itself is split on <code>;</code>, the separator cannot contain a semicolon; an empty third field joins names with nothing between them.</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>The matching names joined by the separator, in dictionary registration order. A name registered for several types (e.g. <code>fly</code> as a restriction and as a force command) appears once per matching registration, so it can appear more than once under <code>any</code>. For restrictions that have a strict variant, the <code>_sec</code> name is listed right after the base name when it also matches the filter.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>Only the dictionary is listed. Commands handled outside it, such as the <code>getdebug_</code>/<code>setdebug_</code> and <code>getenv_</code>/<code>setenv_</code> families, local modifiers like <code>setsphere_*</code>/<code>setoverlay_*</code> force forms, and <code>clear</code>, do not appear.</li>
+<li>Synonyms and deprecated entries (e.g. <code>touchfar</code>, <code>camdistmax</code>, the <code>addoutfit*</code> force synonyms) are listed like any other.</li>
+<li>Experimental commands are listed only if experimental commands are enabled, since otherwise they are not in the dictionary at all.</li>
+<li>Long lists are truncated at the 1023-byte chat limit; use a filter or type to narrow the result.</li>
+<li>Flagged <code>BHVR_EXTENDED</code>; the flag has no runtime effect.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Does this viewer know @setsphere?
+llOwnerSay("@getcommand:setsphere;add=6000");
+
+// All reply commands, comma separated
+llOwnerSay("@getcommand:;reply;,=6000");</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 319 (<code>RlvReplyProcessor</code>, <code>BHVR_EXTENDED</code>). Handler <code>rlvhandler.cpp</code> 3768-3795; the list comes from <code>RlvBehaviourDictionary::getCommands</code>, <code>rlvhelper.cpp</code> 467-482.</li>
+<li>Option splitting uses <code>boost::split</code> on <code>;</code> (<code>parseStringList</code>, <code>rlvhelper.cpp</code> 970-975), so empty fields are preserved.</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="version.html">@version</a>, <a href="versionnum.html">@versionnum</a>, <a href="getstatus.html">@getstatus</a></li>
+</ul>

@@ -1,0 +1,59 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "standtp",
+  "kind": "behaviour",
+  "title": "@standtp",
+  "summary": "When the user stands up, teleports them back to where they were standing before they sat down.",
+  "aliases": [],
+  "categories": ["Movement", "Sitting", "Teleport"],
+  "related": ["sit", "unsit", "sittp"],
+  "status": [],
+  "forms": ["=n/y"],
+  "options": [],
+  "flags": [],
+  "confidence": "medium",
+  "sources": [
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhelper.cpp", "lines": "167"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "911-927, 3347-3352"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvcommon.cpp", "lines": "641-646"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvactions.cpp", "lines": "535-554"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llviewermenu.cpp", "lines": "5798-5810"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/llagentlistener.cpp", "lines": "272-282"},
+    {"type": "table", "ref": "rlva/RLVa Protocol.txt", "version": "2.4.2.74783"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@standtp=n</code> makes standing up "snap back". The viewer records where the avatar stood when it sat down, and when the avatar stands up again it is teleported back to that spot. This stops people from using furniture to move to places they couldn't otherwise reach.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@standtp=&lt;n|add&gt;
+@standtp=&lt;y|rem&gt;</code></pre>
+
+<h2>Parameters</h2>
+<p>None (<code>RLV_OPTION_NONE</code>).</p>
+
+<h2>Caveats</h2>
+<ul>
+<li><strong>The sit position is recorded only at sit time and only while the restriction is active.</strong> It is set by the viewer's "Sit Here" menu action, the scripting API's sit request, and <a href="sit.html">@sit:&lt;uuid&gt;=force</a>. If the user was already seated when <code>@standtp=n</code> arrived, nothing is recorded and <span class="unverified">standing up does not teleport</span>.</li>
+<li>The return teleport goes through <code>RlvUtil::forceTp</code>, which skips all RLVa teleport restrictions (<code>@tploc</code>, <code>@tplocal</code>, <code>@sittp</code>, <code>@unsit</code>). It is deferred to the next idle tick, after the stand has finished.</li>
+<li>While seated under <code>@standtp</code>, trying to sit on another object stands the user up instead (and so triggers the return teleport), and a force sit fails. <code>RlvActions::canSit</code> treats <code>@standtp</code> like <a href="unsit.html">@unsit</a> for "sit while sitting".</li>
+<li>The stored position is cleared after use, so it fires once per sit.</li>
+<li>No exceptions, no <code>_sec</code> form.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">llOwnerSay("@standtp=n");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="sittp.html">@sittp</a>, <a href="unsit.html">@unsit</a>, <a href="sit.html">@sit</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Dictionary: <code>rlvhelper.cpp</code> 167 – <code>RlvBehaviourGenericProcessor&lt;RLV_OPTION_NONE&gt;</code>.</li>
+<li>Recording the sit source: <code>rlvhandler.cpp</code> 3347-3352 (force sit), <code>llviewermenu.cpp</code> 5803-5810, <code>llagentlistener.cpp</code> 275-282 (<code>RlvHandler::setSitSource</code>).</li>
+<li>Return teleport: <code>RlvHandler::onSitOrStand</code>, <code>rlvhandler.cpp</code> 911-927; <code>RlvUtil::forceTp</code>, <code>rlvcommon.cpp</code> 641-646 (sets <code>m_fForceTp</code>, which <code>LLAgent::teleportViaLocation*</code> checks).</li>
+</ul>

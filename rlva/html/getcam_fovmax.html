@@ -1,0 +1,117 @@
+<!--sldocs
+{
+  "project": "rlva",
+  "name": "getcam_fovmax",
+  "kind": "query",
+  "title": "@getcam_fovmax",
+  "summary": "Replies with the active maximum field of view imposed by @setcam_fovmax (or @camzoommax), or an empty string.",
+  "aliases": [],
+  "categories": [
+    "Camera",
+    "Query"
+  ],
+  "related": [
+    "setcam_fovmax",
+    "getcam_fovmin",
+    "getcam_fov",
+    "camzoommax",
+    "setcam"
+  ],
+  "status": [
+    "experimental"
+  ],
+  "forms": [
+    "=<channel>"
+  ],
+  "options": [],
+  "flags": [
+    "experimental"
+  ],
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "317"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3424-3446, 3707-3716"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "215-216, 226-227"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3718-3745"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvcommon.h",
+      "lines": "339-343"
+    },
+    {
+      "type": "table",
+      "ref": "rlva/RLVa Protocol.txt",
+      "version": "2.4.2.74783"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p><code>@getcam_fovmax=&lt;channel&gt;</code> replies with the maximum field of view, in radians, currently enforced through <a href="setcam_fovmax.html">@setcam_fovmax</a>.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@getcam_fovmax=&lt;channel&gt;</code></pre>
+
+<h2>Parameters</h2>
+<dl>
+<dt><var>channel</var></dt>
+<dd>Positive integer chat channel for the reply (channel 0 is accepted only from the RLVa console; <code>DEBUG_CHANNEL</code> is refused).</dd>
+</dl>
+
+<h2>Return value</h2>
+<p>The effective modifier value with three decimals, or an empty string. With several objects the smallest maximum wins.</p>
+
+<h2>Caveats</h2>
+<ul>
+<li>The deprecated <a href="camzoommax.html">@camzoommax</a> writes <code>DEFAULT_FIELD_OF_VIEW / multiplier</code> into this modifier, so it is reported here as a radian value.</li>
+<li>While an object holds <a href="setcam.html">@setcam</a>, only values set by that object are reported.</li>
+<li>Takes no option; any option fails with an option error, but an empty reply is still sent so a listening script is not left waiting.</li>
+<li>Experimental: the command exists only when the <code>RLVaExperimentalCommands</code> debug setting (default on) was enabled at startup.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">integer CH = 5151;
+default
+{
+    state_entry()
+    {
+        llListen(CH, "", llGetOwner(), "");
+        llOwnerSay("@getcam_fovmax=" + (string)CH);
+    }
+    listen(integer c, string n, key id, string msg)
+    {
+        llOwnerSay("getcam_fovmax: '" + msg + "'");
+    }
+}</code></pre>
+
+<h2>Implementation notes</h2>
+<ul>
+<li>Registered at <code>rlvhelper.cpp</code> 317 as an <code>RlvReplyProcessor</code> with <code>BHVR_EXPERIMENTAL</code>.</li>
+<li>Handler: <code>rlvhandler.cpp</code> 3707-3716. Reply dispatch for processor-based queries: <code>rlvhandler.cpp</code> 3424-3446 (the reply is sent even when the handler fails).</li>
+</ul>
+
+<h2>See also</h2>
+<ul>
+<li><a href="setcam_fovmax.html">@setcam_fovmax</a>, <a href="getcam_fovmin.html">@getcam_fovmin</a>, <a href="getcam_fov.html">@getcam_fov</a>, <a href="camzoommax.html">@camzoommax</a>, <a href="setcam.html">@setcam</a></li>
+</ul>

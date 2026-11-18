@@ -1,0 +1,51 @@
+<!--sldocs
+{
+  "project": "rlv",
+  "name": "detachme",
+  "kind": "force",
+  "title": "@detachme",
+  "summary": "Makes the calling attachment detach itself, if it isn't locked.",
+  "aliases": [],
+  "categories": ["Clothing and attachments"],
+  "related": ["detach", "clear"],
+  "status": [],
+  "forms": ["=force"],
+  "options": [],
+  "supported_by": ["marine-2.09.35.00", "coolvl-2.09.29.30"],
+  "confidence": "high",
+  "sources": [
+    {"type": "spec", "ref": "rlv/RestrainedLoveAPI.txt", "lines": "1015-1018"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2108-2110"},
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2671-2691"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "2534-2538"},
+    {"type": "code", "repo": "coolvl", "ref": "indra/newview/mkrlinterface.cpp", "lines": "312-320"}
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Detaches the object that sent the command. It lets a script run <code>@clear</code> and then detach in one line, without needing <code>PERMISSION_ATTACH</code>, and avoids the race where <code>llDetachFromAvatar()</code> runs before the lock is gone, which would make the viewer re-attach the object.</p>
+
+<h2>Syntax</h2>
+<pre><code class="language-text">@detachme=force</code></pre>
+
+<h2>Caveats</h2>
+<ul>
+<li>Respects every lock: if the object is locked (its own <code>@detach</code>, a locked point or folder, <code>nostrip</code>, or another object's <code>@remattach</code>), nothing happens. So clear your own lock first.</li>
+<li>Works from any prim: the root of the linkset is detached.</li>
+<li>Does nothing if the object isn't worn by the user.</li>
+</ul>
+
+<h2>Examples</h2>
+<pre><code class="language-lsl">// Release all our restrictions and take ourselves off
+llOwnerSay("@clear,detachme=force");</code></pre>
+
+<h2>See also</h2>
+<ul>
+<li><a href="detach.html">@detach</a>, <a href="clear.html">@clear</a></li>
+</ul>
+
+<h2>Implementation notes</h2>
+<p>RRInterface.cpp 2108-2110 calls <code>forceDetachByUuid(object_uuid)</code> (2671-2691), which looks the object up, takes its root, and calls <code>detachObject()</code> (which checks <code>canDetach()</code>) if the root is attached to the avatar.</p>
+
+<h2>Client differences</h2>
+<p>No functional differences found. CoolVL classes <code>detachme%f</code> as a non-blacklistable miscellaneous command (mkrlinterface.cpp 312-320).</p>
