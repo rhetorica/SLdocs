@@ -1,0 +1,38 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "reply-channels",
+  "kind": "comparison",
+  "title": "Reply channels: RLV vs RLVa",
+  "summary": "RLV answers queries on negative channels as a dialog reply; RLVa refuses any reply channel at or below 0, so negative-channel queries get no answer.",
+  "rlv": null,
+  "rlva": null,
+  "verdict": "different",
+  "confidence": "high",
+  "categories": ["Queries", "General"],
+  "related": ["version", "versionnew", "versionnum", "getstatus", "notify"],
+  "status": [],
+  "sources": [
+    {"type": "code", "repo": "marinekelley/rlv", "ref": "indra/newview/RRInterface.cpp", "lines": "2396-2452"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvcommon.h", "lines": "339-342"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvcommon.cpp", "lines": "725-740"},
+    {"type": "code", "repo": "rhetorica/phoenix-firestorm", "ref": "indra/newview/rlvhandler.cpp", "lines": "103, 1688, 3428, 3462"}
+  ],
+  "generated": "2026-11-19"
+}
+-->
+<p>This difference applies to every command that replies on a channel (<code>@version</code>, <code>@getstatus</code>, <code>@getinv</code>, <code>@getcam_*</code> and the rest) and to <code>@notify</code>. The individual comparison pages don't repeat it.</p>
+
+<table>
+<thead><tr><th>Reply channel</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Positive</td><td>Shouted on the channel, truncated to 1023 bytes.</td><td>Shouted on the channel, truncated to the message length limit.</td></tr>
+<tr><td>Negative</td><td>Sent as a script dialog reply on that channel, truncated to 254 characters.</td><td>Refused: the command fails and nothing is sent.</td></tr>
+<tr><td>0</td><td>Only for commands typed in the viewer's own RLV console; the reply appears there.</td><td>Only for commands from the user (console); otherwise refused.</td></tr>
+<tr><td><code>DEBUG_CHANNEL</code></td><td>Treated like any other positive channel.</td><td>Refused.</td></tr>
+</tbody>
+</table>
+
+<p>For scripts that must work in both viewers, use a positive channel below <code>DEBUG_CHANNEL</code> (2147483647) and keep replies under 1023 bytes. A negative channel works only in RLV, and only for replies up to 254 characters.</p>
+
+<p>CoolVL behaves like Marine's RLV here, but truncates one character shorter.</p>
