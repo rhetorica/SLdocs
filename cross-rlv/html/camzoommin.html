@@ -1,0 +1,69 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "camzoommin",
+  "kind": "comparison",
+  "title": "@camzoommin: RLV vs RLVa",
+  "summary": "@camzoommin limits the zoom in opposite directions in RLV and RLVa.",
+  "aliases": [],
+  "categories": [
+    "Camera"
+  ],
+  "related": [
+    "camzoommax"
+  ],
+  "status": [],
+  "rlv": "camzoommin",
+  "rlva": "camzoommin",
+  "verdict": "different",
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/camzoommin.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/camzoommin.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "6346-6375"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llviewercamera.cpp",
+      "lines": "816-835"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3722-3746"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers take a zoom multiplier m (1.0 = the default 60° vertical field of view) and turn it into a field-of-view limit, but they apply it in opposite directions. In RLV, <code>@camzoommin:m</code> is a <em>minimum zoom</em>: the field of view can't be wider than 60°/m, so the user can't zoom <em>out</em>. RLVa maps it onto <code>@setcam_fovmin</code>, which makes it a <em>minimum field of view</em> of 60°/m, so the user can't zoom <em>in</em> past m. Example: <code>@camzoommin:2=n</code>: RLV keeps the view at 30° or narrower; RLVa keeps it at 30° or wider. A script written for one viewer does the reverse of what it intends in the other. Both behaviors are confirmed in code; in-world behavior is not yet tested.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Direction of the limit</td><td>A <em>minimum zoom</em>: the field of view can't be wider than 60°/m, so the user can't zoom <em>out</em></td><td>A <em>minimum field of view</em> of 60°/m, so the user can't zoom <em>in</em> past m</td></tr>
+<tr><td>Equivalent <code>setcam_fov…</code> command</td><td>Folded together with <code>@setcam_fovmax</code></td><td>Feeds the same limit as <code>@setcam_fovmin</code></td></tr>
+<tr><td>Option omitted</td><td>Counts as 1.5</td><td>Counts as 1.0</td></tr>
+<tr><td>Value 0</td><td>Means “no limit”</td><td><span class="unverified">Divides by zero</span>; negative values give a negative angle</td></tr>
+<tr><td>Several objects</td><td>The most restrictive value wins</td><td>Smallest maximum / largest minimum field of view wins; while an object holds <code>@setcam</code>, only its values count</td></tr>
+<tr><td>When min ends up above max</td><td>The minimum zoom is lowered to the maximum</td><td>No reconciliation described</td></tr>
+<tr><td>Removing</td><td>The field of view is not changed back</td><td>The field of view is not saved and restored as <code>@setcam_fov…</code> would; <span class="unverified">the camera may stay at the clamped angle</span></td></tr>
+</tbody>
+</table>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/camzoommin.html">@camzoommin</a></li>
+<li>RLVa: <a href="../../rlva/html/camzoommin.html">@camzoommin</a></li>
+</ul>

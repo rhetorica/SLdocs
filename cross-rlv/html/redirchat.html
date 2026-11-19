@@ -1,0 +1,68 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "kind": "comparison",
+  "name": "redirchat",
+  "title": "@redirchat: RLV vs RLVa",
+  "summary": "Both viewers redirect nearby chat to script channels, but RLVa always shouts the redirected text and leaves chat that @sendchat would allow on channel 0.",
+  "aliases": [],
+  "categories": [
+    "RLV",
+    "Chat"
+  ],
+  "related": [
+    "rediremote"
+  ],
+  "status": [],
+  "rlv": "redirchat",
+  "rlva": "redirchat",
+  "verdict": "different",
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/redirchat.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/redirchat.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llfloaterimnearbychat.cpp",
+      "lines": "1093-1171"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1306-1334"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>In both viewers <code>@redirchat:&lt;channel&gt;</code> sends typed channel-0 chat to every redirect channel instead of channel 0, skips channels blocked by <code>@sendchannel</code>, and leaves emotes to <code>@rediremote</code>. What gets redirected, and how it is sent, differ.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Chat volume on the redirect channel</td><td>Kept: a whisper is whispered (10 m), a shout shouted.</td><td>Always shouted (100 m), whatever the user chose.</td></tr>
+<tr><td>Which chat is redirected</td><td>Everything that isn't an emote.</td><td>Only chat that <code>@sendchat</code> would filter; <code>((OOC))</code> (if allowed) and short <code>/</code>-commands are said normally on channel 0.</td></tr>
+<tr><td>Length</td><td>Full text, no <code>@sendchat</code> truncation.</td><td>Truncated to 1023 bytes, or split into several messages if <code>RLVaSplitRedirectChat</code> is on.</td></tr>
+<tr><td>Debug channel</td><td>No special handling.</td><td>Typing on <code>DEBUG_CHANNEL</code> is refused while redirected.</td></tr>
+<tr><td>Invalid channel</td><td>Values outside 1&#8211;2147483646 are accepted but skipped (the chat is swallowed).</td><td>Channel must be a positive integer other than <code>DEBUG_CHANNEL</code>; others are rejected.</td></tr>
+</tbody>
+</table>
+<h2>Notes</h2>
+<ul>
+<li>A gag listener placed for whispered RLV redirection range will still hear RLVa's shouted redirection; the reverse may not hold.</li>
+<li>A script expecting the raw OOC text to arrive on its channel will not see it under RLVa.</li>
+</ul>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/redirchat.html">@redirchat</a></li>
+<li>RLVa: <a href="../../rlva/html/redirchat.html">@redirchat</a></li>
+<li><a href="rediremote.html">@rediremote comparison</a></li>
+</ul>

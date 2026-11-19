@@ -1,0 +1,83 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "kind": "comparison",
+  "name": "setsphere",
+  "title": "@setsphere: RLV vs RLVa",
+  "summary": "Marine's @setsphere reuses RLVa's effect code, so the rendered effect is the same, but parameters are set as stored restrictions (=n) and mixed across objects in RLV, and as per-object =force modifiers in RLVa.",
+  "aliases": [],
+  "categories": [
+    "RLV",
+    "Vision"
+  ],
+  "related": [],
+  "status": [],
+  "rlv": "setsphere",
+  "rlva": "setsphere",
+  "verdict": "different",
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/setsphere.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/setsphere.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "2377-2379"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "6660-6881"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2156-2199"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "664-715"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Marine added <code>@setsphere</code> for compatibility with RLVa, using Kitty Barnett's RLVa-derived effect code and shader, so modes, defaults, the distance/strength formula and the meaning of each parameter match. The command model around it does not: how parameters are sent, stored, replaced and combined between objects differs, and so do some value formats. This page covers <code>@setsphere</code> and all its <code>setsphere_*</code> parameters.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Setting a parameter</td><td><code>@setsphere_&lt;param&gt;:&lt;value&gt;=n</code>, stored as an ordinary restriction (visible in <code>@getstatus</code>, reported by <code>@notify</code>). <code>=force</code> is accepted as a synonym of <code>=n</code>.</td><td><code>@setsphere_&lt;param&gt;[:&lt;value&gt;]=force</code> only, a modifier of the sender's own sphere; there is no <code>=n</code>/<code>=y</code> form.</td></tr>
+<tr><td>Order of commands</td><td>Parameters may be sent before or after <code>@setsphere=n</code>.</td><td>The sender must already hold <code>@setsphere=n</code>; otherwise the parameter fails (unheld behavior).</td></tr>
+<tr><td>Changing a value</td><td>A new value is added <em>next to</em> the old one and the two are mixed; remove the old one with <code>=y</code> and the exact same option first.</td><td>A new value replaces the old one; <code>=force</code> without a value restores the default.</td></tr>
+<tr><td>Several objects</td><td>Objects using the same mode share one effect, with parameters mixed (lowest <code>distmin</code>, <code>distmax</code>, <code>distextend</code>, <code>tween</code>, <code>origin</code>; highest <code>valuemin</code>, <code>valuemax</code>; blend colors multiplied, other params by largest component).</td><td>Each holder gets its own sphere with its own values; the spheres are rendered one after another. At most six can be active; a seventh <code>@setsphere=n</code> fails.</td></tr>
+<tr><td>Parameters from an object without <code>@setsphere</code></td><td>Still applied to the mode-0 effect if another object activated mode 0.</td><td>Rejected.</td></tr>
+<tr><td>Vector values (<code>param</code>)</td><td>Up to four floats separated by <code>;</code> or <code>/</code>; missing values are 0.</td><td>Exactly four floats separated by <code>/</code>; anything else fails.</td></tr>
+<tr><td>Blend color</td><td>Set through <code>setsphere_param:r;g;b</code>; there is no <code>setsphere_color</code>.</td><td><code>setsphere_color:r/g/b</code>, or <code>setsphere_param</code> (they share storage).</td></tr>
+<tr><td>Origin 0 (avatar)</td><td>RLV's reference joint (the head by default, configurable), even in mouselook.</td><td>The avatar's render position.</td></tr>
+<tr><td>Tween</td><td><span class="unverified">Effects are rebuilt from defaults whenever any setsphere restriction changes, so a tween probably animates from the defaults rather than from the previous state.</span></td><td>Later changes are interpolated from the current values.</td></tr>
+<tr><td>Side effects</td><td>Adding any setsphere command forces anti-aliasing, bump/shiny, transparent water, atmospheric shaders and Advanced Lighting Model on and depth of field off; the avatar counts as vision-restricted (as with <code>@camdrawmin/max</code>), and <code>valuemax</code> &#8805; 0.25 hides edit beams.</td><td>Rebuilds GL buffers if needed; no settings are changed.</td></tr>
+</tbody>
+</table>
+<h2>Notes</h2>
+<ul>
+<li>Portable sequence that works in both viewers: send <code>@setsphere=n</code> first, then each parameter once with <code>=force</code>, with vectors as four <code>/</code>-separated floats, e.g. <code>@setsphere=n,setsphere_param:0.4/0/0/0=force,setsphere_distmin:2=force,setsphere_distmax:6=force</code>. To change a value, send <code>@setsphere=y</code> and start over, since RLV adds rather than replaces. <span class="unverified">Not tested in-world.</span></li>
+<li>This comparison also covers <code>@setsphere_valuemin</code>, which follows the same model (highest value wins in RLV).</li>
+<li>CoolVL does not implement <code>@setsphere</code> at all.</li>
+</ul>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/setsphere.html">@setsphere</a></li>
+<li>RLVa: <a href="../../rlva/html/setsphere.html">@setsphere</a></li>
+</ul>

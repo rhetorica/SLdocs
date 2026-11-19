@@ -1,0 +1,79 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "tploc",
+  "kind": "comparison",
+  "title": "@tploc: RLV vs RLVa",
+  "summary": "RLV's @tploc blocks every location teleport, while RLVa's only blocks destinations 256 m or more away and leaves shorter hops to @tplocal and @sittp.",
+  "aliases": [],
+  "categories": [
+    "Teleport"
+  ],
+  "related": [
+    "tplocal",
+    "tplm",
+    "tpto",
+    "sittp",
+    "unsit"
+  ],
+  "status": [],
+  "rlv": "tploc",
+  "rlva": "tploc",
+  "verdict": "different",
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/tploc.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/tploc.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llagent.cpp",
+      "lines": "4870-4895, 4965-4982"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llstartup.cpp",
+      "lines": "1208-1213"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "355-397"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvcommon.cpp",
+      "lines": "142-153, 620-635"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers use <code>@tploc=n</code> to stop the user teleporting to a location (map, SLURL, coordinates), and both block location teleports while the avatar is seated under <code>@unsit</code>. RLVa splits teleports by distance, so <code>@tploc</code> alone leaves a gap that RLV doesn't have.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Destinations under 256 m away (horizontal)</td><td>Blocked (double-click teleport included)</td><td>Not checked by <code>@tploc</code>; only <code>@tplocal</code>, <code>@sittp</code> and <code>@unsit</code> apply</td></tr>
+<tr><td>Destinations 256 m or more away</td><td>Blocked</td><td>Blocked</td></tr>
+<tr><td>Teleport home</td><td>Not covered (that is <code>@tplm</code>)</td><td>Blocked only together with <code>@tplm</code></td></tr>
+<tr><td><code>@tpto</code> from the object holding <code>@tploc</code></td><td>Allowed for the global-coordinate form; the region-name form can be blocked by the issuer's own <code>@tploc</code></td><td>Allowed in both forms</td></tr>
+<tr><td>Script teleport permission</td><td>Not filtered</td><td><code>PERMISSION_TELEPORT</code> is removed from permission requests</td></tr>
+<tr><td>Next login location</td><td>RLV always forces "last location" at login, restricted or not</td><td>Forced to "last location" only while <code>@tploc</code> is active or the user is seated under <code>@unsit</code></td></tr>
+</tbody>
+</table>
+<p>A script that wants to stop all self-teleporting in RLVa needs <code>@tplocal=n</code> (or <code>@sittp=n</code>) as well as <code>@tploc=n</code>; the combination works the same in RLV.</p>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/tploc.html">@tploc</a></li>
+<li>RLVa: <a href="../../rlva/html/tploc.html">@tploc</a></li>
+</ul>

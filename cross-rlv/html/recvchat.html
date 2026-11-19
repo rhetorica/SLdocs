@@ -1,0 +1,64 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "recvchat",
+  "kind": "comparison",
+  "title": "@recvchat: RLV vs RLVa",
+  "summary": "Under @recvchat, RLV also truncates received emotes and filters llOwnerSay from the user's own rezzed objects, while RLVa leaves emotes and all llOwnerSay alone and lets ((OOC)) text through.",
+  "rlv": "recvchat",
+  "rlva": "recvchat",
+  "verdict": "different",
+  "confidence": "high",
+  "aliases": [],
+  "categories": [
+    "Chat"
+  ],
+  "related": [
+    "recvchatfrom",
+    "recvemote",
+    "emote",
+    "sendchat"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/recvchat.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/recvchat.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llviewermessage.cpp",
+      "lines": "2628-2665"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llviewermessage.cpp",
+      "lines": "3004-3040"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers replace incoming local chat with <code>...</code> (or hide it when RestrainedLoveShowEllipsis is off), exempt the user's own attachments and <code>llRegionSayTo</code>, let short <code>/</code> lines through, take per-speaker exceptions and have a <code>_sec</code> form. What else they let through differs.</p>
+
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Point</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Emotes</td><td>Run through the same filter as <code>@sendchat</code>: cut after the first period and to 20 characters (unless any object holds <code>@emote</code>), or replaced by <code>...</code> if they contain quote-like characters.</td><td>Not affected: emotes pass in full. Use <code>@recvemote</code>/<code>@recvemotefrom</code> to filter them.</td></tr>
+<tr><td><code>((OOC))</code> text</td><td>Replaced in Marine's viewer (the OOC bypass is hard-coded off). CoolVL lets it through when RestrainedLoveCanOoc is on.</td><td>Let through when RestrainedLoveCanOOC is on (the default).</td></tr>
+<tr><td><code>llOwnerSay</code> from the user's own rezzed objects</td><td>Filtered, unless the text starts with <code>@</code>. (Attachments are exempt in both viewers.) CoolVL exempts all <code>llOwnerSay</code>.</td><td>Never filtered.</td></tr>
+</tbody>
+</table>
+
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/recvchat.html">@recvchat</a></li>
+<li>RLVa: <a href="../../rlva/html/recvchat.html">@recvchat</a></li>
+</ul>

@@ -1,0 +1,77 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "detach",
+  "kind": "comparison",
+  "title": "@detach: RLV vs RLVa",
+  "summary": "@detach:<point>=n also blocks attaching in RLVa but not in RLV, and the force form accepts different options.",
+  "aliases": [],
+  "categories": [
+    "Attachments"
+  ],
+  "related": [
+    "attach",
+    "detachall",
+    "addattach"
+  ],
+  "status": [],
+  "rlv": "detach",
+  "rlva": "detach",
+  "verdict": "different",
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/detach.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/detach.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "6000-6092"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "2098-2107"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1947-1984"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2943-2985"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers use <code>@detach=n</code> to lock the issuing attachment (whole linkset, re-attached if knocked off) and <code>@detach[:…]=force</code> to take things off while respecting locks and <code>nostrip</code>. They differ on what a point lock covers and on which options the force form understands. Folder paths are resolved as described in <a href="attach.html">the @attach comparison</a>.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td><code>@detach:&lt;point&gt;=n</code> on an empty point</td><td><span class="unverified">Only removal is locked: a script (<code>llAttachToAvatar</code>) or inventory “Attach To” can still put something there, which is then locked</span>; the in-world “Attach To” pie menu refuses the point</td><td>Locks both adding and removing, so nothing new can be attached there</td></tr>
+<tr><td>Force option: attachment point group (<code>head</code>, <code>torso</code>, <code>arms</code>, <code>legs</code>, <code>hud</code>)</td><td>Not recognized; treated as a folder name</td><td>Detaches every detachable attachment in the group</td></tr>
+<tr><td>Force option: clothing layer name</td><td>Treated as a folder name</td><td>Fails with an option error</td></tr>
+<tr><td>Force option: unknown text</td><td>Treated as a folder path; nothing happens if it doesn't resolve</td><td>Fails with an option error</td></tr>
+<tr><td><code>@detach=n</code> from an object that isn't attached</td><td>Stored against the object; <span class="unverified">no special handling</span></td><td>The lock is applied when the object is attached, released if it is dropped, and re-applied when it is worn again</td></tr>
+<tr><td>Force-detaching Firestorm's LSL bridge</td><td>Not applicable</td><td>Skipped</td></tr>
+<tr><td>Side effects of any lock</td><td>Inventory “Wear” never replaces (see <code>@defaultwear</code>), “Edit appearance” is disabled, locked HUDs can't be hidden</td><td>Not tied to <code>@detach</code> in the same way</td></tr>
+</tbody>
+</table>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/detach.html">@detach</a></li>
+<li>RLVa: <a href="../../rlva/html/detach.html">@detach</a></li>
+</ul>

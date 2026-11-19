@@ -1,0 +1,72 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "attachthis",
+  "kind": "comparison",
+  "title": "@attachthis: RLV vs RLVa",
+  "summary": "The @attachthis family's folder-lock restriction locks different folders in RLV and RLVa, and the force form differs in path handling and timing.",
+  "aliases": [],
+  "categories": [
+    "Outfit",
+    "Shared folders"
+  ],
+  "related": [
+    "attach",
+    "attachthis_except"
+  ],
+  "status": [],
+  "rlv": "attachthis",
+  "rlva": "attachthis",
+  "verdict": "different",
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/attachthis.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/attachthis.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "1106-1238"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "5621-5725"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvlocks.cpp",
+      "lines": "982-1046"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>This page covers <code>@attachthis</code>, <code>@attachallthis</code>, <code>@attachthisover</code>, <code>@attachallthisover</code>, <code>@attachthisoverorreplace</code>, <code>@attachallthisoverorreplace</code> and their <code>@addoutfit…</code> aliases. Each name has a force form (wear the folder(s) of a worn item) and, for <code>@attachthis</code> and <code>@attachallthis</code>, a folder-lock restriction. The force forms share the wearing differences listed in <a href="attach.html">the @attach comparison</a>. The biggest differences are in the restriction form.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Restriction with no option (<code>@attachthis=n</code>, <code>@attachallthis=n</code>)</td><td><span class="unverified">Appears to lock nothing: the lock lookup only considers stored restrictions with a colon, and the spec's <code>@attachallthis:=n</code> is stored the same way</span></td><td>Locks the folder (or subtree) holding the issuing object's item, if it is under <code>#RLV</code></td></tr>
+<tr><td>Restriction with an attachment point</td><td>Locks every folder that directly contains an object whose <em>name</em> targets that point, whether or not it is worn</td><td>Locks the folders of whatever is currently worn on that point</td></tr>
+<tr><td>Restriction with a path</td><td>Stored as text and resolved each time; a path that does not exist yet is accepted</td><td>The path must exist when the command is issued, or the command fails</td></tr>
+<tr><td>Restriction option parsing</td><td>Layer and point names are compared as text; anything else is treated as a path</td><td>Parsed in the order layer, point, UUID, folder; anything else fails with an option error</td></tr>
+<tr><td>Force form, issuer not found yet</td><td>Nothing happens</td><td>Waits up to 30 seconds for the issuing object to attach, then acts; the command returns “delayed”</td></tr>
+<tr><td>Force form, no matching worn item</td><td>Nothing happens; reports success</td><td>Nothing happens; reports success, but an unknown UUID fails with an option error</td></tr>
+<tr><td>Items received during the session</td><td>Marine exempts them from the lock (<code>isInventoryItemNew()</code>; CoolVL does not)</td><td>No exemption</td></tr>
+</tbody>
+</table>
+<p>Both viewers apply <code>@attachthis_except</code> and <code>@attachallthis_except</code> only against locks issued by the same object.</p><p>In both viewers the <code>…overorreplace</code> names are identical to the plain replace command; RLVa has no <code>@addoutfitthisoverorreplace</code> or <code>@addoutfitallthisoverorreplace</code> alias.</p>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/attachthis.html">@attachthis</a></li>
+<li>RLVa: <a href="../../rlva/html/attachthis.html">@attachthis</a></li>
+</ul>

@@ -1,0 +1,77 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "standtp",
+  "kind": "comparison",
+  "title": "@standtp: RLV vs RLVa",
+  "summary": "RLV records the standing location as soon as @standtp is added and keeps it across relogs, while RLVa records it only at sit time and blocks sitting elsewhere while seated.",
+  "aliases": [],
+  "categories": [
+    "Sitting",
+    "Teleport"
+  ],
+  "related": [
+    "sit",
+    "unsit",
+    "tploc"
+  ],
+  "status": [],
+  "rlv": "standtp",
+  "rlva": "standtp",
+  "verdict": "different",
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/standtp.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/standtp.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "1347-1353, 1427-1430"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llstartup.cpp",
+      "lines": "2607-2619"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "911-927"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "535-554"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers teleport the avatar back to where it stood before sitting when it stands up under <code>@standtp</code>, bypassing the teleport restrictions. When the location is recorded, and what survives a relog, differ in ways that affect the classic "sit the victim, move them, then lock them" sequence described in the spec.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Restriction added while already seated</td><td>The current position is recorded at once, so standing up returns there (spec behavior)</td><td>Nothing is recorded; standing up does not teleport</td></tr>
+<tr><td>When the location is recorded</td><td>On adding the restriction, and whenever the avatar sits from standing</td><td>Only when the avatar sits (menu, script API, <code>@sit:&lt;uuid&gt;=force</code>) while the restriction is active</td></tr>
+<tr><td>Relog</td><td>Location saved per account; at the next login the avatar is teleported back. A stale location can survive if <code>@standtp</code> was removed while seated</td><td>Not saved; the snap-back is lost on relog</td></tr>
+<tr><td>Sitting on something else while seated</td><td>Allowed</td><td>Refused (the user is stood up instead, triggering the snap-back); <code>@sit:&lt;uuid&gt;=force</code> fails</td></tr>
+<tr><td>Parcels with a landing point or teleport routing</td><td>Snap-back skipped</td><td>Teleport attempted; the server decides <span class="unverified">(not confirmed in-world)</span></td></tr>
+</tbody>
+</table>
+<p>In both viewers, stand-ups caused by the server (for example <code>llUnSit</code>) also trigger the snap-back.</p>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/standtp.html">@standtp</a></li>
+<li>RLVa: <a href="../../rlva/html/standtp.html">@standtp</a></li>
+</ul>

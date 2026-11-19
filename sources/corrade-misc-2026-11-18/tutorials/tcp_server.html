@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="no-js">
+<head>
+    <meta charset="utf-8">
+    <title>Tcp Server [Wizardry and Steamworks]</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Day/night theme selection is handled by the timeswitcher plugin. -->
+    <meta name="generator" content="DokuWiki">
+<meta name="robots" content="index,follow">
+<meta name="keywords" content="secondlife,scripted_agents,corrade,tutorials,tcp_server">
+<meta name="DC.Publisher" content="Wizardry and Steamworks">
+<meta name="DC.Created" content="2021-01-03T09:13:36+00:00">
+<meta name="DC.Modified" content="2023-09-27T10:02:40+00:00">
+<meta name="DC.Date" content="2021-01-03T09:13:36+00:00">
+<meta name="DC.Identifier" content="urn:secondlife:scripted_agents:corrade:tutorials:tcp_server">
+<meta name="DC.Type" content="Text">
+<meta name="DC.Format" content="text/html">
+<meta name="DC.Contributor" content="Wizardry and Steamworks">
+<meta name="DC.Rights" content="CC Attribution-Noncommercial-Share Alike 4.0 International">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Wizardry and Steamworks">
+<meta property="og:url" content="https://grimore.org/secondlife/scripted_agents/corrade/tutorials/tcp_server">
+<meta property="og:title" content="Tcp Server">
+<meta name="description" content="About Corrade features a TCP server that is included in Corrade and allows you to retrieve notifications with or without SSL encryption. There are cases where a frontend is created that is not capable of accepting inbound connections. In the latter case, the fronted can initiate a persistent TCP...">
+<meta property="og:description" content="About Corrade features a TCP server that is included in Corrade and allows you to retrieve notifications with or without SSL encryption. There are cases where a frontend is created that is not capable of accepting inbound connections. In the latter case, the fronted can initiate a persistent TCP...">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://grimore.org/_media/secondlife/scripted_agents/corrade/tutorials/secondlife_scripted_agents_corrade_tutorials_notifications_tcp_server.png">
+<meta property="og:image:secure_url" content="https://grimore.org/_media/secondlife/scripted_agents/corrade/tutorials/secondlife_scripted_agents_corrade_tutorials_notifications_tcp_server.png">
+<meta property="og:image:alt" content="Tcp Server">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tcp Server">
+<meta name="twitter:description" content="About Corrade features a TCP server that is included in Corrade and allows you to retrieve notifications with or without SSL encryption. There are cases where a frontend is created that is not capable of accepting inbound connections. In the latter case, the fronted can initiate a persistent TCP...">
+<meta name="twitter:image" content="https://grimore.org/_media/secondlife/scripted_agents/corrade/tutorials/secondlife_scripted_agents_corrade_tutorials_notifications_tcp_server.png">
+<meta name="twitter:image:alt" content="Tcp Server">
+<meta property="article:published_time" content="2021-01-03T09:13:36+00:00">
+<meta property="article:modified_time" content="2023-09-27T10:02:40+00:00">
+<meta property="article:author" content="Wizardry and Steamworks">
+<meta name="DC.Language" content="en">
+<meta name="DC.Title" content="Tcp Server">
+<meta name="DC.Creator" content="Wizardry and Steamworks">
+<meta name="DC.Description" content="About Corrade features a TCP server that is included in Corrade and allows you to retrieve notifications with or without SSL encryption. There are cases where a frontend is created that is not capable of accepting inbound connections. In the latter case, the fronted can initiate a persistent TCP...">
+<link rel="search" type="application/opensearchdescription+xml" href="/lib/exe/opensearch.php" title="Wizardry and Steamworks">
+<link rel="start" href="/">
+<link rel="contents" href="/secondlife/scripted_agents/corrade/tutorials/tcp_server?do=index" title="Sitemap">
+<link rel="manifest" href="/lib/exe/manifest.php" crossorigin="use-credentials">
+<link rel="alternate" type="application/rss+xml" title="Changes" href="/feed.php">
+<link rel="alternate" type="text/html" title="Plain HTML" href="/_export/xhtml/secondlife/scripted_agents/corrade/tutorials/tcp_server">
+<link rel="alternate" type="text/plain" title="Wiki Markup" href="/_export/raw/secondlife/scripted_agents/corrade/tutorials/tcp_server">
+<link rel="canonical" href="https://grimore.org/secondlife/scripted_agents/corrade/tutorials/tcp_server">
+<link rel="stylesheet" href="/lib/exe/css.php?t=was&amp;tseed=ff9df5d942ba2105d8a7e74f1a0a705c">
+<link type="text/css" rel="stylesheet" href="/lib/plugins/qcopy/style.css">
+<link rel="stylesheet" type="text/css" href="/lib/plugins/xmppsupport/style.css?v=10">
+<script>var NS='secondlife:scripted_agents:corrade:tutorials';var JSINFO = {"plugins":{"dropfiles":{"insertFileLink":0},"struct":{"isPageEditor":false,"disableDeleteSerial":0}},"plugin":{"filelisting":{"defaulttoggle":"1","dirOpenedIcon":"<svg style=\"width:16px;height:16px\" viewBox=\"0 0 24 24\"><path d=\"M19,20H4C2.89,20 2,19.1 2,18V6C2,4.89 2.89,4 4,4H10L12,6H19A2,2 0 0,1 21,8H21L4,8V18L6.14,10H23.21L20.93,18.5C20.7,19.37 19.92,20 19,20Z\" \/><\/svg>","dirClosedIcon":"<svg style=\"width:16px;height:16px\" viewBox=\"0 0 24 24\"><path d=\"M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z\" \/><\/svg>","loadingIcon":"<img src=\"data:image\/gif;base64,R0lGODlhEAAQAPQAAP\/\/\/wAAAPDw8IqKiuDg4EZGRnp6egAAAFhYWCQkJKysrL6+vhQUFJycnAQEBDY2NmhoaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACH\/C05FVFNDQVBFMi4wAwEAAAAh\/hpDcmVhdGVkIHdpdGggYWpheGxvYWQuaW5mbwAh+QQJCgAAACwAAAAAEAAQAAAFdyAgAgIJIeWoAkRCCMdBkKtIHIngyMKsErPBYbADpkSCwhDmQCBethRB6Vj4kFCkQPG4IlWDgrNRIwnO4UKBXDufzQvDMaoSDBgFb886MiQadgNABAokfCwzBA8LCg0Egl8jAggGAA1kBIA1BAYzlyILczULC2UhACH5BAkKAAAALAAAAAAQABAAAAV2ICACAmlAZTmOREEIyUEQjLKKxPHADhEvqxlgcGgkGI1DYSVAIAWMx+lwSKkICJ0QsHi9RgKBwnVTiRQQgwF4I4UFDQQEwi6\/3YSGWRRmjhEETAJfIgMFCnAKM0KDV4EEEAQLiF18TAYNXDaSe3x6mjidN1s3IQAh+QQJCgAAACwAAAAAEAAQAAAFeCAgAgLZDGU5jgRECEUiCI+yioSDwDJyLKsXoHFQxBSHAoAAFBhqtMJg8DgQBgfrEsJAEAg4YhZIEiwgKtHiMBgtpg3wbUZXGO7kOb1MUKRFMysCChAoggJCIg0GC2aNe4gqQldfL4l\/Ag1AXySJgn5LcoE3QXI3IQAh+QQJCgAAACwAAAAAEAAQAAAFdiAgAgLZNGU5joQhCEjxIssqEo8bC9BRjy9Ag7GILQ4QEoE0gBAEBcOpcBA0DoxSK\/e8LRIHn+i1cK0IyKdg0VAoljYIg+GgnRrwVS\/8IAkICyosBIQpBAMoKy9dImxPhS+GKkFrkX+TigtLlIyKXUF+NjagNiEAIfkECQoAAAAsAAAAABAAEAAABWwgIAICaRhlOY4EIgjH8R7LKhKHGwsMvb4AAy3WODBIBBKCsYA9TjuhDNDKEVSERezQEL0WrhXucRUQGuik7bFlngzqVW9LMl9XWvLdjFaJtDFqZ1cEZUB0dUgvL3dgP4WJZn4jkomWNpSTIyEAIfkECQoAAAAsAAAAABAAEAAABX4gIAICuSxlOY6CIgiD8RrEKgqGOwxwUrMlAoSwIzAGpJpgoSDAGifDY5kopBYDlEpAQBwevxfBtRIUGi8xwWkDNBCIwmC9Vq0aiQQDQuK+VgQPDXV9hCJjBwcFYU5pLwwHXQcMKSmNLQcIAExlbH8JBwttaX0ABAcNbWVbKyEAIfkECQoAAAAsAAAAABAAEAAABXkgIAICSRBlOY7CIghN8zbEKsKoIjdFzZaEgUBHKChMJtRwcWpAWoWnifm6ESAMhO8lQK0EEAV3rFopIBCEcGwDKAqPh4HUrY4ICHH1dSoTFgcHUiZjBhAJB2AHDykpKAwHAwdzf19KkASIPl9cDgcnDkdtNwiMJCshACH5BAkKAAAALAAAAAAQABAAAAV3ICACAkkQZTmOAiosiyAoxCq+KPxCNVsSMRgBsiClWrLTSWFoIQZHl6pleBh6suxKMIhlvzbAwkBWfFWrBQTxNLq2RG2yhSUkDs2b63AYDAoJXAcFRwADeAkJDX0AQCsEfAQMDAIPBz0rCgcxky0JRWE1AmwpKyEAIfkECQoAAAAsAAAAABAAEAAABXkgIAICKZzkqJ4nQZxLqZKv4NqNLKK2\/Q4Ek4lFXChsg5ypJjs1II3gEDUSRInEGYAw6B6zM4JhrDAtEosVkLUtHA7RHaHAGJQEjsODcEg0FBAFVgkQJQ1pAwcDDw8KcFtSInwJAowCCA6RIwqZAgkPNgVpWndjdyohACH5BAkKAAAALAAAAAAQABAAAAV5ICACAimc5KieLEuUKvm2xAKLqDCfC2GaO9eL0LABWTiBYmA06W6kHgvCqEJiAIJiu3gcvgUsscHUERm+kaCxyxa+zRPk0SgJEgfIvbAdIAQLCAYlCj4DBw0IBQsMCjIqBAcPAooCBg9pKgsJLwUFOhCZKyQDA3YqIQAh+QQJCgAAACwAAAAAEAAQAAAFdSAgAgIpnOSonmxbqiThCrJKEHFbo8JxDDOZYFFb+A41E4H4OhkOipXwBElYITDAckFEOBgMQ3arkMkUBdxIUGZpEb7kaQBRlASPg0FQQHAbEEMGDSVEAA1QBhAED1E0NgwFAooCDWljaQIQCE5qMHcNhCkjIQAh+QQJCgAAACwAAAAAEAAQAAAFeSAgAgIpnOSoLgxxvqgKLEcCC65KEAByKK8cSpA4DAiHQ\/DkKhGKh4ZCtCyZGo6F6iYYPAqFgYy02xkSaLEMV34tELyRYNEsCQyHlvWkGCzsPgMCEAY7Cg04Uk48LAsDhRA8MVQPEF0GAgqYYwSRlycNcWskCkApIyEAOwAAAAAAAAAAAA==\">","remember_state_per_page":true},"semantic":{"exposeWebService":1}},"isadmin":0,"isauth":0,"move_renameokay":false,"move_allowrename":false,"schemes":["http","https","telnet","gopher","wais","ftp","ed2k","irc","ldap","secondlife"],"plugin_pdfjs":{"hide_download_button":0},"id":"secondlife:scripted_agents:corrade:tutorials:tcp_server","namespace":"secondlife:scripted_agents:corrade:tutorials","ACT":"show","useHeadingNavigation":0,"useHeadingContent":0};(function(H){H.className=H.className.replace(/\bno-js\b/,'js')})(document.documentElement);</script>
+<script src="/lib/exe/jquery.php?tseed=8faf3dc90234d51a499f4f428a0eae43" defer="defer"></script>
+<script src="/lib/exe/js.php?t=was&amp;tseed=ff9df5d942ba2105d8a7e74f1a0a705c" defer="defer"></script>
+<script type="text/javascript">window.PGPBLOCK_SECTOK = "";</script>
+<script type="text/javascript" src="/lib/plugins/pgpblock/utils.js" defer="defer"></script>
+<script type="text/javascript" src="/lib/plugins/pgpblock/view.js" defer="defer"></script>
+<script type="text/javascript" src="/lib/plugins/pgpblock/editor.js" defer="defer"></script>
+<script type="application/ld+json">{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "Article",
+            "headline": "Tcp Server",
+            "name": "Tcp Server",
+            "datePublished": "2021-01-03T09:13:36+00:00",
+            "dateCreated": "2021-01-03T09:13:36+00:00",
+            "dateModified": "2023-09-27T10:02:40+00:00",
+            "description": "About Corrade features a TCP server that is included in Corrade and allows you to retrieve notifications with or without SSL encryption. There are cases where a frontend is created that is not capable of accepting inbound connections. In the latter case, the fronted can initiate a persistent TCP connection to Corrade and ask that certain specified notifications be sent over the initiated TCP connection. Furthermore, the TCP server allows Corrade commands to be executed as well as receiving noti…",
+            "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+            "url": "https://grimore.org/secondlife/scripted_agents/corrade/tutorials/tcp_server",
+            "inLanguage": "en",
+            "mainEntityOfPage": {
+                "@type": "WebPage",
+                "@id": "https://grimore.org/secondlife/scripted_agents/corrade/tutorials/tcp_server"
+            },
+            "publisher": {
+                "@type": "Organization",
+                "name": "Wizardry and Steamworks",
+                "logo": {
+                    "@type": "ImageObject",
+                    "url": "https://grimore.org/_media/was.png"
+                }
+            },
+            "isPartOf": {
+                "@type": "WebSite",
+                "url": "https://grimore.org/",
+                "name": "Wizardry and Steamworks"
+            },
+            "image": {
+                "@type": "ImageObject",
+                "url": "https://grimore.org/_media/secondlife/scripted_agents/corrade/tutorials/secondlife_scripted_agents_corrade_tutorials_notifications_tcp_server.png",
+                "width": 756,
+                "height": 526
+            },
+            "author": {
+                "@type": "Person",
+                "name": "Wizardry and Steamworks"
+            },
+            "contributor": [
+                {
+                    "@type": "Person",
+                    "name": "Wizardry and Steamworks"
+                }
+            ]
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Home",
+                    "item": "https://grimore.org/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "Tcp Server"
+                }
+            ]
+        },
+        {
+            "@type": "WebPage",
+            "relatedLink": [
+                "https://grimore.org/secondlife/scripted_agents/corrade/scripting_considerations",
+                "https://grimore.org/secondlife/scripted_agents/corrade/tutorials/udp_server"
+            ]
+        },
+        {
+            "@type": "WebSite",
+            "url": "https://grimore.org/",
+            "name": "Wizardry and Steamworks",
+            "potentialAction": {
+                "@type": "SearchAction",
+                "target": "https://grimore.org/doku.php?do=search&id={search_term_string}",
+                "query-input": "required name=search_term_string"
+            }
+        }
+    ]
+}</script>
+<script type="text/javascript">(function(){var c={"nightStart":"20:00","nightEnd":"06:00","dayMode":"light","nightMode":"dark","darkColor":"#000000","lightColor":"#fbfaf9"};var root=document.documentElement;function minutes(v,f){var m=/^(\d{1,2}):(\d{2})$/.exec(v||"");if(!m)return f;return parseInt(m[1],10)*60+parseInt(m[2],10);}var start=minutes(c.nightStart,1200),end=minutes(c.nightEnd,360);function isNight(){var n=new Date(),cur=n.getHours()*60+n.getMinutes();return start<end?cur>=start&&cur<end:cur>=start||cur<end;}function apply(){var mq=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;var mode=isNight()?c.nightMode:c.dayMode;var dark=(mode==="auto")?(mq&&mq.matches):(mode==="dark");root.setAttribute("data-was-theme",dark?"dark":"light");var meta=document.getElementById("was-theme-color");if(meta)meta.setAttribute("content",dark?c.darkColor:c.lightColor);}window.wasTheme={apply:apply,isNight:isNight,config:c};apply();})();</script>
+<script type="text/javascript" src="/lib/plugins/timeswitcher/script.js?v=3"></script>
+<script type="text/javascript">window.XMPPSUPPORT_TRACK=true;</script>
+<script type="text/javascript" src="/lib/plugins/xmppsupport/script.js?v=11"></script>
+    <link rel="shortcut icon" href="/lib/tpl/was/images/favicon.ico">
+<link rel="apple-touch-icon" href="/lib/tpl/was/images/apple-touch-icon.png">
+    <!-- Extended favicons (the base icon and viewport come from DokuWiki) -->
+<link rel="apple-touch-icon" sizes="57x57" href="/apple-touch-icon-57x57.png?v=2">
+<link rel="apple-touch-icon" sizes="60x60" href="/apple-touch-icon-60x60.png?v=2">
+<link rel="apple-touch-icon" sizes="72x72" href="/apple-touch-icon-72x72.png?v=2">
+<link rel="apple-touch-icon" sizes="76x76" href="/apple-touch-icon-76x76.png?v=2">
+<link rel="apple-touch-icon" sizes="114x114" href="/apple-touch-icon-114x114.png?v=2">
+<link rel="apple-touch-icon" sizes="120x120" href="/apple-touch-icon-120x120.png?v=2">
+<link rel="apple-touch-icon" sizes="144x144" href="/apple-touch-icon-144x144.png?v=2">
+<link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152x152.png?v=2">
+<link rel="icon" type="image/png" href="/favicon-32x32.png?v=2" sizes="32x32">
+<link rel="icon" type="image/png" href="/favicon-96x96.png?v=2" sizes="96x96">
+<link rel="icon" type="image/png" href="/favicon-16x16.png?v=2" sizes="16x16">
+<meta name="apple-mobile-web-app-title" content="[Wizardry and Steamworks]">
+<meta name="msapplication-TileColor" content="#ffffff">
+<meta name="msapplication-TileImage" content="/mstile-144x144.png?v=2">
+<meta name="application-name" content="[Wizardry and Steamworks]">
+<meta name="theme-color" content="#fbfaf9" id="was-theme-color">
+</head>
+
+<body>
+    <div id="dokuwiki__site">
+        <div id="dokuwiki__top" class="site dokuwiki mode_show tpl_was   ">
+
+            
+<!-- ********** HEADER ********** -->
+<header id="dokuwiki__header">
+
+    <ul class="a11y skip">
+        <li><a href="#dokuwiki__content">skip to content</a></li>
+    </ul>
+
+    <!-- ********** TOP BAR ********** -->
+    <nav class="bar" id="bar__top" aria-label="Site Tools">
+        <div class="bar-left" id="bar__topleft">
+            <form class="button btn_login" method="get" action="/secondlife/scripted_agents/corrade/tutorials/tcp_server"><div class="no"><input type="hidden" name="do" value="login" /><input type="hidden" name="sectok" value="" /><button type="submit" title="Log In">Log In</button></div></form>                        <form class="button btn_revs" method="get" action="/secondlife/scripted_agents/corrade/tutorials/tcp_server"><div class="no"><input type="hidden" name="do" value="revisions" /><button type="submit" accesskey="o" title="Revisions [O]">Revisions</button></div></form>                    </div>
+        <div class="bar-center">
+            <form class="button btn_home" action="/" method="POST">
+                <button type="submit" title="Home">Home</button>
+            </form>
+            <form action="/start" method="get" role="search" class="search doku_form" id="dw__search" accept-charset="utf-8"><input type="hidden" name="do" value="search" /><input type="hidden" name="id" value="secondlife:scripted_agents:corrade:tutorials:tcp_server" /><div class="no"><input name="q" type="text" class="edit" title="[F]" accesskey="f" placeholder="Search" autocomplete="on" id="qsearch__in" value="" /><button value="1" type="submit" title="Search">Search</button><div id="qsearch__out" class="ajax_qsearch JSpopup"></div></div></form>        </div>
+        <div class="bar-right" id="bar__topright">
+            <form class="button btn_contact" action="mailto:wizardry.steamworks@outlook.com" method="POST">
+                <button type="submit" title="Contact">Contact</button>
+            </form>
+            <form class="button btn_news" action="/feed.php?type=rss2&amp;ns=secondlife:scripted_agents:corrade:tutorials:tcp_server&amp;linkto=page&amp;content=abstract" method="POST">
+                <button type="submit" title="News">News</button>
+            </form>
+                                            </div>
+            </nav>
+
+    <!-- BREADCRUMBS -->
+            <div class="breadcrumbs">
+                            <div class="youarehere"><span class="bchead">You are here: </span><span class="home"><bdi><a href="/start" class="wikilink1" title="start" data-wiki-id="start">start</a></bdi></span> / <bdi><a href="/secondlife" class="wikilink1" title="secondlife" data-wiki-id="secondlife">secondlife</a></bdi> / <bdi><a href="/secondlife/scripted_agents" class="wikilink1" title="secondlife:scripted_agents" data-wiki-id="secondlife:scripted_agents">scripted_agents</a></bdi> / <bdi><a href="/secondlife/scripted_agents/corrade" class="wikilink1" title="secondlife:scripted_agents:corrade" data-wiki-id="secondlife:scripted_agents:corrade">corrade</a></bdi> / <bdi><a href="/secondlife/scripted_agents/corrade/tutorials" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials" data-wiki-id="secondlife:scripted_agents:corrade:tutorials">tutorials</a></bdi> / <bdi><a href="/secondlife/scripted_agents/corrade/tutorials/tcp_server" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:tcp_server" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:tcp_server">tcp_server</a></bdi></div>
+                                </div>
+    
+    <hr class="a11y" />
+</header><!-- /header -->
+
+            <div class="wrapper group">
+
+                <!-- ********** CONTENT ********** -->
+                <main id="dokuwiki__content">
+                    <div class="pad group">
+                        
+                        <article class="page group">
+                                                        
+                            <!-- wikipage start -->
+                            <!-- TOC START -->
+<div id="dw__toc" class="dw__toc">
+<h3 class="toggle">Table of Contents</h3>
+<div>
+
+<ul class="toc">
+<li class="level1"><div class="li"><a href="#about">About</a></div></li>
+<li class="level1"><div class="li"><a href="#protocol">Protocol</a></div></li>
+<li class="level1"><div class="li"><a href="#setting_up_certificates">Setting up Certificates</a></div>
+<ul class="toc">
+<li class="level2"><div class="li"><a href="#windows">Windows</a></div></li>
+</ul>
+</li>
+<li class="level1"><div class="li"><a href="#quick_demonstration">Quick Demonstration</a></div></li>
+<li class="level1"><div class="li"><a href="#accessing_corrade_s_tpc_server_from_nodejs_with_ssl_encryption">Accessing Corrade&#039;s TPC Server from Node.JS with SSL Encryption</a></div></li>
+<li class="level1"><div class="li"><a href="#index">Index</a></div></li>
+</ul>
+</div>
+</div>
+<!-- TOC END -->
+
+<h1 class="sectionedit1" id="about">About</h1>
+<div class="level1">
+
+<p>
+Corrade features a TCP server that is included in Corrade and allows you to retrieve notifications with or without SSL encryption. There are cases where a frontend is created that is not capable of accepting inbound connections. In the latter case, the fronted can initiate a persistent TCP connection to Corrade and ask that certain specified notifications be sent over the initiated TCP connection. Furthermore, the TCP server allows Corrade commands to be executed as well as receiving notifications.
+</p>
+
+</div>
+
+<h1 class="sectionedit2" id="protocol">Protocol</h1>
+<div class="level1">
+
+<p>
+The protocol is built onto the already existing Corrade communication semantics. Here is a rough sketch of how the initial handshake and the ensuing communication between a frontend and Corrade takes place:
+</p>
+
+<p>
+<img src="/_media/secondlife/scripted_agents/corrade/tutorials/tcp_server?ditaa=dd3868cb7cae43d2b800a829163cfaeb&amp;t=1795052506" class="media" alt=""/>
+</p>
+
+<p>
+Where the individual numbered stages can be described as:
+</p>
+<ol>
+<li class="level1 node"><div class="li"> The frontend initiates the connection to Corrade&#039;s TCP notification port and sends a request for a notification. This is done similar to sending commands by sending: </div>
+<ul>
+<li class="level2"><div class="li"> The group name or UUID passed as the value of the <code>group</code> key.</div>
+</li>
+<li class="level2"><div class="li"> The group password passed as the value to the <code>password</code> key.</div>
+</li>
+<li class="level2"><div class="li"> The <a href="/secondlife/scripted_agents/corrade/api/notifications" class="wikilink1" title="secondlife:scripted_agents:corrade:api:notifications" data-wiki-id="secondlife:scripted_agents:corrade:api:notifications">notification type</a> that Corrade should send to the frontend (for example, <code>local</code> for messages on local chat, etc…).</div>
+</li>
+</ul>
+</li>
+<li class="level1"><div class="li"> Corrade then tries to authenticate the group and password pair, additionally checking whether the group, if successfully authenticated is allowed to receive the requested notification type. Depending on whether the former succeeds, Corrade sends the success status set to <code>True</code> or <code>False</code> in the <code>success</code> key.</div>
+</li>
+<li class="level1"><div class="li"> In case the former step was successful, Corrade will send notification data to the connected frontend as it arrives. Corrade will then keep posting notification data to the TCP frontend until the connection is severed. </div>
+</li>
+</ol>
+
+<p>
+After the connection is severed, any new connection will have to first complete the handshake and authenticate to Corrade before Corrade will accept to send the data.
+</p>
+
+</div>
+
+<h1 class="sectionedit3" id="setting_up_certificates">Setting up Certificates</h1>
+<div class="level1">
+
+<p>
+Corrade can run the TCP server with or without encryption depending on whether a certificate file is found or not. Note that all data between a frontend and the Corrade TCP server is sensitive such that it is imperative to ensure that the channel is private. In case you want to use encryption you will need to generate a certificate for Corrade to use. This is due to some of the data such as group passwords possibly being transmitted in plaintext in the absence of the AES output filter.
+</p>
+
+</div>
+
+<h2 class="sectionedit4" id="windows">Windows</h2>
+<div class="level2">
+
+<p>
+To generate the certificates on Windows, you would have to download the Windows SDK in order to install the <code>makecert.exe</code> and <code>pvk2pfx</code> utilities. After downloading the Windows SDK, the only tools needed are the .NET tools.
+</p>
+
+<p>
+After installing, you can start a special command-shell that will include them in your path. On Windows 7, after installing the Windows SDK, you can navigate to <code>Start→All Programs→Microsoft Windows SDK v7.0→CMD Shell</code> to start the shell.
+</p>
+
+<p>
+<a href="/_detail/secondlife/scripted_agents/corrade/tutorials/secondlife_scripted_agents_corrade_tutorials_notifications_tcp_server.png?id=secondlife%3Ascripted_agents%3Acorrade%3Atutorials%3Atcp_server" class="media" title="secondlife:scripted_agents:corrade:tutorials:secondlife_scripted_agents_corrade_tutorials_notifications_tcp_server.png"><img src="/_media/secondlife/scripted_agents/corrade/tutorials/secondlife_scripted_agents_corrade_tutorials_notifications_tcp_server.png?w=512&amp;tok=fe046b" class="media" loading="lazy" alt="" width="512" /></a>
+</p>
+
+<p>
+With the shell open, change directory to some place where you want to generate the certificate (a good option is in Corrade&#039;s folder) and issue the following commands:
+</p>
+<pre class="code dos">makecert.exe -r -pe -n &quot;CN=CORRADE&quot; -sky exchange -sv CORRADE.pvk CORRADE.cer</pre>
+
+<p>
+where:
+</p>
+<ul>
+<li class="level1"><div class="li"> <code>CORRADE</code> can be changed to anything you want,</div>
+</li>
+</ul>
+
+<p>
+The next step is to convert using <code>pvk2pfx</code> by issuing:
+</p>
+<pre class="code dos">pvk2pfx -pi PASSWORD -pvk CORRADE.pvk -spc CORRADE.cer -pfx CORRADE.pfx</pre>
+
+<p>
+where:
+</p>
+<ul>
+<li class="level1"><div class="li"> <code>CORRADE</code> should be the same value you chose earlier on</div>
+</li>
+<li class="level1"><div class="li"> <code>PASSWORD</code> is a password for your certificate file and will have to be supplied later in Corrade&#039;s Configurator tool.</div>
+</li>
+</ul>
+
+<p>
+Next, import the certificate: simply right click the generated file ending in <code>pfx</code> (it should have a distinguishable icon - document with a key) and then select <code>Install</code> from the menu. Follow the prompts and just accept the defaults.
+</p>
+
+<p>
+Finally, open Corrade&#039;s Configurator tool and navigate to the TCP tab (may need to change the experience level for the tab to be unghosted) and then click the <code>Load…</code> button and select the <code>pfx</code> file you have generated in the previous steps. If you have used a password as instructed, then enter the password in the corresponding box on the TCP tab of the configurator. Corrade should now allow you to tick the box and enable TCP notifications.
+</p>
+
+</div>
+
+<h1 class="sectionedit5" id="quick_demonstration">Quick Demonstration</h1>
+<div class="level1">
+
+<p>
+Assuming that an SSL certificate is provided and the TCP server is secured, let the Corrade TCP notifications server be set-up such that:
+</p>
+<ul>
+<li class="level1"><div class="li"> <code>192.168.1.16</code> is the IP address on which Corrade is configured to listen for connections to retrieve TCP notifications and that his IP address is accessible from the current machine.</div>
+</li>
+<li class="level1"><div class="li"> <code>8095</code> is the port on which Corrade is configured to listen for connections to retrieve TCP notifications.</div>
+</li>
+<li class="level1"><div class="li"> We have a configured Corrade group that is allowed to receive <code>local</code> notifications - for retrieving local chat in-world. That group is named <code>My Group</code> and the group password is <code>mypassword</code>.</div>
+</li>
+<li class="level1"><div class="li"> The TCP notification certificate is installed and configured in the <code>TCP</code> tab of the Corrade configurator.</div>
+</li>
+</ul>
+
+<p>
+Then, using <code>openssl</code> under Linux (and <abbr title="Operating System">OS</abbr> X via Terminal), we can test the TCP notifications by first issuing a connect request on the command shell:
+</p>
+<pre class="code bash">openssl s_client -tls1_2 <span class="re5">-connect</span> 192.168.1.16:<span class="nu0">8095</span></pre>
+
+<p>
+where <code>-tls1_2</code> indicates that we wish a TLS 1.2 SSL protocol - note that some protocols may not be supported by your <code>openssl</code> binary and will need an upgrade. Otherwise, you can switch the protocol type using the Corrade configurator tool. It is a good idea to avoid SSLv3 because it is broken and your communication can be compromised. 
+</p>
+
+<p>
+this command will attempt a TCP connection to the IP address <code>192.168.1.16</code> and port <code>8095</code> where Corrade should be listening. This command, if successful, will output details on the SSL connection and then it will stop indefinitely. If the command was not successful, control will return to the command shell.
+</p>
+
+<p>
+Assuming that the connection was successful, we issue a request to retrieve <code>local</code> notifications (to retrieve local chat messages in-world). So, we just type the request:
+</p>
+<pre class="code">group=My Group&amp;password=mypassword&amp;type=local</pre>
+
+<p>
+If the set-up is correct, we will obtain <code>success=True</code>, after which, if we talk on local chat next to Corrade in Second Life, the notification data will be sent to the terminal.
+</p>
+
+</div>
+
+<h1 class="sectionedit6" id="accessing_corrade_s_tpc_server_from_nodejs_with_ssl_encryption">Accessing Corrade&#039;s TPC Server from Node.JS with SSL Encryption</h1>
+<div class="level1">
+
+<p>
+The following script demonstrates accessing Corrade&#039;s internal TCP server from Node.JS:
+</p>
+<pre class="code javascript"><span class="coMULTI">/*************************************************************************/</span>
+<span class="coMULTI">/*    Copyright (C) 2018 Wizardry and Steamworks - License: CC BY 2.0    */</span>
+<span class="coMULTI">/*************************************************************************/</span>
+<span class="coMULTI">/*                                                                       */</span>
+<span class="coMULTI">/* Short example for using Corrade's built-in TCP server in node.js. The */</span>
+<span class="coMULTI">/* script will access Corrdade's TCP server and bind to the &quot;message&quot;    */</span>
+<span class="coMULTI">/* and &quot;group&quot; notifications that will be displayed on the console.      */</span>
+<span class="coMULTI">/*                                                                       */</span>
+<span class="coMULTI">/*************************************************************************/</span>
+&nbsp;
+<span class="coMULTI">/*************************************************************************/</span>
+<span class="coMULTI">/*                          CONFIGURATION                                */</span>
+<span class="coMULTI">/*************************************************************************/</span>
+<span class="kw1">const</span> group <span class="sy0">=</span> <span class="st0">'My Group'</span><span class="sy0">;</span>
+<span class="kw1">const</span> password <span class="sy0">=</span> <span class="st0">'mypassword'</span><span class="sy0">;</span>
+<span class="kw1">const</span> type <span class="sy0">=</span> <span class="st0">'group,message'</span><span class="sy0">;</span>
+<span class="kw1">const</span> TCPHost <span class="sy0">=</span> <span class="st0">'server.tld'</span><span class="sy0">;</span>
+<span class="kw1">const</span> TCPPort <span class="sy0">=</span> <span class="st0">'8085'</span><span class="sy0">;</span>
+<span class="kw1">const</span> TCPCertificate <span class="sy0">=</span> <span class="st0">'client1-crt.pem'</span><span class="sy0">;</span>
+<span class="kw1">const</span> TCPCertificateKey <span class="sy0">=</span> <span class="st0">'client1-key.pem'</span><span class="sy0">;</span>
+<span class="kw1">const</span> TCPCertificateAuthority <span class="sy0">=</span> <span class="st0">'ca-crt.pem'</span><span class="sy0">;</span>
+&nbsp;
+<span class="coMULTI">/*************************************************************************/</span>
+<span class="coMULTI">/*                            INTERNALS                                  */</span>
+<span class="coMULTI">/*************************************************************************/</span>
+<span class="co1">// Import packages.</span>
+<span class="kw1">var</span> tls <span class="sy0">=</span> require<span class="br0">&#40;</span><span class="st0">'tls'</span><span class="br0">&#41;</span><span class="sy0">;</span>
+<span class="kw1">var</span> fs <span class="sy0">=</span> require<span class="br0">&#40;</span><span class="st0">'fs'</span><span class="br0">&#41;</span><span class="sy0">;</span>
+<span class="kw1">var</span> rl <span class="sy0">=</span> require<span class="br0">&#40;</span><span class="st0">'readline'</span><span class="br0">&#41;</span><span class="sy0">;</span>
+<span class="kw1">var</span> eol <span class="sy0">=</span> require<span class="br0">&#40;</span><span class="st0">'os'</span><span class="br0">&#41;</span>.<span class="me1">EOL</span><span class="sy0">;</span>
+&nbsp;
+<span class="co1">// If the certificates are self-signed then this parameter needs to be set.</span>
+process.<span class="me1">env</span>.<span class="me1">NODE_TLS_REJECT_UNAUTHORIZED</span> <span class="sy0">=</span> <span class="st0">&quot;0&quot;</span><span class="sy0">;</span>
+&nbsp;
+<span class="coMULTI">/*
+ * Certificates have to be generated because Corrade's TCP server only
+ * accepts secure TCP connections.
+ */</span>
+<span class="kw1">var</span>  tlsOptions <span class="sy0">=</span> <span class="br0">&#123;</span>
+    host<span class="sy0">:</span> TCPHost<span class="sy0">,</span>
+    port<span class="sy0">:</span> TCPPort<span class="sy0">,</span>
+    cert<span class="sy0">:</span> fs.<span class="me1">readFileSync</span><span class="br0">&#40;</span>TCPCertificate<span class="br0">&#41;</span><span class="sy0">,</span>
+    key<span class="sy0">:</span> fs.<span class="me1">readFileSync</span><span class="br0">&#40;</span>TCPCertificateKey<span class="br0">&#41;</span><span class="sy0">,</span>
+    ca<span class="sy0">:</span> fs.<span class="me1">readFileSync</span><span class="br0">&#40;</span>TCPCertificateAuthority<span class="br0">&#41;</span>
+<span class="br0">&#125;</span><span class="sy0">;</span>
+&nbsp;
+<span class="co1">// Start TLS connection to Corrade's TCP server.</span>
+<span class="kw1">var</span> client <span class="sy0">=</span> tls.<span class="me1">connect</span><span class="br0">&#40;</span>tlsOptions<span class="sy0">,</span> <span class="kw1">function</span><span class="br0">&#40;</span><span class="br0">&#41;</span> <span class="br0">&#123;</span>
+    console.<span class="me1">log</span><span class="br0">&#40;</span><span class="st0">'Connected'</span><span class="br0">&#41;</span><span class="sy0">;</span>
+&nbsp;
+    <span class="co1">// Corrade only uses UTF-8 encoded data.</span>
+    client.<span class="me1">setEncoding</span><span class="br0">&#40;</span><span class="st0">'utf8'</span><span class="br0">&#41;</span><span class="sy0">;</span>
+&nbsp;
+    <span class="co1">// Perform Corrade authentication and bind to group and message</span>
+    <span class="co1">// notifications.</span>
+    client.<span class="me1">write</span><span class="br0">&#40;</span>
+        <span class="st0">'group='</span> <span class="sy0">+</span> group <span class="sy0">+</span>  
+        <span class="st0">'&amp;password='</span> <span class="sy0">+</span> password <span class="sy0">+</span> 
+        <span class="st0">'&amp;type='</span> <span class="sy0">+</span> type 
+        <span class="sy0">+</span> eol
+    <span class="br0">&#41;</span><span class="sy0">;</span>
+&nbsp;
+    <span class="coMULTI">/*
+     * Corrade's TCP server sends messages delimited by newlines such that
+     * a line-oriented is needed on top of the TCP stream.
+     */</span>
+    <span class="kw1">var</span> i <span class="sy0">=</span> rl.<span class="me1">createInterface</span><span class="br0">&#40;</span>client<span class="sy0">,</span> client<span class="br0">&#41;</span><span class="sy0">;</span>
+    i.<span class="me1">on</span><span class="br0">&#40;</span><span class="st0">'line'</span><span class="sy0">,</span> <span class="kw1">function</span> <span class="br0">&#40;</span>line<span class="br0">&#41;</span> <span class="br0">&#123;</span>
+        <span class="coMULTI">/*
+         * Display any notification data on the console.
+         */</span>
+        console.<span class="me1">log</span><span class="br0">&#40;</span><span class="st0">'Received: &gt;'</span> <span class="sy0">+</span> line <span class="sy0">+</span> <span class="st0">'&lt;'</span><span class="br0">&#41;</span><span class="sy0">;</span>
+    <span class="br0">&#125;</span><span class="br0">&#41;</span><span class="sy0">;</span>
+<span class="br0">&#125;</span><span class="br0">&#41;</span><span class="sy0">;</span>
+&nbsp;
+client.<span class="me1">on</span><span class="br0">&#40;</span><span class="st0">'close'</span><span class="sy0">,</span> <span class="kw1">function</span><span class="br0">&#40;</span><span class="br0">&#41;</span> <span class="br0">&#123;</span>
+	console.<span class="me1">log</span><span class="br0">&#40;</span><span class="st0">'Connection closed'</span><span class="br0">&#41;</span><span class="sy0">;</span>
+<span class="br0">&#125;</span><span class="br0">&#41;</span><span class="sy0">;</span>
+&nbsp;
+client.<span class="me1">on</span><span class="br0">&#40;</span><span class="st0">'error'</span><span class="sy0">,</span> <span class="kw1">function</span><span class="br0">&#40;</span>error<span class="br0">&#41;</span> <span class="br0">&#123;</span>
+    console.<span class="me1">log</span><span class="br0">&#40;</span>error<span class="br0">&#41;</span><span class="sy0">;</span>
+<span class="br0">&#125;</span><span class="br0">&#41;</span><span class="sy0">;</span></pre>
+
+</div>
+
+<h1 class="sectionedit7" id="index">Index</h1>
+<div class="level1">
+
+<div><div id="nojs_indexmenu_3302562936afe53da360c8" data-jsajax="%26group%3D1" class="indexmenu_nojs">
+<ul class="idx">
+<li class="open"><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/artificial_intelligence" class="indexmenu_idx_head" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:artificial_intelligence">artificial_intelligence</a></div>
+<ul class="idx">
+<li class="open"><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/artificial_intelligence/external_services?idx=secondlife:scripted_agents:corrade:tutorials:artificial_intelligence:external_services" class="indexmenu_idx open" data-wiki-id="">external_services</a></div>
+<ul class="idx">
+<li class="level3" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/artificial_intelligence/external_services/pandora_bots" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:artificial_intelligence:external_services:pandora_bots" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:artificial_intelligence:external_services:pandora_bots">pandora_bots</a></div></li>
+</ul>
+</li>
+<li class="level2" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/artificial_intelligence/third_party" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:artificial_intelligence:third_party" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:artificial_intelligence:third_party">third_party</a></div></li>
+</ul>
+</li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/answering_dialogs" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:answering_dialogs" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:answering_dialogs">answering_dialogs</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/command_tutorial" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:command_tutorial" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:command_tutorial">command_tutorial</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/enabling_and_disabling_vista_animation_overriders" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:enabling_and_disabling_vista_animation_overriders" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:enabling_and_disabling_vista_animation_overriders">enabling_and_disabling_vista_animation_overriders</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/feedback_and_afterburn" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:feedback_and_afterburn" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:feedback_and_afterburn">feedback_and_afterburn</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/getting_simulator_metrics" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:getting_simulator_metrics" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:getting_simulator_metrics">getting_simulator_metrics</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/group_messsages_and_notices" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:group_messsages_and_notices" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:group_messsages_and_notices">group_messsages_and_notices</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/group_powers" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:group_powers" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:group_powers">group_powers</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/integrated_web-server" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:integrated_web-server" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:integrated_web-server">integrated_web-server</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/making_sense_of_data" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:making_sense_of_data" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:making_sense_of_data">making_sense_of_data</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/manipulating_attachments" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:manipulating_attachments" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:manipulating_attachments">manipulating_attachments</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/mqtt_server" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:mqtt_server" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:mqtt_server">mqtt_server</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/name2key" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:name2key" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:name2key">name2key</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/notifications" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:notifications" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:notifications">notifications</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/paying_avatars_or_objects" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:paying_avatars_or_objects" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:paying_avatars_or_objects">paying_avatars_or_objects</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/querying_primitives" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:querying_primitives" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:querying_primitives">querying_primitives</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/sending_notices" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:sending_notices" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:sending_notices">sending_notices</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/sifting" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:sifting" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:sifting">sifting</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/sitting_and_standing" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:sitting_and_standing" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:sitting_and_standing">sitting_and_standing</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/talking" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:talking" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:talking">talking</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/tcp_server" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:tcp_server" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:tcp_server">tcp_server</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/teleporting" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:teleporting" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:teleporting">teleporting</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/udp_server" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:udp_server" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:udp_server">udp_server</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/websockets_server" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:websockets_server" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:websockets_server">websockets_server</a></div></li>
+</ul>
+</div></div><div id="tree2_indexmenu_3302562936afe53da360c8" class="indexmenu_js2 skin-was"data-options='{"ns":"secondlife:scripted_agents:corrade:tutorials","opts":{"level":-1,"nons":false,"nopg":false,"subnss":[],"navbar":true,"max":0,"maxajax":1,"skipns":"","skipfile":"","theme":"was","tempNew":false},"sort":{"sort":0,"msort":false,"rsort":false,"nsort":false,"group":true,"hsort":false},"contextmenu":false,"startpage":"start"}'></div>
+</div>
+                            <!-- wikipage stop -->
+
+                                                    </article>
+
+                                            </div>
+                </main>
+
+                <hr class="a11y" />
+
+                <div class="docInfo"><bdi>secondlife/scripted_agents/corrade/tutorials/tcp_server.txt</bdi> · Last modified: <time datetime="2023-09-27T10:02:40+0000">2023/09/27 10:02</time> by <bdi>office</bdi></div>
+
+            </div><!-- /wrapper -->
+
+            
+<!-- ********** FOOTER ********** -->
+<footer id="dokuwiki__footer">
+
+    <!-- BREADCRUMBS -->
+            <div class="breadcrumbs">
+                            <div class="youarehere"><span class="bchead">You are here: </span><span class="home"><bdi><a href="/start" class="wikilink1" title="start" data-wiki-id="start">start</a></bdi></span> / <bdi><a href="/secondlife" class="wikilink1" title="secondlife" data-wiki-id="secondlife">secondlife</a></bdi> / <bdi><a href="/secondlife/scripted_agents" class="wikilink1" title="secondlife:scripted_agents" data-wiki-id="secondlife:scripted_agents">scripted_agents</a></bdi> / <bdi><a href="/secondlife/scripted_agents/corrade" class="wikilink1" title="secondlife:scripted_agents:corrade" data-wiki-id="secondlife:scripted_agents:corrade">corrade</a></bdi> / <bdi><a href="/secondlife/scripted_agents/corrade/tutorials" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials" data-wiki-id="secondlife:scripted_agents:corrade:tutorials">tutorials</a></bdi> / <bdi><a href="/secondlife/scripted_agents/corrade/tutorials/tcp_server" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:tcp_server" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:tcp_server">tcp_server</a></bdi></div>
+                                </div>
+    
+    <!-- ********** BOTTOM BAR ********** -->
+    <nav class="bar" id="bar__bottom" aria-label="Site Tools">
+        <div class="bar-left" id="bar__bottomleft">
+            <form class="button btn_login" method="get" action="/secondlife/scripted_agents/corrade/tutorials/tcp_server"><div class="no"><input type="hidden" name="do" value="login" /><input type="hidden" name="sectok" value="" /><button type="submit" title="Log In">Log In</button></div></form>                        <form class="button btn_revs" method="get" action="/secondlife/scripted_agents/corrade/tutorials/tcp_server"><div class="no"><input type="hidden" name="do" value="revisions" /><button type="submit" accesskey="o" title="Revisions [O]">Revisions</button></div></form>                    </div>
+        <div class="bar-center">
+            <form class="button btn_home" action="/" method="POST">
+                <button type="submit" title="Home">Home</button>
+            </form>
+                            <form action="/start" method="get" role="search" class="search doku_form" id="dw__search_2" accept-charset="utf-8">
+                    <div class="no">
+                        <input type="hidden" name="do" value="search" />
+                        <input type="hidden" name="id" value="secondlife:scripted_agents:corrade:tutorials:tcp_server" />
+                        <input name="q" type="text" class="edit" title="[F]" accesskey="f" placeholder="Search" autocomplete="on" value="" />
+                    </div>
+                </form>
+                    </div>
+        <div class="bar-right" id="bar__bottomright">
+            <form class="button btn_contact" action="mailto:wizardry.steamworks@outlook.com" method="POST">
+                <button type="submit" title="Contact">Contact</button>
+            </form>
+            <form class="button btn_news" action="/feed.php?mode=recent&amp;type=rss" method="POST">
+                <button type="submit" title="News">News</button>
+            </form>
+                                            </div>
+            </nav>
+
+    <div class="was-footer">
+    <div class="was-footer__brand">
+        <p>
+            <a href="http://grimore.org">
+                <img src="/_media/was32.png" alt="Wizardry and Steamworks" />
+            </a>
+        </p>
+        <p>&copy; 2026 Wizardry and Steamworks</p>
+    </div>
+
+    <div class="was-footer__services">
+        <a href="http://3wymlmcsvxiaqzmbepsdawqpk6o2qsk65jhms72qqjulk5u4bgmvs3qd.onion">
+            <img src="/lib/tpl/was/images/button-tor.png" alt="Access website using Tor" />
+        </a>
+        <a href="http://tlobzzok3rpxdiqgeh3zcmcr5knbdgwvzxvljwvljnb55llcuaya.b32.i2p/">
+            <img src="/lib/tpl/was/images/button-i2p.png" alt="Access website using i2p" />
+        </a>
+        <a href="http://pgp.grimore.org/">
+            <img src="/lib/tpl/was/images/button-pgp.png" alt="Wizardry and Steamworks PGP Key" />
+        </a>
+        <button id="minerTrigger" type="button">
+            <img src="/lib/tpl/was/images/button-mine-off.png" alt="Start Tor Mining" id="minerBtnImg" />
+        </button>
+    </div>
+
+    <div class="was-footer__donate">
+        <a href="monero:84DXLgi1ETwBjEKaCLb1gzJuWZGCG4WqFQS4m1PFeD3CC4F4Amxoj2dQhmZ1kB1bG43vDg42JUDu41NYkEqgFPNpU5cJdts">
+            <img src="/lib/tpl/was/images/xmr.png" alt="Contribute to this node." />
+        </a>
+    </div>
+
+    <p class="was-footer__legal">
+        For the contact, copyright, license, warranty and privacy terms for the usage of this website please see the
+        <a href="/wiki:contact">contact</a>,
+        <a href="/wiki:license">license</a>,
+        <a href="/wiki:privacy">privacy</a>,
+        <a href="/wiki:copyright">copyright</a>.
+    </p>
+</div>
+</footer><!-- /footer -->
+        </div>
+    </div><!-- /site -->
+
+    <div class="no"><img src="/lib/exe/taskrunner.php?id=secondlife%3Ascripted_agents%3Acorrade%3Atutorials%3Atcp_server&amp;1795052506" width="2" height="1" alt="" /></div>
+    <div id="screen__mode" class="no"></div>
+
+    <!-- ===== TOR MINER MODAL ===== -->
+<div id="minerModal">
+    <div>
+        <div class="miner-body">
+            <!-- Status Row (Consolidated - no separate Progress row) -->
+            <div class="miner-row">
+                <span class="miner-label">Status</span>
+                <div class="miner-status-group">
+                    <span id="miner-status">Idle</span>
+                    <div id="minerSpinner"></div>
+                </div>
+            </div>
+
+            <!-- Hashrate Row with Empirical Grade -->
+            <div class="miner-row">
+                <span class="miner-label">Hashrate</span>
+                <span id="miner-hashrate" class="miner-value">0 H/s [F]</span>
+            </div>
+
+            <!-- Shares Counter -->
+            <div class="miner-row">
+                <span class="miner-label">Shares</span>
+                <span id="miner-shares" class="miner-value">0</span>
+            </div>
+
+            <!-- Mine Toggle (Replaces Persistence + Trigger Button) -->
+            <div class="miner-toggle-wrap">
+                <span class="miner-label">Mine</span>
+                <label class="switch">
+                    <input type="checkbox" id="miner-toggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- UX Instructional Annotation -->
+            <div class="miner-annotation">
+                Enabling 'Mine' allows the site to utilize idle processing power to maintain network nodes. Your preference is securely stored in a local browser cookie to automatically resume optimization passes whenever you revisit this domain.
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="miner-footer">
+            <button class="miner-footer-btn" id="minerCloseBtn">Close</button>
+        </div>
+    </div>
+</div>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5cb83b10fd46b12',t:'MTc5NTA1MjUwNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5cb83b10fd46b12',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

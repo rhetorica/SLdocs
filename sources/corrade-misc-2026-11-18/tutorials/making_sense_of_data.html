@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" class="no-js">
+<head>
+    <meta charset="utf-8">
+    <title>Making Sense of Data [Wizardry and Steamworks]</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Day/night theme selection is handled by the timeswitcher plugin. -->
+    <meta name="generator" content="DokuWiki">
+<meta name="robots" content="index,follow">
+<meta name="keywords" content="secondlife,scripted_agents,corrade,tutorials,making_sense_of_data">
+<meta name="DC.Publisher" content="Wizardry and Steamworks">
+<meta name="DC.Created" content="2021-01-03T09:13:36+00:00">
+<meta name="DC.Modified" content="2025-10-21T23:26:50+00:00">
+<meta name="DC.Date" content="2021-01-03T09:13:36+00:00">
+<meta name="DC.Identifier" content="urn:secondlife:scripted_agents:corrade:tutorials:making_sense_of_data">
+<meta name="DC.Type" content="Text">
+<meta name="DC.Format" content="text/html">
+<meta name="DC.Rights" content="CC Attribution-Noncommercial-Share Alike 4.0 International">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Wizardry and Steamworks">
+<meta property="og:url" content="https://grimore.org/secondlife/scripted_agents/corrade/tutorials/making_sense_of_data">
+<meta property="og:title" content="Making Sense of Data">
+<meta name="description" content="About Corrade uses key-value pairs as the first order structure and CSV as a second-order sub-structure whenever Corrade has to return data. In order to interpret the data, there are some invariants that Corrade maintains and on which the various data processing functions rely on.tutorials index">
+<meta property="og:description" content="About Corrade uses key-value pairs as the first order structure and CSV as a second-order sub-structure whenever Corrade has to return data. In order to interpret the data, there are some invariants that Corrade maintains and on which the various data processing functions rely on.tutorials index">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://grimore.org/lib/tpl/was/images/social-card.png">
+<meta property="og:image:secure_url" content="https://grimore.org/lib/tpl/was/images/social-card.png">
+<meta property="og:image:alt" content="Making Sense of Data">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Making Sense of Data">
+<meta name="twitter:description" content="About Corrade uses key-value pairs as the first order structure and CSV as a second-order sub-structure whenever Corrade has to return data. In order to interpret the data, there are some invariants that Corrade maintains and on which the various data processing functions rely on.tutorials index">
+<meta name="twitter:image" content="https://grimore.org/lib/tpl/was/images/social-card.png">
+<meta name="twitter:image:alt" content="Making Sense of Data">
+<meta property="article:published_time" content="2021-01-03T09:13:36+00:00">
+<meta property="article:modified_time" content="2025-10-21T23:26:50+00:00">
+<meta property="article:author" content="Wizardry and Steamworks">
+<meta name="DC.Language" content="en">
+<meta name="DC.Title" content="Making Sense of Data">
+<meta name="DC.Creator" content="Wizardry and Steamworks">
+<meta name="DC.Description" content="About Corrade uses key-value pairs as the first order structure and CSV as a second-order sub-structure whenever Corrade has to return data. In order to interpret the data, there are some invariants that Corrade maintains and on which the various data processing functions rely on.tutorials index">
+<link rel="search" type="application/opensearchdescription+xml" href="/lib/exe/opensearch.php" title="Wizardry and Steamworks">
+<link rel="start" href="/">
+<link rel="contents" href="/secondlife/scripted_agents/corrade/tutorials/making_sense_of_data?do=index" title="Sitemap">
+<link rel="manifest" href="/lib/exe/manifest.php" crossorigin="use-credentials">
+<link rel="alternate" type="application/rss+xml" title="Changes" href="/feed.php">
+<link rel="alternate" type="text/html" title="Plain HTML" href="/_export/xhtml/secondlife/scripted_agents/corrade/tutorials/making_sense_of_data">
+<link rel="alternate" type="text/plain" title="Wiki Markup" href="/_export/raw/secondlife/scripted_agents/corrade/tutorials/making_sense_of_data">
+<link rel="canonical" href="https://grimore.org/secondlife/scripted_agents/corrade/tutorials/making_sense_of_data">
+<link rel="stylesheet" href="/lib/exe/css.php?t=was&amp;tseed=ff9df5d942ba2105d8a7e74f1a0a705c">
+<link type="text/css" rel="stylesheet" href="/lib/plugins/qcopy/style.css">
+<link rel="stylesheet" type="text/css" href="/lib/plugins/xmppsupport/style.css?v=10">
+<script>var NS='secondlife:scripted_agents:corrade:tutorials';var JSINFO = {"plugins":{"dropfiles":{"insertFileLink":0},"struct":{"isPageEditor":false,"disableDeleteSerial":0}},"plugin":{"filelisting":{"defaulttoggle":"1","dirOpenedIcon":"<svg style=\"width:16px;height:16px\" viewBox=\"0 0 24 24\"><path d=\"M19,20H4C2.89,20 2,19.1 2,18V6C2,4.89 2.89,4 4,4H10L12,6H19A2,2 0 0,1 21,8H21L4,8V18L6.14,10H23.21L20.93,18.5C20.7,19.37 19.92,20 19,20Z\" \/><\/svg>","dirClosedIcon":"<svg style=\"width:16px;height:16px\" viewBox=\"0 0 24 24\"><path d=\"M10,4H4C2.89,4 2,4.89 2,6V18A2,2 0 0,0 4,20H20A2,2 0 0,0 22,18V8C22,6.89 21.1,6 20,6H12L10,4Z\" \/><\/svg>","loadingIcon":"<img src=\"data:image\/gif;base64,R0lGODlhEAAQAPQAAP\/\/\/wAAAPDw8IqKiuDg4EZGRnp6egAAAFhYWCQkJKysrL6+vhQUFJycnAQEBDY2NmhoaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACH\/C05FVFNDQVBFMi4wAwEAAAAh\/hpDcmVhdGVkIHdpdGggYWpheGxvYWQuaW5mbwAh+QQJCgAAACwAAAAAEAAQAAAFdyAgAgIJIeWoAkRCCMdBkKtIHIngyMKsErPBYbADpkSCwhDmQCBethRB6Vj4kFCkQPG4IlWDgrNRIwnO4UKBXDufzQvDMaoSDBgFb886MiQadgNABAokfCwzBA8LCg0Egl8jAggGAA1kBIA1BAYzlyILczULC2UhACH5BAkKAAAALAAAAAAQABAAAAV2ICACAmlAZTmOREEIyUEQjLKKxPHADhEvqxlgcGgkGI1DYSVAIAWMx+lwSKkICJ0QsHi9RgKBwnVTiRQQgwF4I4UFDQQEwi6\/3YSGWRRmjhEETAJfIgMFCnAKM0KDV4EEEAQLiF18TAYNXDaSe3x6mjidN1s3IQAh+QQJCgAAACwAAAAAEAAQAAAFeCAgAgLZDGU5jgRECEUiCI+yioSDwDJyLKsXoHFQxBSHAoAAFBhqtMJg8DgQBgfrEsJAEAg4YhZIEiwgKtHiMBgtpg3wbUZXGO7kOb1MUKRFMysCChAoggJCIg0GC2aNe4gqQldfL4l\/Ag1AXySJgn5LcoE3QXI3IQAh+QQJCgAAACwAAAAAEAAQAAAFdiAgAgLZNGU5joQhCEjxIssqEo8bC9BRjy9Ag7GILQ4QEoE0gBAEBcOpcBA0DoxSK\/e8LRIHn+i1cK0IyKdg0VAoljYIg+GgnRrwVS\/8IAkICyosBIQpBAMoKy9dImxPhS+GKkFrkX+TigtLlIyKXUF+NjagNiEAIfkECQoAAAAsAAAAABAAEAAABWwgIAICaRhlOY4EIgjH8R7LKhKHGwsMvb4AAy3WODBIBBKCsYA9TjuhDNDKEVSERezQEL0WrhXucRUQGuik7bFlngzqVW9LMl9XWvLdjFaJtDFqZ1cEZUB0dUgvL3dgP4WJZn4jkomWNpSTIyEAIfkECQoAAAAsAAAAABAAEAAABX4gIAICuSxlOY6CIgiD8RrEKgqGOwxwUrMlAoSwIzAGpJpgoSDAGifDY5kopBYDlEpAQBwevxfBtRIUGi8xwWkDNBCIwmC9Vq0aiQQDQuK+VgQPDXV9hCJjBwcFYU5pLwwHXQcMKSmNLQcIAExlbH8JBwttaX0ABAcNbWVbKyEAIfkECQoAAAAsAAAAABAAEAAABXkgIAICSRBlOY7CIghN8zbEKsKoIjdFzZaEgUBHKChMJtRwcWpAWoWnifm6ESAMhO8lQK0EEAV3rFopIBCEcGwDKAqPh4HUrY4ICHH1dSoTFgcHUiZjBhAJB2AHDykpKAwHAwdzf19KkASIPl9cDgcnDkdtNwiMJCshACH5BAkKAAAALAAAAAAQABAAAAV3ICACAkkQZTmOAiosiyAoxCq+KPxCNVsSMRgBsiClWrLTSWFoIQZHl6pleBh6suxKMIhlvzbAwkBWfFWrBQTxNLq2RG2yhSUkDs2b63AYDAoJXAcFRwADeAkJDX0AQCsEfAQMDAIPBz0rCgcxky0JRWE1AmwpKyEAIfkECQoAAAAsAAAAABAAEAAABXkgIAICKZzkqJ4nQZxLqZKv4NqNLKK2\/Q4Ek4lFXChsg5ypJjs1II3gEDUSRInEGYAw6B6zM4JhrDAtEosVkLUtHA7RHaHAGJQEjsODcEg0FBAFVgkQJQ1pAwcDDw8KcFtSInwJAowCCA6RIwqZAgkPNgVpWndjdyohACH5BAkKAAAALAAAAAAQABAAAAV5ICACAimc5KieLEuUKvm2xAKLqDCfC2GaO9eL0LABWTiBYmA06W6kHgvCqEJiAIJiu3gcvgUsscHUERm+kaCxyxa+zRPk0SgJEgfIvbAdIAQLCAYlCj4DBw0IBQsMCjIqBAcPAooCBg9pKgsJLwUFOhCZKyQDA3YqIQAh+QQJCgAAACwAAAAAEAAQAAAFdSAgAgIpnOSonmxbqiThCrJKEHFbo8JxDDOZYFFb+A41E4H4OhkOipXwBElYITDAckFEOBgMQ3arkMkUBdxIUGZpEb7kaQBRlASPg0FQQHAbEEMGDSVEAA1QBhAED1E0NgwFAooCDWljaQIQCE5qMHcNhCkjIQAh+QQJCgAAACwAAAAAEAAQAAAFeSAgAgIpnOSoLgxxvqgKLEcCC65KEAByKK8cSpA4DAiHQ\/DkKhGKh4ZCtCyZGo6F6iYYPAqFgYy02xkSaLEMV34tELyRYNEsCQyHlvWkGCzsPgMCEAY7Cg04Uk48LAsDhRA8MVQPEF0GAgqYYwSRlycNcWskCkApIyEAOwAAAAAAAAAAAA==\">","remember_state_per_page":true},"semantic":{"exposeWebService":1}},"isadmin":0,"isauth":0,"move_renameokay":false,"move_allowrename":false,"schemes":["http","https","telnet","gopher","wais","ftp","ed2k","irc","ldap","secondlife"],"plugin_pdfjs":{"hide_download_button":0},"id":"secondlife:scripted_agents:corrade:tutorials:making_sense_of_data","namespace":"secondlife:scripted_agents:corrade:tutorials","ACT":"show","useHeadingNavigation":0,"useHeadingContent":0};(function(H){H.className=H.className.replace(/\bno-js\b/,'js')})(document.documentElement);</script>
+<script src="/lib/exe/jquery.php?tseed=8faf3dc90234d51a499f4f428a0eae43" defer="defer"></script>
+<script src="/lib/exe/js.php?t=was&amp;tseed=ff9df5d942ba2105d8a7e74f1a0a705c" defer="defer"></script>
+<script type="text/javascript">window.PGPBLOCK_SECTOK = "";</script>
+<script type="text/javascript" src="/lib/plugins/pgpblock/utils.js" defer="defer"></script>
+<script type="text/javascript" src="/lib/plugins/pgpblock/view.js" defer="defer"></script>
+<script type="text/javascript" src="/lib/plugins/pgpblock/editor.js" defer="defer"></script>
+<script type="application/ld+json">{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "Article",
+            "headline": "Making Sense of Data",
+            "name": "Making Sense of Data",
+            "datePublished": "2021-01-03T09:13:36+00:00",
+            "dateCreated": "2021-01-03T09:13:36+00:00",
+            "dateModified": "2025-10-21T23:26:50+00:00",
+            "description": "About Corrade uses key-value pairs as the first order structure and CSV as a second-order sub-structure whenever Corrade has to return data. In order to interpret the data, there are some invariants that Corrade maintains and on which the various data processing functions rely on.tutorials index",
+            "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+            "url": "https://grimore.org/secondlife/scripted_agents/corrade/tutorials/making_sense_of_data",
+            "inLanguage": "en",
+            "mainEntityOfPage": {
+                "@type": "WebPage",
+                "@id": "https://grimore.org/secondlife/scripted_agents/corrade/tutorials/making_sense_of_data"
+            },
+            "publisher": {
+                "@type": "Organization",
+                "name": "Wizardry and Steamworks",
+                "logo": {
+                    "@type": "ImageObject",
+                    "url": "https://grimore.org/_media/was.png"
+                }
+            },
+            "isPartOf": {
+                "@type": "WebSite",
+                "url": "https://grimore.org/",
+                "name": "Wizardry and Steamworks"
+            },
+            "author": {
+                "@type": "Person",
+                "name": "Wizardry and Steamworks"
+            },
+            "image": {
+                "@type": "ImageObject",
+                "url": "https://grimore.org/lib/tpl/was/images/social-card.png",
+                "width": 1200,
+                "height": 630
+            }
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": 1,
+                    "name": "Home",
+                    "item": "https://grimore.org/"
+                },
+                {
+                    "@type": "ListItem",
+                    "position": 2,
+                    "name": "Making Sense of Data"
+                }
+            ]
+        },
+        {
+            "@type": "WebPage",
+            "relatedLink": [
+                "https://grimore.org/secondlife/scripted_agents/corrade/scripting_considerations"
+            ]
+        },
+        {
+            "@type": "WebSite",
+            "url": "https://grimore.org/",
+            "name": "Wizardry and Steamworks",
+            "potentialAction": {
+                "@type": "SearchAction",
+                "target": "https://grimore.org/doku.php?do=search&id={search_term_string}",
+                "query-input": "required name=search_term_string"
+            }
+        }
+    ]
+}</script>
+<script type="text/javascript">(function(){var c={"nightStart":"20:00","nightEnd":"06:00","dayMode":"light","nightMode":"dark","darkColor":"#000000","lightColor":"#fbfaf9"};var root=document.documentElement;function minutes(v,f){var m=/^(\d{1,2}):(\d{2})$/.exec(v||"");if(!m)return f;return parseInt(m[1],10)*60+parseInt(m[2],10);}var start=minutes(c.nightStart,1200),end=minutes(c.nightEnd,360);function isNight(){var n=new Date(),cur=n.getHours()*60+n.getMinutes();return start<end?cur>=start&&cur<end:cur>=start||cur<end;}function apply(){var mq=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;var mode=isNight()?c.nightMode:c.dayMode;var dark=(mode==="auto")?(mq&&mq.matches):(mode==="dark");root.setAttribute("data-was-theme",dark?"dark":"light");var meta=document.getElementById("was-theme-color");if(meta)meta.setAttribute("content",dark?c.darkColor:c.lightColor);}window.wasTheme={apply:apply,isNight:isNight,config:c};apply();})();</script>
+<script type="text/javascript" src="/lib/plugins/timeswitcher/script.js?v=3"></script>
+<script type="text/javascript">window.XMPPSUPPORT_TRACK=true;</script>
+<script type="text/javascript" src="/lib/plugins/xmppsupport/script.js?v=11"></script>
+    <link rel="shortcut icon" href="/lib/tpl/was/images/favicon.ico">
+<link rel="apple-touch-icon" href="/lib/tpl/was/images/apple-touch-icon.png">
+    <!-- Extended favicons (the base icon and viewport come from DokuWiki) -->
+<link rel="apple-touch-icon" sizes="57x57" href="/apple-touch-icon-57x57.png?v=2">
+<link rel="apple-touch-icon" sizes="60x60" href="/apple-touch-icon-60x60.png?v=2">
+<link rel="apple-touch-icon" sizes="72x72" href="/apple-touch-icon-72x72.png?v=2">
+<link rel="apple-touch-icon" sizes="76x76" href="/apple-touch-icon-76x76.png?v=2">
+<link rel="apple-touch-icon" sizes="114x114" href="/apple-touch-icon-114x114.png?v=2">
+<link rel="apple-touch-icon" sizes="120x120" href="/apple-touch-icon-120x120.png?v=2">
+<link rel="apple-touch-icon" sizes="144x144" href="/apple-touch-icon-144x144.png?v=2">
+<link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152x152.png?v=2">
+<link rel="icon" type="image/png" href="/favicon-32x32.png?v=2" sizes="32x32">
+<link rel="icon" type="image/png" href="/favicon-96x96.png?v=2" sizes="96x96">
+<link rel="icon" type="image/png" href="/favicon-16x16.png?v=2" sizes="16x16">
+<meta name="apple-mobile-web-app-title" content="[Wizardry and Steamworks]">
+<meta name="msapplication-TileColor" content="#ffffff">
+<meta name="msapplication-TileImage" content="/mstile-144x144.png?v=2">
+<meta name="application-name" content="[Wizardry and Steamworks]">
+<meta name="theme-color" content="#fbfaf9" id="was-theme-color">
+</head>
+
+<body>
+    <div id="dokuwiki__site">
+        <div id="dokuwiki__top" class="site dokuwiki mode_show tpl_was   ">
+
+            
+<!-- ********** HEADER ********** -->
+<header id="dokuwiki__header">
+
+    <ul class="a11y skip">
+        <li><a href="#dokuwiki__content">skip to content</a></li>
+    </ul>
+
+    <!-- ********** TOP BAR ********** -->
+    <nav class="bar" id="bar__top" aria-label="Site Tools">
+        <div class="bar-left" id="bar__topleft">
+            <form class="button btn_login" method="get" action="/secondlife/scripted_agents/corrade/tutorials/making_sense_of_data"><div class="no"><input type="hidden" name="do" value="login" /><input type="hidden" name="sectok" value="" /><button type="submit" title="Log In">Log In</button></div></form>                        <form class="button btn_revs" method="get" action="/secondlife/scripted_agents/corrade/tutorials/making_sense_of_data"><div class="no"><input type="hidden" name="do" value="revisions" /><button type="submit" accesskey="o" title="Revisions [O]">Revisions</button></div></form>                    </div>
+        <div class="bar-center">
+            <form class="button btn_home" action="/" method="POST">
+                <button type="submit" title="Home">Home</button>
+            </form>
+            <form action="/start" method="get" role="search" class="search doku_form" id="dw__search" accept-charset="utf-8"><input type="hidden" name="do" value="search" /><input type="hidden" name="id" value="secondlife:scripted_agents:corrade:tutorials:making_sense_of_data" /><div class="no"><input name="q" type="text" class="edit" title="[F]" accesskey="f" placeholder="Search" autocomplete="on" id="qsearch__in" value="" /><button value="1" type="submit" title="Search">Search</button><div id="qsearch__out" class="ajax_qsearch JSpopup"></div></div></form>        </div>
+        <div class="bar-right" id="bar__topright">
+            <form class="button btn_contact" action="mailto:wizardry.steamworks@outlook.com" method="POST">
+                <button type="submit" title="Contact">Contact</button>
+            </form>
+            <form class="button btn_news" action="/feed.php?type=rss2&amp;ns=secondlife:scripted_agents:corrade:tutorials:making_sense_of_data&amp;linkto=page&amp;content=abstract" method="POST">
+                <button type="submit" title="News">News</button>
+            </form>
+                                            </div>
+            </nav>
+
+    <!-- BREADCRUMBS -->
+            <div class="breadcrumbs">
+                            <div class="youarehere"><span class="bchead">You are here: </span><span class="home"><bdi><a href="/start" class="wikilink1" title="start" data-wiki-id="start">start</a></bdi></span> / <bdi><a href="/secondlife" class="wikilink1" title="secondlife" data-wiki-id="secondlife">secondlife</a></bdi> / <bdi><a href="/secondlife/scripted_agents" class="wikilink1" title="secondlife:scripted_agents" data-wiki-id="secondlife:scripted_agents">scripted_agents</a></bdi> / <bdi><a href="/secondlife/scripted_agents/corrade" class="wikilink1" title="secondlife:scripted_agents:corrade" data-wiki-id="secondlife:scripted_agents:corrade">corrade</a></bdi> / <bdi><a href="/secondlife/scripted_agents/corrade/tutorials" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials" data-wiki-id="secondlife:scripted_agents:corrade:tutorials">tutorials</a></bdi> / <bdi><a href="/secondlife/scripted_agents/corrade/tutorials/making_sense_of_data" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:making_sense_of_data" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:making_sense_of_data">making_sense_of_data</a></bdi></div>
+                                </div>
+    
+    <hr class="a11y" />
+</header><!-- /header -->
+
+            <div class="wrapper group">
+
+                <!-- ********** CONTENT ********** -->
+                <main id="dokuwiki__content">
+                    <div class="pad group">
+                        
+                        <article class="page group">
+                                                        
+                            <!-- wikipage start -->
+                            <!-- TOC START -->
+<div id="dw__toc" class="dw__toc">
+<h3 class="toggle">Table of Contents</h3>
+<div>
+
+<ul class="toc">
+<li class="level1"><div class="li"><a href="#about">About</a></div></li>
+<li class="level1"><div class="li"><a href="#key-value_pairs_structure">Key-Value Pairs (Structure)</a></div></li>
+<li class="level1"><div class="li"><a href="#comma_separated_values_csv_substructure">Comma Separated Values (CSV) (Substructure)</a></div></li>
+<li class="level1"><div class="li"><a href="#sifting">Sifting</a></div></li>
+<li class="level1"><div class="li"><a href="#index">Index</a></div></li>
+</ul>
+</div>
+</div>
+<!-- TOC END -->
+
+<h1 class="sectionedit1" id="about">About</h1>
+<div class="level1">
+
+<p>
+Corrade uses key-value pairs as the first order structure and CSV as a second-order sub-structure whenever Corrade has to return data. In order to interpret the data, there are some invariants that Corrade maintains and on which the various data processing functions rely on.
+</p>
+
+</div>
+
+<h1 class="sectionedit2" id="key-value_pairs_structure">Key-Value Pairs (Structure)</h1>
+<div class="level1">
+
+<p>
+Corrade returns key-value pairs such as:
+</p>
+<pre class="code">key=value</pre>
+
+<p>
+for all feedback.
+</p>
+
+<p>
+For instance, Corrade could return the following:
+</p>
+<pre class="code">dog=bark&amp;cat=meow&amp;food=coffee</pre>
+
+<p>
+The order in which the keys and values appear is undefined meaning that the previous example could also be written as:
+</p>
+<pre class="code">cat=meow&amp;dog=bark&amp;food=coffee</pre>
+
+<p>
+or even:
+</p>
+<pre class="code">food=coffee&amp;dog=bark&amp;cat=meow</pre>
+
+<p>
+as long as the following invariants are preserved:
+</p>
+<ul>
+<li class="level1"><div class="li"> The keys (<code>food</code>, <code>dog</code>, <code>cat</code>) are unique.</div>
+</li>
+<li class="level1"><div class="li"> The relative mappings (<code>food</code> → <code>coffee</code>, <code>dog</code> → <code>bark</code>, <code>cat</code> → <code>meow</code>) are maintained.</div>
+</li>
+<li class="level1"><div class="li"> The ordering of key and value tuples can be arbitrary.</div>
+</li>
+</ul>
+
+<p>
+<a href="/fuss/data_structures/key-value_pairs" class="wikilink1" title="fuss:data_structures:key-value_pairs" data-wiki-id="fuss:data_structures:key-value_pairs">The Wizardry and Steamworks key-value functions</a> are able to extract keys and values following the rules.
+</p>
+
+</div>
+
+<h1 class="sectionedit3" id="comma_separated_values_csv_substructure">Comma Separated Values (CSV) (Substructure)</h1>
+<div class="level1">
+
+<p>
+The second substructure that Corrade returns for all data processing and retrieval commands is represented as Comma Separated Values (CSV). For instance, were we to send the command to Corrade:
+</p>
+<pre class="code">range=16&amp;command=getprimitivesdata&amp;data=Name,ID&amp;entity=range&amp;callback=http://...</pre>
+
+<p>
+the requested data:
+</p>
+<pre class="code">data=Name,ID</pre>
+
+<p>
+would possibly return something like:
+</p>
+<pre class="code">ID,ebb103f5-c54f-b821-c307-0b972a110291,Name,&quot;TIKI TATTOO - 3D Light Palm Tree tall straight LIGHT- mesh&quot;,Name,&quot;-FelineS City - Shop XS #31&quot;,ID,976e622e-5025-038f-b58d-9c6c9be5be6b,Name,&quot;:Fanatik Architecture: LONDON Straight B&quot;,ID,e844443c-232a-4532-68cd-75798c224b88</pre>
+
+<p>
+In contexts where data-commands are used (command names suffixed with the <code>data</code> string), Corrade returns a CSV list of predicates employing the terminology <code>A</code>s by <code>B</code>s by <code>C</code>s which signifies in practice a list of the shape:
+</p>
+<pre class="code">A, 10, g, B, 20, e, C, 5</pre>
+
+<p>
+where the value of each predicate immediately follows the predicate. Even though the data format is still CSV, the meaning of traditional “rows and columns” is in fact implicit within the syntax of the CSV used by Corrade. In other words, since data can only be transmitted linearly as strings without being able to supply “files”, the columns and rows appear interrelated within the syntax.
+</p>
+
+<p>
+For instance, the data string above:
+</p>
+<pre class="code">A, 10, g, B, 20, e, C, 5</pre>
+
+<p>
+is identical in meaning to the “CSV table with headers”:
+</p>
+<div class="table sectionedit4"><table class="inline">
+	<thead>
+	<tr class="row0">
+		<th class="col0"> A </th><th class="col1"> B </th><th class="col2"> C </th>
+	</tr>
+	</thead>
+	<tr class="row1">
+		<td class="col0"> 10 </td><td class="col1"> 20 </td><td class="col2"> 5 </td>
+	</tr>
+	<tr class="row2">
+		<td class="col0"> g </td><td class="col1"> e </td><td class="col2"> </td>
+	</tr>
+</table></div>
+
+<p>
+There are two ways to linearize a table:
+</p>
+<ul>
+<li class="level1"><div class="li"> serialize the table column by column</div>
+</li>
+<li class="level1"><div class="li"> serialize the table row by row</div>
+</li>
+</ul>
+
+<p>
+In terms of required complexity the two methods are identical and the choice of serializing column by column is a Corrade design choice.
+</p>
+
+<p>
+Formally a CSV data string returned by Corrade, can be expressed as a double union series of keys <img src="/lib/exe/fetch.php?media=wiki:latexwas:imgdbd34a911a6fb19e789d205f243a23c8.png" class="latex_inline" alt="$k_{i}$" title="Math" /> and values <img src="/lib/exe/fetch.php?media=wiki:latexwas:img36ce9033efa6c87bacc96fedde342817.png" class="latex_inline" alt="$v_{j}(k_{i})$" title="Math" />:
+</p>
+
+<p>
+<img src="/lib/exe/fetch.php?media=wiki:latexwas:img165a76c5f9a38a250020f77ebb391c17.png" class="latex_inline" alt="
+k_{0}, v_{0}(k_{0}), v_{1}(k_{0}), \cdots, v_{n}(k_{0}), k_{1}, v_{0}(k_{1}), v_{1}(k_{1}), \cdots, v_{n}(k_{1}), \cdots, v_{n}(k_{m})
+" title="LaTeX" />
+</p>
+
+<p>
+where the set of keys can be expressed as a union of all individual keys:
+</p>
+
+<p>
+<img src="/lib/exe/fetch.php?media=wiki:latexwas:img6531d1ff5d773e1a74416fbe46f81680.png" class="latex_displayed" alt="\begin{eqnarray*}
+\bigcup_{k \in K} k_i &amp;=&amp; k_1 \cup k_2 \cup \cdots \cup k_m.
+\end{eqnarray*}" title="Equations" />
+</p>
+
+<p>
+and the values as the union of all individual values corresponding to each key:
+</p>
+
+<p>
+<img src="/lib/exe/fetch.php?media=wiki:latexwas:imgb2aad5ebb56b6bc6db47101ffc836c5a.png" class="latex_displayed" alt="\begin{eqnarray*}
+\bigcup_{k \in K} \bigcup_{v \in V} v_j(k_i) &amp;=&amp; v_0(k_0) \cup v_1(k_1) \cup \cdots \cup v_n(k_m).
+\end{eqnarray*}" title="Equations" />
+</p>
+
+<p>
+Locating a particular set of values hinges on locating the key within the series since iff. <img src="/lib/exe/fetch.php?media=wiki:latexwas:imgdbd34a911a6fb19e789d205f243a23c8.png" class="latex_inline" alt="$k_{i}$" title="Math" /> is known then the set of values <img src="/lib/exe/fetch.php?media=wiki:latexwas:imgea34118b0c3cdd9bdb3f68291c95be9f.png" class="latex_inline" alt="$V = v_{j}(k_{i}), v_{j+1}(k_{i}) \cdots v_{m}(k_{i})$" title="Math" /> can be determined by extracting the values corresponding to <img src="/lib/exe/fetch.php?media=wiki:latexwas:imgdbd34a911a6fb19e789d205f243a23c8.png" class="latex_inline" alt="$k_{i}$" title="Math" />.
+</p>
+
+<p>
+It is important to note that the cardinality of a set of values <img src="/lib/exe/fetch.php?media=wiki:latexwas:imgab4ca992762b1eebafad760dfe542520.png" class="latex_inline" alt="$V(K_{p})$" title="Math" /> is not necessarily equal to the cardinality of the set of values for a different key <img src="/lib/exe/fetch.php?media=wiki:latexwas:imgf043445d446e43c11ee18c0174919f1e.png" class="latex_inline" alt="$V(K_{q})$" title="Math" /> or, in mathemtical terms, <img src="/lib/exe/fetch.php?media=wiki:latexwas:img7a44173fdfd2393f6bd57ac8e86382d8.png" class="latex_inline" alt="$|V(K_{p})| \neq |V(K_{q})|$" title="Math" />. In other words, if a key, <img src="/lib/exe/fetch.php?media=wiki:latexwas:imgdbd34a911a6fb19e789d205f243a23c8.png" class="latex_inline" alt="$k_{i}$" title="Math" /> corresponds to a set of <img src="/lib/exe/fetch.php?media=wiki:latexwas:img5dc642f297e291cfdde8982599601d7e.png" class="latex_inline" alt="$3$" title="Math" /> values <img src="/lib/exe/fetch.php?media=wiki:latexwas:img36ce9033efa6c87bacc96fedde342817.png" class="latex_inline" alt="$v_{j}(k_{i})$" title="Math" />, <img src="/lib/exe/fetch.php?media=wiki:latexwas:imgfde7ab88a50c49fa16b20d8e95e2e79d.png" class="latex_inline" alt="$v_{j+1}(k_{i})$" title="Math" /> and <img src="/lib/exe/fetch.php?media=wiki:latexwas:img6552ed6c71dccff62ddbdf7ea44380ae.png" class="latex_inline" alt="$v_{j+2}(k_{i})$" title="Math" /> then any other key in the sequence <img src="/lib/exe/fetch.php?media=wiki:latexwas:img8ab34fc8c6e69fa06b100e16272ca59b.png" class="latex_inline" alt="$k_{i + x}$" title="Math" /> will not necessarily have <img src="/lib/exe/fetch.php?media=wiki:latexwas:img5dc642f297e291cfdde8982599601d7e.png" class="latex_inline" alt="$3$" title="Math" /> corresponding values <img src="/lib/exe/fetch.php?media=wiki:latexwas:imgecbd3baa41cd88e31e78b45b2c1ed70b.png" class="latex_inline" alt="$v_{j}(k_{i + x})$" title="Math" />, <img src="/lib/exe/fetch.php?media=wiki:latexwas:img1bef873cad375328e1ebbb0a10f88702.png" class="latex_inline" alt="$v_{j+1}(k_{i + x})$" title="Math" /> and <img src="/lib/exe/fetch.php?media=wiki:latexwas:img4cd239ff1c0174f4016e39cede0b135b.png" class="latex_inline" alt="$v_{j+2}(k_{i + x})$" title="Math" />.
+</p>
+
+<p>
+It would have been possible to pad all corresponding missing cells in order to account for the missing values, as we will see later on for commands prefixed by <code>batch</code> and suffixed by <code>data</code>, but since Corrade reads tables column by column the padding would inflate the amount of data too much. Ultimately, both design decisions (the decision to serialize tables column by column and the decision to not pad the data with empty cells) hinge on the fact that commmands prefixed by <code>batch</code> and suffixed by <code>data</code> are convenient meta-commands that could just as well be substituted by a simple loop querying the data for all items in the batch. In other words, the decision to serialize tables column by column implies that missing data for commands prefixed by <code>batch</code> and suffixed by <code>data</code> will not be padded in order to not increase the output unacceptably when column lengths are unbalanced.
+</p>
+
+<p>
+For all commands prefixed by <code>batch</code> and suffixed by <code>data</code>, the following pattern might be observed that is different to the previously explained:
+</p>
+<pre class="code">A, 10, g, B, 20, e, C, 5, A, 2, o, B, 46, c, C, 3</pre>
+
+<p>
+which means nothing more than two different tables - why? Because <code>batch</code>-prefixed and <code>data</code>-suffixed commands query multiple objects <em>but of the same type</em> such that for each object a different table is generated to correspond to the data queried by the requested <code>data</code> parameter of the command:
+</p>
+<div class="wrap_column plugin_wrap" style="width: 40%;"><div class="table sectionedit7"><table class="inline">
+	<thead>
+	<tr class="row0">
+		<th class="col0"> A </th><th class="col1"> B </th><th class="col2"> C </th>
+	</tr>
+	</thead>
+	<tr class="row1">
+		<td class="col0"> 10 </td><td class="col1"> 20 </td><td class="col2"> 5 </td>
+	</tr>
+	<tr class="row2">
+		<td class="col0"> g </td><td class="col1"> e </td><td class="col2"> </td>
+	</tr>
+</table></div>
+</div><div class="wrap_column plugin_wrap" style="width: 40%;"><div class="table sectionedit10"><table class="inline">
+	<thead>
+	<tr class="row0">
+		<th class="col0"> A </th><th class="col1"> B </th><th class="col2"> C </th>
+	</tr>
+	</thead>
+	<tr class="row1">
+		<td class="col0"> 2 </td><td class="col1"> 46 </td><td class="col2"> 3 </td>
+	</tr>
+	<tr class="row2">
+		<td class="col0"> o </td><td class="col1"> c </td><td class="col2"> </td>
+	</tr>
+</table></div>
+</div><div class="wrap_clear plugin_wrap"></div>
+<p>
+Identical to the previous method, the columns are read out in sequence yielding the CSV string <code>A, 10, g, B, 20, e, C, 5, A, 2, o, B, 46, c, C, 3</code>.
+</p>
+
+<p>
+By contrast to the previous statement on set cardinality, the order of a table in the case of <code>batch</code>-prefixed commands is equal to the order for all tables of the objects being queried - this happens as a consequence of retrieving the value of a variable which can be empty rather than being a design decision. For instance, if the hair color is queried for a set of avatars and one of the avatars is not wearing hair, then Corrade will return an empty CSV cell as the placeholder for the missing hair. Counter-intuitive perhaps, even to experienced programmers but the entities “an empty value” and “the lack of a value” are conceptually different - you will notice throughout the documentation that “the empty string” is a valid value for a variable of type string and not just <img src="/lib/exe/fetch.php?media=wiki:latexwas:img17d829e3b2cf950fbfe74f98acf7368d.png" class="latex_inline" alt="$emp$" title="Math" /> as mathematics (ie, Hoare logic) would hope to idealistically achieve. Even in cases where variables are not initialized to default values, ie, in C programming, an allocated pointer yet uninitialized pointer still references “something” even if it is memory garbage that is, at best, “unuseful” in meaning. Becoming more intuitive now, perhaps even to experienced programmers, but this is the reason why programmers “conveniently” initialize variables to <code>null</code> - that is, as a marker for “there be nothing useful in this variable” since checking against null is possible compared to checking against “is this garbage?” (which does not even exist since to the computer all memory, useful or not, is meaningfully to the computer, indistinguishable garbage).
+</p>
+
+<p>
+The math in this situation does not change but only blows up to include the notion of separate tables:
+</p>
+
+<p>
+<img src="/lib/exe/fetch.php?media=wiki:latexwas:imgba5c3b14e3abfa49481512179e9418bc.png" class="latex_displayed" alt="\begin{eqnarray*}
+\bigcup_{t \in T} \bigcup_{k \in K} \bigcup_{v \in V} (v_j(k_i(t_k))) &amp;=&amp; v_0(k_0(t_0)) \cup v_1(k_1(t_0)) \cup \cdots \cup v_n(k_m(t_0)) \\
+&amp;\cup&amp; v_0(k_0(t_1)) \cup v_1(k_1(t_1)) \cup \cdots \cup v_n(k_m(t_1)) \\
+&amp;\cdots&amp; \cup v_{n}(k_{m}(t_{k}))
+\end{eqnarray*}" title="Equations" />
+</p>
+
+<p>
+As with singular tables for single objects, perhaps the most important is the order of application of the functions <img src="/lib/exe/fetch.php?media=wiki:latexwas:imga55c4ed467e8c3c404e0543dcb84cbeb.png" class="latex_inline" alt="$v_{j}(k_{i}(t_{k}))$" title="Math" /> that gives away the order to operations that must be performed programmatically: find the desired table (object) <img src="/lib/exe/fetch.php?media=wiki:latexwas:imgc33bbdc9525803b09428bbe4e6223a67.png" class="latex_inline" alt="$t_{k}$" title="Math" />, obtain the desired key <img src="/lib/exe/fetch.php?media=wiki:latexwas:imgdbd34a911a6fb19e789d205f243a23c8.png" class="latex_inline" alt="$k_{i}$" title="Math" /> and then obtain the value(s) <img src="/lib/exe/fetch.php?media=wiki:latexwas:imgdbd3bf646f121c8c16883490b0e6c872.png" class="latex_inline" alt="$v_{j}$" title="Math" />. In practice, we know that <code>data</code>-suffixed commands query objects of the same type <code>batch</code>-prefixed commands indicate and a specific number of objects and we know that the <code>data</code> parameter specifies a fixed-set of keys to query such the table, key and values can be obtained in order.
+</p>
+
+<p>
+For example, the following string would be obtained by issuing a pre-<code>batch</code> and post-<code>data</code> suffixed Corrade command, querying <img src="/lib/exe/fetch.php?media=wiki:latexwas:imgecf4fe2774fd9244b4fd56f7e76dc882.png" class="latex_inline" alt="$4$" title="Math" /> specified objects (let that be, <img src="/lib/exe/fetch.php?media=wiki:latexwas:imgecf4fe2774fd9244b4fd56f7e76dc882.png" class="latex_inline" alt="$4$" title="Math" /> in-world avatars, in order) and with the data parameter set to the CSV list of parameters and corresponding lengths <img src="/lib/exe/fetch.php?media=wiki:latexwas:imgda6eddbe0de3b74ae65377dab4f7ea0e.png" class="latex_inline" alt="$D = { A, 2, B, 2, C, 1 }$" title="Math" /> (let that be, the <code>name of the creator of lenses of their glasses</code>, <code>the name of the creator of their earrings</code> and the <code>age</code> of the in-world avatar, in order) abstractly:
+</p>
+<pre class="code">A, 10, g, B, 20, e, C, 5, A, 2, o, B, 46, c, C, 3, A, 3, p, B, 2, v, C, 19, A, 40, o, B, 3, i, C, 1</pre>
+
+<p>
+Following the example, suppose that we wanted to find out the <code>age</code> of the <img src="/lib/exe/fetch.php?media=wiki:latexwas:img76c5792347bb90ef71cfbace628572cf.png" class="latex_inline" alt="$2$" title="Math" />nd avatar then the operations that must be performed, in order are, abstractly:
+</p>
+<ul>
+<li class="level1"><div class="li"> find the table,</div>
+</li>
+<li class="level1"><div class="li"> find the key,</div>
+</li>
+<li class="level1"><div class="li"> find the value</div>
+</li>
+</ul>
+
+<p>
+and concretely:
+</p>
+<ul>
+<li class="level1"><div class="li"> find the avatar,</div>
+</li>
+<li class="level1"><div class="li"> find the <code>age</code> key,</div>
+</li>
+<li class="level1"><div class="li"> find the value of the <code>age</code> key</div>
+</li>
+</ul>
+
+<p>
+Knowing that exactly <img src="/lib/exe/fetch.php?media=wiki:latexwas:imgecf4fe2774fd9244b4fd56f7e76dc882.png" class="latex_inline" alt="$4$" title="Math" /> in-world avatars were queried by the <code>batch</code>-prefixed command:
+</p>
+<ul>
+<li class="level1"><div class="li"> the string is split into <img src="/lib/exe/fetch.php?media=wiki:latexwas:imgecf4fe2774fd9244b4fd56f7e76dc882.png" class="latex_inline" alt="$4$" title="Math" /> equal parts, each part representing an avatar (remember the discussion on set cardinality and that the order of tables is equal across all avatars):</div>
+</li>
+</ul>
+<pre class="code">A, 10, g, B, 20, e, C, 5
+A, 2, o, B, 46, c, C, 3
+A, 3, p, B, 2, v, C, 19
+A, 40, o, B, 3, i, C, 1</pre>
+<ul>
+<li class="level1"><div class="li"> we said that the <img src="/lib/exe/fetch.php?media=wiki:latexwas:img76c5792347bb90ef71cfbace628572cf.png" class="latex_inline" alt="$2$" title="Math" />nd avatar is relevant to us such that the list of tables reduces to:</div>
+</li>
+</ul>
+<pre class="code">A, 2, o, B, 46, c, C, 3</pre>
+<ul>
+<li class="level1"><div class="li"> we said that the <code>age</code> is desired and knowing that the CSV list passed to the <code>data</code> parameter is a fixed set of keys by the amount of values <img src="/lib/exe/fetch.php?media=wiki:latexwas:imgda6eddbe0de3b74ae65377dab4f7ea0e.png" class="latex_inline" alt="$D = { A, 2, B, 2, C, 1 }$" title="Math" /> representing, in order, <code>first name</code>, <code>last name</code>, <code>age</code> then the key we are looking for is <code>C</code> such that the list reduces to:</div>
+</li>
+</ul>
+<pre class="code">C, 3</pre>
+<ul>
+<li class="level1"><div class="li"> dereferencing the key <code>C</code>, the <code>age</code>, by looking up the length of the value for the key <img src="/lib/exe/fetch.php?media=wiki:latexwas:img9b325b9e31e85137d1de765f43c0f8bc.png" class="latex_inline" alt="$C$" title="Math" /> in <img src="/lib/exe/fetch.php?media=wiki:latexwas:img78ec2b7008296ce0561cf83393cb746d.png" class="latex_inline" alt="$D$" title="Math" />, the <code>age</code> is obtained:</div>
+</li>
+</ul>
+<pre class="code">3</pre>
+
+<p>
+For completeness sake, the command for the former inference would have the following form (where the avatars, authentication tokens, elements in the <code>data</code> list and callback <abbr title="Uniform Resource Locator">URL</abbr>, are all fictive):
+</p>
+<pre class="code lsl2">command<span class="sy0">=</span>batchgetavatarappearancedata <span class="sy0">&amp;</span>
+group<span class="sy0">=</span>GROUP <span class="sy0">&amp;</span>
+password<span class="sy0">=</span>PASSWORD <span class="sy0">&amp;</span>
+avatars<span class="sy0">=</span><span class="st0">&quot;Fuzzy Resident&quot;</span>,<span class="st0">&quot;Ana Resident&quot;</span>,3b3806df<span class="sy0">-</span>c246<span class="sy0">-</span>4ff4<span class="sy0">-</span>81fb<span class="sy0">-</span>789e623ce7cd,ebd4d1a2<span class="sy0">-</span>8b02<span class="sy0">-</span><span class="nu0">4474</span><span class="sy0">-</span>8e9f<span class="sy0">-</span>f750c5365484 <span class="sy0">&amp;</span>
+data<span class="sy0">=</span><span class="st0">&quot;creator of lenses&quot;</span>,<span class="st0">&quot;creator of earrings&quot;</span>,age <span class="sy0">&amp;</span>
+callback<span class="sy0">=</span>URL</pre>
+
+<p>
+Even thought the former might seem complicated, the operations performed upon receiving the fictive string to the callback <abbr title="Uniform Resource Locator">URL</abbr>:
+</p>
+<pre class="code">A, 10, g, B, 20, e, C, 5, A, 2, o, B, 46, c, C, 3, A, 3, p, B, 2, v, C, 19, A, 40, o, B, 3, i, C, 1</pre>
+
+<p>
+in order to obtain the <code>age</code> are straightforward, abstractly:
+</p>
+
+<p>
+<img src="/lib/exe/fetch.php?media=wiki:latexwas:imgc6c840ab559f9a010ff15dd644777c66.png" class="latex_inline" alt="
+\begin{algorithm}
+\DontPrintSemicolon
+\SetKwFunction{GetValue}{GetValue}
+\SetKwFunction{CSV}{CSV}
+\SetKwFunction{ListLength}{ListLength}
+\SetKwFunction{SubList}{SubList}
+\SetKwFunction{FindInList}{FindInList}
+\SetKwFunction{ElementAt}{ElementAt}
+\SetKwFunction{Return}{Return}
+
+\KwData{
+    \Begin{
+        data $\leftarrow$ A, 10, g, B, 20, e, C, 5, A, 2, o, B, 46, c, C, 3, A, 3, p, B, 2, v, C, 19, A, 40, o, B, 3, i, C, 1, \\
+        D $\leftarrow$ &quot;A&quot;, 2, &quot;B&quot;, 2, &quot;C&quot;, 1, \\
+        C $\leftarrow$ 4, \\
+        O $\leftarrow$ 2, \\
+        K $\leftarrow$ &quot;C&quot;
+    }
+}
+\KwResult{3}
+
+\Begin{
+    l $\leftarrow$ \CSV(data)\;
+    n $\leftarrow$ \ListLength(l) $/$ C\;
+    l $\leftarrow$ \SubList(l, (O - 1)*n, (O - 1)*n + n - 1)\;
+
+    \BlankLine
+
+    x $\leftarrow$ 0\;
+    \For{j $\leftarrow$ 0 \KwTo \ListLength(\D)} {
+        x $\leftarrow$ x - \ListLength(\SubList(D, j, j)) + \ElementAt(D, j + 1)\;
+    } \\
+
+    \BlankLine
+
+    j $\leftarrow$ \FindInList(D, K)\;
+    x $\leftarrow$ x - \ListLength(\SubList(D, j, j)) - \ElementAt(0, j + 1)\;
+    v $\leftarrow$ \SubList(l, x + 1, x + \ElementAt(D, j + 1)\;
+    \BlankLine
+
+    \Return(v)\;
+}
+\end{algorithm}
+" title="LaTeX" />
+</p>
+
+<p>
+and concretely in LSL:
+</p>
+<pre class="code lsl2">        <span class="co1">// The number of objects queried.</span>
+        <a href="http://wiki.secondlife.com/wiki/integer"><span class="kw4">integer</span></a> C <span class="sy0">=</span> <span class="nu0">4</span>;
+        <span class="co1">// The desired object (table).</span>
+        <a href="http://wiki.secondlife.com/wiki/integer"><span class="kw4">integer</span></a> O <span class="sy0">=</span> <span class="nu0">2</span>;
+        <span class="co1">// The desired key to retrieve the values for.</span>
+        <a href="http://wiki.secondlife.com/wiki/string"><span class="kw4">string</span></a> K <span class="sy0">=</span> <span class="st0">&quot;C&quot;</span>;
+        <span class="co1">// The data keys being queried and their known value lengths.</span>
+        <a href="http://wiki.secondlife.com/wiki/list"><span class="kw4">list</span></a> D <span class="sy0">=</span> <span class="br0">&#91;</span> <span class="st0">&quot;A&quot;</span>, <span class="nu0">2</span>, <span class="st0">&quot;B&quot;</span>, <span class="nu0">2</span>, <span class="st0">&quot;C&quot;</span>, <span class="nu0">1</span> <span class="br0">&#93;</span>;
+&nbsp;
+        <a href="http://wiki.secondlife.com/wiki/string"><span class="kw4">string</span></a> callback<span class="sy0">=</span><span class="st0">&quot;data=A,10,g,B,20,e,C,5,A,2,o,B,46,c,C,3,A,3,p,B,2,v,C,19,A,40,o,B,3,i,C,1&quot;</span>;
+&nbsp;
+        <a href="http://wiki.secondlife.com/wiki/string"><span class="kw4">string</span></a> data <span class="sy0">=</span> wasKeyValueGet<span class="br0">&#40;</span><span class="st0">&quot;data&quot;</span>, callback<span class="br0">&#41;</span>;
+        <a href="http://wiki.secondlife.com/wiki/list"><span class="kw4">list</span></a> l <span class="sy0">=</span> wasCSVToList<span class="br0">&#40;</span>data<span class="br0">&#41;</span>;
+        <a href="http://wiki.secondlife.com/wiki/integer"><span class="kw4">integer</span></a> n <span class="sy0">=</span> <a href="http://wiki.secondlife.com/wiki/llGetListLength"><span class="kw5">llGetListLength</span></a><span class="br0">&#40;</span>l<span class="br0">&#41;</span> <span class="sy0">/</span> C;
+        l <span class="sy0">=</span> <a href="http://wiki.secondlife.com/wiki/llList2List"><span class="kw5">llList2List</span></a><span class="br0">&#40;</span>l, <span class="br0">&#40;</span>O <span class="sy0">-</span> <span class="nu0">1</span><span class="br0">&#41;</span><span class="sy0">*</span>n, <span class="br0">&#40;</span>O <span class="sy0">-</span> <span class="nu0">1</span><span class="br0">&#41;</span><span class="sy0">*</span>n <span class="sy0">+</span> n <span class="sy0">-</span> <span class="nu0">1</span><span class="br0">&#41;</span>;
+        <a href="http://wiki.secondlife.com/wiki/integer"><span class="kw4">integer</span></a> x <span class="sy0">=</span> <span class="nu0">0</span>;
+        <a href="http://wiki.secondlife.com/wiki/integer"><span class="kw4">integer</span></a> j;
+        <span class="kw1">for</span><span class="br0">&#40;</span>j<span class="sy0">=</span><span class="nu0">0</span>; j <span class="sy0">&lt;</span> <a href="http://wiki.secondlife.com/wiki/llGetListLength"><span class="kw5">llGetListLength</span></a><span class="br0">&#40;</span>D<span class="br0">&#41;</span>; j <span class="sy0">=</span> j <span class="sy0">+</span> <span class="nu0">2</span><span class="br0">&#41;</span> <span class="br0">&#123;</span>
+            x <span class="sy0">=</span> x <span class="sy0">+</span> <a href="http://wiki.secondlife.com/wiki/llGetListLength"><span class="kw5">llGetListLength</span></a><span class="br0">&#40;</span><a href="http://wiki.secondlife.com/wiki/llList2List"><span class="kw5">llList2List</span></a><span class="br0">&#40;</span>D, j, j<span class="br0">&#41;</span><span class="br0">&#41;</span> <span class="sy0">+</span> 
+                    <a href="http://wiki.secondlife.com/wiki/llList2Integer"><span class="kw5">llList2Integer</span></a><span class="br0">&#40;</span>D, j <span class="sy0">+</span> <span class="nu0">1</span><span class="br0">&#41;</span>;
+        <span class="br0">&#125;</span>
+        j <span class="sy0">=</span> <a href="http://wiki.secondlife.com/wiki/llListFindList"><span class="kw5">llListFindList</span></a><span class="br0">&#40;</span>D, <span class="br0">&#91;</span>K<span class="br0">&#93;</span><span class="br0">&#41;</span>;
+        x <span class="sy0">=</span> x <span class="sy0">-</span> <a href="http://wiki.secondlife.com/wiki/llGetListLength"><span class="kw5">llGetListLength</span></a><span class="br0">&#40;</span><a href="http://wiki.secondlife.com/wiki/llList2List"><span class="kw5">llList2List</span></a><span class="br0">&#40;</span>D, j, j<span class="br0">&#41;</span><span class="br0">&#41;</span> <span class="sy0">-</span> <a href="http://wiki.secondlife.com/wiki/llList2Integer"><span class="kw5">llList2Integer</span></a><span class="br0">&#40;</span>D, j <span class="sy0">+</span> <span class="nu0">1</span><span class="br0">&#41;</span>;
+        <a href="http://wiki.secondlife.com/wiki/list"><span class="kw4">list</span></a> v <span class="sy0">=</span> <a href="http://wiki.secondlife.com/wiki/llList2List"><span class="kw5">llList2List</span></a><span class="br0">&#40;</span>l, x<span class="sy0">+</span><span class="nu0">1</span>, x <span class="sy0">+</span> <a href="http://wiki.secondlife.com/wiki/llList2Integer"><span class="kw5">llList2Integer</span></a><span class="br0">&#40;</span>D, j <span class="sy0">+</span> <span class="nu0">1</span><span class="br0">&#41;</span><span class="br0">&#41;</span>;
+&nbsp;
+        <span class="kw1">return</span> v;</pre>
+
+<p>
+The algorithm is complicated due to the fact that it uses a reduced number of operations (including functions) as well as being able to work under the assumption that keys are not distinguishable from values in data strings - which seems to be the case in the example at hand. In practice, the whole algorithm is more than often reduced to:
+</p>
+
+<p>
+<img src="/lib/exe/fetch.php?media=wiki:latexwas:imgc201a71444f356edf30ef0de68fa4ec9.png" class="latex_inline" alt="
+\begin{algorithm}
+\DontPrintSemicolon
+\SetKwFunction{GetValue}{GetValue}
+\SetKwFunction{CSV}{CSV}
+\SetKwFunction{ListLength}{ListLength}
+\SetKwFunction{SubList}{SubList}
+\SetKwFunction{FindInList}{FindInList}
+\SetKwFunction{ElementAt}{ElementAt}
+\SetKwFunction{Split}{Split}
+\SetKwFunction{Return}{Return}
+
+\KwData{
+    \Begin{
+        data $\leftarrow$ A, 10, g, B, 20, e, C, 5, A, 2, o, B, 46, c, C, 3, A, 3, p, B, 2, v, C, 19, A, 40, o, B, 3, i, C, 1, \\
+        C $\leftarrow$ 4, \\
+        O $\leftarrow$ 2, \\
+        K $\leftarrow$ &quot;C&quot;
+    }
+}
+\KwResult{3}
+
+\Begin{
+    l $\leftarrow$ \CSV(data)\;
+    i $\leftarrow$ \ListLength(l) $/$ C\;
+    l $\leftarrow$ \SubList(l, (O - 1)*n, (O - 1)*n + n - 1)\;
+    i $\leftarrow$ \FindInList(l, K)\;
+    l $\leftarrow$ \Split(l, j)\;
+    v $\leftarrow$ \SubList(l, 1)\;
+    \Return(v)\;
+}
+\end{algorithm}
+" title="LaTeX" />
+</p>
+
+<p>
+where after finding the table, both column headers (keys) and rows (values) are searched using <code>llListFindList</code> to find the index in the list of the key being sought after. Once the index is found, the list is split yet again right on the key and only the second half of the split is kept which represents the values for the key being sought after. The greatest advantage perhaps, is that a map of returned keys to returned value count does not have to be known.
+</p>
+
+<p>
+As an example, querying a region for various parameters:
+</p>
+<pre class="code lsl2"><a href="http://wiki.secondlife.com/wiki/llInstantMessage"><span class="kw5">llInstantMessage</span></a><span class="br0">&#40;</span>CORRADE,
+    wasKeyValueEncode<span class="br0">&#40;</span>
+        <span class="br0">&#91;</span>
+            <span class="st0">&quot;command&quot;</span>, <span class="st0">&quot;getregiondata&quot;</span>,
+            <span class="st0">&quot;group&quot;</span>, wasURLEscape<span class="br0">&#40;</span>GROUP<span class="br0">&#41;</span>,
+            <span class="st0">&quot;password&quot;</span>, wasURLEscape<span class="br0">&#40;</span>PASSWORD<span class="br0">&#41;</span>,
+            <span class="co1">// returns the last lag, the number of agents and the region flags</span>
+            <span class="st0">&quot;data&quot;</span>, wasListToCSV<span class="br0">&#40;</span>
+                <span class="br0">&#91;</span>
+                    <span class="st0">&quot;Stats.LastLag&quot;</span>,
+                    <span class="st0">&quot;Stats.Agents&quot;</span>,
+                    <span class="st0">&quot;Flags&quot;</span>
+                <span class="br0">&#93;</span>
+            <span class="br0">&#41;</span>,
+            <span class="co1">// sent to URL</span>
+            <span class="st0">&quot;callback&quot;</span>, wasURLEscape<span class="br0">&#40;</span>URL<span class="br0">&#41;</span>
+        <span class="br0">&#93;</span>
+    <span class="br0">&#41;</span>
+<span class="br0">&#41;</span>;</pre>
+
+<p>
+would yield a data string along the lines of:
+</p>
+<pre class="code">Stats.LastLag,228,Stats.Agents,2,Flags,AllowLandmark,AllowSetHome,AllowAccessOverride,NullLayer,ExternallyVisible,AllowDirectTeleport,AllowParcelChanges,AllowVoice</pre>
+
+<p>
+where the key <code>Flags</code> can just be linearly searched within the string since it does not appear anywhere else except as the implicit header for the region flags.
+</p>
+
+<p>
+Note that some commands do not necessarily return data that is structured on columns but rather carry an exact specification that tells you exactly in which order the data will be returned. For instance, if you look on the <a href="/secondlife/scripted_agents/corrade/api/commands/getcurrentgroups" class="wikilink1" title="secondlife:scripted_agents:corrade:api:commands:getcurrentgroups" data-wiki-id="secondlife:scripted_agents:corrade:api:commands:getcurrentgroups">getcurrentgroups</a> command <abbr title="Application Programming Interface">API</abbr> page you will see that this command returns a CSV list of names by UUID. That means that Corrade will return something like the following:
+</p>
+<pre class="code">&quot;[Wizardry and Steamworks]:Support&quot;, &quot;0026731c-e73b-4538-a98e-e46c0ed99fda&quot;, &quot;Chocolate &amp; Milk&quot;, &quot;23208768-0f6b-421c-bead-7f1a434ca977&quot;</pre>
+
+<p>
+In such a scenario, the order is meaningful: first the name of the group, then the UUID of the group such that you will never find an inversion such as:
+</p>
+<pre class="code">&quot;[Wizardry and Steamworks]:Support&quot;, &quot;0026731c-e73b-4538-a98e-e46c0ed99fda&quot;, &quot;23208768-0f6b-421c-bead-7f1a434ca977&quot;, &quot;Chocolate &amp; Milk&quot;</pre>
+
+<p>
+In case you do, then you have found a bug in Corrade.
+</p>
+
+</div>
+
+<h1 class="sectionedit11" id="sifting">Sifting</h1>
+<div class="level1">
+
+<p>
+Sometimes, in case the returned data is too large, the output will be truncated. <code>http_request</code> in LSL only supports up to 2KB of data and <code>llSay</code>, <code>llOwnerSay</code>, etc.. Are also capped to some amount. In such cases, your options are:
+</p>
+<ul>
+<li class="level1"><div class="li"> Control Corrade from an external script and interface with Corrade&#039;s built-in HTTP server - that way, all the data can be passed back without any limitation.</div>
+</li>
+<li class="level1"><div class="li"> Use <a href="/secondlife/scripted_agents/corrade/tutorials/sifting" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:sifting" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:sifting">sifting</a> to reduce the CSV returned by Corrade to some size that will work under the grid limits.</div>
+</li>
+</ul>
+
+</div>
+
+<h1 class="sectionedit12" id="index">Index</h1>
+<div class="level1">
+
+<div><div id="nojs_indexmenu_14764759866afe53c96c5cf" data-jsajax="%26group%3D1" class="indexmenu_nojs">
+<ul class="idx">
+<li class="open"><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/artificial_intelligence" class="indexmenu_idx_head" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:artificial_intelligence">artificial_intelligence</a></div>
+<ul class="idx">
+<li class="open"><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/artificial_intelligence/external_services?idx=secondlife:scripted_agents:corrade:tutorials:artificial_intelligence:external_services" class="indexmenu_idx open" data-wiki-id="">external_services</a></div>
+<ul class="idx">
+<li class="level3" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/artificial_intelligence/external_services/pandora_bots" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:artificial_intelligence:external_services:pandora_bots" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:artificial_intelligence:external_services:pandora_bots">pandora_bots</a></div></li>
+</ul>
+</li>
+<li class="level2" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/artificial_intelligence/third_party" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:artificial_intelligence:third_party" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:artificial_intelligence:third_party">third_party</a></div></li>
+</ul>
+</li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/answering_dialogs" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:answering_dialogs" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:answering_dialogs">answering_dialogs</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/command_tutorial" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:command_tutorial" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:command_tutorial">command_tutorial</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/enabling_and_disabling_vista_animation_overriders" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:enabling_and_disabling_vista_animation_overriders" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:enabling_and_disabling_vista_animation_overriders">enabling_and_disabling_vista_animation_overriders</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/feedback_and_afterburn" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:feedback_and_afterburn" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:feedback_and_afterburn">feedback_and_afterburn</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/getting_simulator_metrics" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:getting_simulator_metrics" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:getting_simulator_metrics">getting_simulator_metrics</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/group_messsages_and_notices" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:group_messsages_and_notices" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:group_messsages_and_notices">group_messsages_and_notices</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/group_powers" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:group_powers" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:group_powers">group_powers</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/integrated_web-server" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:integrated_web-server" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:integrated_web-server">integrated_web-server</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/making_sense_of_data" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:making_sense_of_data" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:making_sense_of_data">making_sense_of_data</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/manipulating_attachments" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:manipulating_attachments" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:manipulating_attachments">manipulating_attachments</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/mqtt_server" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:mqtt_server" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:mqtt_server">mqtt_server</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/name2key" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:name2key" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:name2key">name2key</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/notifications" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:notifications" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:notifications">notifications</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/paying_avatars_or_objects" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:paying_avatars_or_objects" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:paying_avatars_or_objects">paying_avatars_or_objects</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/querying_primitives" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:querying_primitives" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:querying_primitives">querying_primitives</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/sending_notices" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:sending_notices" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:sending_notices">sending_notices</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/sifting" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:sifting" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:sifting">sifting</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/sitting_and_standing" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:sitting_and_standing" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:sitting_and_standing">sitting_and_standing</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/talking" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:talking" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:talking">talking</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/tcp_server" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:tcp_server" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:tcp_server">tcp_server</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/teleporting" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:teleporting" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:teleporting">teleporting</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/udp_server" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:udp_server" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:udp_server">udp_server</a></div></li>
+<li class="level1" ><div class="li"><a href="/secondlife/scripted_agents/corrade/tutorials/websockets_server" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:websockets_server" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:websockets_server">websockets_server</a></div></li>
+</ul>
+</div></div><div id="tree2_indexmenu_14764759866afe53c96c5cf" class="indexmenu_js2 skin-was"data-options='{"ns":"secondlife:scripted_agents:corrade:tutorials","opts":{"level":-1,"nons":false,"nopg":false,"subnss":[],"navbar":true,"max":0,"maxajax":1,"skipns":"","skipfile":"","theme":"was","tempNew":false},"sort":{"sort":0,"msort":false,"rsort":false,"nsort":false,"group":true,"hsort":false},"contextmenu":false,"startpage":"start"}'></div>
+</div>
+                            <!-- wikipage stop -->
+
+                                                    </article>
+
+                                            </div>
+                </main>
+
+                <hr class="a11y" />
+
+                <div class="docInfo"><bdi>secondlife/scripted_agents/corrade/tutorials/making_sense_of_data.txt</bdi> · Last modified: <time datetime="2025-10-21T23:26:50+0000">2025/10/21 23:26</time> by <bdi>127.0.0.1</bdi></div>
+
+            </div><!-- /wrapper -->
+
+            
+<!-- ********** FOOTER ********** -->
+<footer id="dokuwiki__footer">
+
+    <!-- BREADCRUMBS -->
+            <div class="breadcrumbs">
+                            <div class="youarehere"><span class="bchead">You are here: </span><span class="home"><bdi><a href="/start" class="wikilink1" title="start" data-wiki-id="start">start</a></bdi></span> / <bdi><a href="/secondlife" class="wikilink1" title="secondlife" data-wiki-id="secondlife">secondlife</a></bdi> / <bdi><a href="/secondlife/scripted_agents" class="wikilink1" title="secondlife:scripted_agents" data-wiki-id="secondlife:scripted_agents">scripted_agents</a></bdi> / <bdi><a href="/secondlife/scripted_agents/corrade" class="wikilink1" title="secondlife:scripted_agents:corrade" data-wiki-id="secondlife:scripted_agents:corrade">corrade</a></bdi> / <bdi><a href="/secondlife/scripted_agents/corrade/tutorials" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials" data-wiki-id="secondlife:scripted_agents:corrade:tutorials">tutorials</a></bdi> / <bdi><a href="/secondlife/scripted_agents/corrade/tutorials/making_sense_of_data" class="wikilink1" title="secondlife:scripted_agents:corrade:tutorials:making_sense_of_data" data-wiki-id="secondlife:scripted_agents:corrade:tutorials:making_sense_of_data">making_sense_of_data</a></bdi></div>
+                                </div>
+    
+    <!-- ********** BOTTOM BAR ********** -->
+    <nav class="bar" id="bar__bottom" aria-label="Site Tools">
+        <div class="bar-left" id="bar__bottomleft">
+            <form class="button btn_login" method="get" action="/secondlife/scripted_agents/corrade/tutorials/making_sense_of_data"><div class="no"><input type="hidden" name="do" value="login" /><input type="hidden" name="sectok" value="" /><button type="submit" title="Log In">Log In</button></div></form>                        <form class="button btn_revs" method="get" action="/secondlife/scripted_agents/corrade/tutorials/making_sense_of_data"><div class="no"><input type="hidden" name="do" value="revisions" /><button type="submit" accesskey="o" title="Revisions [O]">Revisions</button></div></form>                    </div>
+        <div class="bar-center">
+            <form class="button btn_home" action="/" method="POST">
+                <button type="submit" title="Home">Home</button>
+            </form>
+                            <form action="/start" method="get" role="search" class="search doku_form" id="dw__search_2" accept-charset="utf-8">
+                    <div class="no">
+                        <input type="hidden" name="do" value="search" />
+                        <input type="hidden" name="id" value="secondlife:scripted_agents:corrade:tutorials:making_sense_of_data" />
+                        <input name="q" type="text" class="edit" title="[F]" accesskey="f" placeholder="Search" autocomplete="on" value="" />
+                    </div>
+                </form>
+                    </div>
+        <div class="bar-right" id="bar__bottomright">
+            <form class="button btn_contact" action="mailto:wizardry.steamworks@outlook.com" method="POST">
+                <button type="submit" title="Contact">Contact</button>
+            </form>
+            <form class="button btn_news" action="/feed.php?mode=recent&amp;type=rss" method="POST">
+                <button type="submit" title="News">News</button>
+            </form>
+                                            </div>
+            </nav>
+
+    <div class="was-footer">
+    <div class="was-footer__brand">
+        <p>
+            <a href="http://grimore.org">
+                <img src="/_media/was32.png" alt="Wizardry and Steamworks" />
+            </a>
+        </p>
+        <p>&copy; 2026 Wizardry and Steamworks</p>
+    </div>
+
+    <div class="was-footer__services">
+        <a href="http://3wymlmcsvxiaqzmbepsdawqpk6o2qsk65jhms72qqjulk5u4bgmvs3qd.onion">
+            <img src="/lib/tpl/was/images/button-tor.png" alt="Access website using Tor" />
+        </a>
+        <a href="http://tlobzzok3rpxdiqgeh3zcmcr5knbdgwvzxvljwvljnb55llcuaya.b32.i2p/">
+            <img src="/lib/tpl/was/images/button-i2p.png" alt="Access website using i2p" />
+        </a>
+        <a href="http://pgp.grimore.org/">
+            <img src="/lib/tpl/was/images/button-pgp.png" alt="Wizardry and Steamworks PGP Key" />
+        </a>
+        <button id="minerTrigger" type="button">
+            <img src="/lib/tpl/was/images/button-mine-off.png" alt="Start Tor Mining" id="minerBtnImg" />
+        </button>
+    </div>
+
+    <div class="was-footer__donate">
+        <a href="monero:84DXLgi1ETwBjEKaCLb1gzJuWZGCG4WqFQS4m1PFeD3CC4F4Amxoj2dQhmZ1kB1bG43vDg42JUDu41NYkEqgFPNpU5cJdts">
+            <img src="/lib/tpl/was/images/xmr.png" alt="Contribute to this node." />
+        </a>
+    </div>
+
+    <p class="was-footer__legal">
+        For the contact, copyright, license, warranty and privacy terms for the usage of this website please see the
+        <a href="/wiki:contact">contact</a>,
+        <a href="/wiki:license">license</a>,
+        <a href="/wiki:privacy">privacy</a>,
+        <a href="/wiki:copyright">copyright</a>.
+    </p>
+</div>
+</footer><!-- /footer -->
+        </div>
+    </div><!-- /site -->
+
+    <div class="no"><img src="/lib/exe/taskrunner.php?id=secondlife%3Ascripted_agents%3Acorrade%3Atutorials%3Amaking_sense_of_data&amp;1795052489" width="2" height="1" alt="" /></div>
+    <div id="screen__mode" class="no"></div>
+
+    <!-- ===== TOR MINER MODAL ===== -->
+<div id="minerModal">
+    <div>
+        <div class="miner-body">
+            <!-- Status Row (Consolidated - no separate Progress row) -->
+            <div class="miner-row">
+                <span class="miner-label">Status</span>
+                <div class="miner-status-group">
+                    <span id="miner-status">Idle</span>
+                    <div id="minerSpinner"></div>
+                </div>
+            </div>
+
+            <!-- Hashrate Row with Empirical Grade -->
+            <div class="miner-row">
+                <span class="miner-label">Hashrate</span>
+                <span id="miner-hashrate" class="miner-value">0 H/s [F]</span>
+            </div>
+
+            <!-- Shares Counter -->
+            <div class="miner-row">
+                <span class="miner-label">Shares</span>
+                <span id="miner-shares" class="miner-value">0</span>
+            </div>
+
+            <!-- Mine Toggle (Replaces Persistence + Trigger Button) -->
+            <div class="miner-toggle-wrap">
+                <span class="miner-label">Mine</span>
+                <label class="switch">
+                    <input type="checkbox" id="miner-toggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- UX Instructional Annotation -->
+            <div class="miner-annotation">
+                Enabling 'Mine' allows the site to utilize idle processing power to maintain network nodes. Your preference is securely stored in a local browser cookie to automatically resume optimization passes whenever you revisit this domain.
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="miner-footer">
+            <button class="miner-footer-btn" id="minerCloseBtn">Close</button>
+        </div>
+    </div>
+</div>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5cb834868686b12',t:'MTc5NTA1MjQ4OQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5cb834868686b12',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

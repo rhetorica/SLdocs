@@ -1,0 +1,66 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "recvchatfrom",
+  "kind": "comparison",
+  "title": "@recvchatfrom: RLV vs RLVa",
+  "summary": "RLV matches @recvchatfrom against both the speaker and its owner, so restricting an avatar also filters their objects; RLVa matches the speaker only.",
+  "rlv": "recvchatfrom",
+  "rlva": "recvchatfrom",
+  "verdict": "different",
+  "confidence": "high",
+  "aliases": [],
+  "categories": [
+    "Chat"
+  ],
+  "related": [
+    "recvchat",
+    "recvemotefrom"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/recvchatfrom.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/recvchatfrom.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llviewermessage.cpp",
+      "lines": "2628-2665"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llviewermessage.cpp",
+      "lines": "3004-3040"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers apply the <code>@recvchat</code> filter to a single source. They match the source differently, and inherit the <a href="recvchat.html">@recvchat differences</a> in what the filter lets through.</p>
+
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Point</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Matching</td><td>The UUID is compared with the speaker and with the speaker's owner, so restricting an avatar also filters chat from objects they own.</td><td>Compared with the speaker only. To cover an avatar's objects, list each object.</td></tr>
+<tr><td><code>_sec</code> form</td><td>None.</td><td><code>@recvchatfrom_sec</code> is accepted, <span class="unverified">but appears to make no practical difference</span>.</td></tr>
+
+<tr><td>Emotes</td><td>Run through the same filter as <code>@sendchat</code>: cut after the first period and to 20 characters (unless any object holds <code>@emote</code>), or replaced by <code>...</code> if they contain quote-like characters.</td><td>Not affected: emotes pass in full. Use <code>@recvemote</code>/<code>@recvemotefrom</code> to filter them.</td></tr>
+<tr><td><code>((OOC))</code> text</td><td>Replaced in Marine's viewer (the OOC bypass is hard-coded off). CoolVL lets it through when RestrainedLoveCanOoc is on.</td><td>Let through when RestrainedLoveCanOOC is on (the default).</td></tr>
+<tr><td><code>llOwnerSay</code> from the user's own rezzed objects</td><td>Filtered, unless the text starts with <code>@</code>. (Attachments are exempt in both viewers.) CoolVL exempts all <code>llOwnerSay</code>.</td><td>Never filtered.</td></tr>
+
+</tbody>
+</table>
+
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/recvchatfrom.html">@recvchatfrom</a></li>
+<li>RLVa: <a href="../../rlva/html/recvchatfrom.html">@recvchatfrom</a></li>
+</ul>

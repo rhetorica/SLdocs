@@ -1,0 +1,81 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "camdrawmin",
+  "kind": "comparison",
+  "title": "@camdrawmin: RLV vs RLVa",
+  "summary": "RLV's @camdraw… vision spheres have no RLVa equivalent; RLVa's nearest feature is @setsphere with its distmin/distmax/valuemin/valuemax/color modifiers.",
+  "aliases": [],
+  "categories": [
+    "Camera",
+    "Vision"
+  ],
+  "related": [
+    "camdistmax",
+    "camavdist"
+  ],
+  "status": [],
+  "rlv": "camdrawmin",
+  "rlva": null,
+  "verdict": "rlv-only",
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/camdrawmin.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlv/html/camdrawmax.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlv/html/camdrawalphamin.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlv/html/camdrawalphamax.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlv/html/camdrawcolor.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/setsphere.html"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "240-251"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/pipeline.cpp",
+      "lines": "9025-9033"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>RLVa has no <code>@camdrawmin</code>, <code>@camdrawmax</code>, <code>@camdrawalphamin</code>, <code>@camdrawalphamax</code> or <code>@camdrawcolor</code>. Its way to restrict vision is <code>@setsphere</code>, whose modifiers correspond roughly to the camdraw parameters: <code>setsphere_distmin</code> ↔ <code>camdrawmin</code>, <code>setsphere_distmax</code> ↔ <code>camdrawmax</code>, <code>setsphere_valuemin</code> ↔ <code>camdrawalphamin</code>, <code>setsphere_valuemax</code> ↔ <code>camdrawalphamax</code> and <code>setsphere_color</code> ↔ <code>camdrawcolor</code>. The two models differ enough that a script has to be written separately for each. (Marine's tree also ships a <code>@setsphere</code> derived from RLVa's code; that is compared on the <code>setsphere</code> pages, not here.)</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Command model</td><td>Five independent restrictions, each <code>@camdraw…:&lt;value&gt;=n</code></td><td>One <code>@setsphere=n</code> per object, then <code>@setsphere_&lt;modifier&gt;:&lt;value&gt;=force</code> to set its parameters</td></tr>
+<tr><td>Several objects</td><td>Values are merged into one set of spheres: lowest distances, highest alphas, colors multiplied</td><td>Each object has its own sphere (at most six); they are rendered one after another</td></tr>
+<tr><td>Rendering</td><td>Up to 40 inside-facing translucent spheres drawn around the reference joint</td><td>A post-processing shader on the depth buffer (deferred rendering needed); modes blend, blur, variable blur, chromatic aberration, pixelate</td></tr>
+<tr><td>Origin</td><td>The reference joint (head in Mouselook, otherwise the joint the user picks)</td><td>Avatar or camera (<code>setsphere_origin</code>)</td></tr>
+<tr><td>Opacity between the distances</td><td>Alphamin only matters when ≥ 0.999999; the gradient uses alphamax</td><td>Linear from valuemin at distmin to valuemax at distmax; <code>setsphere_distextend</code> controls what happens outside</td></tr>
+<tr><td>Defaults</td><td>Option omitted counts as 1.5; a single <code>@camdrawmin</code> gives min = max</td><td><code>@setsphere=n</code> alone blends the whole scene to black (a complete blindfold)</td></tr>
+<tr><td>Side effects</td><td>Camera max distance capped at 75 % of the sphere distance; name tags beyond camdrawmin hidden; hover text faded; particles beyond camdrawmax hidden; with an opaque outer sphere, avatars beyond it are not rendered; beacons, highlights, wireframe and depth snapshots disabled</td><td>None of these is tied to <code>@setsphere</code> in RLVa (only the Windlight quick-prefs buttons are disabled)</td></tr>
+<tr><td>Changing values</td><td>Remove and re-add the restriction</td><td>Set the modifier again; <code>setsphere_tween</code> interpolates changes</td></tr>
+</tbody>
+</table>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/camdrawmin.html">@camdrawmin</a></li>
+</ul>

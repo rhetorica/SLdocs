@@ -1,0 +1,66 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "acceptpermission",
+  "kind": "comparison",
+  "title": "@acceptpermission: RLV vs RLVa",
+  "summary": "RLV and RLVa auto-grant different sets of script permissions under @acceptpermission.",
+  "aliases": [],
+  "categories": [
+    "Permissions"
+  ],
+  "related": [
+    "addattach",
+    "tploc"
+  ],
+  "status": [],
+  "rlv": "acceptpermission",
+  "rlva": "acceptpermission",
+  "verdict": "different",
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/acceptpermission.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/acceptpermission.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llviewermessage.cpp",
+      "lines": "6318-6370"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llviewermessage.cpp",
+      "lines": "7568-7600"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers answer some <code>llRequestPermissions()</code> requests with “Yes” while <code>@acceptpermission</code> is active, but they disagree on which permissions qualify and on the ownership test for attach permission. A script that asks for animation permission, or asks for attach permission from a worn object, gets a silent grant in one viewer and a dialog in the other.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Permissions auto-granted</td><td><code>PERMISSION_TAKE_CONTROLS</code>, <code>PERMISSION_ATTACH</code> and <code>PERMISSION_TRIGGER_ANIMATION</code></td><td><code>PERMISSION_TAKE_CONTROLS</code> and <code>PERMISSION_ATTACH</code> only; animation permission always shows the dialog</td></tr>
+<tr><td>Animation permission</td><td>Granted only while the avatar is sitting; a request including animation while standing falls back to the dialog</td><td>Never auto-granted</td></tr>
+<tr><td>Attach permission</td><td>Requesting object must be owned by the user (owner name comparison); worn attachments qualify</td><td>Requesting object must be owned by the user <em>and</em> not be an attachment (a rezzed object attaching itself)</td></tr>
+<tr><td>Take-controls permission</td><td>Granted from any object</td><td>Granted from any object; when the object isn't yours, a “permissions granted” notice is shown in local chat</td></tr>
+<tr><td>Options</td><td>Ignored: <code>@acceptpermission:x=add</code> is stored but has no effect</td><td>Rejected with an option error</td></tr>
+<tr><td>Filtering by other restrictions</td><td>None</td><td>Attach permission is stripped when nothing can be attached (e.g. <code>@addattach=n</code>); teleport permission is stripped under <code>@tploc=n</code></td></tr>
+<tr><td>Separate auto-attach setting</td><td>Debug setting <code>RestrainedLoveAutoTempAttach</code> grants attach-only requests from anyone, even without the behavior</td><td>None</td></tr>
+<tr><td>Experience requests</td><td>Not traced</td><td>Never auto-granted</td></tr>
+</tbody>
+</table>
+<p>Both viewers fall back to the dialog if any other permission is in the same request, and neither auto-grants “caution” permissions.</p>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/acceptpermission.html">@acceptpermission</a></li>
+<li>RLVa: <a href="../../rlva/html/acceptpermission.html">@acceptpermission</a></li>
+</ul>

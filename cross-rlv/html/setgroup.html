@@ -1,0 +1,61 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "kind": "comparison",
+  "name": "setgroup",
+  "title": "@setgroup: RLV vs RLVa",
+  "summary": "Both viewers lock and force the active group, but RLV blocks even the holder's own force command and takes only exact names, while RLVa lets the holder switch, accepts UUIDs, prefixes and roles, and throttles changes.",
+  "aliases": [],
+  "categories": [
+    "RLV",
+    "Groups"
+  ],
+  "related": [],
+  "status": [],
+  "rlv": "setgroup",
+  "rlva": "setgroup",
+  "verdict": "different",
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/setgroup.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/setgroup.html"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3249-3299"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "2352-2371"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>In both viewers <code>@setgroup=n</code> prevents the user from changing the active group and <code>@setgroup:&lt;name&gt;=force</code> activates a group the avatar belongs to. The details of the force form differ enough to break scripts.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Force while restricted</td><td>Blocked by any <code>@setgroup</code> restriction, including the issuer's own: send <code>@setgroup=y,setgroup:&lt;name&gt;=force,setgroup=n</code>.</td><td>Allowed for the holder; blocked (lock error) only if another object holds <code>@setgroup</code>.</td></tr>
+<tr><td>Group argument</td><td>Exact name (case-insensitive) or <code>none</code>; UUIDs are not accepted.</td><td>Name (exact, else prefix match), group UUID, or <code>none</code>/null UUID.</td></tr>
+<tr><td>Role</td><td>Not supported.</td><td>Optional <code>;&lt;role&gt;</code> sets the active role (title).</td></tr>
+<tr><td>Rate limit</td><td>None.</td><td>One forced change per 60 seconds; extra changes fail with a throttle error (the sole holder gets one extra change).</td></tr>
+<tr><td>Joining a group while restricted</td><td>Refused (invitations, Join buttons).</td><td>Allowed, but RLVa switches the active group back afterwards.</td></tr>
+<tr><td>Unknown group</td><td>Silently ignored.</td><td>Fails with an option error.</td></tr>
+</tbody>
+</table>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/setgroup.html">@setgroup</a></li>
+<li>RLVa: <a href="../../rlva/html/setgroup.html">@setgroup</a></li>
+</ul>

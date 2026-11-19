@@ -1,0 +1,65 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "edit",
+  "kind": "comparison",
+  "title": "@edit: RLV vs RLVa",
+  "summary": "RLV closes the Build floater whenever @edit is held, so @edit exceptions barely work there; RLVa honors them, and the two differ on _sec, @permissive and side effects.",
+  "rlv": "edit",
+  "rlva": "edit",
+  "verdict": "different",
+  "confidence": "medium",
+  "aliases": [],
+  "categories": [
+    "Building",
+    "Editing"
+  ],
+  "related": [
+    "editobj",
+    "editattach",
+    "editworld"
+      ],
+  "status": [],
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/edit.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/edit.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "1053-1093"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llfloatertools.cpp",
+      "lines": "568-576"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers use <code>@edit=n</code> to block editing, take <code>@edit:&lt;uuid&gt;=add</code> exceptions matched against the root prim, and refuse selection beyond the <code>@fartouch</code> range. How exceptions work in practice, and what else the restriction switches off, differ.</p>
+
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Point</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Effect of an exception</td><td>The excepted object can be selected, but the Build/Edit floater is closed every frame (and the contents floater on opening) while any <code>@edit</code> is held, exceptions not considered. <span class="unverified">So in practice the object probably can't be edited or opened.</span></td><td>The excepted object can be edited normally.</td></tr>
+<tr><td>Build floater</td><td>Closed and blocked while <code>@edit</code> is held.</td><td>Still reachable while the user may rez (it is blocked only when <code>@edit</code> and <code>@rez</code> are both held).</td></tr>
+<tr><td><code>_sec</code> and <code>@permissive</code></td><td>The generic exception logic honors an undocumented <code>@edit_sec</code> and <code>@permissive</code>.</td><td>No <code>_sec</code> form; <code>@permissive</code> has no effect, and exceptions from any object always count.</td></tr>
+<tr><td>Other side effects</td><td>Switches off every beacon and Highlight Transparent, disables "hide selected objects", and stops grabbing physical objects.</td><td>Switches off Highlight Transparent, closes the beacons floater and leaves build mode. Also blocks deleting and returning objects the user owns or can modify (as does <code>@rez</code>).</td></tr>
+</tbody>
+</table>
+
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/edit.html">@edit</a></li>
+<li>RLVa: <a href="../../rlva/html/edit.html">@edit</a></li>
+</ul>

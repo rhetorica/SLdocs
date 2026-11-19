@@ -1,0 +1,53 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "getcam_textures",
+  "kind": "comparison",
+  "title": "@getcam_textures: RLV vs RLVa",
+  "summary": "RLV keeps reporting the last texture UUID after @camtextures is lifted (and may crash if asked before any is set); RLVa replies with an empty string when no texture restriction is active.",
+  "rlv": "getcam_textures",
+  "rlva": "getcam_textures",
+  "verdict": "different",
+  "confidence": "medium",
+  "aliases": [],
+  "categories": [
+    "Camera and view",
+    "Queries"
+  ],
+  "related": [
+    "setcam_textures",
+    "camtextures"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/getcam_textures.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/getcam_textures.html"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers reply with the UUID of the texture that replaces in-world textures under <code>@setcam_textures</code>/<code>@camtextures</code>, and report the default gray texture after a plain restriction with no UUID. They differ when no restriction is active.</p>
+
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Point</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>After the restriction is removed</td><td>Still the last UUID used. <span class="unverified">Inferred from code.</span></td><td>Empty string.</td></tr>
+<tr><td>Before any restriction this session</td><td><span class="unverified">Probably dereferences a null pointer in Marine's viewer.</span> CoolVL replies with the null key.</td><td>Empty string.</td></tr>
+<tr><td>Several objects with different textures</td><td>Whichever was added or removed last.</td><td>Depends on insertion order.</td></tr>
+<tr><td>Values from other objects</td><td>Every object's restrictions count.</td><td>While an object holds <code>@setcam</code>, only values set by that object count and are reported.</td></tr><tr><td>Availability</td><td>Always available.</td><td>Experimental: exists only when the RLVaExperimentalCommands setting (default on) was enabled at startup.</td></tr>
+</tbody>
+</table>
+<p>In RLV, a non-empty reply doesn't mean textures are being replaced right now; check <code>@getstatusall</code> as well.</p>
+
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/getcam_textures.html">@getcam_textures</a></li>
+<li>RLVa: <a href="../../rlva/html/getcam_textures.html">@getcam_textures</a></li>
+</ul>

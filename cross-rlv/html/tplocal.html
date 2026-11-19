@@ -1,0 +1,65 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "tplocal",
+  "kind": "comparison",
+  "title": "@tplocal: RLV vs RLVa",
+  "summary": "RLV's @tplocal limits teleports within the current region, while RLVa's limits any teleport under 256 m away horizontally, caps the limit at 256 m, and exempts all of the issuer's own restrictions.",
+  "aliases": [],
+  "categories": [
+    "Teleport"
+  ],
+  "related": [
+    "tploc",
+    "sittp",
+    "tpto"
+  ],
+  "status": [],
+  "rlv": "tplocal",
+  "rlva": "tplocal",
+  "verdict": "different",
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/tplocal.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/tplocal.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llagent.cpp",
+      "lines": "4885-4895, 4980-4992"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "355-397"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers use <code>@tplocal[:&lt;distance&gt;]=n</code> to cap the length of short teleports, with a 1.5 m default and the smallest value from any object winning. What counts as "local" differs, and that interacts with the different scope of <code>@tploc</code>.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>What counts as local</td><td>Destination in the current region, at any distance</td><td>Destination less than 256 m away horizontally, even across a region border</td></tr>
+<tr><td>Same-region destinations 256 m or more away</td><td>Limited by <code>@tplocal</code></td><td>Not local: governed by <code>@tploc</code> instead</td></tr>
+<tr><td>Maximum effective distance</td><td>No cap</td><td>Capped at 256 m</td></tr>
+<tr><td>Issuer's own restriction during its <code>@tpto</code></td><td>Only the plain <code>@tplocal</code> is lifted; <code>@tplocal:&lt;n&gt;</code> still applies</td><td>Every form held by the issuer is ignored</td></tr>
+<tr><td>Option that isn't a number</td><td>Read as 0, blocking every local teleport</td><td>Command fails with an option error</td></tr>
+<tr><td>Availability</td><td>Always</td><td>Experimental: unknown if <code>RLVaExperimentalCommands</code> is off (default on)</td></tr>
+</tbody>
+</table>
+<p>See the <a href="tploc.html">@tploc comparison</a> for how the local/non-local split affects <code>@tploc</code>.</p>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/tplocal.html">@tplocal</a></li>
+<li>RLVa: <a href="../../rlva/html/tplocal.html">@tplocal</a></li>
+</ul>

@@ -1,0 +1,58 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "getcam_fovmax",
+  "kind": "comparison",
+  "title": "@getcam_fovmax: RLV vs RLVa",
+  "summary": "RLV replies with a tiny number when no FOV maximum is set, RLVa with an empty string, and the two viewers feed the deprecated @camzoommin/@camzoommax into opposite FOV limits.",
+  "rlv": "getcam_fovmax",
+  "rlva": "getcam_fovmax",
+  "verdict": "different",
+  "confidence": "medium",
+  "aliases": [],
+  "categories": [
+    "Camera and view",
+    "Queries"
+  ],
+  "related": [
+    "getcam_fov",
+    "getcam_zoommin",
+    "getcam_zoommax"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/getcam_fovmax.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/getcam_fovmax.html"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3719-3740"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers report the effective FOV maximum, in radians, set by <code>@setcam_fovmax</code>. The unrestricted reply differs, and so does which deprecated zoom command shows up here.</p>
+
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Point</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>No restriction</td><td><code>-0.000001</code> (60° divided by the internal minimum zoom of -1000000).</td><td>Empty string.</td></tr>
+<tr><td>Deprecated zoom commands</td><td>Reflects <code>@camzoommin</code> (a minimum zoom is a maximum FOV, and vice versa).</td><td>Reflects <code>@camzoommax</code>: RLVa writes 60° / multiplier from <code>@camzoommin</code> into the FOV <em>minimum</em> and from <code>@camzoommax</code> into the FOV <em>maximum</em>. <span class="unverified">Code-inferred; this looks inverted relative to RLV.</span></td></tr>
+<tr><td>Format</td><td>Six decimals.</td><td>Three decimals.</td></tr><tr><td>Values from other objects</td><td>Every object's restrictions count.</td><td>While an object holds <code>@setcam</code>, only values set by that object count and are reported.</td></tr><tr><td>Availability</td><td>Always available.</td><td>Experimental: exists only when the RLVaExperimentalCommands setting (default on) was enabled at startup.</td></tr>
+</tbody>
+</table>
+
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/getcam_fovmax.html">@getcam_fovmax</a></li>
+<li>RLVa: <a href="../../rlva/html/getcam_fovmax.html">@getcam_fovmax</a></li>
+</ul>

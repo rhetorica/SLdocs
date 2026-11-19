@@ -1,0 +1,72 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "versionnum",
+  "kind": "comparison",
+  "title": "@versionnum: RLV vs RLVa",
+  "summary": "RLVa won't answer @versionnum on a negative channel, reports protocol 3.4.3 (3040300) rather than 2.9.35 (2093500), and adds an :impl option.",
+  "aliases": [],
+  "categories": [
+    "Version",
+    "Query"
+  ],
+  "related": [
+    "version",
+    "versionnew",
+    "versionnumbl"
+  ],
+  "status": [],
+  "rlv": "versionnum",
+  "rlva": "versionnum",
+  "verdict": "different",
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/versionnum.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/versionnum.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "1766-1790, 2396-2451"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvcommon.h",
+      "lines": "340-343"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvcommon.cpp",
+      "lines": "431-457, 726-744"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers answer <code>@versionnum=&lt;channel&gt;</code> with a bare integer built the same way (major·10<sup>6</sup> + minor·10<sup>4</sup> + patch·10<sup>2</sup> + build). The numbers, the channel rules and the options differ.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Negative channel</td><td>Accepted: the reply is sent as a dialog reply (up to 254 characters), which the user can't easily fake</td><td>Rejected: the command fails and nothing is said. Use a positive channel</td></tr>
+<tr><td>Positive channel</td><td>Shouted on the channel, up to 1023 characters</td><td>Shouted on the channel, up to 1023 bytes; <code>DEBUG_CHANNEL</code> is rejected</td></tr>
+<tr><td>Reply</td><td><code>2093500</code> (Marine 2.09.35.00; CoolVL replies <code>2092930</code>)</td><td><code>3040300</code> (protocol 3.4.3.0)</td></tr>
+<tr><td>Compatibility mode</td><td>None</td><td>Attachments on Firestorm's compatibility list get <code>2092800</code></td></tr>
+<tr><td>Options</td><td>Ignored</td><td><code>:impl</code> returns the RLVa version (<code>2040213</code>); any other option gives an empty reply</td></tr>
+<tr><td>Blacklist variant</td><td><code>@versionnumbl</code> appends the user's blacklist</td><td>No <code>@versionnumbl</code></td></tr>
+</tbody>
+</table>
+<p>Feature checks such as <code>(integer)reply &gt;= 2092900</code> pass in RLVa because its protocol number is higher, even though RLVa's command set is not a superset of Marine's.</p>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/versionnum.html">@versionnum</a></li>
+<li>RLVa: <a href="../../rlva/html/versionnum.html">@versionnum</a></li>
+</ul>

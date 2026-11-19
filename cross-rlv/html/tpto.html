@@ -1,0 +1,71 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "tpto",
+  "kind": "comparison",
+  "title": "@tpto: RLV vs RLVa",
+  "summary": "RLV's @tpto truncates coordinates to integers, ignores the look-at angle and may block the region form with the sender's own @tploc, while RLVa takes decimals, applies the angle and exempts the sender in both forms.",
+  "aliases": [],
+  "categories": [
+    "Teleport"
+  ],
+  "related": [
+    "tploc",
+    "tplocal",
+    "sittp",
+    "unsit"
+  ],
+  "status": [],
+  "rlv": "tpto",
+  "rlva": "tpto",
+  "verdict": "different",
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/tpto.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/tpto.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "1617-1646, 2150-2186, 3830-3897"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1197-1211, 3374-3418"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "355-397"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers accept <code>@tpto:&lt;X&gt;/&lt;Y&gt;/&lt;Z&gt;=force</code> (global coordinates) and <code>@tpto:&lt;region&gt;/&lt;x&gt;/&lt;y&gt;/&lt;z&gt;[;&lt;angle&gt;]=force</code>, and both let the issuing object teleport the user despite some of its own restrictions. Parsing and the details of that exemption differ.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Coordinates</td><td>Parsed with <code>atoi</code>: decimals are dropped</td><td>Parsed as floating-point numbers</td></tr>
+<tr><td>Look-at angle</td><td>Not applied; with an angle (region form only) the avatar keeps its current facing. Ignored entirely in the global form</td><td>Applied as the arrival facing direction, in both forms</td></tr>
+<tr><td>Issuer's own restrictions, global form</td><td>Its plain <code>@tploc</code>, <code>@tplocal</code>, <code>@unsit</code> and <code>@sittp</code> are lifted; forms with a distance (<code>@tplocal:&lt;n&gt;</code>, <code>@sittp:&lt;n&gt;</code>) are not</td><td>All of its restrictions are ignored</td></tr>
+<tr><td>Issuer's own restrictions, region form</td><td>Not lifted: the teleport happens in the map-server callback, after they are restored</td><td>Still ignored: the issuer is restored as the current object in the callback</td></tr>
+<tr><td>Which restrictions apply</td><td>All location teleports: <code>@tploc</code>; same-region ones also <code>@tplocal</code>. With an angle, the double-click path adds <code>@sittp</code></td><td>Under 256 m horizontally: <code>@tplocal</code>, <code>@sittp</code>, <code>@unsit</code>; farther: <code>@tploc</code>, <code>@unsit</code></td></tr>
+<tr><td>Malformed options</td><td>Two segments are padded (Z = 0); <code>Region/128/128</code> is read as global coordinates (0, 128, 128)</td><td>Three segments must all be numbers, otherwise exactly four are needed for the region form; anything else fails with an option error <span class="unverified">(not confirmed in-world)</span></td></tr>
+</tbody>
+</table>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/tpto.html">@tpto</a></li>
+<li>RLVa: <a href="../../rlva/html/tpto.html">@tpto</a></li>
+</ul>

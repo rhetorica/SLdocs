@@ -1,0 +1,70 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "kind": "comparison",
+  "name": "sendchannel_except",
+  "title": "@sendchannel_except: RLV vs RLVa",
+  "summary": "Both viewers use @sendchannel_except to block particular chat channels, but RLV blocks a channel with one =n command while RLVa needs the option-less restriction plus an =add per channel.",
+  "aliases": [],
+  "categories": [
+    "RLV",
+    "Chat"
+  ],
+  "related": [],
+  "status": [],
+  "rlv": "sendchannel_except",
+  "rlva": "sendchannel_except",
+  "verdict": "different",
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/sendchannel_except.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/sendchannel_except.html"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2201-2222"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "188-193"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llfloaterimnearbychat.cpp",
+      "lines": "775"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>In both viewers <code>@sendchannel_except</code> is a block list, the inverse of <code>@sendchannel</code>, and a blocked channel can't be re-allowed by a <code>@sendchannel</code> exception. The command syntax that blocks a channel is not the same, so a script written for one viewer silently does nothing in the other.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Blocking channel 5</td><td><code>@sendchannel_except:5=n</code>.</td><td><code>@sendchannel_except=n</code> together with <code>@sendchannel_except:5=add</code>. <span class="unverified"><code>@sendchannel_except:5=n</code> alone records the channel but blocks nothing.</span></td></tr>
+<tr><td>Option-less form</td><td><code>@sendchannel_except=n</code> matches nothing and has no effect.</td><td><code>@sendchannel_except=n</code> is the restriction that activates the list.</td></tr>
+<tr><td>Channel values</td><td>Any decimal integer, compared as a string.</td><td>Positive integers only; zero or negative channels fail.</td></tr>
+<tr><td><code>_sec</code> and <code>@permissive</code></td><td>Not affected.</td><td><code>_sec</code> accepted; <span class="unverified">strict checking narrows the block list to channels every strict holder lists</span>.</td></tr>
+<tr><td>Availability</td><td>Always.</td><td>An experimental command, present only while <code>RLVaExperimentalCommands</code> is on (the default).</td></tr>
+</tbody>
+</table>
+<h2>Notes</h2>
+<ul>
+<li>Because RLV treats <code>=add</code> like <code>=n</code>, the RLVa form also works in RLV: <code>@sendchannel_except=n,sendchannel_except:5=add</code> blocks channel 5 in both (the option-less <code>=n</code> is harmless in RLV). <span class="unverified">Not tested in-world.</span></li>
+</ul>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/sendchannel_except.html">@sendchannel_except</a></li>
+<li>RLVa: <a href="../../rlva/html/sendchannel_except.html">@sendchannel_except</a></li>
+</ul>

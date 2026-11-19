@@ -1,0 +1,67 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "kind": "comparison",
+  "name": "setenv",
+  "title": "@setenv: RLV vs RLVa",
+  "summary": "@setenv locks the environment in both viewers, but in RLVa only one object can hold it and releasing it throws away every environment change made under it, while RLV keeps the changes.",
+  "aliases": [],
+  "categories": [
+    "RLV",
+    "Environment"
+  ],
+  "related": [
+    "setenv_"
+  ],
+  "status": [],
+  "rlv": "setenv",
+  "rlva": "setenv",
+  "verdict": "different",
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/setenv.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/setenv.html"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "2495-2535"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "1272-1285"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers close the environment floaters while <code>@setenv=n</code> is held and let only the holder use <code>@setenv_&#8230;=force</code>. What happens to the forced environment, and who can hold the lock, differ.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>On release (<code>@setenv=y</code>)</td><td>The forced environment stays until something resets it (for example <code>@setenv_reset=force</code> or <code>@setenv_daytime:-1=force</code>).</td><td>RLVa's private copy of the sky is discarded and the user's own local environment comes back at once.</td></tr>
+<tr><td>Several holders</td><td>Any number of objects can hold it; each object's force commands are allowed only while no <em>other</em> object holds it.</td><td>Only one object can hold it: a second <code>@setenv=n</code> (even from the holder) fails.</td></tr>
+<tr><td><code>RestrainedLoveNoSetEnv</code> on</td><td><code>@setenv=n</code> is not stored and every <code>@setenv_&#8230;</code> force is ignored.</td><td><code>@setenv=n</code> fails; <span class="unverified">the force commands still work</span>.</td></tr>
+<tr><td>Side effects when added</td><td>Forces <code>VertexShaderEnable</code> and <code>WindLightUseAtmosShaders</code> on; disables World &gt; Environment menu entries and applying settings from inventory.</td><td>Copies the local sky into the viewer's "edit" slot, which also locks out third-party tools such as Firestorm's quick preferences and Phototools.</td></tr>
+<tr><td>Notify noise</td><td>The holder's own force commands emit <code>/setenv=y</code> and <code>/setenv=n</code> to <code>@notify</code> listeners.</td><td>No such side effect.</td></tr>
+</tbody>
+</table>
+<h2>Notes</h2>
+<ul>
+<li>Under RLVa a script that wants the environment to persist after unlocking must reapply it with <code>@setenv_&#8230;=force</code> after <code>@setenv=y</code>; under RLV a script that wants it reverted must reset it explicitly.</li>
+</ul>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/setenv.html">@setenv</a></li>
+<li>RLVa: <a href="../../rlva/html/setenv.html">@setenv</a></li>
+<li><a href="setenv_.html">@setenv_ comparison</a></li>
+</ul>

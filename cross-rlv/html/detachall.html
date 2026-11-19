@@ -1,0 +1,70 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "detachall",
+  "kind": "comparison",
+  "title": "@detachall: RLV vs RLVa",
+  "summary": "@detachall resolves #RLV paths differently in RLV and RLVa, and may treat hidden subfolders differently.",
+  "aliases": [],
+  "categories": [
+    "Outfit",
+    "Shared folders"
+  ],
+  "related": [
+    "attach",
+    "detach"
+  ],
+  "status": [],
+  "rlv": "detachall",
+  "rlva": "detachall",
+  "verdict": "different",
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/detachall.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/detachall.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "3669-3828"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvinventory.cpp",
+      "lines": "267-308"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "943-972"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers take off the worn contents of a <code>#RLV</code> folder and its subfolders, skip locked items, <code>nostrip</code> items and body parts, and deactivate gestures. The differences come from path resolution (shared with the force-wear commands; see <a href="attach.html">the @attach comparison</a>) and from how the tree is walked.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td><code>|</code> in a path element</td><td>Ignored, so <code>@getinvworn</code> output can be fed back</td><td>Not stripped; the path fails to resolve</td></tr>
+<tr><td>Leading <code>#RLV/</code></td><td>Stripped (Marine)</td><td>Not stripped</td></tr>
+<tr><td>Single-component path equal to a layer or attachment point name</td><td>Treated as a folder path</td><td>Fails with an option error (e.g. <code>@detachall:chest=force</code> for <code>#RLV/chest</code>)</td></tr>
+<tr><td>Folder not found</td><td>Silently does nothing</td><td>Fails with an option error</td></tr>
+<tr><td>Hidden (<code>.</code>-prefixed) subfolders</td><td><span class="unverified">Marine removes every worn item in the tree, hidden subfolders included</span> (CoolVL skips them)</td><td>Skipped, except folded <code>.(point)</code> and <code>.(nostrip)</code> folders; folder links are followed</td></tr>
+<tr><td>Timing</td><td>Executed in order as commands arrive</td><td>Queued and run at the end of the chat message (or earlier when a lock-changing command in the same message is processed)</td></tr>
+</tbody>
+</table>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/detachall.html">@detachall</a></li>
+<li>RLVa: <a href="../../rlva/html/detachall.html">@detachall</a></li>
+</ul>

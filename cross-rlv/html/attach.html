@@ -1,0 +1,77 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "attach",
+  "kind": "comparison",
+  "title": "@attach: RLV vs RLVa",
+  "summary": "RLV and RLVa resolve #RLV paths differently for the path-based force-wear commands and differ on stacking prefixes, unnamed items and replace locks.",
+  "aliases": [],
+  "categories": [
+    "Outfit",
+    "Shared folders"
+  ],
+  "related": [
+    "attachthis",
+    "addoutfit"
+  ],
+  "status": [],
+  "rlv": "attach",
+  "rlva": "attach",
+  "verdict": "different",
+  "confidence": "high",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/attach.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/attach.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "3524-3667"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvinventory.cpp",
+      "lines": "267-308"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "1316-1398"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>This page covers the path-based force-wear commands: <code>@attach</code>, <code>@attachover</code>, <code>@attachoverorreplace</code>, <code>@attachall</code>, <code>@attachallover</code>, <code>@attachalloverorreplace</code> and their <code>@addoutfit…</code> aliases. In both viewers <code>…overorreplace</code> runs exactly the same code as the plain replace command, and the <code>addoutfit…</code> names are aliases. The viewers agree on the basics (wear a folder below <code>#RLV</code>, replace or add, recurse for <code>…all…</code>, respect locks item by item, activate gestures). The differences that a scripter can trip over are in how the path is resolved and how a few edge cases are worn.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Path matching</td><td>Fuzzy: at each level, the child folder whose name contains the longest prefix of the remaining path (joined with <code>/</code>) wins, so a folder literally named <code>a/b</code> can match</td><td>Component by component: an exact (case-insensitive) name match, otherwise the first non-hidden folder whose name contains the component</td></tr>
+<tr><td><code>|</code> in a path element</td><td>Everything after <code>|</code> is ignored, so <code>@getinvworn</code> output can be fed back directly</td><td>Not stripped: <code>cuffs|30</code> must match a folder name literally, so the command fails</td></tr>
+<tr><td>Leading <code>#RLV/</code></td><td>Stripped (Marine only; CoolVL's strip never fires)</td><td>Not stripped; <span class="unverified">the path then looks for a folder named <code>#RLV</code> under <code>#RLV</code></span></td></tr>
+<tr><td>Single-component path equal to a layer or attachment point name</td><td>Treated as a folder path like any other</td><td>Read as a layer or point first, so e.g. <code>@attach:chest=force</code> for <code>#RLV/chest</code> fails with an option error</td></tr>
+<tr><td>Folder not found</td><td>Silently does nothing; the command reports success</td><td>Fails with an option error</td></tr>
+<tr><td>Stack prefix (<code>+</code> by default)</td><td>Only for the replace commands; checked separately for each folder, so in <code>…all…</code> each subfolder decides for itself</td><td>Switches replace to add for the folder <em>and everything below it</em>; a second setting, <code>RestrainedLoveReplaceWhenFolderBeginsWith</code> (empty by default), switches add to replace</td></tr>
+<tr><td>Objects with no attachment point in their name</td><td>Always attached in stacking mode to the default/last-used point, even by the replace commands</td><td>Attached only while <code>RLVaEnableSharedWear</code> is on (the default), <span class="unverified">using the command's mode, so a replace command may knock off what is on the default point</span></td></tr>
+<tr><td>No-modify items in point-named subfolders</td><td>A direct subfolder whose name contains a point and that holds exactly one no-modify object</td><td>A folded <code>.(point)</code> subfolder holding exactly one object (no no-modify requirement); <code>.(nostrip)</code> folders and folder links are also folded in</td></tr>
+<tr><td>Replacing onto a point with a locked attachment</td><td>Skipped (the replace is checked with <code>canDetach</code> on the point)</td><td>With <code>RLVaWearReplaceUnlocked</code> on (the default), the unlocked attachments on that point are replaced</td></tr>
+<tr><td>Several clothing items of one type in a folder</td><td>Each is worn with the command's mode (<span class="unverified">with a replace command, later items of a type may knock off earlier ones</span>)</td><td>The first replaces what is worn; the rest are added</td></tr>
+<tr><td>Environment settings (EEP) items</td><td>Applied as the local environment unless <code>@setenv</code> is restricted</td><td>Ignored</td></tr>
+<tr><td>Timing</td><td>Executed as the command is processed; queued until login completes</td><td>Queued and run as a batch at the end of the chat message (or earlier when a lock-changing command in the same message is processed); nothing is worn until initial wearables have loaded</td></tr>
+</tbody>
+</table>
+<p>The <code>@addoutfit…</code> force aliases behave like the matching <code>@attach…</code> command in both viewers, except that RLVa has no <code>@addoutfitoverorreplace</code>, <code>@addoutfitalloverorreplace</code>, <code>@addoutfitthisoverorreplace</code> or <code>@addoutfitallthisoverorreplace</code>. For the worn-item variants (<code>@attachthis</code> and family) see <a href="attachthis.html">the @attachthis comparison</a>.</p>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/attach.html">@attach</a></li>
+<li>RLVa: <a href="../../rlva/html/attach.html">@attach</a></li>
+</ul>

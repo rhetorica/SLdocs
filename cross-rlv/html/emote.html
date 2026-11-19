@@ -1,0 +1,71 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "emote",
+  "kind": "comparison",
+  "title": "@emote: RLV vs RLVa",
+  "summary": "Both viewers use @emote to lift the truncation of emotes under @sendchat, but they block different characters and RLV also applies it to received emotes.",
+  "rlv": "emote",
+  "rlva": "emote",
+  "verdict": "different",
+  "confidence": "high",
+  "aliases": [],
+  "categories": [
+    "Chat",
+    "Emotes"
+  ],
+  "related": [
+    "sendchat",
+    "recvchat",
+    "recvemote"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/emote.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/emote.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "2453-2500"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llviewermessage.cpp",
+      "lines": "2628-2665"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "1271"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>In both viewers <code>@emote</code> is a global exception that lets full-length emotes through while <code>@sendchat</code> is active; emotes containing "quoting" characters are still replaced. The filter itself differs, and so does where it applies.</p>
+
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Point</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Blocked characters</td><td><code>"</code> <code>''</code> <code>(</code> <code>)</code> <code>" -"</code> <code>"- "</code> <code>*</code> <code>=</code> <code>^</code> <code>_</code> <code>~</code></td><td>The same plus <code>?</code>. An emote with a question mark is replaced in RLVa but passes (truncated, or in full with <code>@emote</code>) in RLV.</td></tr>
+<tr><td>What counts as an emote</td><td><code>/me </code>, <code>/me'</code>, and also MU*-style poses starting with <code>:</code> plus a letter, or <code>:'</code> (not in CoolVL).</td><td><code>/me </code> and <code>/me'</code> only.</td></tr>
+<tr><td>Replacement text</td><td>Always <code>...</code>.</td><td><code>...</code> or nothing, depending on the RestrainedLoveShowEllipsis setting.</td></tr>
+<tr><td>Received emotes</td><td>Under <code>@recvchat</code>/<code>@recvchatfrom</code>, emotes heard from others are truncated the same way unless <code>@emote</code> is held.</td><td>Not affected: <code>@recvchat</code> doesn't touch emotes at all.</td></tr>
+</tbody>
+</table>
+
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/emote.html">@emote</a></li>
+<li>RLVa: <a href="../../rlva/html/emote.html">@emote</a></li>
+</ul>

@@ -1,0 +1,69 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "camdistmax",
+  "kind": "comparison",
+  "title": "@camdistmax: RLV vs RLVa",
+  "summary": "@camdistmax:0 forces Mouselook in RLV but only clamps the camera in RLVa; RLV also caps the value by the vision spheres.",
+  "aliases": [],
+  "categories": [
+    "Camera"
+  ],
+  "related": [
+    "camavdist",
+    "camdrawmax"
+  ],
+  "status": [],
+  "rlv": "camdistmax",
+  "rlva": "camdistmax",
+  "verdict": "different",
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/camdistmax.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/camdistmax.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "6312-6336"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "49-92"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llagentcamera.cpp",
+      "lines": "2175-2212"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers keep the camera within the given distance of the avatar, and both keep the smallest value when several objects set one. In RLVa <code>@camdistmax</code> is a deprecated synonym of <code>@setcam_avdistmax</code>. The differences are in the special cases.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Value 0 (or less)</td><td>Switches to Mouselook and refuses to leave it</td><td>No Mouselook forcing; <span class="unverified">the camera is clamped to the head in third-person and follow modes</span></td></tr>
+<tr><td>Option omitted</td><td>Counts as 1.5 m; non-numeric text counts as 0 (Mouselook)</td><td>Fails with an option error</td></tr>
+<tr><td>Interaction with vision spheres</td><td>Lowered automatically to 75 % of <code>@camdrawmin</code>/<code>@camdrawmax</code> (in Marine's viewer always, giving 750000 when unrestricted)</td><td>No equivalent</td></tr>
+<tr><td>Reference point</td><td>Head in Mouselook, otherwise the joint the user picks in the RLV menu (default head)</td><td>Always the head</td></tr>
+<tr><td>Where the clamp applies</td><td>On the final camera position, including scripted and Alt-focus cameras; flycam is turned off</td><td>Third-person and follow camera modes only</td></tr>
+<tr><td><code>@setcam</code> exclusivity</td><td>None</td><td>While an object holds <code>@setcam</code>, only its values count</td></tr>
+</tbody>
+</table>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/camdistmax.html">@camdistmax</a></li>
+<li>RLVa: <a href="../../rlva/html/camdistmax.html">@camdistmax</a></li>
+</ul>

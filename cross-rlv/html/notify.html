@@ -1,0 +1,56 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "notify",
+  "kind": "comparison",
+  "title": "@notify: RLV vs RLVa",
+  "summary": "RLV and RLVa send @notify reports with the same event texts, but differ in how the =param is reported, how @clear and duplicates are reported, and which channels are allowed.",
+  "rlv": "notify",
+  "rlva": "notify",
+  "verdict": "different",
+  "confidence": "medium",
+  "aliases": [],
+  "categories": [
+    "Miscellaneous",
+    "Information"
+  ],
+  "related": [
+    "getstatus",
+    "getstatusall",
+    "clear"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/notify.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/notify.html"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers register a global listener with <code>@notify:&lt;channel&gt;[;&lt;filter&gt;]=add</code> and report restriction changes and the same outfit, attachment, sit and inventory-offer events, prefixed with <code>/</code>. A script that parses the reports should allow for these differences:</p>
+
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Point</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Suffix of restriction reports</td><td><code>=n</code> for an add and <code>=y</code> for a removal.</td><td>The parameter exactly as sent: <code>=n</code>, <code>=add</code>, <code>=y</code> or <code>=rem</code>.</td></tr>
+<tr><td><code>@clear</code></td><td><code>/clear</code> followed by one <code>/…=y</code> per removed restriction.</td><td>A single <code>/clear</code> line; the individual removals are silent.</td></tr>
+<tr><td>Duplicate or failed adds</td><td>An add is reported only when the restriction is new for that object.</td><td>Reported even when duplicate or failed.</td></tr>
+<tr><td>Own registration</td><td>A new listener doesn't hear its own <code>notify</code> add.</td><td>A new listener hears its own <code>/notify:&lt;channel&gt;…=add</code>.</td></tr>
+<tr><td>Filter</td><td>Substring of the whole report, case as lowercased with the command.</td><td>Case-insensitive substring of <code>&lt;behavior&gt;[:&lt;option&gt;]</code> only, not the <code>=param</code> suffix. A second <code>;</code> in the option makes it invalid (RLV ignores extra fields).</td></tr>
+<tr><td>Channel</td><td>Positive (shout) or negative (dialog reply).</td><td>Positive only.</td></tr>
+<tr><td>Force commands</td><td>Some force commands (<code>@setenv_…=force</code>, <code>@setdebug_…=force</code>, <code>@sit:…=force</code>, <code>@tpto:…=force</code>) briefly lift and re-add the issuer's own matching restriction, producing a <code>=y</code>/<code>=n</code> pair; <code>@setsphere_…=force</code> is reported as <code>=n</code>.</td><td>Force and reply commands are never reported.</td></tr>
+</tbody>
+</table>
+
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/notify.html">@notify</a></li>
+<li>RLVa: <a href="../../rlva/html/notify.html">@notify</a></li>
+</ul>

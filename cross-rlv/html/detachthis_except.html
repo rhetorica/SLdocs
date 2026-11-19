@@ -1,0 +1,71 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "detachthis_except",
+  "kind": "comparison",
+  "title": "@detachthis_except: RLV vs RLVa",
+  "summary": "RLVa lets @detachthis_except relax any lock from the same object, while RLV only relaxes path-based locks.",
+  "rlv": "detachthis_except",
+  "rlva": "detachthis_except",
+  "verdict": "different",
+  "confidence": "medium",
+  "aliases": [],
+  "categories": [
+    "Clothing and attachments",
+    "Shared folders"
+  ],
+  "related": [
+    "detachthis",
+    "detachallthis_except"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/detachthis_except.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/detachthis_except.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "1106-1238"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "5727-5846"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvlocks.cpp",
+      "lines": "1149-1214"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>In both viewers the exception counts only against locks set by the same object, and covers exactly the named folder, not its subfolders. They differ in which locks it can relax.</p>
+
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Point</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Which locks it relaxes</td><td>Only path locks (<code>@detachthis:&lt;folder&gt;</code>, <code>@detachallthis:&lt;folder&gt;</code>) from the same object. Locks from the object's own folder, a worn point or layer still apply.</td><td>Any remove lock from the same object, at the excepted folder or above it, whatever the lock's source (own folder, path, point or layer). <span class="unverified">Code-inferred.</span></td></tr>
+<tr><td>Accepted values</td><td><code>=add/rem</code> (and <code>=n/y</code>, which mean the same).</td><td><code>=n/y</code> and <code>=add/rem</code>. The path must resolve to an existing folder when issued, or the command fails.</td></tr>
+<tr><td>Excepted folder in the excepted state</td><td>Can be emptied, but still can't be moved or renamed.</td><td>Folder moves are refused only between differently locked folders.</td></tr>
+
+<tr><td>Same-object lock on the same folder</td><td>A <code>@detachthis:&lt;same folder&gt;</code> lock from the same object wins over the exception.</td><td>Depends on the order the entries are stored for that folder. <span class="unverified">Unconfirmed in-world.</span></td></tr>
+</tbody>
+</table>
+
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/detachthis_except.html">@detachthis_except</a></li>
+<li>RLVa: <a href="../../rlva/html/detachthis_except.html">@detachthis_except</a></li>
+</ul>

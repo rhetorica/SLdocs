@@ -1,0 +1,66 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "setsphere_valuemin",
+  "kind": "comparison",
+  "title": "@setsphere_valuemin: RLV vs RLVa",
+  "summary": "RLV stores @setsphere_valuemin as a restriction that =n, =force and =y all act on, while RLVa only accepts =force and overwrites the previous value.",
+  "aliases": [],
+  "categories": [
+    "Vision",
+    "Sphere"
+  ],
+  "related": [
+    "setsphere",
+    "setsphere_valuemax"
+  ],
+  "status": [],
+  "rlv": "setsphere_valuemin",
+  "rlva": "setsphere_valuemin",
+  "verdict": "different",
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/setsphere_valuemin.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/setsphere_valuemin.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "2377-2379"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhelper.cpp",
+      "lines": "446-548"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers use the value as the sphere effect strength at the inner distance, with a default of 1. They disagree on how the parameter is sent and how a new value combines with an old one. Scripts written for RLVa (<code>=force</code>, one value replacing the last) mostly work in RLV only if each old value is removed first; scripts written for RLV (<code>=n</code>/<code>=y</code>) fail in RLVa.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Accepted forms</td><td><code>=n</code>, <code>=force</code> (treated as <code>=n</code>) and <code>=y</code></td><td><code>=force</code> only; <code>=n</code>/<code>=y</code> are not valid for <code>setsphere_*</code> parameters</td></tr>
+<tr><td>Sending a new value</td><td>Adds another stored restriction; the old one stays and the values are mixed (highest wins). Remove the old value with <code>=y</code> and the exact same option</td><td>Replaces the sender's previous value</td></tr>
+<tr><td>Resetting to default</td><td><code>@setsphere_valuemin:&lt;same value&gt;=y</code>, or <code>@setsphere=y</code> from the same object</td><td><code>@setsphere_valuemin=force</code> with no option</td></tr>
+<tr><td>Without <code>@setsphere=n</code></td><td>Stored anyway; takes effect once the object (or, for mode 0, any object) holds <code>@setsphere=n</code></td><td>Fails (<code>RLV_RET_FAILED_UNHELDBEHAVIOUR</code>) unless the sender holds <code>@setsphere=n</code></td></tr>
+<tr><td>Scope</td><td>Combined across objects by the highest value</td><td>Only the sender's own sphere changes</td></tr>
+<tr><td>Negative values</td><td>Clamped to 0</td><td>Not clamped by the parser <span class="unverified">(behavior of a negative value not traced)</span></td></tr>
+<tr><td>Tweening</td><td>None</td><td><code>@setsphere_tween</code> interpolates the change</td></tr>
+</tbody>
+</table>
+<p>The RLV implementation in Marine's tree uses the RLVa-derived <code>rlveffects</code> code for rendering, so the visual effect of a given value should match. CoolVL has no <code>@setsphere</code> at all.</p>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/setsphere_valuemin.html">@setsphere_valuemin</a></li>
+<li>RLVa: <a href="../../rlva/html/setsphere_valuemin.html">@setsphere_valuemin</a></li>
+</ul>

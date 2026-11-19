@@ -1,0 +1,66 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "getenv_",
+  "kind": "comparison",
+  "title": "@getenv_: RLV vs RLVa",
+  "summary": "RLV and RLVa read the same sky parameters but format replies differently (triplet separator, number format) and differ on scenegamma, daytime, preset and asset.",
+  "rlv": "getenv_",
+  "rlva": "getenv_",
+  "verdict": "different",
+  "confidence": "high",
+  "aliases": [],
+  "categories": [
+    "Environment",
+    "Queries"
+  ],
+  "related": [
+    "setenv_"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/getenv_.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/getenv_.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "4993-5120"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvenvironment.cpp",
+      "lines": "225-576"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers answer <code>@getenv_&lt;setting&gt;</code> for largely the same parameter names, scaled to match <code>@setenv_</code>, including the legacy <code>r/g/b/i</code> and <code>x/y/d</code> component suffixes. A script that parses the replies has to allow for these differences:</p>
+
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Point</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Triplet separator (<code>ambient</code>, <code>bluehorizon</code>, <code>cloudcolor</code>…)</td><td>Semicolon: <code>r;g;b</code>, and <code>x;y</code> for <code>cloudscroll</code>.</td><td>Slash: <code>r/g/b</code>, <code>x/y</code>.</td></tr>
+<tr><td>Number format</td><td>Default C++ stream format, up to 6 significant digits (<code>0.25</code>, <code>1e-05</code>).</td><td>Six decimals (<code>0.250000</code>).</td></tr>
+<tr><td><code>scenegamma</code></td><td>Mapped back to the 0-20 scale <code>@setenv_scenegamma</code> takes (CoolVL: raw gamma).</td><td>Raw gamma.</td></tr>
+<tr><td><code>daytime</code></td><td><code>-1</code> if no preset was loaded through RLV this session, else 1 or 0 for sun up or down.</td><td><code>-1.000000</code> without a fixed sky, else <code>2.000000</code> (a value that changes nothing when fed back to <code>@setenv_daytime</code>).</td></tr>
+<tr><td><code>preset</code>, <code>asset</code></td><td>Name of the last preset or asset loaded through RLV.</td><td>Not readable: the command fails and sends no reply.</td></tr>
+<tr><td><code>eastangle</code>, <code>sunmoonposition</code></td><td>Each replies with both values (<code>eastangle;sunmoonposition</code> or the reverse). CoolVL replies 0.</td><td>A single value each.</td></tr>
+<tr><td>Unknown name</td><td>Empty reply (CoolVL: 0).</td><td>Empty reply; an invalid legacy component (e.g. <code>cloudscrolld</code>) sends no reply at all.</td></tr>
+</tbody>
+</table>
+
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/getenv_.html">@getenv_</a></li>
+<li>RLVa: <a href="../../rlva/html/getenv_.html">@getenv_</a></li>
+</ul>

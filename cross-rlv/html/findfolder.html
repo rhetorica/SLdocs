@@ -1,0 +1,66 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "findfolder",
+  "kind": "comparison",
+  "title": "@findfolder: RLV vs RLVa",
+  "summary": "RLV replies with the first match in a depth-first, post-order walk, while RLVa replies with the deepest match anywhere in #RLV; hidden subtrees and empty options are also handled differently.",
+  "rlv": "findfolder",
+  "rlva": "findfolder",
+  "verdict": "different",
+  "confidence": "high",
+  "aliases": [],
+  "categories": [
+    "Shared folders",
+    "Queries"
+  ],
+  "related": [
+    "findfolders",
+    "getpath",
+    "getinv"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/findfolder.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/findfolder.html"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvinventory.h",
+      "lines": "178-215"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llviewermessage.cpp",
+      "lines": "3163-3167"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers take <code>&amp;&amp;</code>-joined, case-insensitive substrings and reply with a path relative to <code>#RLV</code>. When several folders match, they can return different ones.</p>
+
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Point</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Which match is returned</td><td>The first one found in a depth-first, post-order walk: a matching descendant beats its parent, but a shallow match in an earlier subtree beats a deeper one later.</td><td>The deepest match in the whole tree (most <code>/</code> characters); ties go to the first one found.</td></tr>
+<tr><td>Hidden (<code>.</code>) and give-to (<code>~</code>) folders</td><td>Skipped together with everything inside them.</td><td>Never match themselves, but ordinary folders inside them are searched and can match.</td></tr>
+<tr><td>Empty option (<code>:=&lt;ch&gt;</code>)</td><td>Every folder matches.</td><td>The command fails, though an empty reply is still sent.</td></tr>
+<tr><td>Reply channel</td><td>Positive or negative; replies on negative channels are cut at 254 characters.</td><td>Positive channels only.</td></tr>
+
+</tbody>
+</table>
+
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/findfolder.html">@findfolder</a></li>
+<li>RLVa: <a href="../../rlva/html/findfolder.html">@findfolder</a></li>
+</ul>

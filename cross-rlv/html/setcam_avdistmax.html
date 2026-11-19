@@ -1,0 +1,71 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "kind": "comparison",
+  "name": "setcam_avdistmax",
+  "title": "@setcam_avdistmax: RLV vs RLVa",
+  "summary": "Both viewers cap the camera's distance from the avatar, but a limit of 0 forces mouselook only in RLV, and the defaults and measuring point differ.",
+  "aliases": [],
+  "categories": [
+    "RLV",
+    "Camera"
+  ],
+  "related": [],
+  "status": [],
+  "rlv": "setcam_avdistmax",
+  "rlva": "setcam_avdistmax",
+  "verdict": "different",
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/setcam_avdistmax.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/setcam_avdistmax.html"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "48-92"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llagentcamera.cpp",
+      "lines": "2176-2207"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "6338-6420"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>In both viewers <code>@setcam_avdistmax</code> (and its older name <code>@camdistmax</code>) keeps the camera within a distance of the avatar in third-person view, and the smallest value from all objects wins. How a zero limit, a missing option and other camera limits are handled differs.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Limit of 0 (or less)</td><td>Forces mouselook and keeps the user in it; a common way to lock mouselook.</td><td>Clamps the third-person camera to the head; <span class="unverified">does not force mouselook</span>. RLVa uses <code>@setcam_mode:mouselook=force</code> and <code>@setcam_mouselook</code> for mouselook control.</td></tr>
+<tr><td>Option omitted</td><td>Counts as 1.5 m.</td><td>Fails: the distance is required.</td></tr>
+<tr><td>Measured from</td><td>A reference joint: the head by default, selectable in the RLV debug menu.</td><td>The avatar's head.</td></tr>
+<tr><td>Interaction with other limits</td><td>Lowered to 75% of the vision-sphere radius when <code>@camdraw*</code> spheres are active; a larger minimum is lowered to it.</td><td><span class="unverified">Ignored while any <code>@setcam_origindistmin/max</code> limit is set</span>, unless min and max are equal (then the camera is slammed to that distance).</td></tr>
+<tr><td><code>@setcam</code> holder</td><td>No such concept.</td><td>An object holding <code>@setcam</code> has its own value take precedence over all others.</td></tr>
+<tr><td>Flycam</td><td>Switched off.</td><td>Not mentioned.</td></tr>
+</tbody>
+</table>
+<h2>Notes</h2>
+<ul>
+<li>To force mouselook in both viewers, send <code>@setcam_avdistmax:0=n</code> for RLV together with <code>@setcam_mode:mouselook=force</code> (one-shot) for RLVa; RLVa still lets the user leave mouselook unless something else stops it.</li>
+</ul>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/setcam_avdistmax.html">@setcam_avdistmax</a></li>
+<li>RLVa: <a href="../../rlva/html/setcam_avdistmax.html">@setcam_avdistmax</a></li>
+</ul>

@@ -1,0 +1,65 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "fartouch",
+  "kind": "comparison",
+  "title": "@fartouch: RLV vs RLVa",
+  "summary": "RLV applies the @fartouch distance to touching in-world objects only and not to sitting by click, while RLVa also applies it to other avatars' attachments and to click-sitting.",
+  "rlv": "fartouch",
+  "rlva": "fartouch",
+  "verdict": "different",
+  "confidence": "high",
+  "aliases": [],
+  "categories": [
+    "Touch"
+  ],
+  "related": [
+    "touchall",
+    "touchworld",
+    "sittp",
+    "interact"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/fartouch.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/fartouch.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "6153-6200"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "540-640"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers take an optional distance in meters (default 1.5), pool all <code>@fartouch</code>/<code>@touchfar</code> restrictions and use the smallest, exempt HUDs, and measure to the clicked point. They differ in which actions and objects the limit covers.</p>
+
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Point</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Touching other avatars' attachments</td><td>Not limited by distance (the touch check applies the distance to in-world objects only). CoolVL does limit them.</td><td>Limited.</td></tr>
+<tr><td>Sitting by click</td><td>Not limited by <code>@fartouch</code> (only by <code>@sittp</code>).</td><td>Limited (strict &lt; comparison). <code>@sit:&lt;uuid&gt;=force</code> is not limited in either viewer.</td></tr>
+<tr><td>Non-numeric option</td><td>Parsed with <code>atof()</code> as 0, which blocks all far interaction.</td><td>Parsed with <code>std::stof</code>; text that doesn't start with a number fails. <span class="unverified">Code-inferred.</span></td></tr>
+<tr><td>Other covered actions</td><td>Touch, grab, select/edit/open, hover tips.</td><td>Also drag-rezzing onto a far surface, auto-deselect when moving out of range, and Firestorm's pathfinding floaters.</td></tr>
+</tbody>
+</table>
+
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/fartouch.html">@fartouch</a></li>
+<li>RLVa: <a href="../../rlva/html/fartouch.html">@fartouch</a></li>
+</ul>

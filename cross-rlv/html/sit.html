@@ -1,0 +1,73 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "sit",
+  "kind": "comparison",
+  "title": "@sit: RLV vs RLVa",
+  "summary": "RLV and RLVa both force-sit with @sit:<uuid>=force, but they differ on sit offset, on @standtp while seated, on a missing key, and on error reporting.",
+  "aliases": [],
+  "categories": [
+    "Sitting",
+    "Movement"
+  ],
+  "related": [
+    "unsit",
+    "sitground",
+    "sittp",
+    "standtp"
+  ],
+  "status": [],
+  "rlv": "sit",
+  "rlva": "sit",
+  "verdict": "different",
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/sit.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/sit.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "1950-1996, 2018-2027"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvhandler.cpp",
+      "lines": "3301-3373"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvactions.cpp",
+      "lines": "521-554"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>The <code>@sit=n</code> restriction behaves the same in both viewers, and in both it also blocks forced sits from any object, the issuer included. The force form differs in details that matter for furniture and relays.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Sit offset sent</td><td>Computed from the camera focus; per the spec, the seat should have a sit target or the server may answer "No suitable surface to sit on"</td><td>Zero offset; works on seats without a sit target if they are within the server's range <span class="unverified">(server-side result not confirmed in-world)</span></td></tr>
+<tr><td>Already seated, <code>@standtp</code> active</td><td>Force sit goes ahead</td><td>Fails, as it does under <code>@unsit</code> in both viewers: <code>@standtp</code> is treated like <code>@unsit</code> for "sit while sitting"</td></tr>
+<tr><td><code>@sit=force</code> or null key</td><td>Nothing happens: the null key matches no object</td><td>Same as <code>@sitground=force</code></td></tr>
+<tr><td>Unknown or invalid object</td><td>Silently ignored</td><td>Fails with an option error</td></tr>
+<tr><td>Distance limits during the force</td><td>Only the issuer's own plain <code>@sittp</code> is lifted; no force-sit path checks <code>@sittp</code> anyway</td><td><code>@sittp</code> and <code>@fartouch</code> are skipped</td></tr>
+<tr><td><code>@interact</code></td><td>Not checked (code commented out)</td><td>Not checked <span class="unverified">(not confirmed)</span></td></tr>
+</tbody>
+</table>
+<p>In both viewers, a forced sit while <code>@standtp</code> is active and the avatar is standing records the current position for the snap-back.</p>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/sit.html">@sit</a></li>
+<li>RLVa: <a href="../../rlva/html/sit.html">@sit</a></li>
+</ul>

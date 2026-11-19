@@ -1,0 +1,78 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "shownames",
+  "kind": "comparison",
+  "title": "@shownames: RLV vs RLVa",
+  "summary": "Under @shownames RLV hides name tags entirely and censors the user's own name, while RLVa shows tags with anonymous names, lets exceptions show real names on tags, and never hides the user's own name.",
+  "aliases": [],
+  "categories": [
+    "Names",
+    "Privacy"
+  ],
+  "related": [
+    "shownametags",
+    "shownearby"
+  ],
+  "status": [],
+  "rlv": "shownames",
+  "rlva": "shownames",
+  "verdict": "different",
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/shownames.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/shownames.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "474, 3984-4124"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/llvoavatar.cpp",
+      "lines": "3453-3480"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/llvoavatar.cpp",
+      "lines": "3919-3980"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvcommon.cpp",
+      "lines": "350-365, 514-560"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers replace nearby avatars' names in chat, hover text and much of the UI, and both accept per-avatar exceptions and a <code>_sec</code> variant. What the user sees above avatars, and how far exceptions reach, differs.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Name tags</td><td>Not drawn at all</td><td>Drawn, with the placeholder name in place of the real one (whether tags show at all is <code>@shownametags</code>'s job)</td></tr>
+<tr><td>Exceptions and tags</td><td>Exceptions never bring a tag back; they only affect chat sender names and text substitution</td><td>An excepted avatar's tag shows the real name</td></tr>
+<tr><td>User's own name</td><td>Censored too</td><td>Always shown</td></tr>
+<tr><td>Placeholders</td><td>28 dummy names, chosen by hashing the name with the viewer launch time; they change roughly once a day. <code> afar</code> is appended for faint speakers</td><td>Taken from the <code>anonyms</code> list in <code>rlva_strings.xml</code>, by a hash of the name only, so stable across sessions</td></tr>
+<tr><td><code>_sec</code> strictness</td><td>Only applied to the sender name of avatar chat; other censoring paths use one exception list built from every object</td><td>Applied to every check (strict-aware exception lookup)</td></tr>
+<tr><td>Exception without restriction</td><td>Quirk: <code>@shownames:&lt;uuid&gt;=add</code> alone turns the censoring on for everyone else</td><td>Exceptions alone restrict nothing</td></tr>
+<tr><td>Hover text with <code>@shownearby</code></td><td>Names replaced by dummy names</td><td>Names removed outright, ignoring exceptions</td></tr>
+<tr><td>Giving inventory</td><td>Drag-and-drop giving to avatars is refused</td><td>Not blocked (no <code>@shownames</code> check found in the give-inventory code)</td></tr>
+</tbody>
+</table>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/shownames.html">@shownames</a></li>
+<li>RLVa: <a href="../../rlva/html/shownames.html">@shownames</a></li>
+</ul>

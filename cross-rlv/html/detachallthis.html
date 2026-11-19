@@ -1,0 +1,69 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "name": "detachallthis",
+  "kind": "comparison",
+  "title": "@detachallthis: RLV vs RLVa",
+  "summary": "RLV and RLVa differ in which locks the _except commands can relax, in the exemption for newly received items, and in option handling.",
+  "rlv": "detachallthis",
+  "rlva": "detachallthis",
+  "verdict": "different",
+  "confidence": "medium",
+  "aliases": [],
+  "categories": [
+    "Clothing and attachments",
+    "Shared folders"
+  ],
+  "related": [
+    "detachthis",
+    "detachallthis_except",
+    "detachthis_except"
+  ],
+  "status": [],
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/detachallthis.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/detachallthis.html"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "5727-5846"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvlocks.cpp",
+      "lines": "1149-1214"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>The recursive version of <code>@detachthis</code>. Both viewers lock (or, with <code>=force</code>, remove) the selected folder and everything below it. The differences are the same as for <a href="detachthis.html">@detachthis</a>:</p>
+
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Point</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td>Exceptions (<code>@detachthis_except</code>, <code>@detachallthis_except</code>)</td><td>Only relax <em>path</em> locks (<code>:&lt;folder&gt;</code>). Locks from the object's own folder, an attachment point or a clothing layer can't be excepted.</td><td>Relax any remove lock from the same object found at or above the excepted folder, whatever its source (own folder, path, point or layer). <span class="unverified">Code-inferred.</span></td></tr>
+<tr><td>Items received this session</td><td>Marine's viewer treats folders received this session (unless their name starts with <code>~</code>) as unlocked. CoolVL doesn't.</td><td>No such exemption.</td></tr>
+<tr><td>Option forms</td><td>A UUID in the restriction form is read as a path and normally matches nothing; the command is still accepted.</td><td>A UUID (or any unresolvable option) in the restriction form fails with an option error. A path lock must name an existing folder when issued.</td></tr>
+<tr><td>Lock target over time</td><td>Checked live, each time a removal is attempted.</td><td>Remembers its source (object, path, point, layer) and re-resolves the folder set whenever folder locks are refreshed. A locked attachment that comes off anyway is reattached.</td></tr>
+<tr><td><code>=force</code> when the issuer isn't found</td><td>Does nothing.</td><td>Waits up to 30 seconds for the issuing object to attach, then acts; the command reports <code>delayed</code>.</td></tr>
+<tr><td><code>=force</code> item filtering</td><td>Removes the folder's contents as <code>@detach:&lt;folder&gt;=force</code> would, honoring locks and <code>nostrip</code>.</td><td>Skips <code>nostrip</code> items and folders, body parts, locked items and Firestorm's LSL bridge; deactivates gestures. Runs batched at the end of the chat message.</td></tr>
+
+<tr><td>Subfolders processed by <code>=force</code></td><td>The whole subtree.</td><td>The whole subtree except hidden subfolders (names starting with <code>.</code>), but including folded <code>.(point)</code> folders and folder links.</td></tr>
+</tbody>
+</table>
+
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/detachallthis.html">@detachallthis</a></li>
+<li>RLVa: <a href="../../rlva/html/detachallthis.html">@detachallthis</a></li>
+</ul>

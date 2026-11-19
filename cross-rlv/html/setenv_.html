@@ -1,0 +1,71 @@
+<!--sldocs
+{
+  "project": "cross-rlv",
+  "kind": "comparison",
+  "name": "setenv_",
+  "title": "@setenv_: RLV vs RLVa",
+  "summary": "The @setenv_ force family shares most setting names in RLV and RLVa, but daytime, several value scalings, preset lookup and error handling differ.",
+  "aliases": [],
+  "categories": [
+    "RLV",
+    "Environment"
+  ],
+  "related": [
+    "setenv"
+  ],
+  "status": [],
+  "rlv": "setenv_",
+  "rlva": "setenv_",
+  "verdict": "different",
+  "confidence": "medium",
+  "sources": [
+    {
+      "type": "page",
+      "ref": "rlv/html/setenv_.html"
+    },
+    {
+      "type": "page",
+      "ref": "rlva/html/setenv_.html"
+    },
+    {
+      "type": "code",
+      "repo": "rhetorica/phoenix-firestorm",
+      "ref": "indra/newview/rlvenvironment.cpp",
+      "lines": "190-547"
+    },
+    {
+      "type": "code",
+      "repo": "marinekelley/rlv",
+      "ref": "indra/newview/RRInterface.cpp",
+      "lines": "4153-4989"
+    }
+  ],
+  "generated": "2026-11-18"
+}
+-->
+<p>Both viewers freeze the current sky into a local fixed sky and then edit one parameter of it, with largely the same setting names (including the legacy <code>r</code>/<code>g</code>/<code>b</code>/<code>i</code> and <code>x</code>/<code>y</code>/<code>d</code> component names). The differences below concern how individual settings and values are interpreted.</p>
+<h2>Differences</h2>
+<table>
+<thead><tr><th>Aspect</th><th>RLV (Marine)</th><th>RLVa (Firestorm)</th></tr></thead>
+<tbody>
+<tr><td><code>daytime:0</code>&#8211;<code>1</code></td><td>No time change (the code is commented out); it only freezes the current sky.</td><td>Builds a fixed sky from the nearest day cycle at that point of the cycle, so the time of day really changes.</td></tr>
+<tr><td><code>daytime</code> other values</td><td>Any negative value returns to the region/parcel environment.</td><td>Only <code>-1</code> does; other out-of-range values fail.</td></tr>
+<tr><td><code>reset</code></td><td>Clears the local environment.</td><td>Not supported (fails as unknown); use <code>daytime:-1</code>.</td></tr>
+<tr><td><code>preset</code></td><td>Settings item by name from the user's inventory Settings folder (or a UUID).</td><td>Sky by name from the <em>Library</em> "Environments" folder (or a UUID); deprecated in favor of <code>asset</code>. RLVa also has <code>daycycle</code>.</td></tr>
+<tr><td><code>hazedensity</code></td><td>UI scale: value &#215; 4.</td><td>Set directly.</td></tr>
+<tr><td><code>scenegamma</code></td><td>Remapped to match the old Windlight gamma slider.</td><td>Set directly.</td></tr>
+<tr><td>Vector separator</td><td><code>;</code> or <code>/</code>.</td><td><code>/</code>.</td></tr>
+<tr><td>While <code>@setenv</code> is held</td><td>Changes go to the user's local environment and persist after release.</td><td>Changes go to a private copy that is discarded when <code>@setenv</code> is released (see the <code>@setenv</code> comparison).</td></tr>
+<tr><td>Errors</td><td>Unknown names and bad values are silently ignored, but even an unknown name freezes the sky.</td><td>Unknown names fail with an unknown-command error and bad values with a parameter error.</td></tr>
+</tbody>
+</table>
+<h2>Notes</h2>
+<ul>
+<li>Scripts that set <code>daytime</code> to a position between 0 and 1 will see the sky change in RLVa and nothing but a freeze in RLV (CoolVL does set the time of day).</li>
+</ul>
+<h2>See also</h2>
+<ul>
+<li>RLV: <a href="../../rlv/html/setenv_.html">@setenv_</a></li>
+<li>RLVa: <a href="../../rlva/html/setenv_.html">@setenv_</a></li>
+<li><a href="setenv.html">@setenv comparison</a></li>
+</ul>
