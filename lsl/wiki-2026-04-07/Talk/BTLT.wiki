@@ -1,3 +1,9 @@
+== Longevity ==
+
+This approach of encoding floats is fine for LSO but won't work for Mono. With Mono we will be using doubles and not floats. The underlying principals that iuf and fui depend upon will be invalid and the code will return wrong results. Writing LSO and Mono safe fui functions has turned out to be trickier then I thought. With Mono it won't be possible to store a double in an integer without truncating it to a float first; doing this goes against the design goal of BTLT which is to not corrupt or degrade the input. If I write a version of BTLT targeted for Mono (R3) then it will not be compatible with R2; further more it will not be a simple inline of fui but a new function. Looking to the future HexFloats are looking very attractive. -- [[User:Strife Onizuka|Strife Onizuka]] 00:55, 5 November 2007 (PST)
+
+Most of BTLT is Mono Unsafe code regardless (it means that if the source is compiled from LSL to CIL instead of LSO to CIL it will return wrong results). -- [[User:Strife Onizuka|Strife Onizuka]] 01:05, 5 November 2007 (PST)
+
 == A bug in stiufv/vfuist ==
 
 I was trying to use BTLT in one of my projects, and I kept noticing that the vectors were not coming beck out correctly, so I built a simple test script to demo what I thought I was observing, and sure enough, the first value in every vector I gave BTLT came back out incorrect.  So, after some sniffing around the code, I came up with this fix:
@@ -8,7 +14,7 @@ vector stiufv(string in)
     integer     raw = llBase64ToInteger(llGetSubString("AAA" + in + "AAAAAA", 0, 5)) >> 2;
     integer     offset = 1;
     integer     len = raw & 7;
-    return <stiuf(llDeleteSubString(in, -~len, 1)),
+    return <stiuf(llDeleteSubString(in, len + 2, 1)),
         stiuf(llDeleteSubString(in, (len = (7 & (raw >> 3))) - ~(offset += len), offset)),
         stiuf(llDeleteSubString(in, 0, offset + len)) >;
 }
@@ -22,3 +28,18 @@ string vfuist(vector in)
 </pre>}}
 
 I can't say that I understood all the code, I am still not up to the level of understanding code this optimized... But I compared these vector functions to the (working) rotation functions to come up with this fix, and found that it seems to work!  [[User:Cron Stardust|Cron Stardust]] 21:06, 4 November 2007 (PST)
+
+:I'm going to verify the logic of your fix before I add it officially. -- [[User:Strife Onizuka|Strife Onizuka]] 23:55, 4 November 2007 (PST)
+
+::Your solution is essentially R1 vfuist-stiufv, it uses two leading characters like that of rfoist-stiufr. R2 (which is what I released) uses one leading character. To write R2 I just stripped first character as it wasn't needed. Unfortunately I forgot to adjust the string offset in stiufv. Below you will find a corrected stiufv function. -- [[User:Strife Onizuka|Strife Onizuka]] 00:55, 5 November 2007 (PST)
+
+{{Box Code|BTLT stiufv fix|<pre>
+vector stiufv(string in)		//Mono Unsafe, LSO Safe, Double Unsafe
+{	//-XXXXYYYYZZZZ
+	integer     raw = llBase64ToInteger(llGetSubString("AAAA" + in + "AA", 0, 5)) >> 2;
+	integer     offset = 0;
+	integer     len = raw & 7;
+	return <stiuf(llDeleteSubString(in, -~len, 0)),
+		stiuf(llDeleteSubString(in, (len = (7 & (raw >> 3))) - ~(offset += len), offset)),
+		stiuf(llDeleteSubString(in, 0, offset + len)) >;
+}</pre>}}

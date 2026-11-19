@@ -29,10 +29,10 @@
     {
       "type": "wiki",
       "ref": "LlSetAlpha",
-      "revision": "2024-12-11T23:19:44Z"
+      "revision": "2026-03-22T22:45:36Z"
     }
   ],
-  "generated": "2026-11-18",
+  "generated": "2026-11-19",
   "signature": "void llSetAlpha( float alpha, integer face );",
   "params": [
     {
@@ -66,9 +66,15 @@
 <p>If <var>face</var> is <a href="ALL_SIDES.html">ALL_SIDES</a> then the function works on all sides.</p>
 <h2>Caveats</h2>
 <ul><li>The function silently fails if its <var>face</var> value indicates a face that does not exist.</li><li>llSetAlpha will have no visible effect on faces with a PBR material. To work on faces both with and without a PBR material, use one of these snippets:
-<ul><li>invisible <pre><code class="language-lsl">llSetAlpha(0.0, ALL_SIDES);
-llSetLinkPrimitiveParamsFast(LINK_THIS, [PRIM_GLTF_BASE_COLOR, ALL_SIDES, "", "", "", "", "", 0.0, PRIM_GLTF_ALPHA_MODE_MASK, 1.0, ""]);</code></pre></li><li>visible <pre><code class="language-lsl">llSetAlpha(1.0, ALL_SIDES);
-llSetLinkPrimitiveParamsFast(LINK_THIS, [PRIM_GLTF_BASE_COLOR, ALL_SIDES, "", "", "", "", "", "", "", "", ""]);</code></pre></li></ul></li></ul>
+<ul><li>invisible <pre><code class="language-lsl">if (llIsLinkGLTFMaterial(LINK_THIS, ALL_SIDES)) {
+    llSetLinkGLTFOverrides(LINK_THIS, ALL_SIDES, [OVERRIDE_GLTF_BASE_ALPHA_MODE, PRIM_GLTF_ALPHA_MODE_BLEND, OVERRIDE_GLTF_BASE_ALPHA, 0.0)]);
+} else {
+    llSetAlpha(0.0, ALL_SIDES);
+}</code></pre></li><li>visible <pre><code class="language-lsl">if (llIsLinkGLTFMaterial(LINK_THIS, ALL_SIDES)) {
+    llSetLinkGLTFOverrides(LINK_THIS, ALL_SIDES, [OVERRIDE_GLTF_BASE_ALPHA_MODE, "", OVERRIDE_GLTF_BASE_ALPHA, "")]);
+} else {
+    llSetAlpha(1.0, ALL_SIDES);
+}</code></pre></li></ul></li></ul>
 <h2>Examples</h2>
 <pre><code class="language-lsl">float cloakSpeed = 0.1;
 

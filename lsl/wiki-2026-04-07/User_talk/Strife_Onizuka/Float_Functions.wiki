@@ -79,7 +79,7 @@ Still equal? WTH?
 
 ----
 
-'''Test 2, We both succeed.'''
+'''Test 3, We both succeed.'''
 
 For:
 <lsl>
@@ -87,7 +87,7 @@ float f_1 = 0.999993;
 float f_2 = 0.999992;
 </lsl>
 
-'''Output"''
+'''Output'''
 <pre>
 Object: Kira: f_1 > f_2
 Object: Strife: 1
@@ -95,7 +95,7 @@ Object: Strife: 1
 
 ----
 
-'''Test 3, We both fail.'''
+'''Test 4, We both fail.'''
 
 <lsl>
 float f_1 = 0.000000000000000000000000000000000000000000002;
@@ -112,7 +112,7 @@ Object: Strife: 0
 
 Here are a few funny ones:
 
-'''Test 4, My method works, your method just crashes with Math Error'''
+'''Test 5, My method works, your method just crashes with Math Error'''
 
 <lsl>
 float f_1 = 3.402E+38;
@@ -130,7 +130,7 @@ Object: Math Error
 
 This one too:
 
-'''Test 4, My method works, your method just crashes with Math Error'''
+'''Test 6, My method works, your method just crashes with Math Error'''
 
 <lsl>
 float f_1 = 3.403E+38;
@@ -197,3 +197,16 @@ in every script when you can use the method above?
 Your scripts seem to either give wrong answers, match mine or, in your case, they just crash...
 
 Kira Komarov 06:12, 23 May 2012 (PDT)
+
+:FloatCompare is designed to tell you if two floats are close together. Closeness is not specified by some hardcoded constant but by the magnitude of the numbers. To do this we get the memory representation of the floats (as integers, it's what fui does). Then compare the mantissas and exponents. The integer parameter specifies the max difference between them.
+:As to magic numbers. Some are shared with [[Float2Hex]] and that has pretty good documentation. GTG -- '''[[User:Strife_Onizuka|Strife]]''' <sup><small>([[User talk:Strife_Onizuka|talk]]|[[Special:Contributions/Strife_Onizuka|contribs]])</small></sup> 11:50, 23 May 2012 (PDT)
+
+::Right. So where is "the magnitude of numbers" specified? To be more precise, if "closeness" is not specified by some hardcoded constant then how '''is''' it specified? ''Telling me what it is not specified by does not help because I can tell you what it is not specified by as well...'' For example, I am quite sure it's not specified by lederhosen... As it stands, aside from the crashes, it does not seem to do the job. Also, if you use integers to specify (this word has been abused so much, it should go on strike) the maximum difference (is this the "closeness" you mentioned?) between floats, then what is the point of it? I mean is there some mathematics involved or is it sort of an empirical measurement where some comparisons fail, some pass and some others crash?
+
+::I may take a look at [[Float2Hex]] later since that's another mystery but you suggested these functions for a project of mine (when I tried to explain determinism to you) and I guess it was a good choice not to use them. For example, you could take my 9-liner code and introduce another float which can give you the distance between those floats precisely (through elementary inequalities). I am not sure I follow your reasoning. In fact is there any reasoning at all? Are there any mathematical definitions that would explain what "closeness" means in your case?
+
+::Your [https://jira.secondlife.com/browse/SCR-119 girlfriend here] tosses your functions to Linden as an example. However your functions fail the most basic tests (again, leaving aside the funny crashes) and are not explained at all. How do you expect Linden to take action on something that neither you, or her seem to fully comprehend let alone explain in detail? 
+
+::She even cites your code with "//-- formating functions, please ignore", but how can you ignore that if it doesn't work properly. I don't even have to follow your obsessions on bit twiddling, I can just run the tests above and get undefined behavior (and that's putting it boldly because you just dump the function with no explanation, so I guess I don't know what the defined behavior is in the first place to be able to claim that it's undefined). Did you take this code from somewhere? Perhaps it had a point there...
+
+::Kira Komarov

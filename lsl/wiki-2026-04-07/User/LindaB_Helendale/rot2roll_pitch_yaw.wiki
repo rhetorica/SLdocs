@@ -1,6 +1,9 @@
 {{LSL Header}}
 
-Roll, pitch and yaw are commonly used object related rotations (intrinsic Tait-Bryan angles) in avionics, sailing and navigation. Here are conversion functions between LSL rotation and roll, pitch and yaw angles. 
+Roll, pitch and yaw are commonly used object related rotations (intrinsic Tait-Bryan angles, nautical angles) in avionics, sailing and navigation. Here are conversion functions between LSL rotation and roll, pitch and yaw angles. 
+
+Note that in [[LlRot2Euler]] it is imprecisely stated that llRot2Euler returns roll, pitch and yaw angles. However, LSL Euler angles are extrinsic Tait-Bryan angles, in Z Y X order.  With extrinsic rotations, after the Z-rotation (yaw) the Y-rotation is done in the world coordinates, rotating the rotated prim vertices around the world Y-axis, and similarly with X. The nautical pitch angle is with respect to the local Y-axis, nose up/down independent of heading. As an example of the difference, with a 90 degree yaw the Y-rotation will actually cause roll around the local X-axis that is aligned with the world Y-axis. If the order of Euler angles in LSL were X Y Z the angles would be proper nautical angles (and llRot2Euler would return the same values as rot2roll_pitch_yaw below), but the order is built-in in the llRot2Euler and llEuler2Rot functions.
+
 
 <source lang="lsl2"> 
 vector rot2roll_pitch_yaw(rotation R)
@@ -31,7 +34,8 @@ vector rot2roll_pitch_yaw(rotation R)
 
 rotation roll_pitch_yaw2rot(vector R)
 {
-    return llEuler2Rot(<R.x,0,0>) * llEuler2Rot(<0,R.y,0>) * llEuler2Rot(<0,0R.z>);
+    // convert vector <roll,pitch,yaw> to LSL rotation
+    return llEuler2Rot(<R.x,0,0>) * llEuler2Rot(<0,R.y,0>) * llEuler2Rot(<0,0,R.z>);
 }
 
 </source>

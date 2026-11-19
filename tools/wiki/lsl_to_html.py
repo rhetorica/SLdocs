@@ -2,7 +2,7 @@
 """Convert the LSL wiki snapshot (raw MediaWiki wikitext) into SLdocs HTML fragments.
 
 Usage:
-    python3 tools/wiki/lsl_to_html.py [--src lsl/wiki-2025-02-25] [--out lsl/html] [--only llSay,touch_start]
+    python3 tools/wiki/lsl_to_html.py [--src lsl/wiki-2026-04-07] [--out lsl/html] [--only llSay,touch_start]
 
 How it works
 ------------
@@ -2666,6 +2666,9 @@ def tpl_name(t):
     return norm_title(str(t.name).strip())
 
 
+DUPLICATES = []  # (name, kind, dropped title, kept title)
+
+
 def select(snap):
     items = []
     seen_names = {}
@@ -2700,9 +2703,16 @@ def select(snap):
                     if not func or "{" in func:
                         lc = info["title"][:1].lower() + info["title"][1:]
                         func = lc if lc in heads else (heads[0] if heads else "")
+                lc = info["title"][:1].lower() + info["title"][1:].replace(" ", "_")
+                name_param = None
+                if func != lc and lc.startswith("ll") and func and lc.endswith(func) and not heads:
+                    # damaged func= (2026: "llJsonGetValue" became "\nlJsonGetValue"): trust the title
+                    name_param, func = func, lc
                 if mode == "user" or not func.startswith("ll") or "{" in func:
                     break
                 it = dict(name=func, kind="function", title=info["title"], norm=nt, tpl=n, heads=heads)
+                if name_param:
+                    it["name_param"] = name_param
                 break
             if n == "LSL Event":
                 it = dict(name=param(t, "event"), kind="event", title=info["title"], norm=nt, tpl=n)
@@ -2711,6 +2721,8 @@ def select(snap):
                 nm = param(t, "name")
                 it = dict(kind="constant", title=info["title"], norm=nt, tpl=n)
                 tn = info["title"].replace(" ", "_")
+                if tn.startswith("LSL_") and re.fullmatch(r"[A-Z0-9_]+", tn[4:]):
+                    tn = tn[4:]  # e.g. the 2026 page "LSL SIM STAT ASSET UPLOADS"
                 if "{" in nm or not nm:
                     nm = tn
                 elif norm_title(nm) != nt and re.fullmatch(r"[A-Z0-9_]+", tn):
@@ -2736,6 +2748,21 @@ def select(snap):
                 extra_items.append(dict(name=hf, kind="function", title=it["title"], norm=it["norm"], tpl=it["tpl"],
                                         heads=it["heads"], secondary_of=it["name"]))
     items += extra_items
+    # Exact duplicates (same name and kind from two wiki pages, e.g. the 2026
+    # "LSL llEmail" copies of "LlEmail"): keep the page whose title is the
+    # canonical one, drop the rest.
+    def canonical(it):
+        t, n = it["title"].replace("_", " "), it["name"].replace("_", " ")
+        return t == n or t[:1].lower() + t[1:] == n
+    by_key = collections.defaultdict(list)
+    for it in items:
+        by_key[(it["name"], it["kind"])].append(it)
+    for g in by_key.values():
+        if len(g) > 1:
+            g.sort(key=lambda i: (not canonical(i), i.get("secondary_of") is not None, i["title"]))
+            for dup in g[1:]:
+                DUPLICATES.append((dup["name"], dup["kind"], dup["title"], g[0]["title"]))
+                items.remove(dup)
     # filenames, case-insensitive collisions
     groups = collections.defaultdict(list)
     for it in items:
@@ -2922,7 +2949,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     here = os.path.dirname(os.path.abspath(__file__))
     repo = os.path.dirname(os.path.dirname(here))
-    ap.add_argument("--src", default=os.path.join(repo, "lsl", "wiki-2025-02-25"))
+    ap.add_argument("--src", default=os.path.join(repo, "lsl", "wiki-2026-04-07"))
     ap.add_argument("--out", default=os.path.join(repo, "lsl", "html"))
     ap.add_argument("--only", default="", help="comma-separated names to convert")
     ap.add_argument("--report", default="", help="write a JSON report (counts, unknown templates, collisions)")
@@ -2948,12 +2975,13 @@ def main():
     if failures:
         print("FAILURES:", failures)
     print("collisions:", conv.collisions)
+    print("duplicates dropped:", DUPLICATES)
     print("unknown templates:")
     for k, v in conv.unknown.most_common():
         print("  %5d  %s" % (v, k))
     if args.report:
         with open(args.report, "w") as f:
-            json.dump(dict(counts=counts, unknown=conv.unknown.most_common(), collisions=conv.collisions,
+            json.dump(dict(counts=counts, unknown=conv.unknown.most_common(), collisions=conv.collisions, duplicates=DUPLICATES,
                            failures=failures), f, indent=1)
 
 

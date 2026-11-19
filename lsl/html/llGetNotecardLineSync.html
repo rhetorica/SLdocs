@@ -18,6 +18,8 @@
     "DEBUG_CHANNEL",
     "llGetInventoryKey",
     "NULL_KEY",
+    "llStringToBase64",
+    "llStringLength",
     "dataserver",
     "llGetNotecardLine",
     "timer",
@@ -29,10 +31,10 @@
     {
       "type": "wiki",
       "ref": "LlGetNotecardLineSync",
-      "revision": "2024-06-25T20:07:15Z"
+      "revision": "2025-08-21T20:10:04Z"
     }
   ],
-  "generated": "2026-11-18",
+  "generated": "2026-11-19",
   "signature": "string llGetNotecardLineSync( string name, integer line );",
   "params": [
     {
@@ -74,8 +76,10 @@
 <h2>Caveats</h2>
 <ul><li>If <var>line</var> is out of bounds  the script continues to execute without an error message.</li><li>If <var>name</var> is missing from the prim's inventory  and it is not a <a href="key.html">UUID</a> or it is not a notecard then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.* If <var>name</var> is a <a href="key.html">UUID</a> then there are no new <a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Asset">asset permissions</a> consequences for the object.
 <ul><li>The resulting object develops no new usage restrictions that might have occurred if the asset had been placed in the prims inventory.</li></ul></li><li>If <var>name</var> is a new empty notecard (never saved) then an error "Couldn't find notecard ~NAME~" (~NAME~ being the value of <var>name</var>) will be shouted on the <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>. This is because until a notecard is saved for the first time, it does not exist as an asset only as an inventory placeholder.
-<ul><li>If the notecard is <a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Asset">full-perms</a> you can check for this with <a href="llGetInventoryKey.html">llGetInventoryKey</a> which will return <a href="NULL_KEY.html">NULL_KEY</a> in this case. However if notecard is not <a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Asset">full-perms</a>, there is no way to avoid the error message.</li></ul></li><li>If notecard contains embedded inventory items (such as textures and landmarks), <a href="EOF.html">EOF</a> will be returned, regardless of the line requested.</li><li>If the requested line is longer than 1024 bytes the returned string will be truncated to the first 1024 bytes of the line.</li><li>A <a href="dataserver.html">dataserver</a> event does <b>not</b> get raised. Therefore, other scripts in the linkset are unaware of the processed notecard lines.</li><li>Since this function does not idle the script while waiting for a <a href="dataserver.html">dataserver</a> event, garbage collection will not run while loading an entire notecard by calling llGetNotecardLineSync in a loop. For large notecards, you can quickly run out of free memory, even if you overwrite each line as you read it.
-<ul><li>This does not occur with <a href="llGetNotecardLine.html">llGetNotecardLine</a>, which appears to run garbage collection while waiting for the <a href="dataserver.html">dataserver</a> event.</li><li>This can be mitigated using <a href="timer.html">timers</a> (any length will do), but not <a href="llSleep.html">llSleep</a>, which also blocks garbage collection.</li></ul></li></ul>
+<ul><li>If the notecard is <a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Asset">full-perms</a> you can check for this with <a href="llGetInventoryKey.html">llGetInventoryKey</a> which will return <a href="NULL_KEY.html">NULL_KEY</a> in this case. However if notecard is not <a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Asset">full-perms</a>, there is no way to avoid the error message.</li></ul></li><li>If notecard contains embedded inventory items (such as textures and landmarks), <a href="EOF.html">EOF</a> will be returned, regardless of the line requested.</li><li>If the requested line is longer than 1024 bytes (<i>not</i> characters), <a href="llGetNotecardLineSync.html">llGetNotecardLineSync</a> will only return the first 1024 <i>bytes</i> of the line.
+<ul><li>To check that the returned line has not been truncated, use the example snippet on <a href="llStringToBase64.html">llStringToBase64</a> to check the number of bytes returned by <a href="llGetNotecardLineSync.html">llGetNotecardLineSync</a>. If the string is exactly 1024 bytes, it <i>may</i> have been truncated.
+<ul><li>Do not use <a href="llStringLength.html">llStringLength</a> for this, because strings in LSL support multi-byte characters (UTF-8 for LSL-2, UTF-16 for Mono).</li></ul></li></ul></li><li>A <a href="dataserver.html">dataserver</a> event does <b>not</b> get raised. Therefore, other scripts in the linkset are unaware of the processed notecard lines.</li><li>Since this function does not idle the script while waiting for a <a href="dataserver.html">dataserver</a> event, garbage collection will not run while loading an entire notecard by calling llGetNotecardLineSync in a loop. For large notecards, you can quickly run out of free memory, even if you overwrite each line as you read it.
+<ul><li>This does not occur with <a href="llGetNotecardLine.html">llGetNotecardLine</a>, which runs garbage collection while waiting for the <a href="dataserver.html">dataserver</a> event.</li><li>This can be mitigated using <a href="timer.html">timers</a> (any length will do), but not <a href="llSleep.html">llSleep</a>, which also blocks garbage collection.</li></ul></li></ul>
 <h2>Examples</h2>
 <pre><code class="language-lsl">string NOTECARD_NAME = "notecard";
 key READ_KEY = NULL_KEY;

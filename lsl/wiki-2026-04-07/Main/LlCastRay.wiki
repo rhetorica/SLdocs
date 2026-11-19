@@ -32,7 +32,7 @@ In the case of an error, or if the ray hits nothing, the resulting list only con
 *[[llCastRay]] will not detect a prim if the line starts inside the prim. This makes it safe to use the prim position as the start location.
 *[[llCastRay]] can detect the prim the script is in, if the start location is outside the prim.
 * The result of this function has been noted to be '''unreliable when the end point is out-of-bounds''' (Occasionally returns status code 0 regardless of amount of objects hit). (See [https://community.secondlife.com/forums/topic/486603-llcastray-returning-zero-hits-seemingly-at-random/ this forum post])
-** The inconsistencies seem to begin if the ray begins or ends more than 8 meters outside of current region bounds.
+** The random failures seem to happen if the ray begins or ends more than 8 meters outside of current region bounds. Changes in only the ray's angle, or only in its position, may change the result. The result does not change if the exact same ray is cast again.
 |spec=
 ===={{LSL Param|status_code}}====
 
@@ -137,6 +137,105 @@ Also note that seated agents are treated like unseated agents. As in, you either
 </table>
 
 |examples=
+This basic example will cast a ray from the center of the object, 10 meters forward, depending on the object's rotation.
+<syntaxhighlight lang="lsl2">
+default
+{
+    touch_start(integer total_number)
+    {
+        vector start = llGetPos();
+        vector end = start + <10,0,0> * llGetRot();
+
+        list data = llCastRay(start, end, []);
+        llOwnerSay(llList2CSV(data));
+    }
+}
+</syntaxhighlight>
+
+This is an example attachment that casts a ray based on the owner's camera in mouselook. It has many applications for things like weapons, scripted interactions with the world (like allowing a HUD to display information about things the user is looking at), etc.
+<syntaxhighlight lang="lsl2">
+integer gTargetChan = -9934917;
+
+default
+{
+    attach(key id)
+    {
+        if (id != NULL_KEY)
+        { 
+            llRequestPermissions(id,PERMISSION_TAKE_CONTROLS|PERMISSION_TRACK_CAMERA);
+        }
+    }
+
+    run_time_permissions (integer perm)
+    {
+        if (perm & PERMISSION_TAKE_CONTROLS|PERMISSION_TRACK_CAMERA) 
+        {
+            llTakeControls(CONTROL_LBUTTON|CONTROL_ML_LBUTTON,TRUE,FALSE);
+        }
+    }
+
+    control (key id, integer level, integer edge)
+    {
+        // User must be in mouselook to aim the weapon
+        if (level & edge & CONTROL_LBUTTON)
+        {
+            llSay(0,"You must be in Mouselook to shoot.  Type \"CTRL + M\" or type \"Esc\" and scroll your mouse wheel forward to enter Mouselook.");
+        }
+        // User IS in mouselook        
+        if (level & edge & CONTROL_ML_LBUTTON)
+        {
+            vector start = llGetCameraPos();
+            // Detect only a non-physical, non-phantom object. Report its root prim's UUID.
+            list results = llCastRay(start, start+<60.0,0.0,0.0>*llGetCameraRot(),[RC_REJECT_TYPES,RC_REJECT_PHYSICAL|RC_REJECT_AGENTS|RC_REJECT_LAND,RC_DETECT_PHANTOM,FALSE,RC_DATA_FLAGS,RC_GET_ROOT_KEY,RC_MAX_HITS,1]);
+            llTriggerSound(llGetInventoryName(INVENTORY_SOUND,0),1.0);
+            llSleep(0.03);
+            key target = llList2Key(results,0);
+            // Tell target that it has been hit. 
+            llRegionSayTo(target,gTargetChan,"HIT");
+            // Target, scripted to listen on gTargetChan, can explode, change color, fall over .....
+        }
+    }            
+}
+</syntaxhighlight>
+
+This example handles the caveat about rays extending outside of region bounds by calculating the point where the ray intersects with the region's edge.
+<syntaxhighlight lang="lsl2">
+vector GetRegionEdge(vector start, vector dir)
+{
+    float scaleGuess;
+    float scaleFactor = 4095.99;
+    if (dir.x)
+    {
+        scaleFactor = ((dir.x > 0) * 255.99 -start.x) / dir.x;
+    }
+    if (dir.y)
+    {
+        scaleGuess = ((dir.y > 0) * 255.99 - start.y) / dir.y;
+        if (scaleGuess < scaleFactor) scaleFactor = scaleGuess;
+    }
+    if (dir.z)
+    {
+        scaleGuess = ((dir.z > 0) * 4095.99 - start.z) / dir.z;
+        if (scaleGuess < scaleFactor) scaleFactor = scaleGuess;
+    }
+    return start + dir * scaleFactor;
+}
+
+default
+{
+    touch_start(integer total_number)
+    {
+        vector start = llGetPos();
+        vector direction = <1,0,0> * llGetRot();
+        vector end = GetRegionEdge(start, direction);
+
+        list data = llCastRay(start, end, []);
+        llOwnerSay(llList2CSV(data));
+    }
+}
+</syntaxhighlight>
+
+This example casts a ray from the center of the object, 25 meters north, while applying different [[RC_REJECT_TYPES]] each time.
 <syntaxhighlight lang="lsl2">
 integer filter;// default is 0
 
@@ -179,52 +278,6 @@ default
 
         ++filter;
     }
-}</syntaxhighlight>
-<syntaxhighlight lang="lsl2">
-
-// Fire a weapon at a target, report a hit
-
-integer gTargetChan = -9934917;
-
-default
-{
-    attach(key id)
-    {
-        if (id != NULL_KEY)
-        { 
-            llRequestPermissions(id,PERMISSION_TAKE_CONTROLS|PERMISSION_TRACK_CAMERA);
-        }
-    }
-
-    run_time_permissions (integer perm)
-    {
-        if (perm & PERMISSION_TAKE_CONTROLS|PERMISSION_TRACK_CAMERA) 
-        {
-            llTakeControls(CONTROL_LBUTTON|CONTROL_ML_LBUTTON,TRUE,FALSE);
-        }
-    }
-
-    control (key id, integer level, integer edge)
-    {
-        // User must be in mouselook to aim the weapon
-        if (level & edge & CONTROL_LBUTTON)
-        {
-            llSay(0,"You must be in Mouselook to shoot.  Type \"CTRL + M\" or type \"Esc\" and scroll your mouse wheel forward to enter Mouselook.");
-        }
-        // User IS in mouselook        
-        if (level & edge & CONTROL_ML_LBUTTON)
-        {
-            vector start = llGetCameraPos();
-            // Detect only a non-physical, non-phantom object. Report its root prim's UUID.
-            list results = llCastRay(start, start+<60.0,0.0,0.0>*llGetCameraRot(),[RC_REJECT_TYPES,RC_REJECT_PHYSICAL|RC_REJECT_AGENTS|RC_REJECT_LAND,RC_DETECT_PHANTOM,FALSE,RC_DATA_FLAGS,RC_GET_ROOT_KEY,RC_MAX_HITS,1]);
-            llTriggerSound(llGetInventoryName(INVENTORY_SOUND,0),1.0);
-            llSleep(0.03);
-            key target = llList2Key(results,0);
-            // Tell target that it has been hit. 
-            llRegionSayTo(target,gTargetChan,"HIT");
-            // Target, scripted to listen on gTargetChan, can explode, change color, fall over .....
-        }
-    }            
 }
 </syntaxhighlight>
 |notes=

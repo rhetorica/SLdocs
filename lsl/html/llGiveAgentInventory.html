@@ -4,18 +4,16 @@
   "name": "llGiveAgentInventory",
   "kind": "function",
   "title": "llGiveAgentInventory",
-  "summary": "Gives inventory items to target, creating a new folder to put them in.",
+  "summary": "Gives inventory items to agent, creating a new folder to put them in.",
   "aliases": [],
   "categories": [
-    "Inventory",
-    "Avatar/As A Parameter"
+    "Inventory"
   ],
   "related": [
     "key",
     "string",
     "list",
     "integer",
-    "DEBUG_CHANNEL",
     "changed",
     "llGiveInventory",
     "llGiveInventoryList"
@@ -25,10 +23,10 @@
     {
       "type": "wiki",
       "ref": "LlGiveAgentInventory",
-      "revision": "2024-12-19T16:04:29Z"
+      "revision": "2025-03-12T07:01:34Z"
     }
   ],
-  "generated": "2026-11-18",
+  "generated": "2026-11-19",
   "signature": "integer llGiveAgentInventory( key agent, string folder, list inventory, list options );",
   "params": [
     {
@@ -44,7 +42,7 @@
     {
       "name": "inventory",
       "type": "list",
-      "desc": "a list of items in the inventory of the prim this script is inlist of inventory items to give to the agent"
+      "desc": "list of inventory items to give to the agent"
     },
     {
       "name": "options",
@@ -58,7 +56,7 @@
   "energy": 10.0
 }
 -->
-<p>Gives <b>inventory</b> items to <b>target</b>, creating a new <b>folder</b> to put them in.</p>
+<p>Gives <b>inventory</b> items to <b>agent</b>, creating a new <b>folder</b> to put them in.</p>
 <h2>Syntax</h2>
 <pre><code class="language-lsl">integer llGiveAgentInventory( key agent, string folder, list inventory, list options );</code></pre>
 <p>Forced delay: 3.0 seconds. Energy: 10.0.</p>
@@ -69,7 +67,7 @@
 <dt><a href="string.html">string</a> <var>folder</var></dt>
 <dd>destination folder name to use.</dd>
 <dt><a href="list.html">list</a> <var>inventory</var></dt>
-<dd>a list of items in the <a href="https://wiki.secondlife.com/wiki/Category:LSL_Inventory">inventory</a> of the prim this script is inlist of inventory items to give to the agent</dd>
+<dd>list of inventory items to give to the agent</dd>
 <dt><a href="list.html">list</a> <var>options</var></dt>
 <dd>list of options for inventory transfer.</dd>
 </dl>
@@ -85,6 +83,7 @@
 <td><a href="https://wiki.secondlife.com/wiki/TRANSFER_DEST">TRANSFER_DEST</a></td><td>0</td><td>[ TRANSFER_DEST, string ]</td><td>Sets a root path that will be used as the parent for folder. If the root path does not exist it will be created.
 <p>If it already exists in the target inventory it will be reused. Path folders are separated by a "|" character. The path
 may have have up to 4 folders in it.</p>
+<p>Note that transfers to certain system folders (such as 'Trash') are disallowed.</p>
 <p>Examples:<br/>
 "Objects|Vehicles|My Motorcycle Company"<br/>
 "Clothing|Shoes|Breedables"<br/>
@@ -103,7 +102,7 @@ may have have up to 4 folders in it.</p>
 <td><a href="https://wiki.secondlife.com/wiki/TRANSFER_NO_PERMS">TRANSFER_NO_PERMS</a></td><td>-6</td><td>The object does not have transfer permissions.</td></tr><tr>
 <td><a href="https://wiki.secondlife.com/wiki/TRANSFER_NO_ATTACHMENT">TRANSFER_NO_ATTACHMENT</a></td><td>-7</td><td>Can not transfer ownership of an attached object.</td></tr></table>
 <h2>Caveats</h2>
-<ul><li>This function causes the script to sleep for 3.0 seconds.</li><li>If <b><var>target</var></b> is not the owner nor shares the same owner,  and <b><var>inventory</var></b> does not have transfer permissions, an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>If <b><var>inventory</var></b> permissions do not allow copy, the transfer fails and an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.* If <b><var>target</var></b> is a prim that is not in the same region an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li><li>When scripts are copied or moved between inventories, their state does not survive the transfer. Memory, event queue and execution position are all discarded.</li><li>If <var>inventory</var> is missing from the prim's inventory    then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.</li></ul>
+<ul><li>This function causes the script to sleep for 3.0 seconds.</li><li>Any no-copy items in <b>inventory</b> will be excluded from transfer.</li><li>Any no-transfer items in <b>inventory</b> will be excluded from transfer if <b>agent</b> is not the script owner.</li></ul>
 <h2>Examples</h2>
 <p>In this example, the object inventory needs to contain two objects named <i>Item 1</i> and <i>Item 2</i>. The destination folder will be named <i>Destination Folder</i> and will be created under the main folder <i>Objects</i>, in the sub-folder <i>Subfolder</i>. If <i>Subfolder</i> does not exist, it will be created.</p>
 <p>If the object gets touched for a second time, the sub-folder <i>Subfolder</i> will <b>not</b> be duplicated, however the destination folder <i>Destination Folder</i> <b>will</b> be duplicated.</p>
@@ -112,7 +111,7 @@ may have have up to 4 folders in it.</p>
 {
     touch_start(integer total_number)
     {
-        llGiveAgentInventory(llDetectedKey(0), "Destination Folder", ["Item 1","Item 2"], [0, "Objects|Subfolder"] );
+        llGiveAgentInventory(llDetectedKey(0), "Destination Folder", ["Item 1","Item 2"], [TRANSFER_DEST, "Objects|Subfolder"] );
     }
 }</code></pre>
 <h2>See also</h2>

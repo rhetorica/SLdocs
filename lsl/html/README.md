@@ -1,6 +1,6 @@
 # LSL language reference (HTML fragments)
 
-Generated from the wiki snapshot in `lsl/wiki-2025-02-25/` by `tools/wiki/lsl_to_html.py`. Don't edit these pages by hand. Fix the converter and regenerate:
+Generated from the wiki snapshot in `lsl/wiki-2026-04-07/` by `tools/wiki/lsl_to_html.py`. Don't edit these pages by hand. Fix the converter and regenerate:
 
 ```bash
 python3 tools/wiki/lsl_to_html.py            # writes lsl/html/*.html
@@ -18,12 +18,12 @@ Every page follows `meta/html-conventions.md`. Each page starts with an `<!--sld
 
 Links to converted pages are relative (`llSay.html`). All other links go to `https://wiki.secondlife.com/wiki/…`. `[[integer]]`, `[[Default]]`, `[[Else]]` and similar resolve to the local type and keyword pages.
 
-## Counts (1343 pages)
+## Counts (1351 pages)
 
 | kind | pages | notes |
 |---|---|---|
-| function | 589 | 577 wiki pages plus 12 extra pages for secondary heads of multi-function pages (see below). 71 are `mode=request` feature requests that don't exist in LSL; they're marked `"status": ["unimplemented"]`. |
-| constant | 686 | every `{{LSL Constant}}` page, plus `PRIM_CAST_SHADOWS` (a free-form page) |
+| function | 595 | includes extra pages for secondary heads of multi-function pages (see below). 74 are `mode=request` feature requests that don't exist in LSL; they're marked `"status": ["unimplemented"]`. Where the wiki has two pages for one function (the 2026 snapshot added copies such as *LSL llEmail* beside *LlEmail*), the page with the canonical title wins and the copy is dropped. |
+| constant | 688 | every `{{LSL Constant}}` page, plus `PRIM_CAST_SHADOWS` (a free-form page) |
 | event | 51 | |
 | type | 8 | `integer`, `float`, `string`, `key`, `list`, `vector` (from the `Category:LSL <Type>` pages, which is where `[[integer]]` etc. redirect), `rotation` (from the article *Rotation*), `quaternion` |
 | flow-control | 7 | `state` (aliases `default`), `jump`, `return`, `if` (aliases `else`), `for`, `while`, `do` (title *do-while*) |
@@ -69,7 +69,7 @@ Some wiki pages document several functions through `{{LSL Function/Headless}}` w
 - **Leading-space blocks.** These become `<pre><code class="language-text">`, as on the wiki. Plain `<pre>` blocks also become `language-text`, because the source doesn't say what language they are.
 - **Literal markup in the source.** The source contains literal `[[:digit:]]`-style regex text (in `nowiki`) on four `llLinksetData*`/`llFindNotecardTextSync` pages. The converter writes the brackets as `&#91;` outside `<pre>` so they can't be mistaken for unconverted links.
 - **`related`.** This field lists every converted page the body links to, so it includes parameter types such as `integer`.
-- **Out of scope.** The snapshot is from February 2025, so newer LSL additions are missing. Constants that exist only as table rows, with no page of their own, have no file.
+- **Out of scope.** The snapshot is from April 2026 (see `CHANGES-2026-04-07.md` for what changed since the February 2025 snapshot), so newer LSL additions are missing. Constants that exist only as table rows, with no page of their own, have no file.
 
 ## Surprising things in the source
 

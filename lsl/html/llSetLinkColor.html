@@ -44,10 +44,10 @@
     {
       "type": "wiki",
       "ref": "LlSetLinkColor",
-      "revision": "2024-12-11T23:28:53Z"
+      "revision": "2026-03-22T22:31:21Z"
     }
   ],
-  "generated": "2026-11-18",
+  "generated": "2026-11-19",
   "signature": "void llSetLinkColor( integer link, vector color, integer face );",
   "params": [
     {
@@ -103,8 +103,11 @@
 <td><a href="LINK_THIS.html">LINK_THIS</a></td><td>-4</td><td>refers to the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> the <a href="https://wiki.secondlife.com/wiki/Script">script</a> is in</td></tr></table></td>
 </tr></table>
 <h2>Caveats</h2>
-<ul><li>The function silently fails if its <var>face</var> value indicates a face that does not exist.</li><li>llSetLinkColor will have no visible effect on faces with a PBR material. To work on faces both with and without a PBR material, use this snippet: <pre><code class="language-lsl">llSetLinkColor(LINK_THIS, color, ALL_SIDES);
-llSetLinkPrimitiveParamsFast(LINK_THIS, [PRIM_GLTF_BASE_COLOR, ALL_SIDES, "", "", "", "", llsRGB2Linear(color), "", "", "", ""]);</code></pre></li></ul>
+<ul><li>The function silently fails if its <var>face</var> value indicates a face that does not exist.</li><li>llSetLinkColor will have no visible effect on faces with a PBR material. To work on faces both with and without a PBR material, use this snippet: <pre><code class="language-lsl">if (llIsLinkGLTFMaterial(LINK_THIS, ALL_SIDES)) {
+    llSetLinkGLTFOverrides(LINK_THIS, ALL_SIDES, [OVERRIDE_GLTF_BASE_COLOR_FACTOR, llsRGB2Linear(color)]);
+} else {
+    llSetLinkColor(LINK_THIS, color, ALL_SIDES);
+}</code></pre></li></ul>
 <h2>Examples</h2>
 <p>Turn a link set green</p>
 <pre><code class="language-lsl">default

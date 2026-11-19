@@ -32,16 +32,14 @@ llListSortStrided([1, "C", 3, "A", 2, "B"], 2, 1, TRUE) // returns [3, "A", 2, "
 * stride_index must be less than stride and greater than or equal to -stride, otherwise an empty list is returned.
 * When strings contain numbers, the numbers are still sorted left-to-right like any other character, which may not necessarily match numeric order: <source lang="lsl2">llListSortStrided(["127", "3", "25"], 1, 0, TRUE) // returns ["127", "25", "3"] because the 1 in 127 is before the 2 in 25 which is before the 3</source> To sort them in numeric order, numbers in strings can be padded with zeros: <source lang="lsl2">llListSortStrided(["127", "003", "025"], 1, 0, TRUE) // returns ["003", "025", "127"]</source>
 ** This order differs from the order of items in a prim's inventory, which is "natural order" (e.g "New Script 2" is sorted before "New Script 11").
-* The sort is not stable; if the sort key matches, the input list's order is not preserved. Thus you cannot use 2 sorts on different columns to sort by multiple keys: <source lang="lsl2">
-default { // THIS DOES NOT WORK AS A MULTI-KEY SORT
-    state_entry() {
-        list input = [1, "b", 0, "c", 1, "a", 0, "b", 1, "c", 0, "a"];
-        list partialSort = llListSortStrided(input, 2, 1, TRUE);
-        llOwnerSay("partialSort = " + llList2Json(JSON_ARRAY, partialSort));
-        list fullSort = llListSortStrided(partialSort, 2, 0, TRUE);
-        llOwnerSay("fullSort = " + llList2Json(JSON_ARRAY, fullSort));
-    }
-}
+* The sorting algorithm is not [https://en.wikipedia.org/wiki/Sorting_algorithm#Stability stable]. Thus you cannot use 2 sorts on different columns to sort by multiple keys: <source lang="lsl2">
+default { state_entry() { // THIS DOES NOT WORK AS A MULTI-KEY SORT
+    list input = [1, "b", 0, "c", 1, "a", 0, "b", 1, "c", 0, "a"];
+    list partialSort = llListSortStrided(input, 2, 1, TRUE);
+    llOwnerSay("partialSort = " + llList2Json(JSON_ARRAY, partialSort));
+    list fullSort = llListSortStrided(partialSort, 2, 0, TRUE);
+    llOwnerSay("fullSort = " + llList2Json(JSON_ARRAY, fullSort));
+} }
 </source>This gives the following output (errors bolded):
 ** partialSort = [1,"a",0,"a",'''0,'''"b",'''1,'''"b",'''1,'''"c",'''0,'''"c"]
 ** fullSort = [0,"a",0,"b",0,"c",1,'''"b",'''1,'''"c",'''1,'''"a"''']

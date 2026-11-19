@@ -11,3 +11,13 @@ It is a further step towards the full implementation of [http://opensimulator.or
 But I'm just speculating. I did ''not'' read anything about the origin and/or proposal of this new function (because I'm lazy and didn't bothered to search for it); my point here is just that I believe that ''some'' additional explanations about this function are required, and how it relates to the older [[LlGetNotecardLine]], and publishing some sort of comparative analysis regarding the difference between the two mechanisms, both in raw speed and impact on the simulator...
 
 — [[User:Gwyneth Llewelyn|Gwyneth Llewelyn]] ([[User talk:Gwyneth Llewelyn|talk]]) 02:27, 17 January 2024 (PST)
+
+:This is "dataserver-less" reading of notecards. The dataserver is still part of it, but you don't need to asynchronously loop through it anymore. Like with the old function, you can random-access a single line. Like with the old function, you can loop through the lines until you reach EOF. IF the notecard is known to the simulator, you get the single line right away. If the dataserver does NOT know the notecard, you get "NAK".
+
+:So best practive would be to request the LAST line of a notecard via the old dataserver method, thus ensuring the notecard is cached in its entirety, and then enjoy datserver-less reading of any line you want to have.
+
+:Best best pratice would be to check for NAK and have a fallback for every query you make: First the fast methid, and if it returns NAK, the dataserver method. The beauty with this new function is that we don't need the async approach anymore, and can random access a (cached) notecard.
+
+:Reality these days is that modern scripts parse configuration data only once and store it to LSD - but this would go way faster even. 
+
+:[[User:Peter Stindberg|Peter Stindberg]] ([[User talk:Peter Stindberg|talk]]) 08:52, 17 January 2024 (PST)

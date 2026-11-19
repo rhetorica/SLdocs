@@ -39,10 +39,10 @@
     {
       "type": "wiki",
       "ref": "LlGetInventoryType",
-      "revision": "2022-04-13T18:02:46Z"
+      "revision": "2025-06-05T12:11:40Z"
     }
   ],
-  "generated": "2026-11-18",
+  "generated": "2026-11-19",
   "signature": "integer llGetInventoryType( string name );",
   "params": [
     {
@@ -128,8 +128,8 @@
     else if (inputInteger == INVENTORY_SETTING)
         return "INVENTORY_SETTING";
  
-//  else
-        return "&lt;!-- inventory type unknown --!&gt;";
+    else
+        return "inventory type unknown";
 }
 
 default
@@ -154,31 +154,31 @@ default
 }</code></pre>
 <h3>Useful snippets</h3>
 <pre><code class="language-lsl">string InventoryName(string name, integer type)
-{//finds an item in a case insensitive fashion of the given type and returns its true name.
+{ // finds an item in a case insensitive fashion of the given type and returns its true name.
     integer a = llGetInventoryType(name); 
-    if(!~a)//a == INVENTORY_NONE
-    {//it should be noted that INVENTORY_NONE == INVENTORY_ALL == -1; which is why '!~a' works.
+    if(!~a) // a == INVENTORY_NONE
+    { // it should be noted that INVENTORY_NONE == INVENTORY_ALL == -1; which is why '!~a' works.
         string lc_name = llToLower(name);
         a = llGetInventoryNumber(type);
         while(a)
-        {//(a = ~-a) is equivalent to --a, but runs faster.
+        { // (a = ~-a) is equivalent to --a, but runs faster.
             if(llToLower(name = llGetInventoryName(type, a = ~-a)) == lc_name)
-            {//we found a match ^_^
+            { // we found a match ^_^
                 return name;
             }
         }
     }
-    else if((a == type) ^ (!~type))//return name, as long as a == type or type == INVENTORY_ALL
-    {//we already know that a != INVENTORY_NONE, but just in case we use xor instead of or.
+    else if((a == type) ^ (!~type)) // return name, as long as a == type or type == INVENTORY_ALL
+    { // we already know that a != INVENTORY_NONE, but just in case we use xor instead of or.
         return name;
     }
-    return "";//no match ~_~
+    return ""; // no match ~_~
 }
 
 integer InventoryExists(string name, integer type)
-{//only included to show how this type of check could be done if the value of 'type' is not constant and could be INVENTORY_ALL.
+{ // only included to show how this type of check could be done if the value of 'type' is not constant and could be INVENTORY_ALL.
     return (llGetInventoryType(name) == type) ^ (!~type);
-}//Since INVENTORY_ALL == INVENTORY_NONE, the extra part on the end is required to invert the result.</code></pre>
+} // Since INVENTORY_ALL == INVENTORY_NONE, the extra part on the end is required to invert the result.</code></pre>
 <h2>See also</h2>
 <h3>Functions</h3>
 <ul><li><a href="llGetInventoryAcquireTime.html">llGetInventoryAcquireTime</a> – Returns the time the item was added to the prim's inventory</li><li><a href="llGetInventoryName.html">llGetInventoryName</a> – Returns the inventory item's name</li><li><a href="llGetInventoryNumber.html">llGetInventoryNumber</a> – Returns the number of items of a specific type in inventory</li><li><a href="llGetInventoryCreator.html">llGetInventoryCreator</a> – Returns the inventory item's creator</li><li><a href="llGetInventoryPermMask.html">llGetInventoryPermMask</a> – Returns the inventory item's permissions</li><li><a href="llGetInventoryKey.html">llGetInventoryKey</a> – Returns the inventory item's <a href="key.html">UUID</a> (if full perm)</li></ul>

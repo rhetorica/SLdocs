@@ -5,7 +5,8 @@
 {{#vardefine:caveats|{{#var:caveats}}
 *[[PRIM_OMEGA]] on nonphysical objects, and child prims of physical objects, is only a client side effect; the object or prim will collide as non-moving geometry.
 *[[PRIM_OMEGA]] cannot be used on avatars sitting on the object. It will emit the error message "PRIM_OMEGA disallowed on agent".
-*If [[PRIM_OMEGA]] does not appear to be working, make sure that that Develop > Network > Velocity Interpolate Objects is enabled on the viewer.}}
+*If [[PRIM_OMEGA]] does not appear to be working, make sure that that Develop > Network > Velocity Interpolate Objects is enabled on the viewer.
+*In the parameters returned by <code>llGetPrimitiveParams([PRIM_OMEGA])</code>, the vector is normalized, and the spinrate is multiplied by the magnitude of the original vector.}}
 
 {{#vardefine:p_axis_desc|arbitrary axis to rotate the object around}}
 {{#vardefine:p_spinrate_desc|rate of rotation in radians per second}}
@@ -24,10 +25,10 @@
 llTargetOmega(<1.0,3.0,0.5>, TWO_PI, 1.0);
 
 // Read back this prim's current target omega
-list current_omega = llGetPrimitiveParams([PRIM_OMEGA]); // should be [PRIM_OMEGA, axis, spinrate, gain]
-vector axis = llList2Vector(current_omega, 1); // Should be <1.0,3.0,0.5>
-float spinrate = llList2Float(current_omega, 2); // Should be TWO_PI
-float gain = llList2Float(current_omega, 3); // Should be 1.0
+list current_omega = llGetPrimitiveParams([PRIM_OMEGA]); // returns [axis, spinrate, gain]
+vector axis = llList2Vector(current_omega, 0); // Should be llVecNorm(<1.0,3.0,0.5>)
+float spinrate = llList2Float(current_omega, 1); // Should be TWO_PI*llVecMag(<1.0,3.0,0.5>)
+float gain = llList2Float(current_omega, 2); // Should be 1.0
 
 // Set all child prims rotating
 llSetLinkPrimitiveParamsFast(LINK_ALL_CHILDREN, [PRIM_OMEGA, <1.0,3.0,0.5>, TWO_PI, 1.0]);

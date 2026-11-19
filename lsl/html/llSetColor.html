@@ -29,10 +29,10 @@
     {
       "type": "wiki",
       "ref": "LlSetColor",
-      "revision": "2024-12-11T23:28:57Z"
+      "revision": "2026-03-22T22:29:28Z"
     }
   ],
-  "generated": "2026-11-18",
+  "generated": "2026-11-19",
   "signature": "void llSetColor( vector color, integer face );",
   "params": [
     {
@@ -68,8 +68,11 @@
 </dl>
 <p>If <var>face</var> is <a href="ALL_SIDES.html">ALL_SIDES</a> then the function works on all sides.</p>
 <h2>Caveats</h2>
-<ul><li>The function silently fails if its <var>face</var> value indicates a face that does not exist.</li><li>llSetColor will have no visible effect on faces with a PBR material. To work on faces both with and without a PBR material, use this snippet: <pre><code class="language-lsl">llSetColor(color, ALL_SIDES);
-llSetLinkPrimitiveParamsFast(LINK_THIS, [PRIM_GLTF_BASE_COLOR, ALL_SIDES, "", "", "", "", llsRGB2Linear(color), "", "", "", ""]);</code></pre></li></ul>
+<ul><li>The function silently fails if its <var>face</var> value indicates a face that does not exist.</li><li>llSetColor will have no visible effect on faces with a PBR material. To work on faces both with and without a PBR material, use this snippet: <pre><code class="language-lsl">if (llIsLinkGLTFMaterial(LINK_THIS, ALL_SIDES)) {
+    llSetLinkGLTFOverrides(LINK_THIS, ALL_SIDES, [OVERRIDE_GLTF_BASE_COLOR_FACTOR, llsRGB2Linear(color)]);
+} else {
+    llSetColor(color, ALL_SIDES);
+}</code></pre></li></ul>
 <h2>Examples</h2>
 <pre><code class="language-lsl">integer face = -1;
 vector color = &lt;1.0, 1.0, 1.0&gt;;

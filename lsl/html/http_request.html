@@ -18,6 +18,7 @@
     "llHTTPRequest",
     "HTTP_BODY_MAXLENGTH",
     "llGetHTTPHeader",
+    "listen",
     "llRequestURL",
     "llRequestSecureURL",
     "llReleaseURL",
@@ -30,10 +31,10 @@
     {
       "type": "wiki",
       "ref": "Http request",
-      "revision": "2022-06-29T21:35:51Z"
+      "revision": "2025-05-23T23:36:35Z"
     }
   ],
-  "generated": "2026-11-18",
+  "generated": "2026-11-19",
   "signature": "http_request( key request_id, string method, string body )",
   "params": [
     {
@@ -73,7 +74,8 @@
 <p>See <a href="https://wiki.secondlife.com/wiki/LSL_http_server">LSL_http_server</a> for full specification.</p>
 <h2>Caveats</h2>
 <ul><li><var>body</var> is <a href="https://wiki.secondlife.com/wiki/Limit">limited</a> to 2048 bytes; anything longer will be truncated to 2048 bytes.
-<ul><li>As per the above, this function is unaffected by any values passed to <a href="llHTTPRequest.html">llHTTPRequest</a> via <a href="HTTP_BODY_MAXLENGTH.html">HTTP_BODY_MAXLENGTH</a>, as they reside on the <a href="https://wiki.secondlife.com/wiki/Category:LSL_HTTP#Understanding_LSL_HTTP_Communications"> Outgoing</a> pipeline, and this function is on the <a href="https://wiki.secondlife.com/wiki/Category:LSL_HTTP#Understanding_LSL_HTTP_Communications"> Incoming</a> pipeline.</li></ul></li><li>headers (accessed with <a href="llGetHTTPHeader.html">llGetHTTPHeader</a>) are limited to 255 bytes.</li><li>There is a limit of 64 pending http_request</li><li><var>body</var> is not sent with the request unless the method is set to <code><code>"POST"</code></code>, <code><code>"PUT"</code></code>, or <a href="URL_REQUEST_GRANTED.html">URL_REQUEST_GRANTED</a>.</li><li>Requests may fail with a <a href="https://en.wikipedia.org/wiki/List_of_HTTP_status_codes#5xx_Server_Error">503 status code</a> for at least two possible reasons:
+<ul><li>As per the above, this function is unaffected by any values passed to <a href="llHTTPRequest.html">llHTTPRequest</a> via <a href="HTTP_BODY_MAXLENGTH.html">HTTP_BODY_MAXLENGTH</a>, as they reside on the <a href="https://wiki.secondlife.com/wiki/Category:LSL_HTTP#Understanding_LSL_HTTP_Communications"> Outgoing</a> pipeline, and this function is on the <a href="https://wiki.secondlife.com/wiki/Category:LSL_HTTP#Understanding_LSL_HTTP_Communications"> Incoming</a> pipeline.</li></ul></li><li>headers (accessed with <a href="llGetHTTPHeader.html">llGetHTTPHeader</a>) are limited to 255 bytes.</li><li>There is a limit of 64 pending http_request
+<ul><li>Be mindful of the event queue (64) in general as well. http_request events may be discarded if your script's queue is filled by other events, such as incoming <a href="listen.html">listen</a> messages.</li></ul></li><li><var>body</var> is not sent with the request unless the method is set to <code><code>"POST"</code></code>, <code><code>"PUT"</code></code>, or <a href="URL_REQUEST_GRANTED.html">URL_REQUEST_GRANTED</a>.</li><li>Requests may fail with a <a href="https://en.wikipedia.org/wiki/List_of_HTTP_status_codes#5xx_Server_Error">503 status code</a> for at least two possible reasons:
 <ul><li>if the returned body is <code>ERROR: The requested URL could not be retrieved</code>, and <code>(111) Connection refused</code>, the problem will normally last only a few minutes - this is th nightly maint &amp; log rotation.  It does reliably impact object to object HTTP at that time, and quite probably may impact object to/from web around the same time.  The interruption in service is fairly brief, and the precise timing may vary as LL adjust their nightly maint processes, or due to server load.</li><li>this response can also happen if too many requests are received by scripts in the region owned by the same owner. In this case, a Retry-After header is returned with a number of seconds to wait before retrying. Note that if you have many requestors, some of them may have to wait longer. A good general strategy is to wait the suggested number of seconds (possibly with a little randomness added in) before retrying, and if that fails increase how long you wait by multiplying by a small number before retrying again. If all your requestors follow some method like this, eventually they'll get through.</li></ul></li></ul>
 <h2>Examples</h2>
 <p>See <a href="https://wiki.secondlife.com/wiki/LSL_http_server/examples">LSL_http_server/examples</a> for some examples from the feature design phase.</p>

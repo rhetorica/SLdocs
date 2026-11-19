@@ -17,8 +17,8 @@ If the notecard does not exist it returns the constant [[NAK]] and will shout a 
 Notecards are cached into a fixed-size buffer, with the oldest (least-recently read) notecard getting removed first. It is not safe to assume a notecard has been previously cached. Data for a previously cached notecard may be dropped from the cache at any time, especially on a busy server.
 
 |caveats=* If notecard contains embedded inventory items (such as textures and landmarks), [[EOF]] will be returned, regardless of the line requested.
-* If the requested line is longer than 1024 bytes (''not'' characters), [[dataserver]] will only return the first 1024 ''bytes'' of the line.
-** To check that the returned line has not been truncated, use the example snippet on [[llStringToBase64]] to check the number of bytes returned in the [[dataserver]] event. If the string is exactly 1024 bytes, it ''may'' have been truncated.
+* If the requested line is longer than 1024 bytes (''not'' characters), [[llGetNotecardLineSync]] will only return the first 1024 ''bytes'' of the line.
+** To check that the returned line has not been truncated, use the example snippet on [[llStringToBase64]] to check the number of bytes returned by [[llGetNotecardLineSync]]. If the string is exactly 1024 bytes, it ''may'' have been truncated.
 *** Do not use [[llStringLength]] for this, because strings in LSL support multi-byte characters (UTF-8 for LSL-2, UTF-16 for Mono).
 * A [[dataserver]] event does '''not''' get raised. Therefore, other scripts in the linkset are unaware of the processed notecard lines.
 * Since this function does not idle the script while waiting for a [[dataserver]] event, garbage collection will not run while loading an entire notecard by calling llGetNotecardLineSync in a loop. For large notecards, you can quickly run out of free memory, even if you overwrite each line as you read it.

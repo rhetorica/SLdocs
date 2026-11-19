@@ -4,7 +4,7 @@ import json, re, sys, pathlib
 BAD_TAGS = re.compile(r'<\s*(html|head|body|nav|style|script)\b', re.I)
 LEAK = re.compile(r"\{\{|\[\[|'''")
 ok = bad = 0
-for proj in sys.argv[1:] or ['lsl', 'corrade', 'rlv', 'rlva']:
+for proj in sys.argv[1:] or ['lsl', 'corrade', 'rlv', 'rlva', 'cross-rlv']:
     for f in sorted(pathlib.Path(proj, 'html').glob('*.html')):
         t = f.read_text(encoding='utf-8')
         errs = []

@@ -12,7 +12,7 @@
   "related": [
     "string",
     "key",
-    "FALSE",
+    "llListFindList",
     "TRUE",
     "llAvatarOnSitTarget",
     "llDetectedKey",
@@ -28,32 +28,44 @@
     {
       "type": "wiki",
       "ref": "NULL KEY",
-      "revision": "2015-01-23T23:05:18Z"
+      "revision": "2025-10-18T17:10:38Z"
     }
   ],
-  "generated": "2026-11-18",
+  "generated": "2026-11-19",
   "type": "string",
   "value": "\"00000000-0000-0000-0000-000000000000\""
 }
 -->
 <p>The string constant NULL_KEY has the value "00000000-0000-0000-0000-000000000000"</p>
 <p><b>NULL_KEY is a <a href="string.html">string</a>.</b> However it is only really useful as a <a href="key.html">key</a>.</p>
-<p>Despite fitting the syntax criteria to be a valid <a href="key.html">key</a>, when fed to a <a href="https://wiki.secondlife.com/wiki/Category:LSL_Conditional">Conditional</a> as a key it executes as <a href="FALSE.html">FALSE</a>.</p>
+<p>For <a href="https://wiki.secondlife.com/wiki/Category:LSL_Conditional">Conditional</a> tests, NULL_KEY evaluates to <b>TRUE</b> like other strings.</p>
+<p>For list search (like <a href="llListFindList.html">llListFindList</a>), NULL_KEY won't match null keys whose type is <b>key</b> without typecasting.</p>
 <h2>Syntax</h2>
 <pre><code class="language-lsl">string NULL_KEY = "00000000-0000-0000-0000-000000000000";</code></pre>
 <h2>Examples</h2>
-<pre><code class="language-lsl">integer isKey(key in) {
-    if(in) return 2;
-    return (in == NULL_KEY);
-}//returns 2 if it's a valid key, 1 if it's NULL_KEY</code></pre>
-<pre><code class="language-lsl">// NULL_KEY itself is evaluated as FALSE only when it is casted as a key.
-default {
-    state_entry() {
-        if (NULL_KEY) { llOwnerSay("NULL_KEY is TRUE");  }// Correct.
-        else          { llOwnerSay("NULL_KEY is FALSE"); }// Never.
-        
-        if ((key) NULL_KEY) { llOwnerSay("Casted NULL_KEY is TRUE");  }// Never.
-        else                { llOwnerSay("Casted NULL_KEY is FALSE"); }// Correct.
+<pre><code class="language-lsl">// Returns 2 for valid keys, 1 for NULL_KEY, 0 for invalid keys.
+integer isKey(key input)
+{
+    if (input) return 2;
+    return (input == NULL_KEY);
+}</code></pre>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        // NULL_KEY itself is evaluated as FALSE only when typecast to key.
+        if (NULL_KEY) { llOwnerSay("NULL_KEY is TRUE");  } // Correct.
+        else          { llOwnerSay("NULL_KEY is FALSE"); } // Never.
+
+        if ((key) NULL_KEY) { llOwnerSay("Casted NULL_KEY is TRUE");  } // Never.
+        else                { llOwnerSay("Casted NULL_KEY is FALSE"); } // Correct.
+
+        // NULL_KEY won't match keys in lists without typecasting.
+        // The following list contains a null key because avatars don't have creators:
+        list details = llGetObjectDetails(llGetOwner(), [OBJECT_CREATOR]);
+        integer index = llListFindList(details, [NULL_KEY]);
+        if (index &gt;= 0) { llOwnerSay("NULL_KEY was found in list"); } // Never.
+        else             { llOwnerSay("NULL_KEY was NOT found in list"); } // Correct.
     }
 }</code></pre>
 <h2>Notes</h2>

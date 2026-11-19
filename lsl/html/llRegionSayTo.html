@@ -14,6 +14,7 @@
     "integer",
     "key",
     "string",
+    "llMessageLinked",
     "PUBLIC_CHANNEL",
     "llOwnerSay",
     "listen",
@@ -29,10 +30,10 @@
     {
       "type": "wiki",
       "ref": "LlRegionSayTo",
-      "revision": "2023-08-30T22:55:39Z"
+      "revision": "2025-05-18T14:38:50Z"
     }
   ],
-  "generated": "2026-11-18",
+  "generated": "2026-11-19",
   "signature": "void llRegionSayTo( key target, integer channel, string msg );",
   "params": [
     {
@@ -69,7 +70,7 @@
 <dt><a href="string.html">string</a> <var>msg</var></dt>
 </dl>
 <h2>Caveats</h2>
-<ul><li>Text is spoken<sup>[1]</sup>, nor receive these text messages, with an exception for attachments as described below.</li><li>Text can be a maximum of 1024 bytes. This can convey 1024 ASCII-7 characters, or 512 UTF-8 characters such as á</li><li>A <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> cannot hear itself, to prevent problems with recursion.</li><li>Sending text on <var>DEBUG_CHANNEL</var> is not supported.</li><li>Text sent to an avatar's <a href="key.html">ID</a> on channel <a href="PUBLIC_CHANNEL.html">zero</a> will be sent to the receiver's viewer.</li><li>Text sent to an avatar's ID on non-zero channels can be heard<sup>[2]</sup> by any attachment on the avatar.</li><li>A quick series of messages sent by <a href="llRegionSayTo.html">llRegionSayTo</a> cannot be relied on to arrive at their destination in the same order as sent.</li><li>There is a per-destination throttle of 200 messages sent over 10 seconds on channel <a href="PUBLIC_CHANNEL.html">zero</a>.   Thereafter, there is also a per-sending-object throttle of 100 messages on channel zero over 300 seconds (5 minutes).  This throttle is relevant only after the first throttle is activated.  Messages sent on channels other than zero do not trigger the throttle but, once it is triggered, the block applies to <i>all</i> channels. The block is region-wide and applies to all objects with the same <a href="https://wiki.secondlife.com/wiki/Category:LSL_Owner">owner</a>. The block apparently lasts until the region is restarted.</li></ul>
+<ul><li>Text is spoken<sup>[1]</sup>, nor receive these text messages, with an exception for attachments as described below.</li><li><var>msg</var> can be a maximum of 1024 bytes. This can convey 1024 ASCII characters, or 256-512 multibyte UTF-8 characters such as <code>á</code> (2 bytes), <code>ℋ</code> (3 bytes) or <code>🧡</code> (4 bytes).</li><li>A <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> cannot hear itself, to prevent problems with recursion. Use <a href="llMessageLinked.html">llMessageLinked</a> instead for intra-prim messaging.</li><li>Sending text on <var>DEBUG_CHANNEL</var> is not supported.</li><li>Text sent to an avatar's <a href="key.html">ID</a> on channel <a href="PUBLIC_CHANNEL.html">zero</a> will be sent to the receiver's viewer.</li><li>Text sent to an avatar's ID on non-zero channels can be heard<sup>[2]</sup> by any attachment on the avatar.</li><li>A quick series of messages sent by <a href="llRegionSayTo.html">llRegionSayTo</a> cannot be relied on to arrive at their destination in the same order as sent.</li><li>There is a per-destination throttle of 200 messages sent over 10 seconds on channel <a href="PUBLIC_CHANNEL.html">zero</a>.   Thereafter, there is also a per-sending-object throttle of 100 messages on channel zero over 300 seconds (5 minutes).  This throttle is relevant only after the first throttle is activated.  Messages sent on channels other than zero do not trigger the throttle but, once it is triggered, the block applies to <i>all</i> channels. The block is region-wide and applies to all objects with the same <a href="https://wiki.secondlife.com/wiki/Category:LSL_Owner">owner</a>. The block apparently lasts until the region is restarted.</li></ul>
 <h2>Examples</h2>
 <pre><code class="language-lsl">default
 {

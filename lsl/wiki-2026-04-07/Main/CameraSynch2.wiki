@@ -1,4 +1,5 @@
-==CameraSynch2 v1.0.0==
+{{LSL Header|ml=*}}
+== CameraSynch2 v1.0.0 ==
 Synchronization of multiple avatar cameras.
 <br>
 This script initially needs to be dropped individually into numerous linked prims.
@@ -80,9 +81,11 @@ f_camDefault()
 }
 //----------------------------------
 default
-{   on_rez(integer start_param)
+{   
+    on_rez(integer start_param)
     {   llResetScript();
     }    
+
     state_entry()
     {   if (gPayloadPIN)    llSetRemoteScriptAccessPin(gPayloadPIN);
         llSitTarget(<0.2, 0.0, 0.5>, <0.0, 0.0, 0.0, 1.0>);                 
@@ -100,6 +103,7 @@ default
         if (gPayloadPIN)
             llListen(gChan, "", llGetOwner(), "update");        
     }
+
     listen(integer channel, string name, key id, string message)
     {   integer cc;
         integer c = cc = llGetNumberOfPrims();
@@ -112,6 +116,7 @@ default
         llSetText("CONTROLLER", <1.0, 1.0, 1.0>, 1.0); 
         llOwnerSay("OK: Script propogation completed.");
     }
+
     changed(integer change)
     {   if (change & CHANGED_LINK)
         {   gCamController = llAvatarOnSitTarget();
@@ -127,6 +132,7 @@ default
             }
         }
     }
+
     run_time_permissions(integer perm)
     {   if(perm & PERMISSION_TAKE_CONTROLS)        
         {   llTakeControls(0| CONTROL_LBUTTON,TRUE, TRUE); //work anywhere
@@ -145,6 +151,7 @@ default
         else //never
             llUnSit(gCamController);
     }
+
     timer()
     {   vector camPos = llGetCameraPos();
         rotation camRot = llGetCameraRot();
@@ -160,12 +167,15 @@ default
 }
 //=========================================================================
 state repeater
-{   on_rez(integer start_param)
+{   
+    on_rez(integer start_param)
     {   llResetScript();
     }
+
     state_entry()
     {   llSetTimerEvent(0.0);
     }
+
     changed(integer change)
     {   if (change & CHANGED_LINK)
         {   if (llGetLinkNumber() == 0)
@@ -176,6 +186,7 @@ state repeater
             }
         }
     }
+
     run_time_permissions(integer perms)
     {   if (perms & PERMISSION_CONTROL_CAMERA)
         {   llInstantMessage(llGetPermissionsKey(), 
@@ -194,6 +205,7 @@ state repeater
             llSetTimerEvent(gFrequency);
         }
     }
+
     timer()
     {   if (llGetPermissionsKey())
         {   string desc = llList2String(llGetObjectDetails(llGetLinkKey(LINK_ROOT), [OBJECT_DESC]),0); 
@@ -207,7 +219,7 @@ state repeater
             llSetCameraParams([
                 CAMERA_ACTIVE, 1 //1 is active, 0 is inactive
                 ,CAMERA_BEHINDNESS_ANGLE, 0.0 //(0 to 180) degrees
-//                    ,CAMERA_BEHINDNESS_LAG, 0.05 //(0 to 3) seconds
+              //,CAMERA_BEHINDNESS_LAG, 0.05 //(0 to 3) seconds
                 ,CAMERA_DISTANCE, 0.0 //(0.5 to 10) meters
                 ,CAMERA_FOCUS, pos + llRot2Fwd(rot) //Region-relative
                 ,CAMERA_FOCUS_LAG, 0.05 //(0 to 3) seconds

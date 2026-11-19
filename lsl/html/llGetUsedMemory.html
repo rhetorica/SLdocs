@@ -22,10 +22,10 @@
     {
       "type": "wiki",
       "ref": "LlGetUsedMemory",
-      "revision": "2023-10-09T20:40:30Z"
+      "revision": "2026-02-18T02:52:24Z"
     }
   ],
-  "generated": "2026-11-18",
+  "generated": "2026-11-19",
   "signature": "integer llGetUsedMemory();",
   "params": [],
   "return_type": "integer",
@@ -40,9 +40,10 @@
 <h2>Return value</h2>
 <p>Returns an <a href="integer.html">integer</a> of the number of bytes of memory currently in use by the script.</p>
 <h2>Specification</h2>
-<p>This function's behavior is dependent upon the VM the script is using. Mono is the new VM, LSO is the old VM. The big difference between between Mono and LSO is that Mono scripts run faster and can utilize four times more memory.</p>
+<p>This function's behavior is dependent upon the VM the script is using. Mono is the new VM, LSO is the old VM. The big difference between Mono and LSO is that Mono scripts run faster and can utilize four times more memory.</p>
 <h4>Mono</h4>
-<p>In Mono the value returned is the amount of memory currently in use by the script.</p>
+<p>In Mono the value returned is the amount of memory currently in use by the script. This is achieved by searching the script's stack and counting all reachable resources. In terms of garbage collection, memory that hasn't been GC'd doesn't count against the script's memory limit when it's no longer reachable.<sup>[1]</sup></p>
+<p>The reason why Mono/<a href="https://wiki.secondlife.com/wiki/SLua_Alpha">SLua</a> implements its memory limits this way is because there's a single VM/GC governing their scripts, and you don't want to "stop the world" to run the garbage collector just to see if you can get a single script back under its limit.</p>
 <h4>LSO</h4>
 <p>LSO scripts always use 16KiB of memory.</p>
 <h2>Caveats</h2>
@@ -59,3 +60,7 @@ llOwnerSay((string)used_memory + " bytes of memory currently used.");</code></pr
 <h2>Deep notes</h2>
 <h3>History</h3>
 <p>Date of Release  <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/11#11.06.17.233176"> 17/06/2011 </a></p>
+<h2>Footnotes</h2>
+<ol>
+<li>Explanation given by Harold Linden in the official Discord server.</li>
+</ol>

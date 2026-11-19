@@ -30,10 +30,10 @@
     {
       "type": "wiki",
       "ref": "LlLinksetDataFindKeys",
-      "revision": "2024-02-16T08:42:50Z"
+      "revision": "2026-03-01T02:10:17Z"
     }
   ],
-  "generated": "2026-11-18",
+  "generated": "2026-11-19",
   "signature": "list llLinksetDataFindKeys( string pattern, integer start, integer count );",
   "params": [
     {
@@ -75,6 +75,9 @@
 <p>Returns a <a href="list.html">list</a> of the keys in the datastore.</p>
 <h2>Specification</h2>
 <p><var>pattern</var> is a <a href="https://en.wikipedia.org/wiki/Regular_expression">Regular expression</a>.</p>
+<h2>Caveats</h2>
+<ul><li>The maximum length for <var>pattern</var> seems to be 800 characters.</li><li>There seems to be a timing restriction. If the time limit is exceeded, the function fails silently.
+<ul><li>Returns an empty list and the script continues execution.</li></ul></li></ul>
 <h2>Examples</h2>
 <p>When <var>pattern</var> matches multiple keys, <var>start</var> can be used to skip over some of the first matches.</p>
 <pre><code class="language-lsl">default
@@ -102,6 +105,11 @@
         llOwnerSay(llList2CSV(keys)); // ThingB_data, ThingC_data
     }
 }</code></pre>
+<p>The following regular expression code can be used to find UUID keys. (Such as those use to identify user UUID)</p>
+<pre><code class="language-lsl">        list keysFound = llLinksetDataFindKeys("(?i)^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$",  0, 0);</code></pre>
+<p>The following code can also be used to find UUID keys in LinksetData memory.</p>
+<pre><code class="language-lsl">        list keysFound = llLinksetDataFindKeys("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",  0, 0);</code></pre>
+<p><i>Warning: Keep track of how many UUIDs will be returned, as too many can overwhelm script memory and cause a stack-heap crash.</i></p>
 <p>The script below uses llLinksetDataFindKeys for blacklist management.</p>
 <pre><code class="language-lsl">integer gDialogChannel;
 integer gDialogHandle;

@@ -115,9 +115,8 @@ default
     {
         integer face = 4;
         string imageURL =
-          "http://upload.wikimedia.org/wikipedia/commons/7/70/Rotating_earth_(small).gif";
-        
-string dataURI = "data:text/html,&lt;object data='" + imageURL + "'>&lt;/object>";</span>
+          "https://commons.wikimedia.org/wiki/File:Rotating_earth_(large)_transparent.gif";
+        string dataURI = "data:text/html,<object data='" + imageURL + "'></object>";
         llSetPrimMediaParams(face,
             [PRIM_MEDIA_CURRENT_URL, dataURI,
              PRIM_MEDIA_WIDTH_PIXELS, 256,
@@ -126,204 +125,203 @@ string dataURI = "data:text/html,&lt;object data='" + imageURL + "'>&lt;/object>
 }</syntaxhighlight>
 
 '''Comments:'''
-* If attempting to display YouTube video full-frame, see [https://blogs.secondlife.com/community/community/tnt/blog/2010/03/16/viewer-2-tip-shared-media-show-youtube-on-a-full-prims-face this discussion].
-* For images, you can also use <tt>&lt;image src= ></tt> like this:
-string dataURI="data:text/html,<img src='" + imageURL + "'>";
+* If attempting to display YouTube video full-frame, see [https://blogs.secondlife.com/community/community/tnt/blog/2010/03/16/viewer-2-tip-shared-media-show-youtube-on-a-full-prims-face this discussion]{{dead link|2024-04-29 Searched as deep as I could but didn't find it — Gwyn}}.
+* For images, you can also use <syntaxhighlight lang="html" inline><image src= ></syntaxhighlight> like this: <syntaxhighlight lang="lsl2" inline>string dataURI="data:text/html,<img src='" + imageURL + "'>";</syntaxhighlight>
+* Note: The original Wikimedia Commons image given in the code as an example has been deprecated and was replaced by the closest-looking one; if you try this code in-world, it will show up differently than the animated image to the right. — [[User:Gwyneth Llewelyn|Gwyneth Llewelyn]] ([[User talk:Gwyneth Llewelyn|talk]]) 04:51, 29 April 2024 (PDT)
 
 ===Display a background image, tiled===
 
 ====Method #1 — using CSS in a style element in <head>====
 [[Image:MoaP-example-bgTiled.png‎|thumb|Tiled background image]]
-<tt>
- default
- {
-     state_entry()
-     {
-         integer face = 4;
-         string imageURL =
-             "http://www.google.com/intl/en_ALL/images/logo.gif";
-         string dataURI = "data:text/html,&lt;head>"
-             + "<span style="background-color:#F8F8C8">&lt;style type='text/css'>body{background-image:url(\"</span>"
-             + <span style="background-color:#F8F8C8">imageURL + "\");}&lt;/style></span>&lt;/head>&lt;body>Hello World&lt;/body>";
-         llSetPrimMediaParams(face,
-                 [PRIM_MEDIA_CURRENT_URL, dataURI]);
-     }
- } </tt>
+<syntaxhighlight lang="lsl2" line highlight="9-10">
+default
+{
+    state_entry()
+    {
+        integer face = 4;
+        string imageURL =
+            "https://www.google.com/intl/en_ALL/images/logo.gif";
+        string dataURI = "data:text/html,<head>"
+            + "<style type='text/css'>body{background-image:url(\""
+            + imageURL + "\");}</style></head><body>Hello World</body>";
+        llSetPrimMediaParams(face,
+                [PRIM_MEDIA_CURRENT_URL, dataURI]);
+    }
+}</syntaxhighlight>
 
-====Method #2  — using background attribute in &lt;body>====
+====Method #2  — using background attribute in <body>====
 
-<tt>
- default
- {
-     state_entry()
-     {
-         integer face = 4;
-         string imageURL = "http://www.google.com/intl/en_ALL/images/logo.gif";
-         string dataURI = "<span style="background-color:#F8F8C8">data:text/html,&lt;body background='" + imageURL + "'></span>"
-             + "<span style="background-color:#F8F8C8">Hello World</span>"
-             + "<span style="background-color:#F8F8C8">&lt;/body></span>";
-         llSetPrimMediaParams(face,
-                 [PRIM_MEDIA_CURRENT_URL, dataURI]);
-     }
- } </tt>
+<syntaxhighlight lang="lsl2" line highlight="7-9">
+default
+{
+    state_entry()
+    {
+        integer face = 4;
+        string imageURL = "https://www.google.com/intl/en_ALL/images/logo.gif";
+        string dataURI = "data:text/html,<body background='" + imageURL + "'>"
+            + "Hello World"
+            + "</body>";
+        llSetPrimMediaParams(face,
+                [PRIM_MEDIA_CURRENT_URL, dataURI]);
+    }
+}</syntaxhighlight>
 
 ====Method #3 — using style attribute in <body>====
 
-<tt>
- default
- {
-     state_entry()
-     {
-         integer face = 4;
-         string imageURL = "http://www.google.com/intl/en_ALL/images/logo.gif";
-         string dataURI = "<span style="background-color:#F8F8C8">data:text/html,&lt;body style='background-image:url(\"" + imageURL + "\")'></span>"
-             + "<span style="background-color:#F8F8C8">Hello World</span>"
-             + "<span style="background-color:#F8F8C8">&lt;/body></span>";
-         llSetPrimMediaParams(face,
-                 [PRIM_MEDIA_CURRENT_URL, dataURI]);
-     }
- } </tt>
+<syntaxhighlight lang="lsl2" line highlight="7-9">
+default
+{
+    state_entry()
+    {
+        integer face = 4;
+        string imageURL = "https://www.google.com/intl/en_ALL/images/logo.gif";
+        string dataURI = "data:text/html,<body style='background-image:url(\"" + imageURL + "\")'>"
+            + "Hello World"
+            + "</body>";
+        llSetPrimMediaParams(face,
+                [PRIM_MEDIA_CURRENT_URL, dataURI]);
+    }
+}</syntaxhighlight>
 
-===Text colors — using &lt;font> element===
+===Text colors — using <font> element===
 [[Image:MoaP-example-font-color.png‎|thumb|Font color]]
-<tt>
- default
- {
-     state_entry()
-     {
-         integer face = 4;
-         string message = "<span style="background-color:#F8F8C8">&lt;font color='Red'>Hello World&lt;/font></span>";
-         llSetPrimMediaParams(face,
-                 [<span style="background-color:#F8F8C8">PRIM_MEDIA_CURRENT_URL, "data:text/html," + message</span>]);
-     }
- }  </tt>
+<syntaxhighlight lang="lsl2" line highlight="6,8">
+default
+{
+    state_entry()
+    {
+        integer face = 4;
+        string message = "<font color='Red'>Hello World</font>";
+        llSetPrimMediaParams(face,
+                [PRIM_MEDIA_CURRENT_URL, "data:text/html," + message]);
+    }
+}</syntaxhighlight>
 
-Comments:
+'''Comments:'''
 * You can also specify color and other CSS rules in a style attribute in another element. For example, you can replace message in the example above with:
-
- string message = "&lt;h2 style='color:#FF0000'>Hello World&lt;/h2>";
+:<syntaxhighlight lang="lsl2" inline>string message = "<h2 style='color:#FF0000'>Hello World</h2>";</syntaxhighlight>
 
 ===Link to external CSS file (forms example)===
 [[Image:MoaP-example-externalCSS.png‎|thumb|External CSS file]]
-<tt>
- default
- {
-     state_entry()
-     {
-         integer face = 4;
-         <span style="background-color:#F8F8C8">string externalCSS =</span>
-             <span style="background-color:#F8F8C8">"http://www.google.com/css/modules/buttons/g-button-chocobo.css";</span>
- 
-         string dataURI = "data:text/html,&lt;head><span style="background-color:#F8F8C8">&lt;link href='</span>" +
-                 <span style="background-color:#F8F8C8">externalCSS + "' rel='stylesheet' type='text/css' /></span>&lt;/head>" +
-                 "&lt;form>&lt;input type='button' value='Click Me' class='g-button' />&lt;/form>";
- 
-         llSetPrimMediaParams(face,
-                 [PRIM_MEDIA_CURRENT_URL, dataURI]);
-     }
- }  </tt>
+<syntaxhighlight lang="lsl2" line highlight="6-7,10>
+default
+{
+    state_entry()
+    {
+        integer face = 4;
+        string externalCSS =
+            "https://www.google.com/css/modules/buttons/g-button-chocobo.css";
 
-Comments:
+        string dataURI = "data:text/html,<head><link href='</span>" +
+                externalCSS + "' rel='stylesheet' type='text/css' /></head>" +
+                "<form><input type='button' value='Click Me' class='g-button' /></form>";
+
+        llSetPrimMediaParams(face,
+                [PRIM_MEDIA_CURRENT_URL, dataURI]);
+    }
+}</syntaxhighlight>
+
+'''Comments:'''
 * This is one way to work around the 1024-byte limitation of data URIs. The external CSS can be as large as the browser permits. Also see the examples below for putting JavaScript in an external file.
-* The tag <tt>&lt;head></tt> and the attribute <tt>type='text/css'</tt> may be omitted to make the data URI a few bytes shorter.
+* The tag <syntaxhighlight lang="html" inline><head></syntaxhighlight> and the attribute <syntaxhighlight lang="html" inline>type='text/css'</syntaxhighlight> may be omitted to make the data URI a few bytes shorter.
 
 ===Calling external JavaScript functions (JQuery example)===
 [[Image:MoaP-example-JQuery.gif‎|thumb|Calling external JQuery]]
-<tt>
- integer face = 4;
- string externalJavascript =
-     "http://ajax.googleapis.com/ajax/libs/jquery/1.4/jquery.min.js";
- default
- {
-     state_entry()
-     {
-         string dataURI = "data:text/html," +
-             "&lt;head><span style="background-color:#F8F8C8">&lt;script src='" + externalJavascript + "'>&lt;/script></span>&lt;/head>" +
-             "&lt;button>Toggle&lt;/button>" +
-             "&lt;p>Hello&lt;br />World&lt;/p>" +
-             "<span style="background-color:#F8F8C8">&lt;script>$('button').click(function () </span>" +
-             "<span style="background-color:#F8F8C8">{$('p').slideToggle('slow');});&lt;/script></span>";
+<syntaxhighlight lang="lsl2" line highlight="9,12-13">
+integer face = 4;
+string externalJavascript =
+    "https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js";
+default
+{
+    state_entry()
+    {
+        string dataURI = "data: text/html," +
+            "<head><script src='" + externalJavascript + "'></script></head>" +
+            "<button>Toggle</button>" +
+            "<p>Hello<br />World</p>" +
+            "<script>$('button').click(function () " +
+            "{$('p').slideToggle('slow');});</script>";
  
-         llSetPrimMediaParams(face,
-             [PRIM_MEDIA_CURRENT_URL, dataURI]);
-     }
- } </tt>
+        llSetPrimMediaParams(face,
+            [PRIM_MEDIA_CURRENT_URL, dataURI]);
+    }
+}</syntaxhighlight>
 
-Comments:
-* This is a technique for working around the 1024-byte limit for data URIs. When you can't fit all the JavaScript you need into one data URI, just move some JavaScript functions into an external file and give the browser a data URI that references the external file with a URL. In this example above, the JavaScript for [http://jquery.com/ JQuery] lives in an external file on Google's servers. You just need enough bytes left over in the data URI to put a JavaScript function call with its parameters inside a <tt>&lt;script></tt> element.
+'''Comments:'''
+* This is a technique for working around the 1024-byte limit for data URIs. When you can't fit all the JavaScript you need into one data URI, just move some JavaScript functions into an external file and give the browser a data URI that references the external file with a URL. In this example above, the JavaScript for [https://jquery.com/ JQuery] lives in an external file on Google's servers. You just need enough bytes left over in the data URI to put a JavaScript function call with its parameters inside a <syntaxhighlight lang="html" inline><script></syntaxhighlight> element.
 * A data URI can be used as a springboard to generate arbitrary complex web pages by making use of these elements:
-** a reference to external CSS with <tt>&lt;link href= </tt>, 
-** a reference to external JavaScript with <tt>&lt;script src=</tt>, and
-** a function call with parameters to the external JavaScript using <tt>&lt;script>someFunction(args);&lt;/script></tt>. (In the JQuery example above, the name of the external function is <tt>"$"</tt>.)
+** a reference to external CSS with <syntaxhighlight lang="html" inline><link href=</syntaxhighlight>, 
+** a reference to external JavaScript with <syntaxhighlight lang="html" inline><script src=</syntaxhighlight>, and
+** a function call with parameters to the external JavaScript using <syntaxhighlight lang="html" inline><script>someFunction(args);</script></syntaxhighlight>. (In the JQuery example above, the name of the external function is <code>"$"</code>.)
 * See the next two examples for variations of this same technique.
 
 ===Self-served HTML and JavaScript===
-====Example #1 — using &lt;script src= and .innerHTML= ====
+====Example #1 — using <code>script src=</code> and <code>.innerHTML=</code> ====
 [[Image:MoaP-example-refresh-clock.gif‎|thumb|Self-served auto-refreshed pages]]
-<tt>
- integer face = 4;
- string myURL;
- 
- // This can be up to 2KBytes after %-hex-escaping:
- <span style="background-color:#F8F8C8">string servedPage =</span> "
- function checklength(i){if (i<10) {i='0'+i;} return i;}      
- <span style="background-color:#F8F8C8">function clock()</span>{ 
-  var now = new Date();  
-  var hours = checklength(now.getHours());  
-  var minutes = checklength(now.getMinutes());  
-  var seconds = checklength(now.getSeconds());  
-  var format = 1; //0=24 hour format, 1=12 hour format   
-  var time;  
-  if (format == 1) { 
-   if (hours >= 12) {  
-    if (hours ==12 ) { hours = 12;
-    } else { hours = hours-12; } 
-    time=hours+':'+minutes+':'+seconds+' PM';   
-   } else if(hours < 12) { 
-    if (hours ==0) {hours=12;}   
-    time=hours+':'+minutes+':'+seconds+' AM';   
-   }   
-  }  
-  if (format == 0) {time= hours+':'+minutes+':'+seconds;}   
-  <span style="background-color:#F8F8C8">document.getElementById('clock').innerHTML=time;</span>
-  setTimeout('clock();', 500); 
- } "; // yes, that's one long string.
- 
- displayPage()
- {
-     string dataURI = "data:text/html,<span style="background-color:#F8F8C8">&lt;script src='</span>" +
-         <span style="background-color:#F8F8C8">myURL + "'>&lt;/script></span>" +
-         "<span style="background-color:#F8F8C8">&lt;div id='clock'>&lt;script>clock();&lt;/script>&lt;/div></span>";
-     llSetPrimMediaParams(face, [PRIM_MEDIA_CURRENT_URL, dataURI]);
- }
- 
- default
- {
-     state_entry()
-     {
-         llRequestURL();
-     }
- 
-     http_request(key id, string method, string body)
-     {
-         if (method == URL_REQUEST_GRANTED) {
-             <span style="background-color:#F8F8C8">myURL = body;</span>
-             displayPage();
-         } else if (method == "GET") {
-             <span style="background-color:#F8F8C8">llHTTPResponse(id, 200, servedPage);</span>
-         }
-     }
- } </tt>
+<syntaxhighlight lang="lsl2" line highlight="5,7,25,31-33,47,50">
+integer face = 4;
+string myURL;
 
-Comments:
-* This is a technique for trading the 1024-byte limit of data URIs for the 2048-byte-per-page limit that the script can serve itself. As in the previous example, when you can't fit all the JavaScript into one data URI, just move the JavaScript into an external file and reference the file with <tt>&lt;script src=URL>&lt;/script></tt>. When the URL refers to the script's own HTTP-in URL, then the page served can contain up to 2K bytes, so you get at least that many bytes plus whatever logic you can fit into the rest of the data URI. If you move that JavaScript to an external web server, the size of the external JavaScript file can be as large as the client web browser can render.
+// This can be up to 2KBytes after %-hex-escaping:
+string servedPage = "
+function checklength(i){if (i<10) {i='0'+i;} return i;}      
+function clock(){ 
+ var now = new Date();  
+ var hours = checklength(now.getHours());  
+ var minutes = checklength(now.getMinutes());  
+ var seconds = checklength(now.getSeconds());  
+ var format = 1; //0=24 hour format, 1=12 hour format   
+ var time;  
+ if (format == 1) { 
+  if (hours >= 12) {  
+   if (hours ==12 ) { hours = 12;
+   } else { hours = hours-12; } 
+   time=hours+':'+minutes+':'+seconds+' PM';   
+  } else if(hours < 12) { 
+   if (hours ==0) {hours=12;}   
+   time=hours+':'+minutes+':'+seconds+' AM';   
+  }   
+ }  
+ if (format == 0) {time= hours+':'+minutes+':'+seconds;}   
+ document.getElementById('clock').innerHTML=time;
+ setTimeout('clock();', 500); 
+} "; // yes, that's one long string.
+
+displayPage()
+{
+    string dataURI = "data: text/html,<script src='" +
+        myURL + "'></script>" +
+        "<div id='clock'><script>clock()</script></div>";
+    llSetPrimMediaParams(face, [PRIM_MEDIA_CURRENT_URL, dataURI]);
+}
+
+default
+{
+    state_entry()
+    {
+        llRequestURL();
+    }
+ 
+    http_request(key id, string method, string body)
+    {
+        if (method == URL_REQUEST_GRANTED) {
+            myURL = body;
+            displayPage();
+        } else if (method == "GET") {
+            llHTTPResponse(id, 200, servedPage);
+        }
+    }
+} </syntaxhighlight>
+
+'''Comments:'''
+* This is a technique for trading the 1024-byte limit of data URIs for the 2048-byte-per-page limit that the script can serve itself. As in the previous example, when you can't fit all the JavaScript into one data URI, just move the JavaScript into an external file and reference the file with <syntaxhighlight lang="HTML" inline><script src=URL></script></syntaxhighlight>. When the URL refers to the script's own HTTP-in URL, then the page served can contain up to 2K bytes, so you get at least that many bytes plus whatever logic you can fit into the rest of the data URI. If you move that JavaScript to an external web server, the size of the external JavaScript file can be as large as the client web browser can render.
 * Your script can serve an arbitrary number of different pages through one HTTP-in URL by appending a path or parameter to the URL.
-* This works by assigning a string containing HTML to the <tt>.innerHTML</tt> contents of the <tt>&lt;div></tt> element with id "clock". This achieves something similar to the Ajax-like [http://talirosca.wikidot.com/bootstrapping-html-on-a-prim technique published by Tali Rosca] and mentioned [http://wiki.secondlife.com/wiki/User:Kelly_Linden/lsl_hacks#DHTML_.2F_Javascript_.28Tali_Rosca.29 here]. In those techniques, a string is constructed containing an <tt>&lt;a href=</tt> tag and an <tt>href=</tt> that points to the script's HTTP-in URL. That string then replaces the <tt>&lt;body></tt> element using:
- <tt>document.getElementsByTagName('body')[0].innerHTML = <i>new-content</i></tt>
+* This works by assigning a string containing HTML to the <code>.innerHTML</code> contents of the <syntaxhighlight lang="HTML" inline><div></syntaxhighlight> element with id "clock". This achieves something similar to the Ajax-like [https://tali.appspot.com/oldhtml/scripting/scripts/bootstrapping.html technique published by Tali Rosca] and mentioned [http://wiki.secondlife.com/wiki/User:Kelly_Linden/lsl_hacks#DHTML_.2F_Javascript_.28Tali_Rosca.29 here]. In those techniques, a string is constructed containing an <syntaxhighlight lang="HTML" inline><a href=</syntaxhighlight> tag and an <syntaxhighlight lang="HTML" inline>href=</syntaxhighlight> that points to the script's HTTP-in URL. That string then replaces the <syntaxhighlight lang="HTML" inline><body></syntaxhighlight> element using:
+:<syntaxhighlight lang="JavaScript" inline>document.getElementsByTagName('body')[0].innerHTML = </syntaxhighlight><code><i>new-content</i></code>
 
-====Example #2 — using <body onload= (lag graph example)====
+====Example #2 — using <code><body onload=</code> (lag graph example)====
 [[Image:MoaP-example-laggraph.gif‎|thumb|Refreshed pages]]
-<tt>
+<syntaxhighlight lang="lsl2" line highlight="40,41">
  integer face = 4;
  string jsURL; // where to fetch external JavaScript
  list numbers;
@@ -336,11 +334,11 @@ Comments:
  {
      return
          "function bar(widthPct,heightPix) {" +
-         " document.writeln(\"&lt;hr style='padding:0;margin:0;" +
+         " document.writeln(\"<hr style='padding:0;margin:0;" +
          "  margin-top:-1px;text-align:left;align:left;border=0;" +
          "  width:\"+widthPct+\"%;height:\"+heightPix+\"px;" +
          "  background-color:#c22;color:#c22;'>\");}" +
-         " function graphBars(arr){for(var i=0;i&lt;arr.length;++i)" +
+         " function graphBars(arr){for(var i=0;i<arr.length;++i)" +
          "  {bar(arr[i],18);}}";
  }
  
@@ -362,9 +360,9 @@ Comments:
  
          // The dataURI loads external JavaScript functions and calls one with parameters:
  
-         string dataURI = "data:text/html," +
-             "<span style="background-color:#F8F8C8">&lt;head>&lt;script src='" + jsURL + "'>&lt;/script>&lt;/head></span>" +
-             "<span style="background-color:#F8F8C8">&lt;body onload=\"graphBars([" + llList2CSV(numbers) + "]);\">&lt;/body></span>";
+         string dataURI = "data: text/html," +
+             "<head><script src='" + jsURL + "'></script></head></span>" +
+             "<body onload=\"graphBars([" + llList2CSV(numbers) + "]);\"></body></span>";
  
          llSetPrimMediaParams(face, [PRIM_MEDIA_CURRENT_URL, dataURI, PRIM_MEDIA_AUTO_PLAY, TRUE]);
      }
@@ -378,12 +376,12 @@ Comments:
              llHTTPResponse(id, 200, externalJavascript());
          }
      }
- } </tt>
+ } </syntaxhighlight>
 
-Comments:
-* Like the previous example, this is another variation of how to structure a data URI to serve as a springboard for arbitrarily large pages. In this example, the data URI first uses a <tt>&lt;script src=...></tt> tag to read a file of external JavaScript functions in the <tt>&lt;head></tt> element, and then the <tt>onload=</tt> attribute in <tt>&lt;body></tt> triggers a call to one of the functions which executes a loop creating a bunch of <tt>&lt;hr></tt> elements that form the bar chart. The size of HTML generated by the JavaScript can be as large as the browser permits.
-* In this example, <tt>jsURL</tt> is set to the script's own HTTP-in URL so that the example can be self-contained, but you can point <tt>jsURL</tt> to an external URL as well. If served by an external server, the JavaScript read in <tt>&lt;head></tt> can be as large as the browser permits.
-* <tt>&lt;head>&lt;/head></tt> can be omitted in the data URI surrounding the <tt>&lt;script src=</tt> tag.
+'''Comments:'''
+* Like the previous example, this is another variation of how to structure a data URI to serve as a springboard for arbitrarily large pages. In this example, the data URI first uses a <syntaxhighlight lang="html" inline><script src=...></syntaxhighlight> tag to read a file of external JavaScript functions in the <syntaxhighlight lang="html" inline><head></syntaxhighlight> element, and then the <syntaxhighlight lang="html" inline>onload=</syntaxhighlight> attribute in <syntaxhighlight lang="html" inline><body></syntaxhighlight> triggers a call to one of the functions which executes a loop creating a bunch of <syntaxhighlight lang="html" inline><hr></syntaxhighlight> elements that form the bar chart. The size of HTML generated by the JavaScript can be as large as the browser permits.
+* In this example, <code>jsURL</code> is set to the script's own HTTP-in URL so that the example can be self-contained, but you can point <code>jsURL</code> to an external URL as well. If served by an external server, the JavaScript read in <syntaxhighlight lang="html" inline><head></syntaxhighlight> can be as large as the browser permits.
+* <syntaxhighlight lang="html" inline><head></head></syntaxhighlight> can be omitted in the data URI surrounding the <syntaxhighlight lang="html" inline><script src=</syntaxhighlight> tag.
 
 ===Reverse Ajax - Long-polling the HTTP-in server, chat logger example===
 [[Image:MoaP-example-Long-polling-httpin.gif|thumb|300px|Long-polling HTTP-in]]
@@ -623,28 +621,28 @@ Comments:
  }
 </tt>
 
-Comments:
+'''Comments:'''
 <ol start="1">
-<li>This "[http://en.wikipedia.org/wiki/Push_technology server-push]" technique using long-polling gives an LSL script the ability to modify the web page displayed on a prim. The Javascript side always keeps an HTTP GET open to the prim's HTTP-in URL, and the LSL side responds whenever it wants to with a response consisting of strings of Javascript to be executed by the web browser. For example, this LSL code causes an alert box to pop up on the web page:
-: <code>sendMessage( "alert()" );</code></li>
-<li>In the LSL listing above, <span style="background-color:#F8F8C8">the yellow highlighting</span> shows the most important parts of the HTTP long-polling mechanism. The <span style="background-color:#E0FDE0">green highlighting</span> shows the message buffering on top of that. The <span style="background-color:#E8E8FF">blue highlighting</span> is the application code that uses long-polling. To use long-polling for a different application, replace the blue parts. The rest is glue.</li>
-<li>To avoid some subtle WebKit problems when dynamically appending or replacing the first-level child nodes in &lt;head> or &lt;body>, we've made two special &lt;div> elements on the bootstrap HTML page. The first surrounds the script#sc element that we replace for each GET. The second is at the end of &lt;body> as a convenient place for the application to insert new content that would otherwise go in &lt;body>.</li>
+<li>This "{{Wikipedia|Push technology|server-push}}" technique using long-polling gives an LSL script the ability to modify the web page displayed on a prim. The Javascript side always keeps an HTTP GET open to the prim's HTTP-in URL, and the LSL side responds whenever it wants to with a response consisting of strings of Javascript to be executed by the web browser. For example, this LSL code causes an alert box to pop up on the web page:
+: <syntaxhighlight lang="lsl2" inline>sendMessage( "alert()" );</syntaxhighlight></li>
+<li>In the LSL listing above, <span style="background-color:#F8F8C8">the yellow highlighting</span> shows the most important parts of the HTTP long-polling mechanism. The <span style="background-color:#E0FDE0">green highlighting</span> shows the message buffering on top of that. The <span style="background-color:#E8E8FF">blue highlighting</span> is the application code that uses long-polling. To use long-polling for a different application, replace the blue parts. The rest is glue.<ref>Unfortunately, at the time of editing/cleaning up the WikiText on this fantastic tutorial, I couldn't figure out a neat way of having three separate colours as highlights on the code. I've placed a request on the MediaWiki talk page for <code><syntaxhighlight></code>, but I'm unsure if whatever tricks they suggest will work on the SL Wiki. So, for the time being, this example will remain untouched, as originally written by {{mention|Becky Pippen|p=}} — [[User:Gwyneth Llewelyn|Gwyneth Llewelyn]]</ref></li>
+<li>To avoid some subtle WebKit<ref>It might be the case that the SL Viewer is now based on the Chromium Embedded Framework instead, so Becky's references might not apply any longer. — [[User:Gwyneth Llewelyn|Gwyneth Llewelyn]]</ref> problems when dynamically appending or replacing the first-level child nodes in <syntaxhighlight lang="html" inline><head></syntaxhighlight> or <syntaxhighlight lang="html" inline><body></syntaxhighlight>, we've made two special <syntaxhighlight lang="html" inline><div></syntaxhighlight> elements on the bootstrap HTML page. The first surrounds the <code>script#sc</code> element that we replace for each GET. The second is at the end of <syntaxhighlight lang="html" inline><body></syntaxhighlight> as a convenient place for the application to insert new content that would otherwise go in <syntaxhighlight lang="html" inline><body></syntaxhighlight>.</li>
 <li>To make sure that there is nearly always a valid GET request open, the Javascript side starts a new GET after receiving a response, or just before the last unanswered GET times out.</li>
 <li>There are two timeouts hard-coded in the bootstrap data URI:
 <ol style="list-style-type:lower-roman"><li>The "20000" is the timeout (20 seconds) for when an open GET expires, and should be set to a little less than the minimum of the WebKit outgoing GET request timeout, and the SL-LSL incoming GET timeout. This ensures that GETs are nearly continuous, and the LSL side can always respond to the most recent GET request. [[LlHTTPResponse|This page]] says the timeout on the LSL side is 25 seconds.</li>
 <li>The "500" is a throttle that sets an upper limit to how fast the Javascript re-polls HTTP-in to prevent hammering the simulator. It's a half-second delay after receiving a GET response before starting a new GET.</li></ol>
-<li> If there's a little gap between two GETs, or if two overlap a little, the sendMessage() message buffering will compensate by queuing up messages to be sent when the next GET arrives. If there are multiple messages in the queue when a GET arrives, the LSL side will concatenate as many messages as possible and send them together.
+<li> If there's a little gap between two GETs, or if two overlap a little, the <syntaxhighlight lang="lsl2" inline>sendMessage()</syntaxhighlight> message buffering will compensate by queuing up messages to be sent when the next GET arrives. If there are multiple messages in the queue when a GET arrives, the LSL side will concatenate as many messages as possible and send them together.
 </li>
-<li>On the Javascript side, the GET is not triggered until the <tt>&lt;script></tt> element is attached to its parent node with .appendChild() or .replaceChild().</li>
-<li>The bootstrap Javascript above in setDataURI() had to be compressed somewhat to fit into the 1024-byte data URI limit. Here's an expanded listing for reference with more descriptive names:</li>
-<tt>
- &lt;!DOCTYPE HTML>
- &lt;html>
-   &lt;body>
-     &lt;div>
-       &lt;script id='script'> &lt;/script>
-     &lt;/div>
-     &lt;script>
+<li>On the Javascript side, the GET is not triggered until the <syntaxhighlight lang="html" inline><script></syntaxhighlight> element is attached to its parent node with <code>.appendChild()</code> or <code>.replaceChild()</code>.</li>
+<li>The bootstrap Javascript above in <syntaxhighlight lang="lsl2" inline>setDataURI()</syntaxhighlight> had to be compressed somewhat to fit into the 1024-byte data URI limit. Here's an expanded listing for reference with more descriptive names:</li>
+:<syntaxhighlight lang="html">
+<!DOCTYPE HTML>
+<html>
+   <body>
+     <div>
+       <script id='script'> </script>
+     </div>
+     <script>
        var poll=function(){
          var script=document.getElementById('script'),
          timeoutId,
@@ -659,7 +657,7 @@ Comments:
              script.parentNode.replaceChild(newScript,script);  // this triggers the GET
              script=newScript;},
  
-           end:function() {
+           end: function() {
              clearTimeout(timeoutId);
              timeoutId=null;
              script.onload=null;
@@ -667,66 +665,68 @@ Comments:
            },
          };
        }();
-     &lt;/script>
-     &lt;button id='btn'onclick=poll.beg()>Start&lt;button>
-     &lt;div id='dv'> &lt;/div>
-   &lt;/body>
- &lt;/html>
-</tt>
+     </script>
+     <button id='btn' onclick=poll.beg()>Start<button>
+     <div id='dv'> </div>
+   </body>
+</html>
+</syntaxhighlight>
 </ol>
 
 ===Make TinyURLs by script===
-<tt>
- string myTinyURL;
- 
- default
- {
-     state_entry()
-     {
-         llRequestURL();
-     }
- 
-     http_request(key id, string method, string body)
-     {
-         if (method == URL_REQUEST_GRANTED) {
-             // Send our full URL to tinyurl.com for conversion
-             // The answer will come back in http_response()
-             <span style="background-color:#F8F8C8">llHTTPRequest("http://tinyurl.com/api-create.php?url=" + body, [], "");</span>
-         } else if (method == "GET") {
-             llHTTPResponse(id, 200, "Hello Real World from the Virtual World");
-         }
-     }
- 
-     http_response(key req, integer stat, list met, string body)
-     {
-         <span style="background-color:#F8F8C8">myTinyURL = body;</span>
-         llOwnerSay("My HTTP-in TinyURL is: " + myTinyURL + " , Click Me!");
-     }
- } </tt>
+<syntaxhighlight lang="lsl2" line highlight="15,23">
+string myTinyURL;
 
-Comments:
+default
+{
+    state_entry()
+    {
+        llRequestURL();
+    }
+ 
+    http_request(key id, string method, string body)
+    {
+        if (method == URL_REQUEST_GRANTED) {
+            // Send our full URL to tinyurl.com for conversion
+            // The answer will come back in http_response()
+            llHTTPRequest("https://tinyurl.com/api-create.php?url=" + body, [], "");
+        } else if (method == "GET") {
+            llHTTPResponse(id, 200, "Hello Real World from the Virtual World");
+        }
+    }
+
+    http_response(key req, integer stat, list met, string body)
+    {
+        myTinyURL = body;
+        llOwnerSay("My HTTP-in TinyURL is: " + myTinyURL + " , Click Me!");
+    }
+}</syntaxhighlight>
+
+'''Comments:'''
 * Any URL or data URI can be mapped to a TinyURL. The example above reduces an assigned HTTP-in URL, which is a long one such as:
- <nowiki>http://sim4605.agni.lindenlab.com:12046/cap/2b9f06f7-431e-5b0f-9271-2d03bd15370b</nowiki>
+:<code><nowiki>http://sim4605.agni.lindenlab.com:12046/cap/2b9f06f7-431e-5b0f-9271-2d03bd15370b</nowiki></code>
 into a TinyURL this size:
- <nowiki>http://tinyurl.com/y9etul3</nowiki>
+:<code><nowiki>https://tinyurl.com/26dsnl2b</nowiki></code>
 
 ===Development hints===
-# You can develop your HTML and JavaScript outside of Second Life by putting your JavaScript incantations in data URIs that you feed to any web browser. For the most compatible browsers, use Safari or Google Chrome, or any other that uses the [[QtWebKit|WebKit]] HTML rendering engine. If you can't run Safari or Chrome, try the open source [http://code.google.com/p/arora/ Arora web browser] for simulating Media-on-a-Prim: it's based on straight-up WebKit and has the same handy inspector/debugger found in other WebKit browsers.
-# If you don't have direct access to a web server while developing this stuff, then consider installing a local copy of [http://www.apache.org/ Apache web server] on your computer. You can restrict it to local access. Then you can refer to files on your own computer with URLs that start with <tt><nowiki>http://localhost/</nowiki>...</tt>, and PHP scripts can simulate what the HTTP-in server would serve. That lets you, for example, edit <tt>myfile.js</tt> on your own computer while working on a data URI that contains <tt>&lt;script src="<nowiki>http://localhost/myfile.js</nowiki>"></tt>. Then when <tt>myfile.js</tt> is working, you can put the debugged code into an LSL script that will serve it through its HTTP-in port. That's easier than debugging all that in-world.
+# You can develop your HTML and JavaScript outside of Second Life by putting your JavaScript incantations in data URIs that you feed to any web browser. For the most compatible browsers, use Safari or Google Chrome, or any other that uses the [[QtWebKit|WebKit]] HTML rendering engine. If you can't run Safari or Chrome, try the open source [https://github.com/Arora/arora Arora web browser] for simulating Media-on-a-Prim: it's based on straight-up WebKit and has the same handy inspector/debugger found in other WebKit browsers.<ref>Note: Arora seems to be a dead project these days, and I'm personally unsure if LL is still using WebKit or moved to the [https://github.com/chromiumembedded/cef Chromium Embedded Framework] instead. — [[User:Gwyneth Llewelyn|Gwyneth Llewelyn]]</ref>
+# If you don't have direct access to a web server while developing this stuff, then consider installing a local copy of [https://www.apache.org/ Apache web server] on your computer. You can restrict it to local access. Then you can refer to files on your own computer with URLs that start with <code><nowiki>http://localhost/</nowiki>...</code>, and PHP scripts can simulate what the HTTP-in server would serve. That lets you, for example, edit <code>myfile.js</code> on your own computer while working on a data URI that contains <syntaxhighlight lang="HTML" inline><script src="http://localhost/myfile.js"></syntaxhighlight>. Then when <code>myfile.js</code> is working, you can put the debugged code into an LSL script that will serve it through its HTTP-in port. That's easier than debugging all that in-world.
 
 ===References and sources===
 * [[User:Kelly_Linden/lsl_hacks|Kelly Linden's hacks]]
-* [http://talirosca.wikidot.com/bootstrapping-html-on-a-prim Tali Rosca's techniques]
-* [https://community.secondlife.com/t5/Scripting/Notecard-Text-on-a-Prim-Demo-Viewer-2-0/m-p/110300/highlight/true#M1182 Notecard Text on a Prim - Demo]
+* [https://tali.appspot.com/oldhtml/scripting/scripts/bootstrapping.html Tali Rosca's techniques]
+* [https://tali.appspot.com/oldhtml/scripting/scripts/bootstrapping.html Notecard Text on a Prim - Demo]<ref>Replaced with a link to an equivalent text.</ref>
 * [[llSetPrimMediaParams]]()
-* {{JIRA|SVC-3427}}
-* [https://blogs.secondlife.com/message/124144 Ajax in Shared Media #1]
-* [https://blogs.secondlife.com/thread/11698 Ajax in Shared Media #2]
-* [https://blogs.secondlife.com/thread/12727 Ajax in Shared Media #3]
-* [https://blogs.secondlife.com/thread/13455 SVG (Scalable Vector Graphics) in Shared Media]
-* [[Shared_Media_and_data_URI|Shared_Media_and_data_URI]]
-* [https://community.secondlife.com/t5/TNT-Second-Life-Tips-Tricks/VIEWER-2-TIP-Shared-Media-Add-custom-content-with-data-URI-no/ba-p/656903 Shared Media: Add custom content with data: URI]
-* [https://community.secondlife.com/t5/Viewer-2-0-General/quot-Shared-Media-quot-A-few-facts/m-p/118388#M5185 "Shared Media" - A few facts]
+* {{JIRA|SVC-3427}}<ref>Internal issue, not accessible to most SL residents.</ref>
+* [https://blogs.secondlife.com/message/124144 Ajax in Shared Media #1]{{dead link|2024-05-01}}
+* [https://blogs.secondlife.com/thread/11698 Ajax in Shared Media #2]{{dead link|2024-05-01}}
+* [https://blogs.secondlife.com/thread/12727 Ajax in Shared Media #3]{{dead link|2024-05-01}}
+* [https://blogs.secondlife.com/thread/13455 SVG (Scalable Vector Graphics) in Shared Media]{{dead link|2024-05-01}}
+* [[Shared Media and data URI]]
+* [https://community.secondlife.com/t5/TNT-Second-Life-Tips-Tricks/VIEWER-2-TIP-Shared-Media-Add-custom-content-with-data-URI-no/ba-p/656903 Shared Media: Add custom content with data: URI]{{dead link|2024-05-01}}
+* [https://community.secondlife.com/t5/Viewer-2-0-General/quot-Shared-Media-quot-A-few-facts/m-p/118388#M5185 "Shared Media" - A few facts]{{dead link|2024-05-01}}
 
+===Notes===
+{{References}}
 [[Category:Shared Media]]
 [[Category:LSL Examples]]

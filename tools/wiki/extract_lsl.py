@@ -56,17 +56,30 @@ def open_dump(path):
     return raw
 
 
+REDIRECT_RE = re.compile(r'^\s*#REDIRECT\s*\[\[([^\]|#]+)', re.I)
+
+
+def _redirect_target(rev):
+    """History dumps omit <redirect>; fall back to the #REDIRECT line in the text."""
+    if rev is None:
+        return None
+    m = REDIRECT_RE.match(rev.findtext(NS + 'text') or '')
+    return m.group(1).strip() if m else None
+
+
 def pages(path):
     with open_dump(path) as f:
         for _, el in ET.iterparse(f):
             if el.tag == NS + 'page':
-                rev = el.find(NS + 'revision')
+                # History dumps hold every revision; use the newest one.
+                revs = el.findall(NS + 'revision')
+                rev = max(revs, key=lambda r: r.findtext(NS + 'timestamp') or '') if revs else None
                 redir = el.find(NS + 'redirect')
                 yield dict(
                     id=el.findtext(NS + 'id'),
                     title=el.findtext(NS + 'title'),
                     ns=int(el.findtext(NS + 'ns')),
-                    redirect=redir.get('title') if redir is not None else None,
+                    redirect=redir.get('title') if redir is not None else _redirect_target(rev),
                     ts=rev.findtext(NS + 'timestamp') if rev is not None else '',
                     text=(rev.findtext(NS + 'text') or '') if rev is not None else '',
                 )
@@ -193,7 +206,8 @@ def out_path(p, nsnames):
         title = title[len(nsname) + 1:]
     parts = [safe(x) for x in title.split('/')]
     parts[-1] += '.wiki'
-    return os.path.join(safe(nsname or 'Main'), *parts)
+    # Always '/' so manifests are identical on Windows and Unix.
+    return '/'.join([safe(nsname or 'Main'), *parts])
 
 
 def main(dump, outdir):

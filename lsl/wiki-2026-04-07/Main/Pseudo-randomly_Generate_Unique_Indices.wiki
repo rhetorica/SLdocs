@@ -144,6 +144,7 @@ string myString = "abcdefghijklmnopqrstuvwxyz";
 integer myStringLength;
 
 list avatars = []; integer avatar_limit = 8; // Maximum number of avatars to keep track of (list is pruned from longest ago touch)
+integer avatar_stride = 2; // Key + mprui state
  
 default {
     state_entry() { llSetText("Touch me for a complimentary letter of the alphabet!", <1.0, 1.0, 1.0>, 1.0); }
@@ -161,8 +162,8 @@ default {
             mprui_state = mprui_init(llStringLength(myString));
 
             // Make room if the list is full
-            integer prune = (llGetListLength(avatars) + 1) - avatar_limit;
-            if (prune > 0) avatars = llDeleteSubList(avatars, 0, (prune * 2) - 1);
+            integer prune = ((llGetListLength(avatars) / avatar_stride) + 1) - avatar_limit;
+            if (prune > 0) avatars = llDeleteSubList(avatars, 0, (prune * avatar_stride) - 1);
         }
 
         integer next = mprui_state & 0xFF;
@@ -277,7 +278,7 @@ default {
             mprui_state = mprui_init(llStringLength(myString));
 
             // Make room if the list is full
-            integer prune = (llGetListLength(avatars) + 1) - avatar_limit;
+            integer prune = ((llGetListLength(avatars) / avatar_stride) + 1) - avatar_limit;
             if (prune > 0) avatars = llDeleteSubList(avatars, 0, (prune * avatar_stride) - 1);
         }
 

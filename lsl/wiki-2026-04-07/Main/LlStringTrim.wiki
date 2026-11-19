@@ -79,12 +79,23 @@ Date of release [[ Release_Notes/Second_Life_Release/1.15#Release_Notes_for_Seco
 ** The "\t" escape code doesn't actually represent the tab character, but several spaces instead.
 ** Other whitespace characters defined in Unicode, such as non-breaking space (0xa0) or specific-width spaces in the 0x2000 range are not stripped.
 * Aside from white space at the beginning and / or end, the actual string will be unaffected. This means too, though, that extraneous spaces within the string -- for instance, a mistaken double-space type -- will not be corrected. 
-* The following will remove all double spaces and leading and trailing spaces.
-<syntaxhighlight lang="lsl2">llDumpList2String(llParseString2List(src, [" "], []), " "); //works but can use a large quantity of memory</syntaxhighlight>
-* [[llReplaceSubString]] is probably the easiest way to remove all spaces from a string:
-<syntaxhighlight lang="lsl2">llReplaceSubString("some words to remove the spaces from", " ", "", 0);</syntaxhighlight>
-* An old method to strip spaces from the sentence:
+* The following will remove all doubled (or further multiplied), leading and trailing spaces with iterated [[llReplaceSubString]]:
 <syntaxhighlight lang="lsl2">
+while(llStringLength(s) != llStringLength(s = llReplaceSubString(s, "  ", " ", 0)));
+s = llStringTrim(s, STRING_TRIM);
+</syntaxhighlight>
+* llReplaceSubString is also the easiest way to remove all spaces from a string:
+<syntaxhighlight lang="lsl2">llReplaceSubString("some words to remove the spaces from", " ", "", 0);</syntaxhighlight>
+* [[llList2Json]] also trims strings contained in the list. Thus, an easy way to trim an entire list of strings is:
+<syntaxhighlight lang="lsl2">
+list l = ["  a  ", " b", "c ", " d "];
+list trimmedList = llJson2List(llList2Json(JSON_ARRAY, l));
+</syntaxhighlight>
+* Some old, less efficient methods, no longer recommended for use:
+:* Intra-string space trimming:
+::<syntaxhighlight lang="lsl2">llDumpList2String(llParseString2List(src, [" "], []), " "); //works but can use a large quantity of memory</syntaxhighlight>
+:* An method to strip spaces from the sentence:
+::<syntaxhighlight lang="lsl2">
 //Added By To-mos Codewarrior
 string str1 = "some words to remove the spaces from";
 integer index;
@@ -92,13 +103,8 @@ while(~index=llSubStringIndex(str1," ")) {
     data=llDeleteSubString(str1,index,index);
 }
 </syntaxhighlight>
-* The following will do the same:
-<syntaxhighlight lang="lsl2">(string)llParseString2List(src, [" "], []); //works but can use a large quantity of memory</syntaxhighlight>
-* [[llList2Json]] also trims strings contained in the list. Thus, an easy way to trim an entire list of strings is:
-<syntaxhighlight lang="lsl2">
-list l = ["  a  ", " b", "c ", " d "];
-list trimmedList = llJson2List(llList2Json(JSON_ARRAY, l));
-</syntaxhighlight>
+:* Variant of above:
+::<syntaxhighlight lang="lsl2">(string)llParseString2List(src, [" "], []); //works but can use a large quantity of memory</syntaxhighlight>
 |deprecated
 |cat1=String
 |cat2

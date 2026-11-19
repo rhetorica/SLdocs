@@ -114,7 +114,10 @@ def expand_table(table):
             if pending[col] is None:
                 del pending[col]
             col += 1
-        if header is None and all(c.name == "th" for c in cells) and cells:
+        # A header row is an all-<th> row, or any row DokuWiki put in <thead>
+        # (MQTT and setviewereffect have a trailing empty <td> in theirs).
+        in_thead = tr.parent is not None and tr.parent.name == "thead"
+        if header is None and cells and (in_thead or all(c.name == "th" for c in cells)):
             header = [text(c) for c in row]
         else:
             grid.append(row)
@@ -277,14 +280,16 @@ def parse_tables(art, cmd_slug, page_url):
                         t = tight_text(cell)
                         if "(" in t and t not in info["required_text"]:
                             info["required_text"].append(t)
-                    elif "permission" in k or "group abilit" in k or "group power" in k:
+                    elif "permission" in k or "abilit" in k or "group power" in k:
+                        # "Required Group Abilities", or "Required Abilities" (12 estate/parcel pages)
                         key = "permissions" if "permission" in k else "group_abilities"
                         items = split_conditions(cell)
                         if key == "group_abilities":
                             # Ability names are written "Section→Ability"; the
                             # cell's other <code> items are prose (parameter
                             # names, values) and stay in group_abilities_text.
-                            items = [{"name": i["name"]} for i in items if "→" in i["name"]]
+                            items = [{"name": re.sub(r"\s*→\s*", "→", i["name"])}
+                                     for i in items if "→" in i["name"]]
                         for item in items:
                             if item["name"] not in info[key]:
                                 info[key].append(item["name"])
@@ -330,6 +335,25 @@ def parse_tables(art, cmd_slug, page_url):
                 if val and val not in p["values"]:
                     p["values"].append(val)
             continue
+        if h and h[0] == "action" and "description" in h and len(h) > 2:
+            # inventory: "Action | Required Parameter | Optional Parameter |
+            # Description". The first column holds values of the `action`
+            # parameter, not parameter names.
+            p = info["params"].setdefault("action", {"name": "action", "table": h[0],
+                                                     "optional_table": False, "values": []})
+            for row in grid:
+                val, seen_cells = {}, []
+                for k, cell in zip(h, row):
+                    if any(cell is c for c in seen_cells):
+                        continue  # colspan repeat
+                    seen_cells.append(cell)
+                    t = tight_text(cell)
+                    if t:
+                        val["value" if k == "action" else re.sub(r"\W+", "_", k).strip("_")] = t
+                if val and val not in p["values"]:
+                    p["values"].append(val)
+            log["action_tables"].append(cmd_slug)
+            continue
         info["other_tables"] += 1
     return info
 
@@ -342,6 +366,13 @@ def build_parameters(info):
         entry = {"name": name, "required": True}
         if name in info["required_notes"]:
             entry["note"] = info["required_notes"][name]
+        if p and p["optional_table"]:
+            # The page contradicts itself: the name is in the command table's
+            # Required Parameters cell *and* in an Optional Parameter(s) table
+            # (addclassified type, batchdeletefromrole role,
+            # getremoteparcelinfodata global). Keep "required" and say so.
+            entry["also_listed_optional"] = True
+            log["required_and_optional"].append(name)
         if p:
             entry.update(_param_detail(p))
         params.append(entry)
