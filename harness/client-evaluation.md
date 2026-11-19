@@ -56,7 +56,7 @@ Searched by repository name and description; candidates were shallow-cloned and 
 
 ### The RLV gap
 
-Ibasho's base viewer (Linden Lab `secondlife/viewer` at `81bc977`, 2026-10-10) contains **no RLV or RLVa code**. As shipped, Bunseki can test LSL but not RLV/RLVa. The fix is to carry Bunseki's viewer patches onto viewers that do have it:
+Ibasho's base viewer (Linden Lab `secondlife/viewer` at `81bc977`, 2026-10-10) contains **no RLV or RLVa code**. A proposal to add RLVa to the official viewer stalled when Kitty Barnett retired ([secondlife/viewer#3700](https://github.com/secondlife/viewer/issues/3700), [discussion 3715](https://github.com/secondlife/viewer/discussions/3715)), so none is expected upstream. As shipped, Bunseki can test LSL but not RLV/RLVa. The fix is to carry Bunseki's viewer patches onto viewers that do have it:
 
 - **Marine Kelley's RLV viewer** tracks Linden releases closely (its `Merge_26_5` branch merges LL `release/26.5`), so the patches should port with modest effort.
 - **Firestorm (RLVa)** diverges much further from Linden's tree; expect real porting work.

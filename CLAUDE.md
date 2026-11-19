@@ -64,6 +64,7 @@ GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 https://github.com/rhetorica/bunseki /
 
 - The user's fork of [studio-quire/ibasho](https://github.com/studio-quire/ibasho) (forked at `e23bb44`, 2026-11-15): Linden Lab's viewer plus LEAP API patches (`viewer/patches/`, base commit in `viewer/BASE`), and a Python daemon with a CLI, MCP server and HTTP API (`src/ibasho/`). Read-only from this session unless the user grants push access.
 - The base Linden Lab viewer has **no RLV or RLVa code**; testing RLV/RLVa means porting the patches onto Marine's or Firestorm's tree. See `harness/client-evaluation.md`.
+- **History:** a proposal to bring RLVa into Linden Lab's official viewer stalled when Kitty Barnett retired from it due to burnout. The discussion is in [secondlife/viewer#3700](https://github.com/secondlife/viewer/issues/3700) and [secondlife/viewer discussion 3715](https://github.com/secondlife/viewer/discussions/3715). They're logged for the record only; per the user, reading them isn't worth the time unless a task specifically needs that history.
 
 ## Tooling notes
 
