@@ -46,6 +46,11 @@ def sentence(row, here):
     if v == 'different':
         return f'This command works differently from {other_label}\'s {link(other, oname, here)}{see}.'
     # one side lacks it
+    lacking = 'rlva' if v == 'rlv-only' else 'rlv'
+    if here == lacking:
+        # This page's command exists on both sides (it has its own row); this
+        # row just points at a differently named command on the other side.
+        return f'Related: {other_label}\'s {link(other, oname, here)}{see}.'
     if oname:
         return f'{other_label} has no exact equivalent; the closest is {link(other, oname, here)}{see}.'
     if cross:
