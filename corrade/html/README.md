@@ -5,7 +5,7 @@ documentation on grimore.org (a DokuWiki). The pages follow
 `meta/html-conventions.md`: a `<!--sldocs {json} -->` metadata comment, then a
 bare HTML fragment.
 
-**Generated:** 2026-11-18. **Pages:** 319 (`kind: "command"`).
+**Generated:** 2026-11-19 (pages fetched 2026-11-18). **Pages:** 319 (`kind: "command"`).
 
 Don't edit these files by hand. Regenerate them:
 
@@ -76,7 +76,8 @@ python3 tools/validate_html.py corrade  # project-wide validator
   - `permissions_conditions`: parenthesised qualifiers, e.g. `system` "if path is specified".
   - `permissions_text`: the raw cell text, when it is more than a plain list.
 - `group_abilities`: SL group abilities (`Section→Ability`) from the "Required
-  Group Abilities" column. `group_abilities_text` keeps the full cell, because
+  Group Abilities" or "Required Abilities" column (estate and parcel pages use
+  the latter, sometimes for prose such as "Corrade must be an estate manager."). `group_abilities_text` keeps the full cell, because
   these cells are conditional prose.
 - `parameters`: `[{name, required, note?, alternative_to?, table?, description?, values?}]`.
   - `required: true`: listed under *Required Parameters*.
@@ -87,7 +88,12 @@ python3 tools/validate_html.py corrade  # project-wide validator
     required list. The page doesn't say; this is often a conditionally required
     parameter (13 pages).
   - `values`: rows of the parameter tables (`value`, `description`,
-    sub-parameter columns), with rowspans expanded.
+    sub-parameter columns), with rowspans expanded. `inventory`'s *Action*
+    table is parsed into `action.values` the same way.
+  - `also_listed_optional: true`: the parameter is listed as required but also
+    appears in an optional table on the same page (`addclassified` `type`,
+    `batchdeletefromrole` `role`, `getremoteparcelinfodata` `global`). The page
+    contradicts itself; verify in-world.
 - `since`: the release in which the command was introduced. Set only when the
   changelog or index explicitly says `<version> - added.` (186 pages). Releases
   are numbered like `9.135` up to Corrade 9, then `C10`, `C11`, `C12`.
@@ -154,3 +160,7 @@ they could be converted.
   The structured fields are a best-effort parse; the `*_text` fields and the
   body tables are authoritative.
 - Videos and images are not mirrored; they are linked.
+
+## Cross-check
+
+`tools/corrade/crosscheck_qmin.py` compares these pages with `sources/corrade_qmin_model.json`, the wiki's own crawl published for LLM use; see `corrade/qmin-crosscheck.md` for the findings, including page-vs-index conflicts worth testing in-world. Re-run it whenever the mirror or the qmin file is refreshed.
