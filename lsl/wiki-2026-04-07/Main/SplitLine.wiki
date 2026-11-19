@@ -1,0 +1,66 @@
+{{LSL Header}} __NOTOC__
+<div id="box">{{#if:
+{{#vardefine:p_source_desc|source string}}
+{{#vardefine:p_separator_desc|split separator string}}
+{{#vardefine:p_stride_desc|split stride}}
+}}
+== Function: [[string]] SplitLine([[string]] {{LSL Param|source}}, [[string]] {{LSL Param|separator}}, [[integer]] {{LSL Param|stride}}); ==
+<div style="padding: 0.5em;">
+Returns a [[String|string]] split by inserted 'new line' escape code at '''{{LSL Param|separator}}''' positions to portions of at least '''{{LSL Param|stride}}''' length.<br/>
+In other words, a line can be split up to several lines at positions where '''{{LSL Param|separator}}''' string is found, each line with a length of at least '''{{LSL Param|stride}}''' characters.
+{|
+{{LSL DefineRow|[[string]]|source|{{#var:p_source_desc}}}}
+{{LSL DefineRow|[[string]]|separator|{{#var:p_separator_desc}}}}
+{{LSL DefineRow|[[integer]]|stride|{{#var:p_stride_desc}}}}
+|}
+</div></div>
+<div id="box">
+== Specification ==
+<div style="padding: 0.5em;">
+<source lang="lsl2">
+string SplitLine(string _source, string _separator, integer _stride)
+{
+    integer offset= _stride;
+    integer sourceLen = llStringLength(_source);
+    integer separatorLen = llStringLength(_separator);
+
+    while (sourceLen > _stride)
+    {
+	integer split = llSubStringIndex(llGetSubString(_source, offset, -1), _separator);
+	if (split != -1)
+        {
+	    _source = llInsertString(_source, offset + split + separatorLen, "\n");
+	    sourceLen = llStringLength(_source) - offset;
+	    offset += split + _stride + 2;
+	}
+        else sourceLen = -1;
+    }
+    return _source;	
+}
+</source>
+</div></div>
+
+<div id="box">
+== Example ==
+<div style="padding: 0.5em;">
+Trivial example to listen to any chat from the object owner for '''{{LSL Param|source}}''' values and respond lines split at space (" ") positions using 10 characters stride value.
+<source lang="lsl2">
+// Insert code of SplitLine user function here
+
+default
+{
+    state_entry()
+    {
+        llOwnerSay("Enter text");
+	llListen(0, "", llGetOwner(), "");
+    }
+	
+    listen(integer _chan, string _str, key _id, string _msg)
+    {
+        llOwnerSay(_msg + "\nsplit to:\n" + SplitLine(_msg, " ", 10));
+    }
+}
+</source>
+</div></div>
+
+{{LSLC|Examples|SplitLine}}

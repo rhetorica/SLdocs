@@ -1,0 +1,97 @@
+{{LSL_Function
+|inject-2={{LSL Function/link|linknumber|nc=*}}{{LSL Function/color|color|nc=*}}{{LSL Function/alpha|alpha|nc=*}}
+|func=llSetLinkText
+|sort=SetLinkText
+|func_id|mode=request|func_sleep=0.0|func_energy=10.0
+|p1_type=integer|p1_name=linknumber
+|p2_type=string|p2_name=text|p2_desc=text to display
+|p3_type=vector|p3_name=color
+|p4_type=float|p4_name=alpha
+|func_desc=If a prim exists in the link chain at '''linknumber''', displays '''text''' that hovers over the prim with specific '''color''' and translucency (specified with '''alpha'''). 
+|func_footnote=See: {{Jira|SVC-2367}}
+|return_text
+|spec=Note that this feature was added under a different name, see [[PRIM_TEXT]].
+<source lang="lsl2">
+SetLinkText(integer linknumber, string text, vector color, float alpha)
+{
+    llSetLinkPrimitiveParamsFast(linknumber, [PRIM_TEXT, text, color, alpha]);
+}
+</source>
+|caveats=
+*'''text''' is limited to 254 bytes, if the string is longer it will be truncated to 254 bytes.
+*Floating text can be seen through walls and other object. Be considerate of neighbors in malls and apartment buildings.
+*There is no way for a script to determine the prims current floating text or detect when it is changed.
+**There is no [[llGetText]] function or [[CHANGED_TEXT]] [[changed]] event flag.
+*Removing the script or deactivating it will not remove the prims floating text.
+**Floating text is a prim property and does not depend on the script which set it to continue to exist.
+*To remove floating text from the prim number '''linknumber''', use the following:
+<source lang="lsl2">llSetLinkText(linknumber, "", <1.0, 1.0, 1.0>, 1.0);</source>
+*Vertical whitespace is removed from the end of the text string, so if you want vertical whitespace put any character (like a space) on the last line:
+<source lang="lsl2">llSetLinkText(LINK_THIS, "Doesn't work...\n", <1.0, 0.0, 0.0>, 1.0);
+llSetLinkText(LINK_THIS, "It works!\n ", <0.0, 1.0, 0.0>, 1.0);</source>
+|examples=
+Example of how llSetLinkText could be used to show prims names and link numbers in red text:
+<source lang="lsl2">default
+{
+    state_entry()
+    {
+         integer link = llGetNumberOfPrims();
+	 for (; link >= 0; --link)
+	 {
+             llSetLinkText(link, (string)link + ": " + llGetLinkName(link), <1.0, 0.0, 0.0>, 1.0);
+         }
+    }
+}</source>
+By default the floating text will appear on a single line. However, the floating text can be spread over multiple lines by using a line break "\n" (read [[SplitLine]] in section 'See Also').
+<source lang="lsl2">llSetLinkText(LINK_THIS, "First line\nSecond line", <1.0, 1.0, 1.0>, 1.0);</source>
+===Color & Alpha===
+{{{!}} class="sortable" {{Prettytable|style=float:right; margin-top:0;}}
+{{!}}- {{Hl2}}
+! Color
+! Code
+{{!}}- style="background:white"
+{{!}}White 
+{{!}}<1.0, 1.0, 1.0>
+{{!}}- style="background:grey"
+{{!}}Grey 
+{{!}}<0.5, 0.5, 0.5>
+{{!}}- style="background:black; color:white;"
+{{!}}{{!}}Black 
+{{!}}<0.0, 0.0, 0.0>
+{{!}}- style="background:red; color:white;"
+{{!}}Red
+{{!}}<1.0, 0.0, 0.0>
+{{!}}- style="background:green; color:white;"
+{{!}}Green
+{{!}}<0.0, 1.0, 0.0>
+{{!}}- style="background:blue; color:white;"
+{{!}}Blue
+{{!}}<0.0, 0.0, 1.0>
+{{!}}}
+The x, y & z components of the vector are used to represent red, green, and blue respectively. The range is different then traditional RGB, instead of being 0 -> 255, LSL uses 0 -> 1. <1.0, 1.0, 1.0>, means "white" and <0.0, 0.0, 0.0> means "black":
+<source lang="lsl2">llSetLinkText(LINK_THIS,"White", <1.0, 1.0, 1.0>, 1.0);</source>
+<source lang="lsl2">llSetLinkText(LINK_THIS, "Black", <0.0, 0.0, 0.0>, 1.0);</source>
+The 1.0 is the alpha setting. 1.0 means fully opaque, and 0.0 would be completely transparent (invisible):
+<source lang="lsl2">llSetLinkText(LINK_THIS, "Half transparent green", <0.0, 1.0, 0.0>, 0.5);</source>
+|helpers=
+Create this script in inventory and drag it onto an object to erase all its set texts:
+<source lang="lsl2">// http://wiki.secondlife.com/wiki/llSetLinkText
+default
+{
+    state_entry()
+    {
+        llSetLinkText(LINK_SET, "", <1.0, 1.0, 1.0>, 1.0);
+        llRemoveInventory(llGetScriptName());
+    }
+}</source>
+|notes=If you use [[LINK_THIS]] as '''linknumber''', this function will have the same effect than [[llSetText]]
+|also
+|also_functions=
+{{LSL DefineRow||[[llSetText]]}}
+|also_articles=
+{{LSL DefineRow||[[:Category:LSL Examples|Examples]]: [[SplitLine]]|Insert 'new line' escape codes at certain positions of a string}}
+|cat1
+|cat2
+|cat3
+|cat4
+}}

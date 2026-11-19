@@ -1,0 +1,59 @@
+{{LSL_Function
+|inject-2={{LSL_Function/negative_index|true|start|end}}
+|func_id
+|mode=request
+|func_sleep=0.0
+|func_energy=10.0
+|func=llChildPrims2List
+|sort=
+|p1_type=integer|p1_name=start|p1_desc
+|p2_type=integer|p2_name=end|p2_desc
+|func_footnote=
+|func_desc
+|return_text=of child prim keys.
+|return_type=list
+|spec
+|caveats
+|examples=<source lang="lsl2">
+list llChildPrims2List(integer start, integer end){//this probably doesn't work
+    integer prims = (llGetNumberOfPrims() * !!llGetAttached()) + llGetObjectPrimCount(llGetKey());
+    integer first = (prims != 1);
+    integer last = prims - !first;
+    if(start < 0)
+        start += first + prims;
+    if(end < 0)
+        end += first + prims;
+    
+    list out;
+    if(start > end) {
+        if(end >= last) {
+            do {
+                out += llGetLinkKey(first);
+            } while(last >= ++first);
+        } else {
+            while(first <= end){
+                out += llGetLinkKey(first++);
+            }
+            while(start <= last){
+                out += llGetLinkKey(start++);
+            }
+        }
+    } else if(end >= first && start <= last) {
+        if(start < first)
+            start = first;
+        if(end > last)
+            end = last;
+        do {
+            out += llGetLinkKey(start);
+        } while(end >= ++start);
+    }
+    return out;
+}</source>
+|helpers
+|related
+
+|notes=Should make it easier for scripters to get all child prim keys. Can be done using [[llGetLinkKey]] example is already provided.
+
+|cat1
+|cat2
+}}

@@ -1,0 +1,18 @@
+== Push drop-off ==
+As the avatar retreats from the prim that contains the script doing the pushing, the amount of force imparted reduces.  I have read some references (on the LSLWiki,) to the idea that the force is <code>f = 1 / r^3</code> where f is the force applied and and r is the distance (radius) between the prim and the object being pushed.  But this doesn't seem to to be valid.  I've been using the below code to calculate the push, but it only seems to invert the curve.  IE: Standing inside the (phantom) prim at it's center gives no push at all, while being a few meters away gives one whale of a shove.
+Here's my code (Abridged for cleaner posting):<pre>
+    sensor(integer num_detected) {
+        for (index = 0; index < num_detected; ++index) {
+            // Yes, I know better than to initialize variables inside a loop.  This is demo code ;)
+            key avviKey = llDetectedKey(index);
+            
+            vector direction = &lt;1.0, 0.0, 0.0&gt; * llGetRot();
+            
+            float massComp = llGetObjectMass(avviKey);
+            
+            float falloffComp = llPow(llVecDist(llGetPos(), playerPos), 3); // (1 / r^3) * r^3 = 1 / 1 = 1
+            
+            llPushObject(avviKey, direction * massComp * falloffComp, ZERO_VECTOR, FALSE);
+        }
+    }</pre>
+Like I said, when my avatar is standing in the center of the prim the value of <code>direction * massComp * falloffComp</code> is equal to <code>&lt;0, 0, 0&gt;</code> while further out I am the more of a push I get.  What am I missing? [[User:Cron Stardust|Cron Stardust]] 21:45, 19 April 2007 (PDT)

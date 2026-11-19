@@ -1,0 +1,63 @@
+{{LSL_Function
+|func_id
+|func_delay
+|mode=request
+|func=llRequestClientData
+|sort=RequestClientData
+|p1_type=key
+|p1_name=id
+|p1_desc=avatar [[UUID]]
+|p2_type=integer
+|p2_name=data
+|p2_desc=DATA_* flag
+|func_desc=Requests '''{{LSL Param|data}}''' about the client app of online agent '''{{LSL Param|id}}'''. When '''{{LSL Param|data}}''' is available the [[dataserver]] event will be raised
+|return_type=key
+|return_text= that is used to identify the [[dataserver]] event when it is raised
+
+|spec=I'm wishing for a function that works like [[llRequestAgentData]] to tell me more of the environment in which my script is running. Something to answer questions like:
+
+Q: Is the client app current or obsolete?
+
+Q: Is the client app running on Apple Mac OS X/ Linux/ Windows, what? (Like Unix uname answers.)
+
+Q: Is the world around me the one true Second Life world, or is it some emulation like the binary code only LSL-Editor of Windows?
+
+I need this function to clarify bug reports, not so much to make the script do anything different, though certainly creators could choose to make scripts distinguish platforms otherwise, e.g., to refuse to run except in the glory that is the Mac OS X user interface.
+
+Someone more skilled in wiki-editing than I could adapt the llRequestAgentData spec better here. Below you can see I began this effort, but I got stuck as soon as the editing grew too deeply geeky.
+----
+A: Here we go, entry now adapted. But '''only''' use the [[Template:LSL_Function|LSL Function]] template with parameter <nowiki> "|mode=request" </nowiki> for a function description on  [[:Category:LSL_WishList|WishList]]. Else the template '''automatically''' adds the entry to the LSL function index, where this requested function already was listed before being corrected by this change!
+|caveats
+|examples=<lsl>
+key owner_key;
+key client_name_query;
+string client_name;
+
+default
+{
+    state_entry()
+    {
+        owner_key = llGetOwner();
+        client_name_query = llRequestClientData(owner_key, DATA_CLIENT_NAME);
+    }
+    dataserver(key queryid, string data)
+    {
+        if (client_name_query == queryid) {
+            client_name = data;
+            llOwnerSay("Bugs you see may be due to: " + client_name);
+        }
+    }
+}
+</lsl>
+|helpers
+|related
+|also_header
+|also_events
+|also_functions
+|also_articles=[[LSL_To_Client_Communication#GetOperatingSystem|Get Operating System]]
+[[LSL_To_Client_Communication#GetViewerVersion|Get Viewer Version]]
+|also_footer
+|notes
+|cat1=Design_Discussions
+|cat2=WishList
+}}

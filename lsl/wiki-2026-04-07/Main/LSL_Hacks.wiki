@@ -1,0 +1,326 @@
+{{LSL Header|ml=*}}
+{{RightToc}}
+= Hacks =
+A page dedicated to LSL Hacks, those things that make your code so much better but at the same time so much worse.
+
+{{KBwarning|width=55%|The below comments in regards to speed is unverified on modern simulator versions, and thus cannot be assumed to be true.<br>'''Always test execution speed claims for yourself.'''}}
+{{#if:
+Variable hover text stuff.
+{{#vardefine:p_myList_desc|A list variable or constant}}
+{{#vardefine:p_c_desc|An integer variable}}
+
+}}
+
+== [[llMessageLinked]] key parameter as string ==
+{| {{Prettytable|style=margin:0;}}
+| '''VM''': LSO
+| '''Discover''': Unknown
+|}
+
+Instead of passing a valid key as the forth parameter of the llMessageLinked function, a string value can be used. When the link_message event is triggered, the key can be typecast to a string (implicitly or explicitly) without any value degradation.
+
+<syntaxhighlight lang="lsl2">llMessageLinked(LINK_THIS, 10, "Hello", "World!")</syntaxhighlight>
+
+'''Pros'''
+*Allows for a second string to be sent to the receiving scripts
+*Faster then splitting a single string into two.
+
+'''Cons'''
+*May no longer be a valid key value.
+
+== [[llGetListLength]]({{LSL Param|myList}}) and ({{LSL Param|myList}} != []) ==
+{| {{Prettytable|style=margin:0;}}
+| '''VM''': LSO
+| '''Discover''': Strife Onizuka
+|}
+
+*Instead of using <code>[[llGetListLength]]({{LSL Param|myList}})</code> you can use <code>({{LSL Param|myList}} != [])</code>.
+*Instead of using <code>-[[llGetListLength]]({{LSL Param|myList}})</code> you can use <code>([] != {{LSL Param|myList}})</code>.
+
+'''Pros'''
+*Faster
+*Uses less bytecode
+
+'''Cons'''
+*Less readable
+*Will likely be removed in [[LSL3]]{{Footnote|Plans for LSL3 are still being worked out, nothing has been finalized, no release date has been set, LSL3 may in-fact never happen.}}
+*Mono's llGetListLength function has been optimized and is about 100% faster than list!=[];
+
+== ++{{LSL Param|c}} and {{LSL Param|c}}++ ==
+{| {{Prettytable|style=margin:0;}}
+| '''VM''': LSO
+| '''Discover''': Not Applicable
+|}
+
+In LSO LSL (as opposed to Mono LSL) ++{{LSL Param|c}} is faster than {{LSL Param|c}}++ because of how the bytecode is generated{{Footnote|The LSO LSL compiler does not produce optimized code.}}. There are very few applications where ++c can't be used instead.
+
+'''Pros'''
+*Faster code.
+*Saves 6 bytes and 2 instructions.
+
+'''Cons'''
+*None
+
+== ({{LSL Param|c}} = -~{{LSL Param|c}}) same as ++{{LSL Param|c}} ==
+{| {{Prettytable|style=margin:0;}}
+| '''VM''': LSO
+| '''Discover''': Strife Onizuka
+|}
+
+For the same instruction cost of <code>(++{{LSL Param|c}})</code>, <code>({{LSL Param|c}} = -~{{LSL Param|c}})</code> can be substituted giving a 4 byte savings.
+
+'''Pros'''
+*Saves 4 bytes of bytecode.
+
+'''Cons'''
+*Will fail on hardware that doesn't support two's compliment (unlikely LL will ever use such a platform).
+*Harder to understand.
+
+== Testing [[key]] validity ==
+{| {{Prettytable|style=margin:0;}}
+| '''VM''': LSO & Mono
+| '''Discover''': Strife Onizuka
+|}
+
+By passing the key value to a conditional, if it is valid and not a NULL_KEY then it will execute the true branch. 
+
+<syntaxhighlight lang="lsl2">integer isKey(key in) {
+    if(in) return 2;
+    return (in == NULL_KEY);
+}</syntaxhighlight>
+
+'''Pros'''
+*Fast
+*Easy
+*Painless
+
+'''Cons'''
+* Can give false positives if the variable type is not a key
+* can only be tested by itself
+
+== if(~{{LSL Param|c}}) and if({{LSL Param|c}} != -1) ==
+{| {{Prettytable|style=margin:0;}}
+| '''VM''': LSO
+| '''Discover''': Unknown <!-- I'd like to claim this one, i know i popularized it, I don't remember if I figured it out or I saw it used elsewhere. --Strife -->
+|}
+
+Instead of using <code>if(c != -1)</code> you can use <code>if(~c)</code>. This applies to all {{LSLGC|Conditional|conditionals}}.
+
+'''Pros'''
+*Faster (60%)
+*Uses less bytecode (6 bytes, 1 instruction)
+
+'''Cons'''
+*Harder to understand
+*Only for Integers
+
+== <tt>myList = (myList = []) +</tt> and <tt>myStr = (myStr = "") + </tt> Hack ==
+{| {{Prettytable|style=margin:0;}}
+| '''VM''': LSO
+| '''Discover''': Strife Onizuka
+|}
+
+This hack works equally well for both strings and lists.
+
+Instead of using <code>myList = myList + addition</code> you can use <code>myList = (myList = []) + myList + addition</code> which will in certain situations reduce memory fragmentation. Memory fragmentation can result in what appears to be a memory leak. This works because LSL execution is Right-To-Left, it frees the value stored at the variable's memory location after copying it to the stack but before storing the return back to the location; the result can be better memory compacting. 
+
+'''Pros'''
+* Possibility of reduced memory fragmentation
+
+'''Cons'''
+* More costly in bytecode and slower
+* Doesn't work in LSLEditor (LSLEditor uses Left-To-Right order of execution).
+* No real benefit when used in Mono
+* Possibility of slightly increasing memory fragmentation
+
+'''Notes'''
+* Be sure to test it both ways around before using this.
+* This can also be used with any function.
+** <code>llDeleteSubList((myList = []) + myList, x, y)</code>
+
+== 32bit hexadecimal notation instead of negative integer notation for constants (ex: 0xFFFFFFFF instead of -1) ==
+
+{| {{Prettytable|style=margin:0;}}
+| '''VM''': LSO, Mono
+| '''Discover''': Void Singer
+|}
+
+instead of using negative integer constants in code (does not apply to global declarations) use the 32bit hexadecimal notation. Works because the compiler does not optimize out the negation sign for integer literals (LSO confirmed, Mono confirmed)
+
+'''Pros'''
+* Faster (one less operation)
+* Less Byte Code (2 bytes saved on the operation under LSO, 1 under Mono)
+
+'''Cons'''
+* Harder to read
+
+== Cast negative number to itself ==
+
+{| {{Prettytable|style=margin:0;}}
+| '''VM''': Mono
+| '''Discoverer''': Pedro Oval
+|}
+
+When using a negative integer constant, add a type cast to integer. Under Mono, a type cast of a type to itself adds no extra code, and in the case of negatives, it can parse the number as a negative integer rather than adding a negate operator, saving 1 byte and being slightly faster.
+
+The same can be done with negative floating point constants: cast them to float.
+
+'''Examples:'''
+<syntaxhighlight lang="lsl2">
+integer i = (integer)-1; // sets i to -1 and saves 1 byte
+float f = (float)-1.0; // sets f to -1.0 and saves 1 byte
+</syntaxhighlight>
+
+'''Note:''' Don't use <code>(integer)(-1)</code> or <code>(float)(-1.0)</code> as that destroys the magic. Put the minus sign immediately after the closing parenthesis of the type cast.
+
+'''Pros'''
+* Easier to read than 0xFFFFFFFF
+* Applicable to more numbers without significant loss of readability
+* Applicable to floats too
+* Less byte code under Mono
+
+'''Cons'''
+* Not usable with LSO, as LSO still adds a type cast which is also 2 bytes, thus saving nothing
+
+== VM Detection ==
+
+&nbsp;
+{| {{Prettytable|style=margin:0;}}
+| '''VM''': Both
+| '''Discoverer''': Void Singer
+|}
+
+<syntaxhighlight lang="lsl2">(llToLower( "Ü" ) == "Ü"); //-- yields TRUE for LSO, and FALSE for MONO.
+(llToLower( "Ü" ) != "Ü"); //-- yields TRUE for MONO, and FALSE for LSO.</syntaxhighlight>
+
+'''Pros'''
+* Gives a boolean result (0 or 1) in two variations.
+
+'''Cons'''
+* Uses a function call (about 63 bytes of code memory total)
+* Uses an Unicode character not available in many keyboards, thus it isn't immediate to type
+
+
+{| {{Prettytable|style=margin:0;}}
+| '''VM''': Both
+| '''Discoverer''': Strife Onizuka
+|}
+
+<syntaxhighlight lang="lsl2">(llGetListEntryType( (list)((key)"") ) & 1); //-- yields TRUE for LSO, and FALSE for MONO.
+(llGetListEntryType( (list)((key)"") ) >> 2); //-- yields TRUE for MONO, and FALSE for LSO.</syntaxhighlight>
+
+'''Pros'''
+* Gives a boolean result (0 or 1) in two variations.
+
+'''Cons'''
+* Uses a function call and several operators, meaning more code memory than other methods
+* Doesn't work as written
+
+
+{| {{Prettytable|style=margin:0;}}
+| '''VM''': Both
+| '''Discoverer''': Pedro Oval
+|}
+<syntaxhighlight lang="lsl2">(""!="x")  //-- yields -1 for LSO, 1 for MONO</syntaxhighlight>
+'''Comments'''
+
+Any non-empty string works for the right hand side. Just keep the empty string on the left. Appears to yield a strcmp of the UTF-8 strings under LSO, and a real boolean result (yielding either 0 or 1 and nothing else) under Mono.
+
+'''Pros'''
+* Small code memory usage, as it uses no function calls (about 19 bytes code memory total)
+* Easy to remember and thus to type
+
+'''Cons'''
+* Doesn't yield TRUE/FALSE.
+
+
+<syntaxhighlight lang="lsl2">~(""!="x")  //-- yields FALSE for LSO, -2 for MONO</syntaxhighlight>
+
+'''Pros'''
+* Small code memory usage, as it uses no function calls (about 20 bytes code memory total)
+* Easy to remember and thus to type
+* Result is directly usable as an <code>if</code> condition, for example:
+
+:<syntaxhighlight lang="lsl2">if (~(""!="x")) llOwnerSay("VM is Mono"); else llOwnerSay("VM is LSO");</syntaxhighlight>
+
+'''Cons'''
+* Doesn't yield 1 (TRUE) for Mono.
+
+
+<syntaxhighlight lang="lsl2">!~(""!="x")  //-- yields TRUE for LSO, FALSE for MONO
+!~-(""!="x")  //-- yields FALSE for LSO, TRUE for MONO</syntaxhighlight>
+
+'''Pros'''
+* Small code memory usage, as it uses no function calls (about 23/24 bytes code memory total resp.)
+* Gives a boolean result (0 or 1) in two variations.
+
+'''Cons'''
+* They use 3 and 4 extra code memory bytes respectively with respect to other versions.
+
+
+<syntaxhighlight lang="lsl2">llList2Key([], 0)=="" //-- yields TRUE for MONO, FALSE for LSO</syntaxhighlight>
+
+'''Cons'''
+* Uses a function call (70 bytes code memory in total)
+
+== (c & 0x80000000) instead of (c < 0) ==
+{| {{Prettytable|style=margin:0;}}
+| '''VM''': LSO
+| '''Discover''': Unknown
+|}
+
+Instead of checking if an integer is less than 0 using the comparison operator, the bitwise AND operator can be used to check for the sign-bit. If the sign bit (0x80000000) is true, then the number is negative, and thus less than 0.
+
+'''Pros'''
+*Saves one byte
+
+'''Cons'''
+*Harder to understand
+*Only for Integers
+
+== (c & power_of_two_minus_one) instead of (c % power_of_two) ==
+{| {{Prettytable|style=margin:0;}}
+| '''VM''': LSO
+| '''Discover''': Unknown
+|}
+
+Instead of using the modulus operator with a power of two (such as 2^2 or 4), the bitwise AND operator can be used with the value of the power of two minus one (such as 3 instead of 4).
+
+<syntaxhighlight lang="lsl2">if(var & 3);</syntaxhighlight> will work the same as <syntaxhighlight lang="lsl2">if(var % 4);</syntaxhighlight>
+
+'''Pros'''
+*Saves one byte in LSO, four in Mono
+*500% faster in Mono.
+*A few percent faster in LSL.
+
+'''Cons'''
+*Harder to understand
+
+== Multiplying by reciprocal instead of dividing ==
+{| {{Prettytable|style=margin:0;}}
+| '''VM''': Both
+| '''Discover''': Unknown
+|}
+
+Implementations of division as a whole are more complex than implementations of multiplication. This includes the algorithmic implementation on a hardware level. Because of this, multiplication is faster than division. Many compilers will automatically 'optimize' these sort of tiny things where possible. Only 'where possible' because sometimes floating-point rounding error can make an output difference. LSL doesn't do it at all.
+
+For example, x/2.0 will have the same output as x*0.5, but will run faster.
+
+'''Pros'''
+*A few percent faster in LSL with floats; about 10 to 15% faster in LSL with integers.
+*About 600% faster in Mono with floats; about 1000% faster in Mono with integers.
+
+'''Cons'''
+*May be less intuitive depending on implementation.
+*In the scheme of things, the time difference is tiny. Still interesting regardless!
+
+== HTML-on-a-prim hacks ==
+
+All sorts of tricks you never thought that the SL Viewer was able to do with [[MOAP]]:
+
+[[User:Ama_Omega/archive/lsl_hacks]]
+
+= Footnotes =
+{{Footnotes}}
+
+[[Category:LSL Library]]

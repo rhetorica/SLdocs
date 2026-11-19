@@ -1,0 +1,98 @@
+{{LSL_Function
+|inject-2={{LSL_Function/negative_index|false|start|end|self=*}}
+|func_id|func_sleep=0.0|func_energy=0.0|func=llDetermineType
+|mode=request
+|sort=
+|p1_type=string|p1_name=source|p1_desc= The string that you are determining the type of a part of.
+|p2_type=integer|p2_name=start|p2_desc= The start point in the string of what you are determining.
+|p3_type=integer|p3_name=end|p3_desc= The end point in the string of what you are determining.
+|func_footnote=
+|func_desc
+|return_text=to represent the type of the part of the string.
+|return_type=integer
+|constants={{LSL_Constants/ListEntryType}}
+|spec
+|caveats=
+|examples=
+<lsl>
+default
+{
+    state_entry()
+    {
+        llListen(0,"",llGetOwner(),"");
+    }
+    listen(integer chan, string name, key id, string msg)
+    {
+        if(llDetermineType(msg,0,-1) == TYPE_INTEGER)
+        {
+            integer new_number = (integer)msg;
+            vector also = <new_number,new_number*8,new_number/3>;
+            llOwnerSay("The number you just said was "+(string)new_number+" and put in a vector, it is "+also+".");
+        }
+    }    
+}
+</lsl>
+|helpers=
+<lsl>
+// Released into the public domain by Adam Wozniak and Doran Zemlja in 2010
+// Free for anyone to use for any purpose they like.
+//
+// LSL implementation of llDetermineType
+
+integer dzDetermineType(string s) {
+   integer n;
+
+   // is it an integer?
+
+   if ((string)((integer) s) == s) {
+      return TYPE_INTEGER;
+   }
+
+   // is it a rotation or a vector?
+   list parsed = llParseString2List(s, [","], []);
+
+   if (llSubStringIndex(s, "<") == 0) {
+      // is it a vector?
+      if (llGetListLength(parsed) == 3) {
+         return TYPE_VECTOR;
+      }
+      // is it a rotation?
+      if (llGetListLength(parsed) == 4) {
+         return TYPE_ROTATION;
+      }
+   }
+
+   // is it a key?
+   parsed = llParseString2List(s, ["-"], []);
+
+   if (llStringLength(s) == 36 && llGetListLength(parsed) == 5) {
+      return TYPE_KEY;
+   }
+
+   // is it a float?
+   n = 0;
+   if (llSubStringIndex(s, "-") == 0) {
+      n = 1;
+   }
+   parsed = llParseStringKeepNulls(llGetSubString(s, n, -1), ["."], []);
+
+   if (llGetListLength(parsed) == 2) {
+      string i = "1" + llList2String(parsed, 0);
+      string f = "1" + llList2String(parsed, 1);
+      if (((string)((integer) i) == i) && ((string)((integer) f) == f)) {
+         return TYPE_FLOAT;
+      }
+   }
+
+   // must be a string then
+   return TYPE_STRING;
+}
+</lsl>
+|related
+
+|notes=Should make it easier for scripters to determine the types of parts of strings in order to get accurate results as opposed to manually deriving them from the string. Could anyone delete the unnecessary parts to this page? This is my first time editing and I can't find it :P
+
+|comments=The trouble is, that when it comes to floats it's hard to tell them from integers if the decimal has been stripped. Or strings from keys... or strings that look like any of the other types. You can guess but you can't be sure; if you are building a function on top of logic that isn't perfect then you end up with something that isn't all that useful. -- '''[[User:Strife_Onizuka|Strife]]''' <sup><small>([[User talk:Strife_Onizuka|talk]]|[[Special:Contributions/Strife_Onizuka|contribs]])</small></sup> 11:50, 5 May 2009 (UTC)
+|cat1
+|cat2
+}}

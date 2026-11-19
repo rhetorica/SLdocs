@@ -1,0 +1,30 @@
+{{LSL_Function
+|func=ListCompare
+|func_desc=Efficiently compares two lists for equality (same contents in the same order).
+|return_type=integer
+|return_text=TRUE if the lists are equal, FALSE if not.
+|p1_type=list|p1_name=a|p1_desc=The first list to compare.
+|p2_type=list|p2_name=b|p2_desc=The second list to compare.
+|mode=user
+|cat1=Examples
+|cat2=Library
+|cat3=User-Defined Functions
+|examples=<source lang="lsl2">integer r = ListCompare([1, 2.0, "3"], [1, 2.0, "3"]); // Returns TRUE
+integer s = ListCompare([1, 2.0, 3], [1, 2.0, "3"]);   // Returns FALSE
+integer t = ListCompare([], [1, 2.0, "3"]);            // Returns FALSE</source>
+}}
+
+= Implementation for LSO or MONO =
+<source lang="lsl2">
+integer ListCompare(list a, list b) 
+{
+    if (a != b)        return FALSE;    // Note: This is comparing list lengths only
+
+    // The next line is only needed if compiling with LSO
+    if (a == [])       return TRUE;     // both lists are empty (as both lists are the same length)
+
+    return !llListFindList(a, b);  
+    // As both lists are the same length, llListFindList() can only return 0 or -1 
+    // Which we return as TRUE or FALSE respectively    
+}
+</source>
