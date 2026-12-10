@@ -5,16 +5,14 @@ this is what the page metadata and `sources/keywords_lsl_default.xml` say differ
 
 ## Constants
 
-1017 claims in `sweep-constants.toml`.
+1015 claims in `sweep-constants.toml`.
 
-### Page and keywords file disagree (2)
+### Page and keywords file disagree (1)
 
-- MASK_OWNER: page 2 (integer), keywords 1 (integer)
 - VEHICLE_LINEAR_DEFLECTION_TIMESCALE: page 31 (integer), keywords 29 (integer)
 
-### Couldn't read (9)
+### Couldn't read (7)
 
-- CHANGED_PERMISSIONS: page value '0x???' (integer)
 - JSON_DELETE: page value '"�"' (string)
 - JSON_FALSE: page value '"�"' (string)
 - JSON_NULL: page value '"�"' (string)
@@ -22,7 +20,6 @@ this is what the page metadata and `sources/keywords_lsl_default.xml` say differ
 - JSON_STRING: page value '"�"' (string)
 - JSON_TRUE: page value '"�"' (string)
 - NAK: page value '"\\n"+llChar(21)+"\\n"' (string)
-- VEHICLE_BANKING_COEF: page value '?' (integer)
 
 ### In the keywords file, no page (330)
 
@@ -357,11 +354,15 @@ this is what the page metadata and `sources/keywords_lsl_default.xml` say differ
 - XP_ERROR_UNKNOWN_ERROR
 - default
 
-### A page, not in the keywords file (3)
+### A page, not in the keywords file (2)
 
 - CHANGED_PERMISSIONS
 - PRIM_PHYSICS_MATERIAL
-- VEHICLE_BANKING_COEF
+
+### Left out (page status) (2)
+
+- CHANGED_PERMISSIONS (unimplemented)
+- PRIM_PHYSICS_MATERIAL (unimplemented)
 
 ## Functions
 
@@ -377,7 +378,7 @@ this is what the page metadata and `sources/keywords_lsl_default.xml` say differ
 - llRemoteLoadScript
 - llStopPointAt
 
-### Left out (page status) (74)
+### Left out (page status) (71)
 
 - llAddToEstateBanList (unimplemented)
 - llChildPrims2List (unimplemented)
@@ -403,8 +404,6 @@ this is what the page metadata and `sources/keywords_lsl_default.xml` say differ
 - llGetPizza (unimplemented)
 - llGetPowerThirst (unimplemented)
 - llGetPrice (unimplemented)
-- llGetRegionPopulation (unimplemented)
-- llGetText (unimplemented)
 - llGetViewerVersion (unimplemented)
 - llGetWorldPopulation (unimplemented)
 - llHTTPServer (unimplemented)
@@ -418,7 +417,6 @@ this is what the page metadata and `sources/keywords_lsl_default.xml` say differ
 - llPermuteLinkOrder (unimplemented)
 - llPrompt (unimplemented)
 - llRaiseError (unimplemented)
-- llRaiseToPower (unimplemented)
 - llRegexParse2List (unimplemented)
 - llRemoveFromEstateBanList (unimplemented)
 - llRequestAgentKeyByName (unimplemented)

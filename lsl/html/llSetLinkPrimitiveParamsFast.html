@@ -4,7 +4,7 @@
   "name": "llSetLinkPrimitiveParamsFast",
   "kind": "function",
   "title": "llSetLinkPrimitiveParamsFast",
-  "summary": "Set primitive parameters for link based on rules with no built-in script sleep.",
+  "summary": "Sets the prims parameters according to rules.",
   "aliases": [],
   "categories": [
     "Prim",
@@ -12,24 +12,24 @@
     "Status",
     "Texture",
     "Object",
-    "Sit/Teleport",
-    "Link/Set",
+    "PrimitiveParams",
     "Color",
     "Alpha",
     "Color#Light colors",
     "Link",
-    "PrimitiveParams",
     "PrimitiveParams/Link"
   ],
   "related": [
+    "llSetPrimitiveParams",
     "llSetLinkPrimitiveParams",
-    "integer",
     "list",
+    "LINK_THIS",
+    "PRIM_LINK_TARGET",
+    "integer",
     "LINK_ROOT",
     "LINK_SET",
     "LINK_ALL_OTHERS",
     "LINK_ALL_CHILDREN",
-    "LINK_THIS",
     "PRIM_NAME",
     "string",
     "PRIM_DESC",
@@ -50,7 +50,6 @@
     "PRIM_TEXTURE",
     "float",
     "PRIM_RENDER_MATERIAL",
-    "llSetPrimitiveParams",
     "PRIM_TEXT",
     "PRIM_COLOR",
     "PRIM_BUMP_SHINY",
@@ -64,7 +63,6 @@
     "PRIM_NORMAL",
     "PRIM_SPECULAR",
     "PRIM_ALPHA_MODE",
-    "PRIM_LINK_TARGET",
     "PRIM_CAST_SHADOWS",
     "PRIM_ALLOW_UNSIT",
     "PRIM_SCRIPTED_SIT_ONLY",
@@ -182,55 +180,96 @@
     "key",
     "DEBUG_CHANNEL",
     "TWO_PI",
+    "llVecDist",
+    "llAngleBetween",
     "llSetLinkAlpha",
+    "llSetClickAction",
     "llUnSit",
     "llGetNumberOfPrims",
     "llGetObjectPrimCount",
     "llGetKey",
     "llGetLinkNumber",
-    "llGetPrimitiveParams",
-    "llSetLinkColor",
-    "llSetLinkTexture",
-    "llSetLinkTextureAnim"
+    "llGetLinkNumberOfSides",
+    "llGetPrimitiveParams"
   ],
   "status": [],
   "sources": [
     {
       "type": "wiki",
-      "ref": "LlSetLinkPrimitiveParamsFast",
-      "revision": "2013-07-15T10:56:02Z"
+      "ref": "LlSetPrimitiveParams",
+      "revision": "2025-05-20T22:12:16Z"
     }
   ],
-  "generated": "2026-11-19",
+  "generated": "2026-12-10",
   "signature": "void llSetLinkPrimitiveParamsFast( integer link, list rules );",
   "params": [
     {
       "name": "link",
       "type": "integer",
-      "desc": "Link number (0: unlinked, 1: root prim, >1: child prims and seated avatars) or a LINK_* flag"
+      "desc": "Link number (0: unlinked, 1: root prim, >1: child prims and seated avatars) or a LINK_* flag",
+      "subtype": "link"
     },
     {
       "name": "rules",
       "type": "list",
-      "desc": ""
+      "desc": "",
+      "subtype": "instructions"
     }
   ],
   "return_type": "void",
   "func_id": 353,
   "sleep": 0.0,
-  "energy": 10.0
+  "energy": 10.0,
+  "shared_page": [
+    "llSetPrimitiveParams",
+    "llSetLinkPrimitiveParams",
+    "llSetLinkPrimitiveParamsFast"
+  ],
+  "shares_page_with": "llSetPrimitiveParams"
 }
 -->
-<p>Set primitive parameters for <var>link</var> based on <var>rules</var> with no built-in script sleep.  This function is identical to <a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a> except without the delay.</p>
+<p>These functions are almost entirely identical. For almost all situations we recommend you use <a href="llSetLinkPrimitiveParamsFast.html">llSetLinkPrimitiveParamsFast</a>.</p>
+<p>These are very powerful &amp; sharp functions. Each PRIM_* rule takes at least one parameter and has its own quirks and its own dedicated article with specific information.</p>
+<p>There are two differences:</p>
+<ul><li>How long does it force the script to sleep?
+<dl><dd><b>Zero</b>: <a href="llSetLinkPrimitiveParamsFast.html">llSetLinkPrimitiveParamsFast</a></dd><dd><b>200 milliseconds</b>: <a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a> <a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a></dd></dl></li><li>Does it have a <var>link</var> parameter?
+<dl><dd><b>No</b>: <a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a></dd><dd><b>Yes</b>: <a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a> <a href="llSetLinkPrimitiveParamsFast.html">llSetLinkPrimitiveParamsFast</a></dd></dl></li></ul>
 <h2>Syntax</h2>
+<h3>llSetPrimitiveParams</h3>
+<p>Sets the prim's parameters according to <var>rules</var>.</p>
+<pre><code class="language-lsl">void llSetPrimitiveParams( list rules );</code></pre>
+<p>Forced delay: 0.2 seconds. Energy: 10.0.</p>
+<h4>Parameters</h4>
+<dl>
+<dt><a href="list.html">list</a> <var>rules</var> (instructions)</dt>
+</dl>
+<p>Please consider using <a href="llSetLinkPrimitiveParamsFast.html">llSetLinkPrimitiveParamsFast</a> in combination with <a href="LINK_THIS.html">LINK_THIS</a> instead. You avoid the 0.2 second delay.
+Although it might not seem obvious you actually can set <a href="https://wiki.secondlife.com/wiki/Link">link</a> <var>rules</var> using this function in combination with <a href="PRIM_LINK_TARGET.html">PRIM_LINK_TARGET</a>, however <b>for your own sake</b> please use <a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a> or <a href="llSetLinkPrimitiveParamsFast.html">llSetLinkPrimitiveParamsFast</a> instead.</p>
+<h3>llSetLinkPrimitiveParams</h3>
+<p>Sets the prims parameters according to <var>rules</var>.</p>
+<pre><code class="language-lsl">void llSetLinkPrimitiveParams( integer link, list rules );</code></pre>
+<p>Forced delay: 0.2 seconds. Energy: 10.0.</p>
+<h4>Parameters</h4>
+<dl>
+<dt><a href="integer.html">integer</a> <var>link</var> (link)</dt>
+<dd><a href="https://wiki.secondlife.com/wiki/Link">Link</a> number (0: unlinked, 1: <a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a> prim, &gt;1: child prims and seated avatars) or a <code>LINK_*</code> <a href="https://wiki.secondlife.com/wiki/Flag">flag</a></dd>
+<dt><a href="list.html">list</a> <var>rules</var> (instructions)</dt>
+</dl>
+<p>Please consider using <a href="llSetLinkPrimitiveParamsFast.html">llSetLinkPrimitiveParamsFast</a> instead. You avoid the 0.2 second delay.</p>
+<h3>llSetLinkPrimitiveParamsFast</h3>
+<p>Sets the prims parameters according to <var>rules</var>.</p>
 <pre><code class="language-lsl">void llSetLinkPrimitiveParamsFast( integer link, list rules );</code></pre>
 <p>Forced delay: 0.0 seconds. Energy: 10.0.</p>
-<h2>Parameters</h2>
+<h4>Parameters</h4>
 <dl>
-<dt><a href="integer.html">integer</a> <var>link</var></dt>
+<dt><a href="integer.html">integer</a> <var>link</var> (link)</dt>
 <dd><a href="https://wiki.secondlife.com/wiki/Link">Link</a> number (0: unlinked, 1: <a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a> prim, &gt;1: child prims and seated avatars) or a <code>LINK_*</code> <a href="https://wiki.secondlife.com/wiki/Flag">flag</a></dd>
-<dt><a href="list.html">list</a> <var>rules</var></dt>
+<dt><a href="list.html">list</a> <var>rules</var> (instructions)</dt>
 </dl>
+<p>This function is fast compared to the above variations, not other LSL functions.</p>
+<h4>Caveats</h4>
+<ul><li>Sometimes llSetLinkPrimitiveParamsFast is <i>too fast</i>, i.e. the function returns and the next line of code executes &amp; returns before the update has been processed, resulting in the updates being out of order. In most situations, there is no difference in behavior but sometimes there is. In those cases, you need to use <a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a> or <a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a>.
+<ul><li>This occurs because the <a href="llSetLinkPrimitiveParamsFast.html">llSetLinkPrimitiveParamsFast</a> payload is being executed asynchronously, while <a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a> and <a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a> payloads are executed synchronously (or the delay makes it appear synchronous).</li></ul></li></ul>
 <h2>Constants</h2>
 <table>
 <tr>
@@ -507,111 +546,178 @@
 <ul><li>It is usually not a good idea to combine <a href="PRIM_POSITION.html">PRIM_POSITION</a> with <a href="LINK_SET.html">LINK_SET</a>. The root will treat the coordinates as world or attachment, while the children will treat them as local, yielding inconsistent results or failure. If you want to move the object as a unit, use <a href="LINK_ROOT.html">LINK_ROOT</a> instead.</li></ul></li><li>The range the prim can move is limited if it is an unattached root prim. The distance is capped to 10m per <a href="PRIM_POSITION.html">PRIM_POSITION</a> call. See <a href="https://wiki.secondlife.com/wiki/WarpPos">WarpPos</a>. This is a very special case. Do not rely on rule duplication of other flags - the results are undefined, and things <i>will</i> break in the future.</li><li>Moving <a href="https://wiki.secondlife.com/wiki/Avatar">avatars</a> with <a href="PRIM_POSITION.html">PRIM_POSITION</a>
 <ul><li>Moving the prim the avatar sat upon does not move the avatar.</li><li>Moving an avatar does not move the prim they sat upon.</li><li>Sit-target coordinates do not easily map to prim coordinates, use <a href="llSitTarget.html#Useful_Snippets">UpdateSitTarget</a>.</li><li>If you have explicitally set your object as "static obstacle" for pathfinding , the function will fail with the error in the debug channel : "Unable to set prim position or scale: object contributes to the navmesh."</li><li>If <var>position</var> is greater than 54 meters away from the center, the repositioning will silently fail.</li></ul></li></ul></li><li><a href="PRIM_OMEGA.html">PRIM_OMEGA</a> on nonphysical objects, and child prims of physical objects, is only a client side effect; the object or prim will collide as non-moving geometry.</li><li><a href="PRIM_OMEGA.html">PRIM_OMEGA</a> cannot be used on avatars sitting on the object. It will emit the error message "PRIM_OMEGA disallowed on agent".</li><li>If <a href="PRIM_OMEGA.html">PRIM_OMEGA</a> does not appear to be working, make sure that that Develop &gt; Network &gt; Velocity Interpolate Objects is enabled on the viewer.</li><li>In the parameters returned by <code>llGetPrimitiveParams([PRIM_OMEGA])</code>, the vector is normalized, and the spinrate is multiplied by the magnitude of the original vector.</li><li>If <var>texture</var> is missing from the prim's inventory  and it is not a <a href="key.html">UUID</a> or it is not a texture then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.* If <var>texture</var> is a <a href="key.html">UUID</a> then there are no new <a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Asset">asset permissions</a> consequences for the object.
 <ul><li>The resulting object develops no new usage restrictions that might have occurred if the asset had been placed in the prims inventory.</li></ul></li><li><var>repeats</var> is not only used to set the number of repeats but the sign of the individual components is also used to set the "Flip" attribute.</li><li><var>offsets</var> and <var>rotation_in_radians</var> are limited to positive values only, unlike <a href="PRIM_TEXTURE.html">PRIM_TEXTURE</a> and <a href="https://wiki.secondlife.com/wiki/GLTF_Overrides">GLTF Overrides</a>. To convert a negative offset to positive, add 1, and to convert a negative rotation to positive, add <a href="TWO_PI.html">TWO_PI</a>.</li><li>To clear the normal map parameters from the face (and possibly remove the material), set  <var>texture</var> to <a href="NULL_KEY.html">NULL_KEY</a> (the other parameters must be supplied in this case but will be ignored).</li><li>Note that whenever any face in a linkset contains a material (i.e. has a non-default <a href="PRIM_NORMAL.html">PRIM_NORMAL</a>, <a href="PRIM_SPECULAR.html">PRIM_SPECULAR</a>, or <a href="PRIM_ALPHA_MODE.html">PRIM_ALPHA_MODE</a>), the linkset will use the <a href="http://community.secondlife.com/t5/English-Knowledge-Base/Calculating-land-impact/ta-p/974163">new accounting system</a>.</li><li>In the <a href="PRIM_TEXGEN_DEFAULT.html">default</a> <a href="PRIM_TEXGEN.html">texture mapping</a> <var>mode</var> the <a href="PRIM_NORMAL.html">texture</a> <var>repeats</var> units are in texture repeats per face. In the <a href="PRIM_TEXGEN_PLANAR.html">planar</a> texture mapping mode the texture <var>repeats</var> units are in texture repeats per half meter. This is in contrast to the in-world editing tool, in which the planar texture scaling units are repeats per meter.</li><li>If <var>texture</var> is missing from the prim's inventory  and it is not a <a href="key.html">UUID</a> or it is not a texture then an error is shouted on <a href="DEBUG_CHANNEL.html">DEBUG_CHANNEL</a>.* If <var>texture</var> is a <a href="key.html">UUID</a> then there are no new <a href="https://wiki.secondlife.com/wiki/Category:LSL_Permissions/Asset">asset permissions</a> consequences for the object.
-<ul><li>The resulting object develops no new usage restrictions that might have occurred if the asset had been placed in the prims inventory.</li></ul></li><li><var>repeats</var> is not only used to set the number of repeats but the sign of the individual components is also used to set the "Flip" attribute.</li><li><var>offsets</var> and <var>rotation_in_radians</var> are limited to positive values only, unlike <a href="PRIM_TEXTURE.html">PRIM_TEXTURE</a> and <a href="https://wiki.secondlife.com/wiki/GLTF_Overrides">GLTF Overrides</a>. To convert a negative offset to positive, add 1, and to convert a negative rotation to positive, add <a href="TWO_PI.html">TWO_PI</a>.</li><li>To clear the specular map parameters from the face (and possibly remove the material), set  <var>texture</var> to <a href="NULL_KEY.html">NULL_KEY</a> (the other parameters must be supplied in this case but will be ignored).</li><li>Note that whenever any face in a linkset contains a material (i.e. has a non-default <a href="PRIM_NORMAL.html">PRIM_NORMAL</a>, <a href="PRIM_SPECULAR.html">PRIM_SPECULAR</a>, or <a href="PRIM_ALPHA_MODE.html">PRIM_ALPHA_MODE</a>), the linkset will use the <a href="http://community.secondlife.com/t5/English-Knowledge-Base/Calculating-land-impact/ta-p/974163">new accounting system</a>.</li><li>In the <a href="PRIM_TEXGEN_DEFAULT.html">default</a> <a href="PRIM_TEXGEN.html">texture mapping</a> <var>mode</var> the <a href="PRIM_SPECULAR.html">texture</a> <var>repeats</var> units are in texture repeats per face. In the <a href="PRIM_TEXGEN_PLANAR.html">planar</a> texture mapping mode the texture <var>repeats</var> units are in texture repeats per half meter. This is in contrast to the in-world editing tool, in which the planar texture scaling units are repeats per meter.*If <var>face</var> is <a href="ALL_SIDES.html">ALL_SIDES</a> then the flag works on all sides.*The flag silently fails if its <var>face</var> value indicates a face that does not exist.</li><li>Applying an operation to <a href="LINK_SET.html">LINK_SET</a> will apply it first to the root prim, then to each child prim.</li><li><a href="PRIM_LINK_TARGET.html">PRIM_LINK_TARGET</a> is a special paramter which can be inserted to perfom actions on multiple prims on the linkset with one call.</li><li>The sim will clamp attributes before storing them.</li><li>The client will clamp attributes before rendering.</li><li><a href="PRIM_ROTATION.html">PRIM_ROTATION</a> is bugged in child prims, see <a href="llSetLinkPrimitiveParams.html#Useful_Snipptes">Useful Snippets</a> for a workaround, or the linked SVC-93 issue below.</li><li><b>Some prim properties are reset</b> by this function
-<ul><li>A flexible prim will become not flexible</li><li>A sliced prim will become unsliced</li></ul></li></ul><dl><dd>In order to preserve properties they must be saved and explicitly set in the function call</dd></dl>
+<ul><li>The resulting object develops no new usage restrictions that might have occurred if the asset had been placed in the prims inventory.</li></ul></li><li><var>repeats</var> is not only used to set the number of repeats but the sign of the individual components is also used to set the "Flip" attribute.</li><li><var>offsets</var> and <var>rotation_in_radians</var> are limited to positive values only, unlike <a href="PRIM_TEXTURE.html">PRIM_TEXTURE</a> and <a href="https://wiki.secondlife.com/wiki/GLTF_Overrides">GLTF Overrides</a>. To convert a negative offset to positive, add 1, and to convert a negative rotation to positive, add <a href="TWO_PI.html">TWO_PI</a>.</li><li>To clear the specular map parameters from the face (and possibly remove the material), set  <var>texture</var> to <a href="NULL_KEY.html">NULL_KEY</a> (the other parameters must be supplied in this case but will be ignored).</li><li>Note that whenever any face in a linkset contains a material (i.e. has a non-default <a href="PRIM_NORMAL.html">PRIM_NORMAL</a>, <a href="PRIM_SPECULAR.html">PRIM_SPECULAR</a>, or <a href="PRIM_ALPHA_MODE.html">PRIM_ALPHA_MODE</a>), the linkset will use the <a href="http://community.secondlife.com/t5/English-Knowledge-Base/Calculating-land-impact/ta-p/974163">new accounting system</a>.</li><li>In the <a href="PRIM_TEXGEN_DEFAULT.html">default</a> <a href="PRIM_TEXGEN.html">texture mapping</a> <var>mode</var> the <a href="PRIM_SPECULAR.html">texture</a> <var>repeats</var> units are in texture repeats per face. In the <a href="PRIM_TEXGEN_PLANAR.html">planar</a> texture mapping mode the texture <var>repeats</var> units are in texture repeats per half meter. This is in contrast to the in-world editing tool, in which the planar texture scaling units are repeats per meter.*If <var>face</var> is <a href="ALL_SIDES.html">ALL_SIDES</a> then the flag works on all sides.*The flag silently fails if its <var>face</var> value indicates a face that does not exist.</li><li><a href="PRIM_SIZE.html">PRIM_SIZE</a> has similar constraints to <a href="llSetScale.html">llSetScale</a> and fails silently on physical prims/links. One workaround is to set items to non-physical before changing their size, then changing them back to physical; this can be accomplished in a single <a href="llSetLinkPrimitiveParamsFast.html">llSetLinkPrimitiveParamsFast</a> command using <a href="PRIM_LINK_TARGET.html">PRIM_LINK_TARGET</a>.</li><li><a href="PRIM_PHANTOM.html">PRIM_PHANTOM</a>, <a href="PRIM_PHYSICS.html">PRIM_PHYSICS</a> and <a href="PRIM_TEMP_ON_REZ.html">PRIM_TEMP_ON_REZ</a> applies to the entire object (<a href="https://wiki.secondlife.com/wiki/Link#Link_Set">linkset</a>).</li><li>Values may drift, become truncated or be range-limited. Some limits are applied by the client during deserialization and before rendering, others are applied by the simulator before storing the values.
+<ul><li>When testing <a href="vector.html">vectors</a> and <a href="rotation.html">rotations</a> use <a href="llVecDist.html">llVecDist</a> and <a href="llAngleBetween.html">llAngleBetween</a> (respectively) to perform fuzzy tests.</li></ul></li><li><a href="PRIM_LINK_TARGET.html">PRIM_LINK_TARGET</a> is a special parameter which can be inserted to perform actions on multiple prims on the <a href="https://wiki.secondlife.com/wiki/Link#Link_Set">linkset</a> with one call.</li><li>Scripts written before September 2004 that use <a href="PRIM_TYPE.html">PRIM_TYPE</a> depend on PRIM_TYPE to have the value 1; if these scripts are recompiled, the new value of PRIM_TYPE will be used, causing errors at runtime.
+<ul><li>To fix this, replace the PRIM_TYPE flag with the value 1 or update to the newer PRIM_TYPE syntax.</li></ul></li><li><a href="PRIM_ROTATION.html">PRIM_ROTATION</a> is bugged in child prims. See <a href="llSetPrimitiveParams.html#Useful_Snippets">Useful Snippets</a> for a workaround, or the linked SVC-93 issue below.</li><li>This function will return an error if given data of the wrong type. This is problematic when providing data from user input or notecard. To remedy this, see <a href="https://wiki.secondlife.com/wiki/List_cast">List Cast</a> function.</li><li>Applying an operation to <a href="LINK_SET.html">LINK_SET</a> will apply it first to the root prim, then to each child prim.</li><li>The sim will clamp attributes before storing them.</li><li>The client will clamp attributes before rendering.</li><li><b>Some prim properties are reset</b> by this function
+<ul><li>A flexible prim will become not flexible</li><li>A sliced prim will become unsliced</li></ul><dl><dd>In order to preserve properties they must be saved and explicitly set in the function call</dd></dl></li></ul>
 <blockquote>When wanting to change the alpha value of a face, please consider using <a href="llSetLinkAlpha.html">llSetLinkAlpha</a>(integer link, float alpha, integer face); instead of <a href="llSetLinkPrimitiveParamsFast.html">llSetLinkPrimitiveParamsFast</a>(integer link, [ <a href="PRIM_COLOR.html">PRIM_COLOR</a>, integer face, vector color, float alpha ]);, that way you don't have to mess with the color settings. Also don't expect <a href="llSetLinkPrimitiveParamsFast.html">llSetLinkPrimitiveParamsFast</a> being faster than <a href="llSetText.html">llSetText</a> when setting a float text property within a loop like at "% loading" status bars. Measurements showed llSetText being 3-4 times faster. That also might applies for similar functions.</blockquote>
+<ul><li>Attempting to change <a href="PRIM_TYPE.html">PRIM_TYPE</a> of a <a href="https://wiki.secondlife.com/wiki/Mesh">mesh</a> object has no effect.
+<ul><li>Keeping the PRIM_TYPE as <a href="PRIM_TYPE_SCULPT.html">PRIM_TYPE_SCULPT</a> and trying to set a different sculpt map or sculpt flags on a mesh also does nothing. Additionally, a script residing inside a mesh type prim cannot change the sculpt parameters of <i>any</i> prim in the linkset.</li></ul></li><li>The caveats described at <a href="llSetClickAction.html#Caveats">|llSetClickAction</a> all apply to <a href="PRIM_CLICK_ACTION.html">PRIM_CLICK_ACTION</a>.</li></ul>
 <h2>Examples</h2>
-<p>A simple script to light up a prim in a <a href="https://wiki.secondlife.com/wiki/Linkset">linkset</a> when touched, and unlight the others using llSetLinkPrimitiveParams, when script is installed in the root prim of the linkset.
-&lt;lsl&gt;
+<p>A simple script to light up a prim in a <a href="https://wiki.secondlife.com/wiki/Link#Link_Set">linkset</a> when touched, and unlight the others using llSetLinkPrimitiveParams, when script is installed in the root prim of the linkset.</p>
+<pre><code class="language-lsl">// Turn all prims off and the one touched turn on
+
 default
-{</p>
-<pre><code class="language-text">
-   touch_start(integer num_detected)
-   {
-       // Turn off all prims
-</code></pre>
-<pre><code class="language-text">
-       llSetLinkPrimitiveParamsFast(LINK_SET,
-           [PRIM_FULLBRIGHT, ALL_SIDES, FALSE]);
-</code></pre>
-<pre><code class="language-text">
-       // Turn on the one that was touched
-</code></pre>
-<pre><code class="language-text">
-       llSetLinkPrimitiveParamsFast(llDetectedLinkNumber(0),
-           [PRIM_FULLBRIGHT, ALL_SIDES, TRUE]);        
-   }
-</code></pre>
-<p>}
-&lt;/lsl&gt;
-A simple script which moves all child prims .25m higher than the root prim when touched.
-&lt;lsl&gt;
-default
-{</p>
-<pre><code class="language-text">
-   touch_start(integer total_number)
-   {
-       vector obj_pos = llGetPos();
-       rotation obj_rot = llGetRot();
-       integer i=1;
-       while (i &lt;= llGetNumberOfPrims()) 
-       {
-           vector prim_pos = llList2Vector(llGetLinkPrimitiveParams(i,[PRIM_POSITION]),0);
-           if (i &gt; 1)  // If not the root prim
-           {
-               prim_pos = (prim_pos - obj_pos) / obj_rot;   // Convert from region coordinates to local coordinates
-               prim_pos.z += 0.25;    // increase the Z position by .25m
-               llSetLinkPrimitiveParamsFast(i,[PRIM_POSITION,prim_pos]);
-           }
-           ++i;
-       }
-   }
-</code></pre>
-<p>}
-&lt;/lsl&gt;</p>
+{
+    touch_start(integer num_detected)
+    {
+        llSetLinkPrimitiveParamsFast(LINK_SET, [
+                PRIM_FULLBRIGHT, ALL_SIDES, FALSE,
+            PRIM_LINK_TARGET, llDetectedLinkNumber(0),
+                PRIM_FULLBRIGHT, ALL_SIDES, TRUE]);
+    }
+}</code></pre>
+<p>A simple script which moves all child prims .25m forward on the root's Z axis, when touched.</p>
+<pre><code class="language-lsl">default
+{
+    touch_start(integer total_number)
+    {
+        integer numberOfPrims = llGetNumberOfPrims();
+
+        if (numberOfPrims &lt; 2) return;
+
+        vector  link_pos;
+        list    params;
+
+        integer link = 2;// start with first child prim
+        do
+        {
+//          get a child prim's local position (i.e, relative to the root prim)
+            link_pos = llList2Vector(llGetLinkPrimitiveParams(link, [PRIM_POS_LOCAL]), 0);
+
+            link_pos.z += 0.25;// relative to root's local z-axis !!!
+
+            params += [PRIM_LINK_TARGET, link,
+                            PRIM_POS_LOCAL, link_pos];
+        }
+        while (++link &lt;= numberOfPrims);
+
+        if (!llGetListLength(params)) return;
+
+//      the params list starts with a PRIM_LINK_TARGET (a hack so we can start
+//      with the first child prim), so it doesn't really matter which number you
+//      put as first parameter in this function call
+        llSetLinkPrimitiveParamsFast(2, params);
+    }
+}</code></pre>
 <blockquote>You can use one function call instead of two when making use of <a href="PRIM_LINK_TARGET.html">PRIM_LINK_TARGET</a>.</blockquote>
 <table>
 <tr>
 <th><b>Preferred method using <a href="PRIM_LINK_TARGET.html">PRIM_LINK_TARGET</a></b></th><th><b>Second method does the same effect-wise.</b></th></tr><tr>
-<td>&lt;lsl&gt;
-<p>default
-{</p>
-<pre><code class="language-text">
-   touch_start(integer num_detected)
-   {
-   //  color the root prim red and the first linked-prim green
-</code></pre>
-<pre><code class="language-text">
-       llSetLinkPrimitiveParamsFast(LINK_ROOT,
-               [PRIM_COLOR, ALL_SIDES, &lt;1.0, 0.0, 0.0&gt;, 1.0,
-           PRIM_LINK_TARGET, 2,
-               PRIM_COLOR, ALL_SIDES, &lt;0.0, 1.0, 0.0&gt;, 1.0]);
-   }
-</code></pre>
-<p>}
-&lt;/lsl&gt;</p></td><td><p>&lt;lsl&gt;
-default
-{</p>
-<pre><code class="language-text">
-   touch_start(integer num_detected)
-   {
-   //  color the root prim red and the first linked-prim green
-</code></pre>
-<pre><code class="language-text">
-       llSetLinkPrimitiveParamsFast(LINK_ROOT,
-               [PRIM_COLOR, ALL_SIDES, &lt;1.0, 0.0, 0.0&gt;, 1.0]);
-       llSetLinkPrimitiveParamsFast(2,
-               [PRIM_COLOR, ALL_SIDES, &lt;0.0, 1.0, 0.0&gt;, 1.0]);
-   }
-</code></pre>
-<p>}
-&lt;/lsl&gt;</p></td></tr></table>
-<h3>Useful snippets</h3>
-<p>&lt;lsl&gt;
-//-- PRIM_ROTATION workaround for child prims (works in unattached objects only)
-llSetLinkPrimitiveParamsFast( linknumber, [PRIM_ROT_LOCAL, rot * llGetRootRotation()] )</p>
-<p>//-- PRIM_ROTATION workaround for child prims (works in linked objects only)
-llSetLinkPrimitiveParamsFast( linknumber,</p>
-<pre><code class="language-text">
-   [PRIM_ROT_LOCAL, rot * llList2Rot( llGetLinkPrimitiveParams( LINK_ROOT, [PRIM_ROT_LOCAL] ), 0 )] )
+<td><pre><code class="language-lsl">//  color the root prim red and the first linked-prim green
 
-</code></pre>
-<p>//-- PRIM_ROTATION workaround for child prims (works in all scenarios)
-llSetLinkPrimitiveParamsFast( linknumber,</p>
-<pre><code class="language-text">
-   [PRIM_ROT_LOCAL, rot * llList2Rot( llGetLinkPrimitiveParams( !!llGetLinkNumber(), [PRIM_ROT_LOCAL] ), 0 )] )
-</code></pre>
-<p>&lt;/lsl&gt;</p>
+default
+{
+    touch_start(integer num_detected)
+    {
+        llSetLinkPrimitiveParamsFast(LINK_ROOT, [
+                PRIM_COLOR, ALL_SIDES, &lt;1.0, 0.0, 0.0&gt;, 1.0,
+            PRIM_LINK_TARGET, 2,
+                PRIM_COLOR, ALL_SIDES, &lt;0.0, 1.0, 0.0&gt;, 1.0]);
+    }
+}</code></pre></td><td><pre><code class="language-lsl">//  color the root prim red and the first linked-prim green
+
+default
+{
+    touch_start(integer num_detected)
+    {
+        llSetLinkPrimitiveParamsFast(LINK_ROOT, [
+                PRIM_COLOR, ALL_SIDES, &lt;1.0, 0.0, 0.0&gt;, 1.0]);
+        llSetLinkPrimitiveParamsFast(2, [
+                PRIM_COLOR, ALL_SIDES, &lt;0.0, 1.0, 0.0&gt;, 1.0]);
+    }
+}</code></pre></td></tr></table>
+<table>
+<tr>
+<th><b>Combining function calls</b></th></tr><tr>
+<td><pre><code class="language-lsl">// Combined function calls
+
+default
+{
+    touch_start(integer num_detected)
+    {
+        // color prim faces, set texture and set fullbright
+        llSetPrimitiveParams([
+            PRIM_COLOR, ALL_SIDES, ZERO_VECTOR, 1.0,
+            PRIM_COLOR, 3, &lt;1.0, 1.0, 1.0&gt;, 1.0,
+            PRIM_TEXTURE, 3, "4d304955-2b01-c6c6-f545-c1ae1e618288", &lt;1.0, 1.0, 0.0&gt;, ZERO_VECTOR, 0.0,
+            PRIM_FULLBRIGHT, 3, TRUE]);
+    }
+}</code></pre></td></tr><tr>
+<td><pre><code class="language-lsl">// Single function calls
+
+default
+{
+    touch_start(integer num_detected)
+    {
+        // color prim faces
+        llSetPrimitiveParams([
+            PRIM_COLOR, ALL_SIDES, ZERO_VECTOR, 1,
+            PRIM_COLOR, 3, &lt;1.0, 1.0, 1.0&gt;, 1.0]);
+
+        // set texture
+        llSetPrimitiveParams([
+            PRIM_TEXTURE, 3, "4d304955-2b01-c6c6-f545-c1ae1e618288", &lt;1.0, 1.0, 0.0&gt;, ZERO_VECTOR, 0.0]);
+
+        // set fullbright
+        llSetPrimitiveParams([
+            PRIM_FULLBRIGHT, 3, TRUE]);
+    }
+}</code></pre></td></tr></table>
+<pre><code class="language-lsl">// And if you want to place it above your bed, to make you sleep well, and the coords
+// of that place are, for example, &lt;x, y, z&gt;
+llSetPrimitiveParams([
+    PRIM_COLOR, ALL_SIDES, ZERO_VECTOR, 1.0,
+    PRIM_COLOR, 3, &lt;1.0,1.0,1.0&gt;, 1.0,
+    PRIM_TEXTURE, 3, "4d304955-2b01-c6c6-f545-c1ae1e618288", &lt;1.0, 1.0, 0.0&gt;, ZERO_VECTOR,0.0,
+    PRIM_FULLBRIGHT, 3, TRUE,
+    PRIM_POSITION, &lt;x, y, z&gt;]);
+
+// You can set the texture of several sides at once, with no time penalty,
+// just by repeating the param for that:
+llSetPrimitiveParams([
+    PRIM_TEXTURE, 3, "4d304955-2b01-c6c6-f545-c1ae1e618288", &lt;1.0, 1.0, 0.0&gt;, ZERO_VECTOR, 0.0,
+    PRIM_TEXTURE, 4, "4d304955-2b01-c6c6-f545-c1ae1e618288", &lt;1.0, 1.0, 0.0&gt;, ZERO_VECTOR, 0.0]);</code></pre>
+<h4>Top-size (taper)</h4>
+<pre><code class="language-lsl">default
+{
+    state_entry()
+    {
+        vector scale = llGetScale();
+        float  X     = scale.x;
+        float  Y     = scale.y;
+
+        llSetPrimitiveParams([
+            PRIM_SIZE, &lt;X, Y, 0.1&gt;, // keep the prim thin
+            PRIM_TYPE, PRIM_TYPE_BOX, 0, &lt;0.0,1.0,0.0&gt;, 0.0, ZERO_VECTOR,
+                &lt;1.0 - (0.4 / X), 1.0 - (0.4 / Y), 0.0&gt;, ZERO_VECTOR]);
+        // We used the equation "answer = 1 - desired_taper"
+
+        // The proportions of the top-size (taper) will be maintained (as close as possible)
+        // whenever the prim is resized. The proportion above will produce a reasonably
+        // pleasing picture frame kinda thing.
+    }
+
+    changed(integer change)
+    {
+        if(change &amp; CHANGED_SCALE)
+        {
+            llResetScript();
+        }
+    }
+}</code></pre>
+<h3>Useful snippets</h3>
+<pre><code class="language-lsl">//-- PRIM_ROTATION workaround for child prims (works in unattached objects only)
+llSetLinkPrimitiveParamsFast(linknumber, [
+    PRIM_ROT_LOCAL, rot*llGetRootRotation()]);
+
+//-- PRIM_ROTATION workaround for child prims (works in linked objects only)
+llSetLinkPrimitiveParamsFast(linknumber, [
+    PRIM_ROT_LOCAL, rot*llList2Rot(llGetLinkPrimitiveParams(LINK_ROOT, [PRIM_ROT_LOCAL]), 0)]);
+
+//-- PRIM_ROTATION workaround for child prims (works in all scenarios)
+llSetLinkPrimitiveParamsFast(linknumber, [
+    PRIM_ROT_LOCAL, rot*llList2Rot(llGetLinkPrimitiveParams(!!llGetLinkNumber(), [PRIM_ROT_LOCAL]), 0)]);</code></pre>
 <h2>Notes</h2>
 <h4>Link Numbers</h4>
 <p>Each prim that makes up an <a href="https://wiki.secondlife.com/wiki/Object">object</a> has an address, a link number. To access a specific <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> in the <a href="https://wiki.secondlife.com/wiki/Object">object</a>, the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a>'s link number must be known. In addition to <a href="https://wiki.secondlife.com/wiki/Prim">prims</a> having link numbers, avatars seated upon the <a href="https://wiki.secondlife.com/wiki/Object">object</a> do as well.</p>
@@ -626,6 +732,7 @@ llSetLinkPrimitiveParamsFast( linknumber,</p>
     return llGetObjectPrimCount(llGetKey());//returns only prims but won't work on attachments.
 }</code></pre><p>See <a href="llGetNumberOfPrims.html">llGetNumberOfPrims</a> for more about counting prims and avatars.</p><h4>Errata</h4>
 <p>If a script located in a <a href="https://wiki.secondlife.com/wiki/Link#Child_Prim">child</a> prim erroneously attempts to access link 0, it will get or set the property of the linkset's <a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a> prim.  This bug (<a href="https://jira.secondlife.com/browse/BUG-5049">BUG-5049</a>) is preserved for broken legacy scripts.</p>
+<p>The old PRIM_TYPE interface (labeled PRIM_TYPE_LEGACY), while technically retired, can still be used.</p>
 <h4><a href="PRIM_POSITION.html">PRIM_POSITION</a></h4>
 <p>Avatars sitting on the object can be moved with <a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a> and <a href="PRIM_POSITION.html">PRIM_POSITION</a>. This was originally a mis-feature but according to <a href="http://jira.secondlife.com/browse/SVC-3408?focusedCommentId=88574#action_88574">Andrew Linden</a> LL has decided to support it.</p>
 <h4>Examples</h4>
@@ -633,9 +740,9 @@ llSetLinkPrimitiveParamsFast( linknumber,</p>
 <p>Avatars are always the last prims in the set, so <a href="llGetNumberOfPrims.html">llGetNumberOfPrims</a> can be used for a single avatar sitting on a vehicle.</p><p>Example:</p><pre><code class="language-lsl">llSetLinkPrimitiveParams(llGetNumberOfPrims(), [PRIM_POSITION, &lt;x,y,z&gt;]);</code></pre>
 <h2>See also</h2>
 <h3>Functions</h3>
-<ul><li><a href="llGetLinkNumber.html">llGetLinkNumber</a> – Returns the link number of the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> the script is in.</li><li><a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a> – Set many primitive parameters</li><li><a href="llGetLinkPrimitiveParams.html">llGetLinkPrimitiveParams</a> – Get many primitive parameters</li><li><a href="llSetPrimitiveParams.html">llSetPrimitiveParams</a> – Set many primitive parameters</li><li><a href="llGetPrimitiveParams.html">llGetPrimitiveParams</a> – Get many primitive parameters</li><li><a href="llSetLinkAlpha.html">llSetLinkAlpha</a></li><li><a href="llSetLinkColor.html">llSetLinkColor</a></li><li><a href="llSetLinkTexture.html">llSetLinkTexture</a></li><li><a href="llSetLinkTextureAnim.html">llSetLinkTextureAnim</a></li></ul>
+<ul><li><a href="llGetLinkNumber.html">llGetLinkNumber</a> – Returns the link number of the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> the script is in.</li><li><a href="llGetLinkNumberOfSides.html">llGetLinkNumberOfSides</a> – Returns the number of faces of the linked prim.</li><li><a href="llGetPrimitiveParams.html">llGetPrimitiveParams</a> – Get many primitive parameters</li><li><a href="llSetLinkPrimitiveParams.html">llSetLinkPrimitiveParams</a> – Set parameters on other prims in linkset</li><li><a href="llGetLinkPrimitiveParams.html">llGetLinkPrimitiveParams</a> – Get many primitive parameters of other prims in likset</li><li><a href="llSetLinkPrimitiveParamsFast.html">llSetLinkPrimitiveParamsFast</a> – Set parameters on other prims in linkset without sleep</li><li><a href="llSetAlpha.html">llSetAlpha</a> – Simpler way to set alpha (transparency) without (re-)setting color.</li><li><a href="llSetTexture.html">llSetTexture</a> – Simpler way to set texture</li><li><a href="llSetColor.html">llSetColor</a> – Simpler way to set color</li><li><a href="llSetScale.html">llSetScale</a> – Simpler way to set scale</li><li><a href="llSetStatus.html">llSetStatus</a> – Simpler way to set physics and phantom</li></ul>
 <h3>Articles</h3>
-<ul><li><a href="https://wiki.secondlife.com/wiki/Limits">Limits</a> – SL limits and constrictions</li><li><a href="https://wiki.secondlife.com/wiki/Limits">Limits</a> – SL limits and constrictions</li><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Color">Color in LSL</a></li><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Alpha">Translucent Color</a></li><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Color">Color in LSL</a></li><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Color#Light_colors">Color in LSL</a></li><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Alpha">Translucent Color</a></li></ul>
+<ul><li><a href="https://wiki.secondlife.com/wiki/Limits">Limits</a> – SL limits and constrictions</li><li><a href="https://wiki.secondlife.com/wiki/Limits">Limits</a> – SL limits and constrictions</li><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Color">Color in LSL</a></li><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Alpha">Translucent Color</a></li><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Color">Color in LSL</a></li><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Color#Light_colors">Color in LSL</a></li><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Alpha">Translucent Color</a></li><li><a href="https://wiki.secondlife.com/wiki/Internal_Textures">Internal Textures</a></li></ul>
 <h2>Deep notes</h2>
 <p><strong> PRIM_TYPE <var>top_size</var> and client taper conversion</strong></p><table>
 <tr>
@@ -647,7 +754,9 @@ llSetLinkPrimitiveParamsFast( linknumber,</p>
 <h4><var>top_size</var> Explained</h4>
 <p>When the original <a href="PRIM_TYPE.html">PRIM_TYPE</a> interface was retired (PRIM_TYPE_LEGACY, <a href="http://secondlife.wikia.com/wiki/Version_1.5">SL 1.5</a>), the new <a href="PRIM_TYPE.html">PRIM_TYPE</a> interface did not yet support tapering of the bottom of the prim, this feature wasn't added until <a href="http://secondlife.wikia.com/wiki/Version_1.11">SL 1.11</a> (two years later). Instead of retiring the new <a href="PRIM_TYPE.html">PRIM_TYPE</a> when it was added, the range of <var>top_size</var> was enlarged; meanwhile in the client they redefined the parameter and it's values. This redefinition and range enlargement resulted in two interfaces that did the same thing but achieved it through different values. Meanwhile PRIM_TYPE_LEGACY's interface was not updated to support tapering of the bottom of the prim. Consequently all three interfaces have different ranges, making for a rather nasty caveat.</p>
 <h3>Issues</h3>
-<ul><li><a href="https://jira.secondlife.com/browse/SVC-914">SVC-914</a></li><li><a href="https://jira.secondlife.com/browse/SVC-93">SVC-93</a></li><li><a href="https://jira.secondlife.com/browse/BUG-7306">BUG-7306</a></li></ul>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-2105">SVC-2105</a></li><li><a href="https://jira.secondlife.com/browse/SVC-914">SVC-914</a></li><li><a href="https://jira.secondlife.com/browse/SVC-93">SVC-93</a></li><li><a href="https://jira.secondlife.com/browse/BUG-7306">BUG-7306</a></li></ul>
+<h3>History</h3>
+<ul><li>Date of release llSetLinkPrimitiveParams <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Release/1.13#Release_Notes_for_Second_Life_1.13.4.281.29_February_21.2C_2007"> 21-02-2007 </a> or <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Release/1.14"> 14-03-2007 </a></li><li>Date of release llSetLinkPrimitiveParamsFast <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/1.38#New_Features"> 29-03-2010 </a></li></ul>
 <h2>Footnotes</h2>
 <ol>
 <li>LINK_ROOT does not work on single <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> <a href="https://wiki.secondlife.com/wiki/Object">objects</a>. Unless there is an avatar sitting on the <a href="https://wiki.secondlife.com/wiki/Object">object</a>.</li>

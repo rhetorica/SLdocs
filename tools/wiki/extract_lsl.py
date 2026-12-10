@@ -67,21 +67,60 @@ def _redirect_target(rev):
     return m.group(1).strip() if m else None
 
 
+_NEWEST = {}
+
+
+def newest_revisions(path):
+    """Map each page id to the id of its newest revision.
+
+    A history dump can split one page's revisions over several <page>
+    elements (the WikiTeam dump does, in revision-API batches), so the newest
+    revision isn't known until the whole dump has been read. "Newest" is the
+    highest revision id, not the latest timestamp: they disagree on a few
+    pages (MASK OWNER: the 2008 correction to 1 has the higher id but the
+    earlier timestamp, and the live wiki shows it).
+    """
+    if path not in _NEWEST:
+        best = {}
+        with open_dump(path) as f:
+            page_id = None
+            for ev, el in ET.iterparse(f, events=('start', 'end')):
+                if ev == 'start':
+                    if el.tag == NS + 'page':
+                        page_id = None
+                    continue
+                if el.tag == NS + 'id' and page_id is None:
+                    page_id = el.text   # the page's own id comes before any revision's
+                elif el.tag == NS + 'revision':
+                    rid = int(el.findtext(NS + 'id') or 0)
+                    if rid > best.get(page_id, -1):
+                        best[page_id] = rid
+                    el.clear()
+                elif el.tag == NS + 'page':
+                    el.clear()
+        _NEWEST[path] = best
+    return _NEWEST[path]
+
+
 def pages(path):
+    newest = newest_revisions(path)
     with open_dump(path) as f:
         for _, el in ET.iterparse(f):
             if el.tag == NS + 'page':
-                # History dumps hold every revision; use the newest one.
-                revs = el.findall(NS + 'revision')
-                rev = max(revs, key=lambda r: r.findtext(NS + 'timestamp') or '') if revs else None
+                page_id = el.findtext(NS + 'id')
+                want = str(newest.get(page_id))
+                rev = next((r for r in el.findall(NS + 'revision') if r.findtext(NS + 'id') == want), None)
+                if rev is None:   # this element holds older revisions only; the page is yielded where its newest is
+                    el.clear()
+                    continue
                 redir = el.find(NS + 'redirect')
                 yield dict(
-                    id=el.findtext(NS + 'id'),
+                    id=page_id,
                     title=el.findtext(NS + 'title'),
                     ns=int(el.findtext(NS + 'ns')),
                     redirect=redir.get('title') if redir is not None else _redirect_target(rev),
-                    ts=rev.findtext(NS + 'timestamp') if rev is not None else '',
-                    text=(rev.findtext(NS + 'text') or '') if rev is not None else '',
+                    ts=rev.findtext(NS + 'timestamp') or '',
+                    text=rev.findtext(NS + 'text') or '',
                 )
                 el.clear()
 

@@ -5,59 +5,73 @@ To show this, I'm using a technique to see what gets en-queued during the detach
 With either no llSleep() or with llSleep(0.0) in the indicated spot within "Sub", nothing is queued through the detachment. However, use of a small value will cause the response of the link message to delay until it's reattached again.
 
 To use, place both scripts within one prim, attach and detach enough times to note the chat messages and when they occur. Uncomment either of the llSleep() statements in "Sub" to observe the differences.
-<lsl>// Main
-default{
-    link_message(integer sender_num, integer num, string msg, key id){
-        llOwnerSay(msg);
-    }
-    
-    attach(key id){
-        if (id == NULL_KEY)
-            llOwnerSay("Main detached.");
-        else 
-            llOwnerSay("Main attached.");
-    }
-}</lsl>
-
-<lsl>// Sub
-default{
-    attach(key id){
-    
-
-        if (id == NULL_KEY){
-            llOwnerSay("Sub detached.");
-            
-// Uncommenting next line will not change the observed behavior
-// llSleep(0.0);
+<syntaxhighlight lang="lsl">
+    // Main
+    default{
+        link_message(integer sender_num, integer num, string msg, key id){
+            llOwnerSay(msg);
+        }
         
-// Uncommenting next line will cause this script to sleep until the end of the server frame
-// llSleep(0.0001);
-            
-            llMessageLinked(0, 0, "DETACHED", NULL_KEY);
-        } else
-            llOwnerSay("Sub attached.");
+        attach(key id){
+            if (id == NULL_KEY)
+                llOwnerSay("Main detached.");
+            else 
+                llOwnerSay("Main attached.");
+        }
     }
-}</lsl> [[User:LepreKhaun Resident|LepreKhaun Resident]] 19:23, 13 January 2014 (PST)
+
+    // Sub
+    default{
+        attach(key id){
+            if (id == NULL_KEY){
+                llOwnerSay("Sub detached.");
+            
+                // Uncommenting next line will not change the observed behavior
+                // llSleep(0.0);
+            
+                // Uncommenting next line will cause this script to sleep until the end of the server frame
+                // llSleep(0.0001);
+            
+                llMessageLinked(0, 0, "DETACHED", NULL_KEY);
+            } else
+                llOwnerSay("Sub attached.");
+        }
+    }
+</syntaxhighlight>
+: [[User:LepreKhaun Resident|LepreKhaun Resident]] 19:23, 13 January 2014 (PST)
 
 
 Try this:-
-
-<lsl>
-default
-{
-    touch_start(integer total_number)
+<syntaxhighlight lang="lsl">
+    default
     {
-        llResetTime();
-        llSleep(0.0001);      // Try also with 0.0
-        llSay(0, (string) llGetTime() );
+        touch_start(integer total_number)
+        {
+            llResetTime();
+            llSleep(0.0001);      // Try also with 0.0
+            llSay(0, (string) llGetTime() );
+        }
     }
-}
-</lsl>
-
+</syntaxhighlight>
 I got values as low as 0.01825, mostly around 0.021, and once 0.044 (2 frames) from a sleep of 0.0001
 
 but consistently 0.00000 from a sleep of 0.0
 
-[[User:Omei Qunhua|Omei Qunhua]] 03:28, 14 January 2014 (PST)
-:Mo' bettah, fo' sure. LOL I'd made the observation while tinkering with synchronicity in multiple scripts and never thought to simplify. I guess the question would be does it warrant mention on the front page and, if so, would it fall under Caveats?
+: [[User:Omei Qunhua|Omei Qunhua]] 03:28, 14 January 2014 (PST)
+
+Mo' bettah, fo' sure. LOL I'd made the observation while tinkering with synchronicity in multiple scripts and never thought to simplify. I guess the question would be does it warrant mention on the front page and, if so, would it fall under Caveats?
 : [[User:LepreKhaun Resident|LepreKhaun Resident]] 07:26, 14 January 2014 (PST)
+
+IMHO it would be great to have this with the scripts on the llSleep page.  Wouldn't it fit under deep notes?
+
+: {{SL-Profile|Poppet McGimsie}} 	 17:10, 17 February 2014 (PST)
+
+== Trivial question: does llSleep() block all events from being queued? ==
+
+I suppose that this question ''is'' obvious, or trivially answered with 'aye, of course, that's the whole point of llSleep()'.
+
+In any case, if that's how it works — e.g., event queue suspension — then it might be worth adding it to the main page.
+
+Or perhaps it's so obvious that it has been left out deliberately 🤣
+
+— [[User:Gwyneth Llewelyn|Gwyneth Llewelyn]] ([[User talk:Gwyneth Llewelyn|talk]]) 17:53, 22 September 2024 (PDT)

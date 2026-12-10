@@ -14,8 +14,8 @@
   ],
   "related": [
     "llParticleSystem",
-    "integer",
     "list",
+    "integer",
     "LINK_ROOT",
     "LINK_SET",
     "LINK_ALL_OTHERS",
@@ -27,6 +27,9 @@
     "key",
     "vector",
     "string",
+    "timer",
+    "llSleep",
+    "ZERO_VECTOR",
     "llUnSit",
     "llGetNumberOfPrims",
     "llGetObjectPrimCount",
@@ -37,40 +40,66 @@
   "sources": [
     {
       "type": "wiki",
-      "ref": "LlLinkParticleSystem",
-      "revision": "2012-06-08T19:35:05Z"
+      "ref": "LlParticleSystem",
+      "revision": "2024-04-14T08:00:11Z"
     }
   ],
-  "generated": "2026-11-19",
+  "generated": "2026-12-10",
   "signature": "void llLinkParticleSystem( integer link, list rules );",
   "params": [
     {
       "name": "link",
       "type": "integer",
-      "desc": "Link number (0: unlinked, 1: root prim, >1: child prims and seated avatars) or a LINK_* flag"
+      "desc": "Link number (0: unlinked, 1: root prim, >1: child prims and seated avatars) or a LINK_* flag",
+      "subtype": "link"
     },
     {
       "name": "rules",
       "type": "list",
-      "desc": ""
+      "desc": "Particle system rules list in the format [ rule1, data1, rule2, data2 . . . rulen, datan ]",
+      "subtype": "instructions"
     }
   ],
   "return_type": "void",
   "func_id": 355,
   "sleep": 0.0,
-  "energy": 10.0
+  "energy": 10.0,
+  "shared_page": [
+    "llParticleSystem",
+    "llLinkParticleSystem"
+  ],
+  "shares_page_with": "llParticleSystem"
 }
 -->
-<p>A particle system defined by a list of <var>rules</var> is set for the prim(s) <var>link</var>.  This is identical to <a href="llParticleSystem.html">llParticleSystem</a> except that it applies to a specified linked prim and not just the prim the script is in.</p>
+<p>These functions are almost entirely identical.</p>
+<p>The big difference is that <a href="llParticleSystem.html">llParticleSystem</a> acts upon the prim the script is in, <a href="llLinkParticleSystem.html">llLinkParticleSystem</a> on the other hand can act upon any prim in the object.</p>
 <h2>Syntax</h2>
+<h3>llParticleSystem</h3>
+<p>Defines a particle system for the containing prim based on a list of <var>rules</var>.</p>
+<pre><code class="language-lsl">void llParticleSystem( list rules );</code></pre>
+<p>Forced delay: 0.0 seconds. Energy: 10.0.</p>
+<h4>Parameters</h4>
+<dl>
+<dt><a href="list.html">list</a> <var>rules</var> (instructions)</dt>
+<dd>Particle system rules list in the format [ rule1, data1, rule2, data2 . . . rule<b>n</b>, data<b>n</b> ]</dd>
+</dl>
+<h3>llLinkParticleSystem</h3>
+<p>A particle system defined by a list of <var>rules</var> is set for the prim(s) <var>link</var>.</p>
 <pre><code class="language-lsl">void llLinkParticleSystem( integer link, list rules );</code></pre>
 <p>Forced delay: 0.0 seconds. Energy: 10.0.</p>
-<h2>Parameters</h2>
+<h4>Parameters</h4>
 <dl>
-<dt><a href="integer.html">integer</a> <var>link</var></dt>
+<dt><a href="integer.html">integer</a> <var>link</var> (link)</dt>
 <dd><a href="https://wiki.secondlife.com/wiki/Link">Link</a> number (0: unlinked, 1: <a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a> prim, &gt;1: child prims and seated avatars) or a <code>LINK_*</code> <a href="https://wiki.secondlife.com/wiki/Flag">flag</a></dd>
-<dt><a href="list.html">list</a> <var>rules</var></dt>
+<dt><a href="list.html">list</a> <var>rules</var> (instructions)</dt>
+<dd>Particle system rules list in the format [ rule1, data1, rule2, data2 . . . rule<b>n</b>, data<b>n</b> ]</dd>
 </dl>
+<h2>Specification</h2>
+<p>Defines a particle system that sets the state of the <a href="https://wiki.secondlife.com/wiki/Particle_emitter">particle emitter</a> within the <a href="https://wiki.secondlife.com/wiki/Primitive">prim</a> that contains the <a href="https://wiki.secondlife.com/wiki/Script">script</a>. Any other scripts, in the same prim, that call this function will modify the state of the same particle emitter. As such, the particle system defined by this function is a <a href="https://wiki.secondlife.com/wiki/Primitive_property">prim property</a>, just like its size, shape, color, etc.</p>
+<p>Each prim has only <b>one (1)</b> particle emitter, located at its <a href="https://wiki.secondlife.com/wiki/Geometric_center">geometric center</a>, and aligned along the prim's <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Local">local</a> Z-axis, pointing in the positive Z direction.</p>
+<p>This is the one of the only <a href="https://wiki.secondlife.com/wiki/Category:LSL_Particles">functions</a> which alters the state of the prim's particle emitter; thus, if you wish to change the emitter to a different state (i.e., emitting a different particle system entirely, or shut off the emitter completely), just call the function with the parameters of the new particle system you wish to render instead. Specifying an empty list (i.e., <code>llParticleSystem([])</code>; ) turns the emitter off.</p>
+<p>Particles are essentially 2D <a href="https://en.wikipedia.org/wiki/Sprite_(computer_graphics)">sprites</a> and are always rendered facing the viewer's camera (except when PSYS_PART_RIBBON_MASK is enabled).</p>
+<p>The rule / data values are defined below.</p>
 <h2>Constants</h2>
 <table>
 <tr>
@@ -149,13 +178,32 @@
 <td colspan="2">PSYS_SRC_OMEGA</td><td><a href="vector.html">vector</a> <var>omega</var></td><td>Sets how far to rotate the "pattern" after each particle burst.  (Burst frequency is set with PSYS_SRC_BURST_RATE.)   Omega values are approximately 'radians per burst' around the prim's global (not local) X,Y,Z axes.  For precise and predictable pattern rotation, rotate the prim instead of using PSYS_SRC_OMEGA.  Omega has no visible effect on drop, explode and certain specific angle and angle cone patterns, depending on prim orientation.  Pattern rotation can be used with prim orientation and llTargetOmega() but won't produce consistent results. (caveat 2 and caveat 3)</td><td>21</td></tr><tr>
 <td colspan="2">PSYS_SRC_BURST_SPEED_MIN</td><td><a href="float.html">float</a> <var>speed_min</var></td><td>Specifies the minimum value of a random range of values which is selected for each particle in a burst as its initial speed upon emission, in meters per second. Note that the value of this parameter and PSYS_SRC_BURST_SPEED_MAX are internally re-ordered such that this parameter gets the smaller of the two values.</td><td>17</td></tr><tr>
 <td colspan="2">PSYS_SRC_BURST_SPEED_MAX</td><td><a href="float.html">float</a> <var>speed_max</var></td><td>Specifies the maximum value of a random range of values which is selected for each particle in a burst as its initial speed upon emission, in meters per second. Note that the value of this parameter and PSYS_SRC_BURST_SPEED_MIN are internally re-ordered such that this parameter gets the larger of the two values.</td><td>18</td></tr></table>
+<h2>Caveats</h2>
+<ol><li>When using particle systems that have a non-zero emitter age (PSYS_SRC_MAX_AGE) setting, you may notice that the particle system may restart without any scripted trigger going off. This is due to a bug which causes the emitter to "reset" when any of the prim properties are updated or otherwise sent to the viewer. As a result, you may have to use a <a href="timer.html">timer</a> or a forced <a href="llSleep.html">sleep</a> and then clear the particle system once the age has expired. Debbie Trilling has posted a work-around here: <a href="https://forums-archive.secondlife.com/54/fa/260031/1.html#post1996465">https://forums-archive.secondlife.com/54/fa/260031/1.html#post1996465</a></li><li>The spin defined by PSYS_SRC_OMEGA is relative to the <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Region">region</a> coordinate system, NOT the prim's <a href="https://wiki.secondlife.com/wiki/Viewer_coordinate_frames#Local">local</a> coordinate system.</li><li>New non-zero vector values for PSYS_SRC_OMEGA will not re-align the emitter with the prim before they take effect.  The viewer will continue rotating the emitter with the new omega values, starting from the last known orientation of the emitter.  The emitter's current orientation is determined by the viewer, not the simulator, and two people looking at the same effect may see different results.  To re-align the emitter with the prim, create an effect with PSYS_SRC_OMEGA set to <a href="ZERO_VECTOR.html">ZERO_VECTOR</a> long enough for the viewer to have a chance to render it.</li><li>Particles moving towards a humanoid avatar, specified by PSYS_SRC_TARGET_KEY rule and setting the PSYS_PART_TARGET_POS_MASK flag, will end up at the geometric center of the avatar's bounding box which, unfortunately, make them appear to be striking the person in the groin area. If you want them to end up at another point on a target avatar, you instead have to place a target prim that is moved to the position where you wish them to end up, and use the key of that prim for the value of the PSYS_SRC_TARGET_KEY rule.</li><li>The Second Life viewer uses optimizations in culling objects which are too small to see at certain distances. If your emitter is very small, and is culled due to distance, the particle system associated with it will not be rendered either.</li><li>Particles will also be culled beyond a maximum distance depending on their own scale. If particles are desired to be visible from further away yet be visually smaller, a larger scale and a texture with empty padding space are needed. If using PSYS_PART_RIBBON_MASK, make sure the Y scale is set properly, as it is used for this calculation even the rendering of the ribbon particles themselves ignores it.</li><li>When PSYS_PART_FOLLOW_VELOCITY_MASK is enabled, particles with zero velocity (e.g. generated by the DROP pattern, without acceleration, wind or target position following) are not rendered at all. Particles following their source via PSYS_PART_FOLLOW_SRC_MASK does not count as having a velocity, even if the source is moving.</li></ol>
 <h2>Examples</h2>
 <ul><li><a href="https://wiki.secondlife.com/wiki/Example_Particle_Script">Example Particle Script</a></li><li><a href="https://wiki.secondlife.com/wiki/Neurocam_Particle_Engine">Neurocam Particle Engine</a></li></ul>
-<p>This example produces an effusion of glowing red spheres:
-&lt;lsl&gt;llLinkParticleSystem(LINK_THIS, [</p>
-<pre><code class="language-text">
-       PSYS_PART_FLAGS,       PSYS_PART_WIND_MASK
-</code></pre>
+<p>This example produces an effusion of glowing red spheres:</p>
+<pre><code class="language-lsl">llParticleSystem( [
+        PSYS_PART_FLAGS,       PSYS_PART_WIND_MASK | PSYS_PART_EMISSIVE_MASK,
+        PSYS_SRC_PATTERN,      PSYS_SRC_PATTERN_EXPLODE, 
+        PSYS_PART_START_COLOR, &lt;1.0, 0.0, 0.0&gt;
+    ] );</code></pre>
+<h3>Useful snippets</h3>
+<p><b>Useful functions for storing/retrieving color and alpha values to/from integers:</b></p>
+<pre><code class="language-lsl">integer ColorAlphatoRGBA(vector color, float alpha) {
+    return (((integer)(alpha   * 255.0) &amp; 0xFF) &lt;&lt; 24) |
+           (((integer)(color.x * 255.0) &amp; 0xFF) &lt;&lt; 16) |
+           (((integer)(color.y * 255.0) &amp; 0xFF) &lt;&lt;  8) |
+            ((integer)(color.z * 255.0) &amp; 0xFF);
+}
+
+vector RGBAtoColor(integer rgba) {
+    return &lt; ((rgba &gt;&gt; 16) &amp; 0xFF) / 255.0, ((rgba &gt;&gt; 8) &amp; 0xFF) / 255.0, (rgba &amp; 0xFF) / 255.0 &gt;;
+}
+
+float RGBAtoAlpha(integer rgba) {
+    return ((rgba &gt;&gt; 24) &amp; 0xFF) / 255.0;
+}</code></pre>
 <h2>Notes</h2>
 <h4>Link Numbers</h4>
 <p>Each prim that makes up an <a href="https://wiki.secondlife.com/wiki/Object">object</a> has an address, a link number. To access a specific <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> in the <a href="https://wiki.secondlife.com/wiki/Object">object</a>, the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a>'s link number must be known. In addition to <a href="https://wiki.secondlife.com/wiki/Prim">prims</a> having link numbers, avatars seated upon the <a href="https://wiki.secondlife.com/wiki/Object">object</a> do as well.</p>
@@ -170,11 +218,23 @@
     return llGetObjectPrimCount(llGetKey());//returns only prims but won't work on attachments.
 }</code></pre><p>See <a href="llGetNumberOfPrims.html">llGetNumberOfPrims</a> for more about counting prims and avatars.</p><h4>Errata</h4>
 <p>If a script located in a <a href="https://wiki.secondlife.com/wiki/Link#Child_Prim">child</a> prim erroneously attempts to access link 0, it will get or set the property of the linkset's <a href="https://wiki.secondlife.com/wiki/Link#Root_Prim">root</a> prim.  This bug (<a href="https://jira.secondlife.com/browse/BUG-5049">BUG-5049</a>) is preserved for broken legacy scripts.</p>
+<h4>Other Notes</h4>
+<ul><li>The default particle count for the client is normally set at 4096. That is the max particle count the client will render for ALL active particle systems within view range. Good particle system design is key to avoid "spamming" everyone with your particles, and starving out other people's particle systems. As such, if you are experiencing trouble getting your particle emitter to emit as many particles as you like, it may be the victim of particle starvation. Client/viewer lag (low frame rates) can also cause this issue, as particles are a rather low priority for rendering. The best solution for this is to move to a less laggy environment relatively free of other particle systems when designing and testing your own.</li><li>Once particles are emitted, their direction of motion can only be affected by PSYS_SRC_ACCEL, the PSYS_PART_TARGET_POS_MASK flag, or the PSYS_PART_FOLLOW_SRC_MASK flag. As such, there is no good way to create the "swirling vortex" effect (like the one used in the viewer to indicate an object talking, begin derezzed, or when an avatar leaves the sim/grid). The effect can be created with a moving particle source (E.G. An orbiting script.)</li><li>Although the declared particle sizes are always in multiples of 0.03125 meters, PSYS_PART_INTERP_SCALE_MASK allows smooth transitions between the start and end values. This also applies to a size of <a href="ZERO_VECTOR.html">ZERO_VECTOR</a>, e.g. scaling a particle from or to nothing.</li><li><a href="https://wiki.secondlife.com/wiki/Https://wiki.secondlife.com/wiki/User:Talia_Tokugawa/concept/CrazyParticle_Something_Talia_realised_that_blew_her_mind">https://wiki.secondlife.com/wiki/User:Talia_Tokugawa/concept/CrazyParticle Something Talia realized that blew her mind</a>, Documenting experiments with particles, including tutorial of how to do video particles, and how to (disputably) massively exceed the 8192 Limit in terms of how many particles SL can render at one time. (While rendering video on particles is not new just (until now) undocumented, I am fairly confident in saying the method to exceed the particle limit is new.)</li></ul>
 <h2>See also</h2>
 <h3>Functions</h3>
-<ul><li><a href="llGetLinkNumber.html">llGetLinkNumber</a> – Returns the link number of the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> the script is in.</li><li><a href="llParticleSystem.html">llParticleSystem</a></li></ul>
+<ul><li><a href="llGetLinkNumber.html">llGetLinkNumber</a> – Returns the link number of the <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> the script is in.</li></ul>
 <h3>Articles</h3>
 <ul><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Color">Color in LSL</a></li><li><a href="https://wiki.secondlife.com/wiki/Category:LSL_Alpha">Translucent Color</a></li></ul>
+<h2>Deep notes</h2>
+<h4>Missing 14</h4>
+<p>There is a missing constant which would have the value 14, the underlying enumeration <a href="https://github.com/secondlife/viewer/blob/main/indra/llmessage/llpartdata.h#L51">indra/llmessage/llpartdata.h:51</a> has that as <a href="https://github.com/secondlife/viewer/blob/main/indra/llmessage/llpartdata.h#L70">indra/llmessage/llpartdata.h:70</a>, the value is used nowhere else in the client source. This isn't surprising considering that the burst duration is dependent on the values of PSYS_SRC_BURST_PART_COUNT and PSYS_SRC_BURST_RATE.</p>
+<h4>Default texture</h4>
+<p>At the time of writing, the default particle texture is actually loaded from the viewer's install directory and does not have its own UUID. The filepath is <b>Viewer\skins\default\textures\<i>pixiesmall.j2c</i></b></p>
+<p>One historically used UUID for this asset is <code>"168e6813-096e-07ea-97ae-fd416826f627"</code> as <a href="https://wiki.secondlife.com/wiki/User:Kizmut_Smit/ClientAssetKeys">listed here.</a></p>
+<h3>Issues</h3>
+<ul><li><a href="https://jira.secondlife.com/browse/SVC-1640">SVC-1640</a></li><li><a href="https://jira.secondlife.com/browse/SVC-4897">SVC-4897</a></li><li><a href="https://jira.secondlife.com/browse/SVC-185">SVC-185</a></li></ul>
+<h3>History</h3>
+<ul><li>Date of release llParticleSystem <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Release/1.13#Release_Notes_for_Second_Life_1.13.4.281.29_February_21.2C_2007"> 21-02-2007 </a> or <a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Release/1.14"> 14-03-2007 </a></li><li>Date of release llLinkParticleSystem<a href="https://wiki.secondlife.com/wiki/Release_Notes/Second_Life_Server/1.38#New_Features"> 29-03-2010 </a></li></ul>
 <h2>Footnotes</h2>
 <ol>
 <li>LINK_ROOT does not work on single <a href="https://wiki.secondlife.com/wiki/Prim">prim</a> <a href="https://wiki.secondlife.com/wiki/Object">objects</a>. Unless there is an avatar sitting on the <a href="https://wiki.secondlife.com/wiki/Object">object</a>.</li>

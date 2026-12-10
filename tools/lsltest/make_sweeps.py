@@ -172,7 +172,11 @@ def constants(kw: dict, pg: dict, notes: dict) -> list[str]:
         k = kw["constants"].get(name)
         page = pg.get(name) if pg.get(name, {}).get("kind") == "constant" else None
         got_page = got_kw = None
-        if page and page.get("type") in TYPES and page.get("value") is not None:
+        if page and SKIP_STATUS & set(page.get("status", [])):
+            # A feature request or a removed constant: nothing to compile against (the keywords file is still
+            # checked if it lists the name)
+            notes["skipped"].append(f"{name} ({', '.join(sorted(SKIP_STATUS & set(page['status'])))})")
+        elif page and page.get("type") in TYPES and page.get("value") is not None:
             got_page = parse_value(page["type"], str(page["value"]), quoted=True)
             if not got_page:
                 notes["unreadable"].append(f"{name}: page value {page['value']!r} ({page['type']})")

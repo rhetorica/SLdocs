@@ -21,3 +21,19 @@ But I'm just speculating. I did ''not'' read anything about the origin and/or pr
 :Reality these days is that modern scripts parse configuration data only once and store it to LSD - but this would go way faster even. 
 
 :[[User:Peter Stindberg|Peter Stindberg]] ([[User talk:Peter Stindberg|talk]]) 08:52, 17 January 2024 (PST)
+
+::Reading any line of a notecard will cache the entire notecard into the buffer. In my testing, a single [[llGetNotecardLine]] call to the first line will consistently load the whole notecard, and any remaining lines can be read using [[llGetNotecardLineSync]] - although your suggested best practice is how I end up doing it (call [[llGetNotecardLineSync]], and if it returns [[NAK]], call [[llGetNotecardLine]]; repeat until [[EOF]]).
+
+::edit: Also, considering this function can blow through your whole 64k of memory in a fraction of a second, I added a note about garbage collection and how to avoid a stack-heap collision; I don't expect a llGetTheWholeNotecardAtOnce function for obvious reasons, either.
+
+::— [[User:Nelson Jenkins|Nelson Jenkins]] ([[User talk:Nelson Jenkins|talk]]) 17:56, 3 July 2024 (PDT)
+
+Nelson, in my apps that use llGetNotecardLineSync(), I have yet to experience memory leaks anywhere near the level that you have eluded to.
+
+Can you please file a bug report with a bare bones repro script at https://feedback.secondlife.com/scripting-bugs ? Thanks. Lucia Nightfire
+
+I don't use the Talk portion of this wiki so I don't know how to reply to comments. Bear with me.
+
+:I believe Nelson was referring to the thoughtless caching of llGetNotecardLineSync() return values in a string or list, not a memory leak. The salient observation is that its misuse can lead to memory exhaustion ''quickly,'' rather than through some new or unusual route.
+
+:— [[User:Rhet0rica Resident|rhet0rica]] ([[User talk:Rhet0rica Resident|talk]]) 00:10, 23 July 2024 (PDT)

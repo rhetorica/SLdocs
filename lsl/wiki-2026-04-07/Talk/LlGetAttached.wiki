@@ -2,3 +2,39 @@ This page is missing the constants for the new attachment points.
 
 Neck is 39, and Avatar Center is 40.
 [[User:Sharie Criss|Sharie Criss]] 11:30, 18 November 2011 (PST)
+
+:Thank you for bringing this to our attention, I've added them to the table and integrated the appropriate JIRA issues (about the missing constants). I'll try to keep an eye on this and update it when names are given to the constants. -- '''[[User:Strife_Onizuka|Strife]]''' <sup><small>([[User talk:Strife_Onizuka|talk]]|[[Special:Contributions/Strife_Onizuka|contribs]])</small></sup> 20:51, 19 November 2011 (PST)
+
+== Grouping together...? Caveat! ==
+
+These constants aren't bitmask fields, meaning that you cannot do the following:
+<syntaxhighlight lang="lsl2"> 
+integer attachPoint = llGetAttached();
+if (attachPoint & (ATTACH_HUD_CENTER_1|ATTACH_HUD_CENTER_2))    // WRONG!!! ❌
+{
+  // do something if this is attached as a HUD in the centre
+}
+</syntaxhighlight>
+This is what would be used for the [[changed]] event, for instance, '''but does not work here'''.
+
+Instead, you have to do it like this:
+<syntaxhighlight lang="lsl2"> 
+integer attachPoint = llGetAttached();
+if ((attachPoint == ATTACH_HUD_CENTER_1) || (attachPoint == ATTACH_HUD_CENTER_2))    // correct ✅
+{
+  // do something if this is attached as a HUD in the centre
+}
+</syntaxhighlight>
+It's a pain (especially if you wish to check if the attachment is among a ''group'' of similar attachment points, e.g. HUD vs. non-HUD), but that's the only way this can work.
+
+— [[User:Gwyneth Llewelyn|Gwyneth Llewelyn]] ([[User talk:Gwyneth Llewelyn|talk]]) 04:06, 5 May 2024 (PDT)
+
+
+For an overall HUD check this should suffice:
+<syntaxhighlight lang="lsl2">
+if (ATTACH_HUD_CENTER_2 <= attachPoint && attachPoint <= ATTACH_HUD_BOTTOM_RIGHT)
+</syntaxhighlight>
+
+Hmmm, it seems a bit awkward that center 1 and 2 aren't next to eachother as constants
+
+-- [[User:Nexii Malthus|<span style="color: #111; text-shadow:-1px -1px #ddd, 1px 1px #888;">Nexii Malthus</span>]] 06:43, 11 May 2024 (PDT)

@@ -15,3 +15,77 @@ Again, you ''can'' do all the above by using an off-world server and a previousl
 Just my L$0.02...
 
 — [[User:Gwyneth Llewelyn|Gwyneth Llewelyn]] ([[User talk:Gwyneth Llewelyn|talk]]) 04:23, 20 October 2022 (PDT)
+
+== Best practices ==
+
+In discussions with other scripters, I noticed not everyone is aware that linkset data (LSD) is '''shared''' memory: Every script inside a linkset, be it your own or 3rd party scripts, share that memory. Unless you can be 100% sure that you are the only one being able to add scripts to a linkset, you can't be sure of the integrity of the LSD. Considering this, I have three best-practice suggestions for scripters using linkset data.
+
+=== 1. Prefix keys ===
+
+Prefixing all your keys avoids namespace collisions. An obvious key name like 'license' could be easily overwritten by another script in the linkset. If you preset the key with e.g. 'PSTO1-license', an accidental overwrite is far less likely. The prefixes I use in my scripts consist of:
+* Two letters for the author name: PS = Peter Stindberg
+* Two letters for the object/product: TS = Test Script
+* One number as a versioning hint: 1 = first version of the prefix
+
+Along with a dash, this takes up 6 characters, which is a good balance between being sufficiently unique and not consuming too much storage.
+
+P.S. Protecting keys with a password is '''not''' the option to rely on, as it might prevent a 3rd party script from using their own LSD-keys. Prefixing is the way better approach, and of course you can password protect your prefixed keys as well.
+
+=== 2. Check storage before writing ===
+
+With increasing popularity of LSD, the typical progression of scripter capabilities will start, beginning with "Hooray, memory galore!". Especially in shared scripting environments, be prepared that some 3rd party scripts will manage to fill up those juicy 64 kbytes soon enough. So before you store a key, check if there is actually room for it:
+
+<syntaxhighlight lang="lsl">
+integer lsd_write(string config_key, string config_value) {
+    if (llLinksetDataAvailable() > llStringLength(prefix_str + config_key + config_value)) {
+        return llLinksetDataWrite(config_key,config_value);  
+    } else {
+        return FALSE;
+    }    
+}
+</syntaxhighlight>
+
+=== 3. Prepare for the nuclear option ===
+
+While you can protect individual keys against overwriting by using a password, [[llLinksetDataReset]] is the nuclear option and wipes '''all''' the keys, wether protected or not. It's a good idea to be prepared for that option by using the [[linkset_data]] event:
+
+<syntaxhighlight lang="lsl">
+linkset_data( integer action, string name, string value )
+{
+   if (action == LINKSETDATA_RESET)
+   {
+      llOwnerSay("A 3rd-party script has deleted my data storage, which is rude and speaks of the creator's poor development skills. Please remove the offending script (most likely the one you added last) as it will affect proper operation of this program.");
+   }
+}
+</syntaxhighlight>
+
+
+In order to avoid deleting other scripter's keys yourself, a alternative to [[llLinksetDataReset]] is needed. That - unfortunately - will take some execution time, especially with many keys, but it is the honorable and considerate option to do:
+
+<syntaxhighlight lang="lsl">
+lsd_reset(string prefix_str) {
+    list prefixed_keys = llLinksetDataFindKeys( "^" + prefix_str + "*", 0, llLinksetDataCountKeys());
+    integer j = llGetListLength(prefixed_keys);
+    integer k;
+    integer i = 0;
+    while (i < j) {
+        k = llLinksetDataDelete(llList2String(prefixed_keys, i));
+        ++i;
+    }
+    llOwnerSay("lsd_reset deleted " + (string) j + " key prefixed with " +  prefix_str);
+}
+</syntaxhighlight>
+
+
+----
+I hope those 3 tips will help other scripters out there to write better code, and to be a good enighbour in shared script spaces.
+
+— [[User:Peter Stindberg|Peter Stindberg]] ([[User talk:Peter Stindberg|talk]]) 11:50, 15 January 2023 (PDT)
+
+== Peter, you should create a new page with those instructions! ==
+
+{{Mention|Peter Stindberg}} you really should create a separate page with the content of your comment, and link to it from here using one of the fancy attention-catching [[:Template:Notice|notice templates]] — because it's so important and does not deserve getting lost deep in the comments here, where nobody will see it 🙄
+
+Just a minor correction: according to your own proposed classification, 'PSTO1-license' should actually be 'PSTS1-license', right?
+
+— [[User:Gwyneth Llewelyn|Gwyneth Llewelyn]] ([[User talk:Gwyneth Llewelyn|talk]]) 16:49, 9 March 2023 (PST)

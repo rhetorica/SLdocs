@@ -1,48 +1,122 @@
+{{Warning|Please '''sign''' your comments when replying!}}
+
 == Headers ==
 The following headers will be present, usable by scripts running on the HTTP server if the scripting language allows you to access the headers.
 
-'''HTTP_X_SECONDLIFE_SHARD'''<br>
-The environment the object is in. "Production" is the main grid, don't know the value for the beta grid.<br>
-Eg: Production
-
-'''HTTP_X_SECONDLIFE_OBJECT_NAME'''<br>
-The name of the object the script is in<br> 
-Eg: Object
-
-'''HTTP_X_SECONDLIFE_OBJECT_KEY'''<br>
-The key of the object the script is in<br> 
-Eg: 01234567-89ab-cdef-0123456789abcdef0
-
-'''HTTP_X_SECONDLIFE_REGION''' <br>
-The name of the region the object is at, along with two number (coordinates of the sim?)<br>
-Eg: Jin Ho (264448, 233984)
-
-'''HTTP_X_SECONDLIFE_LOCAL_POSITION''' <br>
-The position the object has in a region <br>
-Eg: (173.009827, 75.551231, 60.950001)
-
-'''HTTP_X_SECONDLIFE_LOCAL_ROTATION'''<br>
-The rotation of the object<br>
-Eg: 0.000000, 0.000000, 0.000000, 1.000000
-
-'''HTTP_X_SECONDLIFE_LOCAL_VELOCITY'''<br>
-The velocity of the object<br>
-Eg: 0.000000, 0.000000, 0.000000
-
-'''HTTP_X_SECONDLIFE_OWNER_NAME'''<br>
-Name of the owner of the object <br>
-Eg: Zeb Wyler
-
-'''HTTP_X_SECONDLIFE_OWNER_KEY'''<br>
-Key of the owner of the object<br>
-Eg: 01234567-89ab-cdef-0123456789abcdef0
-
+{{Notice |heading=Note |Zeb Wyler listed here all the headers that were set in 2007; this was subsequently moved to the main page.}}
 
 An PHP example on how to check to see if the call came from the main grid:
- <?php
+<syntaxhighlight lang="php">
+<?php
      if ($_SERVER["HTTP_X_SECONDLIFE_SHARD"] == "Production") {
          echo 'You are using the main grid';
      } else {
          echo 'You are not using the main grid';
      }
+?>
+</syntaxhighlight>
+{{unsigned|Zeb Wyler|10:52, 9 May 2007‎}}
+
+== Does POST work? == 
+I have a Question ..
+Does POST work ? 
+I couldnt get it working
+[[User:Anylyn Hax|Anylyn Hax]] — 13:34, 28 July 2007 (PDT)
+: It certainly does. Did you set the proper MIME type? — [[User:Gwyneth Llewelyn|Gwyneth Llewelyn]] ([[User talk:Gwyneth Llewelyn|talk]]) 04:22, 2 January 2026 (PST)
+
+== Odd format for header names ==
+
+Why are the headers listed as HTTP_SOME_HEADER_NAME, when the sent headers are in the format Some-Header-Name? Is there some benefit to putting false values that match conventions used by CGI, but aren't actually correct? - [[User:Katharine Berry|Katharine Berry]] 09:55, 21 June 2007 (PDT)
+
+* This is because you are looking at a global property with a lot more information than just headers. Some functions like listed below handle the stripping of the HTTP_ information, but you could also just use substr to remove the HTTP_ [[User:Wouter Hobble|Wouter Hobble]] - 4 July 2008
+
+I am aware that the example given above works, but (assuming that you're using mod_php) this would too, and reflects the real header names:
+<syntaxhighlight lang="php">
+ <?php
+ $headers = apache_request_headers();
+ if($headers['X-SecondLife-Shard'] == 'Production')
+ {
+     print "You are on the main grid.";
+ }
+ else
+ {
+     print "You are on a preview grid.";
+ }
  ?>
+</syntaxhighlight>
+Additionally, the current information does not show the capitalisation, thus further confusing the matter.
+[[User:Katharine Berry|Katharine Berry]] 09:55, 21 June 2007 (PDT)
+
+== Root Certificates ==
+Can someone add a list of root certificates to this article?
+
+I know that Verisign, Thawt, and RapidSSL are accepted, I know that CACert.org is not. {{unsigned|Ahroun Maelstrom|09:18, 27 April 2008}}
+
+: Allegedly, based on indirect testing, these seem to be the same as accepted by default by the [https://curl.se/docs/sslcerts.html <code>curl</code> library], which differs significantly from other sources (e.g., Chrome, Safari/WebKit, even Mozilla). — [[User:Gwyneth Llewelyn|Gwyneth Llewelyn]] ([[User talk:Gwyneth Llewelyn|talk]]) 04:28, 2 January 2026 (PST)
+
+== [[HTTP_VERIFY_CERT]] behavior clarification ==
+
+Even when HTTP_VERIFY_CERT is set to FALSE, if the certificate domain name does not match the URL domain you will get a HTTP 499 response.
+{{Unsigned|Apotheus Silverman}}
+
+:That does not sound like a bug. That sounds like a feature. If I tried to access https://www.microsoft.com and the certificate was for hax0r.com I would be thinking there was a man-in-the-middle attack happening. On the flip side if you don't verify the signing authority you can pretend to be anyone you want. I don't know which is worse, the false sense of security or certificate impersonation. -- '''[[User:Strife_Onizuka|Strife]]''' <sup><small>([[User talk:Strife_Onizuka|talk]]|[[Special:Contributions/Strife_Onizuka|contribs]])</small></sup> 13:21, 15 October 2008 (PDT)
+
+:: Somehow, I cannot edit this main page (did it get protected?) because I was trying to add the following paragraph:
+::
+::* If an HTTPS request is made to a server with a TLS/SSL certificate signed by an unknown certificate authority (or a self-signed certificate), the returned error may be just <code>Error 499</code> with an empty body (even if [[HTTP_EXTENDED_ERROR]] was set to [[TRUE]]!), making this edge case hard to debug; in that case, '''temporarily''' set [[HTTP_VERIFY_CERT]] to [[FALSE]] while testing/debugging/developing, but don't use that setting in production. 
+::
+:: — [[User:Gwyneth Llewelyn|Gwyneth Llewelyn]] ([[User talk:Gwyneth Llewelyn|talk]]) 04:31, 2 January 2026 (PST)
+
+== Region limit ==
+
+Besides the 25/sec/script limit there is some limit per time per REGION.
+Error Message "This region currently has too many in progress HTTP requests."
+so what is it?{{unsigned|Ollj Oh|05:08, 27 December 2008}}
+
+== I am totally confused ==
+
+I gulp a stare. I hope it makes sense to me one day. -- '''[[User:EddyFragment Robonaught|Eddy]]'''  <sup><small>([[User talk:EddyFragment_Robonaught|talk]]|[[Special:Contributions/EddyFragment_Robonaught|contribs]])</small></sup> 15:55, 10 June 2009 (UTC)
+
+== POST? ==
+
+I Could Not Get {{code|Post}} To Work To A PHP page, It Was Picked Up By The Page As A {{code|Get}}.
+ 
+<syntaxhighlight lang="lsl2">llHTTPRequest(url, [HTTP_METHOD, "POST"], "");</syntaxhighlight>
+
+{{code|Post}}, {{code|Put}}, And {{code|Get}} All Came Across As {{code|Get}} On The Server. So Does [[HTTP_METHOD]] Not Work? — [[User:Adicted Waco|Adi]] 19:48, 20 August 2009 (UTC)
+
+: '''POST''' certainly works, but you need to add the correct MIME type on the parameter list, as well as a body to post. — [[User:Gwyneth Llewelyn|Gwyneth Llewelyn]] ([[User talk:Gwyneth Llewelyn|talk]]) 04:33, 2 January 2026 (PST)
+
+== References to forum threads are now broken ==
+
+The references to threads in the now closed old forums (re caveat on throttling) are now broken; LL have indicated that (at the time of writing) it will be four weeks until the archives are available. I've added a comment to this effect on the page, but perhaps someone knows a better way to handle this. [[User:Pete Olihenge|Pete Olihenge]] 10:09, 16 February 2010 (UTC)
+
+The forum archives have come online. But it doesn't look like you can search them by thread number (which is used in the original URL) and as I have no idea what the original threads were called, I can't see any way of updating the broken links. [[User:Pete Olihenge|Pete Olihenge]]
+
+== HTTP 302 Redirects not being followed ==
+
+I POST form data to my server which in turn redirects me sending an HTTP 302 status code which does not seemed to be followed as it says in the Wiki.  Any comments? [[User:Epilort Byrne|Epilort Byrne]] 17:05, 1 March 2010 (UTC)
+
+: After my experiments I would say it only follows GET requests --[[User:Kuraiko Yoshikawa|Kuraiko Yoshikawa]] 01:59, 11 May 2010 (UTC)
+
+::RFC2616 §10.3.3 prohibits the "user agent" (llHTTPRequest, in this case) from following a 301 or 302 automatically:
+::"If the 302 status code is received in response to a request other than GET or HEAD, the user agent MUST NOT automatically redirect the request unless it can be confirmed by the user, since this might change the conditions under which the request was issued."
+::If you want the user agent to GET another URL after your POST, you should send a 303 status code back, with the desired URL.  (I'm not sure if llHTTPRequest understands 303s, however.)
+::--[[User:Pauline Darkfury|Pauline Darkfury]] 10:57, 18 July 2011 (PDT)
+
+== HEAD is also a valid HTTP_METHOD ==
+
+Or at least it functions by retrieving the header when used, which makes llGetHTTPHeader an odd inclusion.
+{{unsigned|Pazako Karu|02:15, 13 November 2024‎}}
+
+== Question about default MIME header values ==
+
+According to the page, the default values for the MIME encoding/accept requests is always {{code|1="text/plain; charset=utf-8"}}, which makes a lot of sense to me, since the '''main''' usage of this request will be, indeed, to use it to connect to APIs (as SL cannot do much with HTML anyway — at least, at the time of writing, although doing funky things with {{Wikipedia|Synchronized Multimedia Integration Language|SMIL}} used to be possible, for writing plain text dynamically on prim textures set to Media).
+
+However, as of late March 2025, I came across some APIs that can emit plain text, JSON and/or XML errors; or HTML as a fallback. It looks like SL internally ''prefers'' to get HTML in the responses. Previously, using the default settings for [[llHTTPRequest]], everything worked as intended, that is, when the request was made in plain text, it would always receive plain text as an answer.
+
+Might it be the case that LL has changed the defaults to be {{code|*/*}}, i.e., "accept anything", which is common/usual for browsers, for example? This would be a breaking change for many pure, plain-text APIs, specifically made for SL, at the time before LSL had [[JSON]] support. One wonders, therefore, if, these days, LL thinks that "accept anything" makes more sense, so that APIs answering with JSON as the preferred option (which, indeed, is true for most cases) will pass as intended, without the user needing to remember to explicitly ask for a response in JSON.
+
+But this is just a conjecture, I'd need more data to be sure of what I'm claiming. Unless, of course, some friendly resident here has stumbled upon the issue before, and can update this page, with confidence, that these are, indeed, LL's new defaults.
+
+— [[User:Gwyneth Llewelyn|Gwyneth Llewelyn]] ([[User talk:Gwyneth Llewelyn|talk]]) 09:26, 30 March 2025 (PDT)

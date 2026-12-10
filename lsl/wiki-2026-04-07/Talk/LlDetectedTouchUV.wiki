@@ -15,7 +15,7 @@ Example:
 
  When we wrap a UV coordinate in [0, 1] , the result represents a location in the texture. This is the fractional part of llDetectedTouchUV().
  The integer part (rounded down for positive and negative numbers) represents which repetition of the texture was clicked.
-<lsl>
+<syntaxhighlight lang="lsl2">
 touch_start(integer num_detected) 
 {
 	vector UV = llDetectedTouchUV(0); // store the UV coordinates as a vector variable
@@ -24,7 +24,7 @@ touch_start(integer num_detected)
 	float texture_x = UV.x - repetition_x; // calculate the fractional part of x
 	float texture_y = UV.y - repetition_y; // calculate the fractional part of y
 }
-</lsl>
+</syntaxhighlight>
 ----
 
 Planar mapping has never worked well (see {{Jira|MAINT-667}}, {{Jira|VWR-4860}} or search the jira for "planar")
@@ -43,14 +43,14 @@ Thank you Moon and Strife for your input.
 
 If someone would please look at the following with an editor's eye, I'd like to add this clarification to the page. Should there also be an example of how offsets can make the results be offset?
 
-llDetectedTouchUV returns the U,V corresponding to the part of the texture touched, plus any U and V index of tiled repeats. For example, if you set two repeats vertically and one horizontally, with no texture-offset and no texture-rotation, clicking in the middle of the upper half yields <1.5,0.5,0.0> and clicking in the exactly same spot on the lower copy of the texture, i.e. the middle of the bottom half, yields <0.5,0.5,0.0>. Thanks to this feature, one can determine not only where on a texture the touch was detected, but on which repeat of the texture, in case that matters.
+llDetectedTouchUV returns the U,V corresponding to the part of the texture touched, plus any U and V index of tiled repeats. For example, if you set two repeats vertically and one horizontally, with no texture-offset and no texture-rotation, clicking in the middle of the upper half yields <1.5,0.5,0.0> and clicking in the exact same spot on the lower copy of the texture, i.e. the middle of the bottom half, yields <0.5,0.5,0.0>. Thanks to this feature, one can determine not only where on a texture the touch was detected, but on which repeat of the texture, in case that matters.
 
 The position touched on the texture, ignoring repeats and/or determining which repeat, is determined thusly:
-<lsl>
+<syntaxhighlight lang="lsl2">
 vector DTUV=llDetectedTouchUV(index);
 vector position_on_texture = <DTUV.x - (float)llFloor(DTUV.x), DTUV.y - (float)llFloor(DTUV.y), 0.0>;
 list which_repeat = [ llFloor(DTUV.x), llFloor(DTUV.y) ];
-</lsl>
+</syntaxhighlight>
 [[User:Windy Schor|Windy Schor]] 18:08, 6 August 2012 (PDT)
 
 I like Moons rewording. But I also see where Spootie/Windy is coming from and that wording needs to be incorporated as well. I like Moons wording because it's technically detailed but I like Spooties because it gives a better overview of the usage. Both are critical. -- '''[[User:Strife_Onizuka|Strife]]''' <sup><small>([[User talk:Strife_Onizuka|talk]]|[[Special:Contributions/Strife_Onizuka|contribs]])</small></sup> 09:05, 7 August 2012 (PDT)

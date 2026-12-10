@@ -10,9 +10,19 @@ Here's my code (Abridged for cleaner posting):<pre>
             
             float massComp = llGetObjectMass(avviKey);
             
-            float falloffComp = llPow(llVecDist(llGetPos(), playerPos), 3); // (1 / r^3) * r^3 = 1 / 1 = 1
+            float falloffComp = llPow(llVecDist(llGetPos(), llDetectedPos(index)), 3); // (1 / r^3) * r^3 = 1 / 1 = 1
             
             llPushObject(avviKey, direction * massComp * falloffComp, ZERO_VECTOR, FALSE);
         }
     }</pre>
 Like I said, when my avatar is standing in the center of the prim the value of <code>direction * massComp * falloffComp</code> is equal to <code>&lt;0, 0, 0&gt;</code> while further out I am the more of a push I get.  What am I missing? [[User:Cron Stardust|Cron Stardust]] 21:45, 19 April 2007 (PDT)
+
+: *makes minor change to your script* try flying when you get pushed, that should eliminate the effects of gravity for your experiment. I'm curious to see how things come out. Also be aware that there is a ceiling on how large a push can be. --[[User:Strife Onizuka|Strife Onizuka]] 23:18, 19 April 2007 (PDT)
+:: Thanks for the edit, I had missed that when I pulled the code from it's environment...  I think the solution has been found, through the help of my dad ([[User:Vinhold Starbrook|Vinhold Starbrook]]).  Here is the key part that seems to makes the difference:
+<pre>
+            llPushObject(avviKey, direction + direction * massComp * falloffComp, ZERO_VECTOR, FALSE);
+</pre>
+:: Here I add the direction vector into the formula that corrects for distance.  That seems to do the job.  If I notice any more wierdness, I shall report it. [[User:Cron Stardust|Cron Stardust]] 21:08, 22 April 2007 (PDT)
+
+Is it possible to retrieve the force of the push inside the object who has been pushed?
+(i mean, i push an object and iniside of it i make a script to retrieve the force by which it has been pushed).

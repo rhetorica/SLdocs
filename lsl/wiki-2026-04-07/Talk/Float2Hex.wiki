@@ -1,3 +1,35 @@
+== Float2String w/o Rounding ==
+
+Greetings. I'm currently working on Json-related workarounds to combat the "enhanced features" LSL string handling offers. I've worked out how to encode floats, vectors and rotations w/o the space after comma and how to trim the extra padded zeros (to condense the resulting Json text). I can also detect when "stringifying" has truncated a float value, which is undesirable when one requires a greater precision within the Json text.
+
+So, my question is, which approach would be best to use to get from (say) [[PI]] to "3.1415926535897932384626433832795f"? An exponential form may be suitable for this, but I'm aware of your warning of using hex notation in vectors and rotations and am unsure of the usability of that. And, knowing that a precise mapping isn't possible, having an idea of the imprecision involved in the algorithm would be a plus.
+
+Thank you for any consideration you might give to this.
+
+-- [[User:LepreKhaun Resident|LepreKhaun Resident]] 22:38, 20 September 2013 (PDT)
+
+: The comment in the code about hex notation for vectors is a justification for just using the integer values instead of using hex notation for integer values. In an early version, I trimmed off the "p##" portion to save on the characters only to discover that for vectors and rotations it required the "p##". Hex integers work for floats but not in vectors or rotations. So...
+<lsl>
+float a = (float)"0xa"; //OK
+vector b = (vector)"<0x1,0,0>"; //BROKEN
+</lsl>
+:But then I realized that it didn't matter because for the vast majority of integer values the integer encoding was smaller than the hex encoding, be it integer or float. Yes it would be possible to catch those cases where hex float encoding would be superior to integer encoding but it would bloat the code and make it slower.
+
+:But this is irrelevant, JSON does not support hex-floats. You want [[Float2Sci]], which is dreadfully slow. I should really try to find a better way of doing it (without a loop). I wonder if optical error correction would be faster? If you don't care about having to do some processing to read your data, I might suggest [[User:Strife_Onizuka/Float_Functions#Base64-Float|Base64-Float]]. -- '''[[User:Strife_Onizuka|Strife]]''' <sup><small>([[User talk:Strife_Onizuka|talk]]|[[Special:Contributions/Strife_Onizuka|contribs]])</small></sup> 23:33, 21 September 2013 (PDT)
+:: I was afraid that [[Float2Sci]] would be what I needed, sigh. I'll try to modify it to take an integer of desired precision, where it won't necessarily return 47 decimal places if only 10 are required by the user and that may speed execution. But this utility could not be used in time critical apps in any sense since Json text manipulations in LSL are *very* slow to begin with!
+::I'll also go into the literature for float to string conversion algorithms and see if, perhaps, a better one could be found. I've found most C implementations are usually portable to LSL, it's just a matter of finding one that is documented well. If worse comes to worse, I'll delve into the sprintf() library. lol
+::Thank you for your help! --[[User:LepreKhaun Resident|LepreKhaun Resident]] 17:50, 22 September 2013 (PDT)
+:::Once upon a time I did dive into the various libraries to see how they worked, because I didn't want to have to write my own implementation, I ended up writing my own. I didn't find one that maintain the precision.-- '''[[User:Strife_Onizuka|Strife]]''' <sup><small>([[User talk:Strife_Onizuka|talk]]|[[Special:Contributions/Strife_Onizuka|contribs]])</small></sup> 21:17, 22 September 2013 (PDT)
+
+:I'd be interested to know if llJson2List is susceptible to an analog of the Mono denormalized range (float) bug. -- '''[[User:Strife_Onizuka|Strife]]''' <sup><small>([[User talk:Strife_Onizuka|talk]]|[[Special:Contributions/Strife_Onizuka|contribs]])</small></sup> 23:55, 21 September 2013 (PDT)
+<lsl>
+llOwnerSay("Typecast: "+llList2String(["Bad", "Good"], 0.0 != (float)"1.5e-45"));
+llOwnerSay("llJson2List: "+llList2String(["Bad", "Good"], 0.0 != llList2Float(llJson2List("1.5e-45"), 0)));
+</lsl>
+::Both return "Good", so that shouldn't be a problem. (took the liberty of adding the missing parenthesis to your code). -- [[User:LepreKhaun Resident|LepreKhaun Resident]] 17:50, 22 September 2013 (PDT)
+
+:::Thanks for the fix. I just realized I used the wrong value. Random link [[http://babbage.cs.qc.cuny.edu/IEEE-754/]]. -- '''[[User:Strife_Onizuka|Strife]]''' <sup><small>([[User talk:Strife_Onizuka|talk]]|[[Special:Contributions/Strife_Onizuka|contribs]])</small></sup> 21:17, 22 September 2013 (PDT)
+
 == Ok, well, let's see. ==
 
 So, [https://wiki.secondlife.com/wiki/User_talk:Strife_Onizuka/Float_Functions you sent me] to this one because you said it will contain explanations.
@@ -81,3 +113,56 @@ You are so small and insignificant when picked apart... Yet you do not have the 
 Great job, great job indeed. Now I really know I don't want to contribute to this wiki...
 
 Kira Komarov
+
+== Response ==
+
+Unfortunately you are confused as to what the purpose of this function is. I'm going to assume this is due to the fact that the link for C99 Hex Floats is dead. You could have googled it. It's what I did to [http://gcc.gnu.org/onlinedocs/gcc/Hex-Floats.html update it]. Not a great article 
+
+Points of confusion:
+# What hex floats are. Try http://www.exploringbinary.com/hexadecimal-floating-point-constants/
+# The contract this function provides.
+
+===The Contract===
+Given a float that is a real number, it will convert that float to a string that when typecast back to a float will hold the same value as the original float. It should be faster than Float2Sci. If it's not a real number the behavior is undefined.
+<lsl>number == (float)Float2Hex(number)</lsl>
+
+----
+
+I have no idea why you think 1 should be encoded as 0x3f8 or that 2 should be 0x4. Maybe you are thinking this does some zero cutting binary representation? Maybe you are confusing "%a" with "%p"? How does your proposed encoding method satisfy the contract? Regardless you should try some values that are not (valid as) [[integer]]s to see what this function does.
+
+For values in the integer range that are integers it does not bother to encode them in hexadecimal notation. This is actually a response to a bug in how LSL parsed floats in rotations and vectors (hence the comment on 3rd line of the function). Basically, you could not use hexadecimal integers in rotations or vectors (vector)"<0x1, 0x2, 0x3>", it would return ZERO_VECTOR, very vexing. Part of the purpose of this function is to make the result be compact, not wanting to use needless letters I did not want to force a zero exponent on everyone just to get around this edge case (vector)"<0x1p0, 0x2p0, 0x3p0>". Again I don't know if they fixed this. Sure some integers could be more tightly encoded as hexfloats but it's not worth the added complexity.
+
+Attacking someones character is a tricky thing. You have to get your facts straight or it's libel. Unfortunately, you have based your character assassination on the premise that you understand what the code is supposed to do and that it does not work. To the contrary you have only demonstrated your own ignorance, leaving you with libelous comments without the defense that they are truth. In a court of law this is cut and dry. You have defamed my character. Regardless of the legalities, attacking someones character is considered a breach of the SL Community Standards and the Terms of Service (section 8.2.v). To that end I have no qualms about reporting this to LL. Good day. -- '''[[User:Strife_Onizuka|Strife]]''' <sup><small>([[User talk:Strife_Onizuka|talk]]|[[Special:Contributions/Strife_Onizuka|contribs]])</small></sup> 11:10, 25 May 2012 (PDT)
+
+== Float2Binary? ==
+
+I'm actually trying to solve a similar problem in another language and I remembered this function, but I'm wondering; how easy would it be to adapt this to produce binary IEEE output? i.e - 1-bit for the sign, 8-bits for the exponent and 23-bits for the mantissa?
+
+I've been hacking away at the problem, and it seems like it should be easy since the mantissa from your function is almost in the correct format already, and the exponent is easy to encode (add 127 and clamp into the byte range), but I have a feeling I'm missing something that's causing me to go wildly wrong somewhere! -- <br/>-- '''[[User:Haravikk_Mistral|Haravikk]]''' <sup><small>([[User_talk:Haravikk_Mistral|talk]]|[[Special:Contributions/Haravikk_Mistral|contribs]])</small></sup> 05:10, 13 April 2013 (PDT)
+
+:You want my other function [[User:Strife_Onizuka/Float_Functions#Float_.3C-Union-.3E_Integer|FUI]]. -- '''[[User:Strife_Onizuka|Strife]]''' <sup><small>([[User talk:Strife_Onizuka|talk]]|[[Special:Contributions/Strife_Onizuka|contribs]])</small></sup> 22:03, 17 April 2013 (PDT)
+
+== count: -1 vs [[ERR_GENERIC]] ==
+
+The implied type of "count", eg what "count" represents is not error, so using [[ERR_GENERIC]] for it's default state is not valid. The reason it starts at -1 instead of zero has everything to do with optimization. Using ERR_GENERIC in this case confuses and obfuscates the meaning of the code.
+'''tl:dr;''' -1 is the value I'm using. -- '''[[User:Strife_Onizuka|Strife]]''' <sup><small>([[User talk:Strife_Onizuka|talk]]|[[Special:Contributions/Strife_Onizuka|contribs]])</small></sup> 14:01, 8 October 2013 (PDT)
+
+:Yeah, maybe that wasn't a good idea. -- [[User:Kireji Haiku|Kireji Haiku]] 23:15, 8 October 2013 (PDT)
+
+
+
+== crash ==
+
+<source lang="lsl2">
+        float a = iuf(1 << 21);
+        string s=Float2Hex( a);
+</source>
+makes crash the script at line ( and with input of iuf every values inferior to 2 097 152 ) 
+ unsigned /= (float)("0x1p"+(string)(exponent -= ((exponent >> 31) | 1)));
+
+exponent in input of this line is valued to -128. 
+It creates a division by 0
+
+[[User:Miranda Umino|Miranda Umino]] ([[User talk:Miranda Umino|talk]]) 17:40, 13 September 2015 (PDT)
+
+:I'll work on fixing this. -- '''[[User:Strife_Onizuka|Strife]]''' <sup><small>([[User talk:Strife_Onizuka|talk]]|[[Special:Contributions/Strife_Onizuka|contribs]])</small></sup> 13:32, 14 September 2015 (PDT)

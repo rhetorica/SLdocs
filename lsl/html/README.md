@@ -18,19 +18,19 @@ Every page follows `meta/html-conventions.md`. Each page starts with an `<!--sld
 
 Links to converted pages are relative (`llSay.html`). All other links go to `https://wiki.secondlife.com/wiki/…`. `[[integer]]`, `[[Default]]`, `[[Else]]` and similar resolve to the local type and keyword pages.
 
-## Counts (1351 pages)
+## Counts (1347 pages)
 
 | kind | pages | notes |
 |---|---|---|
-| function | 595 | includes extra pages for secondary heads of multi-function pages (see below). 74 are `mode=request` feature requests that don't exist in LSL; they're marked `"status": ["unimplemented"]`. Where the wiki has two pages for one function (the 2026 snapshot added copies such as *LSL llEmail* beside *LlEmail*), the page with the canonical title wins and the copy is dropped. |
-| constant | 688 | every `{{LSL Constant}}` page, plus `PRIM_CAST_SHADOWS` (a free-form page) |
+| function | 592 | includes extra pages for secondary heads of multi-function pages (see below). 71 are `mode=request` feature requests that don't exist in LSL; they're marked `"status": ["unimplemented"]`. Where the wiki has two pages for one function (the 2026 snapshot added copies such as *LSL llEmail* beside *LlEmail*), the page with the canonical title wins and the copy is dropped. |
+| constant | 687 | every `{{LSL Constant}}` page, plus `PRIM_CAST_SHADOWS` (a free-form page) |
 | event | 51 | |
 | type | 8 | `integer`, `float`, `string`, `key`, `list`, `vector` (from the `Category:LSL <Type>` pages, which is where `[[integer]]` etc. redirect), `rotation` (from the article *Rotation*), `quaternion` |
 | flow-control | 7 | `state` (aliases `default`), `jump`, `return`, `if` (aliases `else`), `for`, `while`, `do` (title *do-while*) |
 | keyword | 1 | `print` |
 | operator | 1 | `operators` (from *LSL Operators*) |
 
-Status flags come from the templates: 25 `deprecated`, 3 `god-mode` and 71 `unimplemented` (feature requests). The three `TOUCH_INVALID_*` pages say `mode=pre-release`, but `{{LSL Constant}}` ignores `mode`, so they carry no flag here either.
+Status flags come from the templates: 25 `deprecated`, 3 `god-mode` and 81 `unimplemented` (feature requests: 71 functions, 8 events, 2 constants). The three `TOUCH_INVALID_*` pages say `mode=pre-release`, but `{{LSL Constant}}` ignores `mode`, so they carry no flag here either.
 
 ## Section layout
 
