@@ -1,0 +1,57 @@
+page = "llAbs"
+
+[[claim]]
+id = "positive"
+text = "Returns an integer that is the positive version of val."
+
+[[claim.case]]
+id = "negative"
+expr = 'llAbs(-4)'
+expect = { integer = 4 }
+
+[[claim.case]]
+id = "positive"
+expr = 'llAbs(5)'
+expect = { integer = 5 }
+
+[[claim.case]]
+id = "zero"
+expr = 'llAbs(0)'
+expect = { integer = 0 }
+
+[[claim.case]]
+id = "max"
+expr = 'llAbs(2147483647)'
+expect = { integer = 2147483647 }
+
+[[claim]]
+id = "min-int"
+text = "The llAbs of -2147483648 is -2147483648."
+
+[[claim.case]]
+id = "literal"
+# Recorded only: how the compiler reads the literal -2147483648 is a question of its own.
+expr = 'llAbs(-2147483648)'
+type = "integer"
+
+[[claim.case]]
+id = "computed"
+expr = 'llAbs(m)'
+setup = 'integer m = 0x80000000;'
+expect = { integer = -2147483648 }
+
+[[claim]]
+id = "shortcut"
+text = "Using val-(val<<1)*(val<0) is roughly two times faster than llAbs, as it avoids a function call and produces identical results."
+
+[[claim.case]]
+id = "same-result-negative"
+expr = 'v - (v << 1) * (v < 0)'
+setup = 'integer v = -20;'
+expect = { integer = 20 }
+
+[[claim.case]]
+id = "same-result-min-int"
+expr = 'v - (v << 1) * (v < 0)'
+setup = 'integer v = 0x80000000;'
+expect = { integer = -2147483648 }

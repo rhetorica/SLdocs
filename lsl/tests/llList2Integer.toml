@@ -1,0 +1,96 @@
+page = "llList2Integer"
+
+[[claim]]
+id = "negative-index"
+text = "index supports negative indexes."
+
+[[claim.case]]
+id = "last"
+expr = 'llList2Integer([1, 2, 3], -1)'
+expect = { integer = 3 }
+
+[[claim.case]]
+id = "first"
+expr = 'llList2Integer([1, 2, 3], -3)'
+expect = { integer = 1 }
+
+[[claim]]
+id = "out-of-range"
+text = "If index describes a location not in src then zero is returned."
+
+[[claim.case]]
+id = "past-end"
+expr = 'llList2Integer([1, 2, 3], 3)'
+expect = { integer = 0 }
+
+[[claim.case]]
+id = "before-start"
+expr = 'llList2Integer([1, 2, 3], -4)'
+expect = { integer = 0 }
+
+[[claim.case]]
+id = "empty"
+expr = 'llList2Integer([], 0)'
+expect = { integer = 0 }
+
+[[claim]]
+id = "typecast"
+text = "If the type of the element at index in src is not a integer it is typecast to a integer. If it cannot be typecast zero is returned."
+
+[[claim.case]]
+id = "string"
+expr = 'llList2Integer(["42"], 0)'
+expect = { integer = 42 }
+
+[[claim.case]]
+id = "string-leading-number"
+expr = 'llList2Integer(["42 apples"], 0)'
+expect = { integer = 42 }
+
+[[claim.case]]
+id = "string-not-a-number"
+expr = 'llList2Integer(["apples"], 0)'
+expect = { integer = 0 }
+
+[[claim.case]]
+id = "float"
+expr = 'llList2Integer([2.9], 0)'
+expect = { integer = 2 }
+
+[[claim.case]]
+id = "negative-float"
+expr = 'llList2Integer([-2.9], 0)'
+expect = { integer = -2 }
+
+[[claim.case]]
+id = "vector"
+expr = 'llList2Integer([<1.0, 2.0, 3.0>], 0)'
+expect = { integer = 0 }
+
+[[claim.case]]
+id = "key"
+expr = 'llList2Integer([(key)"12345678-1234-1234-1234-123456789abc"], 0)'
+expect = { integer = 0 }
+
+[[claim]]
+id = "hex-string"
+text = 'A string of hexadecimal notation (e.g. "0x12A") will be cast as a decimal integer.'
+
+[[claim.case]]
+id = "example"
+expr = 'llList2Integer(["0x12A"], 0)'
+expect = { integer = 298 }
+
+[[claim.case]]
+id = "uppercase"
+expr = 'llList2Integer(["0X12A"], 0)'
+type = "integer"
+
+[[claim]]
+id = "no-error"
+text = "If index is out of bounds the script continues to execute without an error message."
+
+[[claim.case]]
+id = "continues"
+expr = 'llList2Integer([1], 100) + 1'
+expect = { integer = 1 }
